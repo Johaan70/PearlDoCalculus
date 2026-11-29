@@ -562,3 +562,12 @@ standard (Brook's lemma, the Möbius computation).
   `marg_Msw_eq` and `marg_Msw_ne_zero`, under the hypothesis `hA` that no kernel of `A`
   other than the one at `W0` notices the translation; (D) is computed from
   `joint_do_Msw` and `event_Msw` in case 2 itself.
+- Part B in Lean, case 2 done: `idc_only_if_case2` (`Idc/CaseTwo`, v4.261), for the value
+  types `CVal U v = Val2 U v × (PK V → ZMod 2)` and with no hypothesis on `Y` beyond the
+  disjointness. The intervention is `x = 0`; the value of `W` is `(t, 0)` with `t` from the
+  switch site; the event is "the bit of `y₀` is `0`" (`t = 0` in step 5). Claim (D) is
+  proved as designed: summing the cross-multiplied equation of `IdentifiableCond` over the
+  values of `Y` (`cross_event`) gives `E₁ P₂ = E₂ P₁`, the switch splits both sides by
+  `δ` (`event_split`), and `E₁ P₂ − E₂ P₁ = det Aq · (π₁(0) π₂(1) − π₁(1) π₂(0))`
+  (`mobius`), with `det Aq ≠ 0` from Lemma P and the second factor nonzero from the switch
+  site. The design held in every step; nothing had to be changed.

@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.260` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.261` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -140,11 +140,17 @@ node: at `W0` the value of the model is translated by `g` when a channel bit of 
 is `1`. If no other kernel notices the translation, the joint weight factorizes, two
 models with the same observed law give switched models with the same observed law, and
 positivity carries over (`Idc.Msw`, `Idc.joint_do_Msw`, `Idc.marg_Msw_eq`,
-`Idc.marg_Msw_ne_zero`, `Idc/Switch`, v4.260).
+`Idc.marg_Msw_ne_zero`, `Idc/Switch`, v4.260). Case 2 is proved: if no node of `W` is
+movable and the ID check fails for `P(W | do X)`, then `P(Y | do X, W)` is not identifiable,
+with the value types `Idc.CVal U` (a product-model value and the bits of a path channel;
+`Idc.idc_only_if_case2`, `Idc/CaseTwo`, v4.261). The two models are the product models for
+`P_x(W)`, switched at the node of the switch site through the path channel of its
+back-door path; Lemma P and the switch site make the Möbius map of the conditional one to
+one (`Idc.mobius`).
 
-The project now has 111 Lean files, 110 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 32 300 lines, of which about 7 000 are comments and
-docstrings and about 19 900 are code. The largest file, `Adjustment.lean`, has 792 lines.
+The project now has 112 Lean files, 111 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 32 850 lines, of which about 7 100 are comments and
+docstrings and about 20 300 are code. The largest file, `Adjustment.lean`, has 792 lines.
 
 ## 0. Start here
 
@@ -830,7 +836,11 @@ them.
   `bit_obs`, the event on `W`, `W_event`; one trek at a time, `BPath.Me`,
   `BPath.det_Me`; Lemma P, `lemmaP`), `Idc/Switch` (the switched model `Msw`; its joint
   weight `joint_Msw`, `joint_do_Msw`; pairs `swE`, `tsum_swE`; events `event_Msw`; the
-  observed law `marg_Msw`, `marg_Msw_eq`, positivity `marg_Msw_ne_zero`).
+  observed law `marg_Msw`, `marg_Msw_eq`, positivity `marg_Msw_ne_zero`), `Idc/CaseTwo`
+  (completeness of IDC, case 2: the switch is not noticed, `Hedge.PM.kfac_MP_shift`; the
+  positive channel `joint_BN_ne_zero`; the Möbius map `mobius`; summing over `Y`,
+  `tsum_doProb_Y`, `cross_event`; the event through the switch `event_split`; the value
+  types `CVal`; `idc_only_if_case2`).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its

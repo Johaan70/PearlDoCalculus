@@ -94,6 +94,7 @@ import PearlDoCalculus.Idc.BackdoorPath
 import PearlDoCalculus.Idc.PathChannel
 import PearlDoCalculus.Idc.LemmaP
 import PearlDoCalculus.Idc.Switch
+import PearlDoCalculus.Idc.CaseTwo
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -178,7 +179,8 @@ themselves print no axioms).
   general tools for the path channel, independent bits and bit networks (`Idc/BitNet`);
   the back-door path of a node that cannot be moved, `Idc.exists_bpath`
   (`Idc/BackdoorPath`); the path channel (`Idc/PathChannel`) and Lemma P, `Idc.lemmaP`
-  (`Idc/LemmaP`); the switch at one node, `Idc.Msw` (`Idc/Switch`).
+  (`Idc/LemmaP`); the switch at one node, `Idc.Msw` (`Idc/Switch`); the completeness of
+  IDC, case 2, `Idc.idc_only_if_case2` (`Idc/CaseTwo`).
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.
