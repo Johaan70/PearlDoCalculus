@@ -90,6 +90,7 @@ import PearlDoCalculus.Idc.Brook
 import PearlDoCalculus.Idc.ReadUniform
 import PearlDoCalculus.Idc.SwitchSite
 import PearlDoCalculus.Idc.BitNet
+import PearlDoCalculus.Idc.BackdoorPath
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -171,7 +172,9 @@ themselves print no axioms).
   identifiable, `Idc.idc_only_if_case1` (`Idc/CaseOne`), and Brook's lemma for case 2,
   `Idc.eq_of_cross` (`Idc/Brook`), and Lemma U, `Hedge.PM.read_law_eq`
   (`Idc/ReadUniform`), and the switch site `Hedge.PM.switch_site` (`Idc/SwitchSite`); the
-  general tools for the path channel, independent bits and bit networks (`Idc/BitNet`).
+  general tools for the path channel, independent bits and bit networks (`Idc/BitNet`);
+  the back-door path of a node that cannot be moved, `Idc.exists_bpath`
+  (`Idc/BackdoorPath`).
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.

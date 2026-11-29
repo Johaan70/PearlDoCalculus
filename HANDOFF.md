@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.257` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.258` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -125,11 +125,15 @@ read part, at which the two product models give different cross ratios under `do
 general: independent bits and their sums, 2×2 determinants with the determinant of a
 trek, and bit networks on a DAG, whose joint weight is a product over the noise terms and
 whose noise map is a bijection (`Idc.sum_prodW_mul`, `Idc.det2_trek`, `Idc.joint_BN`,
-`Idc.nmap_bijective`, `Idc/BitNet`, v4.257).
+`Idc.nmap_bijective`, `Idc/BitNet`, v4.257). A node of `W` that is not movable has a
+back-door path to `Y`, open given `X ∪ (W ∖ {W0})` in `G` without the edges into `X` and
+out of `W0`, with a directed chain from every collider outside `W` to its first node in
+`W`; the path avoids `X`, ends with an edge into `W0`, and meets `W` only at colliders
+(`Idc.exists_bpath`, `Idc.BPath`, `Idc/BackdoorPath`, v4.258).
 
-The project now has 107 Lean files, 106 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 30 100 lines, of which about 6 700 are comments and
-docstrings and about 18 150 are code. The largest file, `Adjustment.lean`, has 792 lines.
+The project now has 108 Lean files, 107 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 30 550 lines, of which about 6 750 are comments and
+docstrings and about 18 450 are code. The largest file, `Adjustment.lean`, has 792 lines.
 
 ## 0. Start here
 
@@ -806,7 +810,9 @@ them.
   (independent bits `prodW`, independence `sum_prodW_mul`, sums of bits `psum`,
   `bias_psum`; 2×2 determinants `det2`, `det2_mul`, the trek `trek_sum`, `det2_trek`; bit
   networks `BitSpec`, `BN`, the noise map `nmap`, `joint_BN`, `nmap_bijective`,
-  `tsum_nmap`, `joint_do_BN`).
+  `tsum_nmap`, `joint_do_BN`), `Idc/BackdoorPath` (walks as positions `wv`, `wd`,
+  `wv_inj`, openness by position `open_pos`, directed chains `exists_dpath`,
+  `exists_chain`; the back-door path `BPath`, `exists_bpath`).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its

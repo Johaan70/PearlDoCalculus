@@ -537,3 +537,10 @@ standard (Brook's lemma, the Möbius computation).
   `q s 0 · q s 1 · (R₀² − R₁²) · (L₀² − L₁²)` (`trek_sum`, `det2_trek`), not `0` because
   a sum of biased bits is biased (`bias_psum`); determinants multiply (`det2_mul`), and
   independent parts split (`sum_prodW_mul`).
+- Part B in Lean, case 2, step 4 done: `exists_bpath` (`Idc/BackdoorPath`, v4.258). The
+  path is kept in positional form (`BPath`): nodes `v 0 ∈ Y`, …, `v k = W0`, directions
+  `d t`, and for every collider `v t ∉ W` a chain `ch t 0 = v t`, …, `ch t (m t) ∈ W`
+  whose earlier nodes are outside `W`. Every node of the path and the chains is outside
+  `X`; `d (k − 1) = true`; a node `v t` with `t < k` lies in `W` only if it is a collider;
+  `k` and every `m t` are below `|V|`. The path need not be stopped at its first node in
+  `Y`: other nodes of `Y` on it do no harm.
