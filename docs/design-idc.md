@@ -514,3 +514,6 @@ standard (Brook's lemma, the Möbius computation).
 - Part B in Lean, case 1: `eval_eq_of_identifiableCond`, `identifiable_of_doProb`,
   `identifiable_union` and `idc_only_if_case1`, with the value types `Hedge.PM.Val2 U`
   (`Idc/CaseOne`, v4.253). The hypothesis `hmov` is not needed in this case.
+- Part B in Lean, case 2, step 3 of the construction: Brook's lemma in block form,
+  `cross_chain` and `eq_of_cross`, stated for any finite product with a read part per block
+  (`Idc/Brook`, v4.254).
