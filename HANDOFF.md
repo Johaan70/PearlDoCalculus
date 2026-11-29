@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.259` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.260` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -135,11 +135,16 @@ parent of `W0` on the path to `y₀`. Under every `do(x)`, on the event that eve
 coordinate of `W` is `0`, the 2×2 matrix of the two bits has a nonzero determinant
 (`Idc.lemmaP`, `Idc/PathChannel` and `Idc/LemmaP`, v4.259). The proof writes every bit as a sum of noise
 terms and goes one trek at a time, from `y₀` to the parent of `W0`, with the colliders
-between the treks (`Idc.BPath.det_Me`).
+between the treks (`Idc.BPath.det_Me`). The switch couples a model to a channel at one
+node: at `W0` the value of the model is translated by `g` when a channel bit of a parent
+is `1`. If no other kernel notices the translation, the joint weight factorizes, two
+models with the same observed law give switched models with the same observed law, and
+positivity carries over (`Idc.Msw`, `Idc.joint_do_Msw`, `Idc.marg_Msw_eq`,
+`Idc.marg_Msw_ne_zero`, `Idc/Switch`, v4.260).
 
-The project now has 110 Lean files, 109 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 31 900 lines, of which about 6 900 are comments and
-docstrings and about 19 600 are code. The largest file, `Adjustment.lean`, has 792 lines.
+The project now has 111 Lean files, 110 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 32 300 lines, of which about 7 000 are comments and
+docstrings and about 19 900 are code. The largest file, `Adjustment.lean`, has 792 lines.
 
 ## 0. Start here
 
@@ -823,7 +828,9 @@ them.
   sums of noise terms `bit_end`, `bit_left`, `bit_coll`, `bit_chain`; the forms `πs`,
   `chS`, `oη` and the coordinates they read), `Idc/LemmaP` (the observation of a collider
   `bit_obs`, the event on `W`, `W_event`; one trek at a time, `BPath.Me`,
-  `BPath.det_Me`; Lemma P, `lemmaP`).
+  `BPath.det_Me`; Lemma P, `lemmaP`), `Idc/Switch` (the switched model `Msw`; its joint
+  weight `joint_Msw`, `joint_do_Msw`; pairs `swE`, `tsum_swE`; events `event_Msw`; the
+  observed law `marg_Msw`, `marg_Msw_eq`, positivity `marg_Msw_ne_zero`).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its

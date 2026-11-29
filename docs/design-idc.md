@@ -556,3 +556,9 @@ standard (Brook's lemma, the Möbius computation).
   observation of a collider or a free fair coin (`W_event`); and the matrix is a product
   of trek matrices, one per trek of the path, split at the colliders by independence
   (`BPath.det_Me`).
+- Part B in Lean, case 2, step 6, the switch, in general form (`Idc/Switch`, v4.260): `Msw`
+  for any model `A` with additive values and any channel `B`, translated at `W0` by `g`
+  when the bit `rd` of the channel value of the parent `u₀` is `1`. Claims (E) and (P) are
+  `marg_Msw_eq` and `marg_Msw_ne_zero`, under the hypothesis `hA` that no kernel of `A`
+  other than the one at `W0` notices the translation; (D) is computed from
+  `joint_do_Msw` and `event_Msw` in case 2 itself.
