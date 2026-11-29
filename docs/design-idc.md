@@ -337,7 +337,7 @@ coordinate `a` is the parity model, and `b` carries the root parity down the tai
    are independent fair bits in both models. In particular, the read coordinates of `W`
    have the same law in `M1_x` and `M2_x`. *Idea:* every non-root `v ≠ ρ` has its own
    tree bit `t_v` (the latent `lat v`), and `a_v = t_v + …`; it should be a triangular
-   change of variables. *Status: checked, not proved* (section 11).
+   change of variables. *Status: proved* (`Hedge.PM.read_law_eq`, v4.255).
 3. **Brook's lemma, in block form.** If two positive laws on a finite product have the
    same full conditionals of every block given the rest, they are equal. Apply it to the
    laws of the unread coordinates of `W` given the read ones, under `do(x)`, with one
@@ -517,3 +517,8 @@ standard (Brook's lemma, the Möbius computation).
 - Part B in Lean, case 2, step 3 of the construction: Brook's lemma in block form,
   `cross_chain` and `eq_of_cross`, stated for any finite product with a read part per block
   (`Idc/Brook`, v4.254).
+- Part B in Lean, case 2, Lemma U: `read_uniform` and `read_law_eq` (`Idc/ReadUniform`,
+  v4.255), for any set `R` of observed non-roots of `F'` outside `X`. The proof is the
+  triangular change of variables of step 2 in the form of a shift: `t` on the tree bits,
+  `Φ` on the observed values, `betaΦ Φ` on the tail bits, with `t` solved by `inc_surj` on
+  the tree of `F'` (in `M1`) or on the trees of `F` and of `F' ∖ F` (in `M2`).

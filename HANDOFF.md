@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.254` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.255` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -113,11 +113,16 @@ rules out (`Idc.idc_only_if_case1`, `Idc/CaseOne`, v4.253). Case 2 starts with B
 lemma in block form: two positive laws on a finite product whose cross ratios agree for
 every change of one block that keeps its read part agree on every fiber of the read parts,
 and are equal when the fibers have equal mass (`Idc.cross_chain`, `Idc.eq_of_cross`,
-`Idc/Brook`, v4.254).
+`Idc/Brook`, v4.254). Lemma U is proved: under every `do(x)` the read values `a_R` of a set
+of observed non-roots of `F'` outside `X` are uniform in both product models of `Hedge`, so
+the two models give them the same law (`Hedge.PM.read_law_eq`, `Idc/ReadUniform`, v4.255).
+The proof is a general shift of the tree bits, the observed values and the tail bits that
+keeps the joint law under `do(x)` (`Hedge.PM.joint2_gsh_do`), with the tree bits solved by
+`inc_surj` (`Hedge.PM.exists_incT`).
 
-The project now has 104 Lean files, 103 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 28 850 lines, of which about 6 450 are comments and
-docstrings and about 17 300 are code. The largest file, `Adjustment.lean`, has 792 lines.
+The project now has 105 Lean files, 104 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 29 350 lines, of which about 6 550 are comments and
+docstrings and about 17 650 are code. The largest file, `Adjustment.lean`, has 792 lines.
 
 ## 0. Start here
 
@@ -786,7 +791,10 @@ them.
   from `IdentifiableCond` to values, `eval_eq_of_identifiableCond`; the joint from the
   conditional and the condition, `identifiable_union`; `idc_only_if_case1`), `Idc/Brook`
   (Brook's lemma in block form, with no causal content: `cross_trans`, `cross_chain`,
-  `fiberMass`, `eq_of_cross`).
+  `fiberMass`, `eq_of_cross`), `Idc/ReadUniform` (Lemma U, in the namespace `Hedge.PM`:
+  the general shift `gsh`, `gsh2` with `sbV_gsh`, `joint_gsh_do`, `betaΦ_rec`,
+  `joint2_gsh_do`; the tree solve `incT`, `exists_incT`; the read values `readS`,
+  `read_uniform`, `read_law_eq`).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its

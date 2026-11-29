@@ -87,6 +87,7 @@ import PearlDoCalculus.Idc.Sound
 import PearlDoCalculus.Idc.Derivation
 import PearlDoCalculus.Idc.CaseOne
 import PearlDoCalculus.Idc.Brook
+import PearlDoCalculus.Idc.ReadUniform
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -166,7 +167,8 @@ themselves print no axioms).
   identifiability from such a derivation, `Idc.identifiableCond_of_derives`
   (`Idc/Derivation`); for the completeness of IDC, case 1, where the condition is
   identifiable, `Idc.idc_only_if_case1` (`Idc/CaseOne`), and Brook's lemma for case 2,
-  `Idc.eq_of_cross` (`Idc/Brook`).
+  `Idc.eq_of_cross` (`Idc/Brook`), and Lemma U, `Hedge.PM.read_law_eq`
+  (`Idc/ReadUniform`).
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.
