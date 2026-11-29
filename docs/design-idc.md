@@ -527,3 +527,13 @@ standard (Brook's lemma, the Möbius computation).
   `g = y − t W0` lives on the unread coordinates), with
   `P₁ₓ(t) · P₂ₓ(t') ≠ P₂ₓ(t) · P₁ₓ(t')` for `t' = t[W0 := y]`. The fiber masses of Brook's
   lemma are the laws of the read values (`fiberMass_marginal`), equal by Lemma U.
+- Part B in Lean, case 2, tools for step 5 (`Idc/BitNet`, v4.257). A path channel is a
+  *bit network*: every bit is the sum of some parent bits plus its own noise. Its joint
+  weight is the product of the noise laws at the noise terms (`joint_BN`, and
+  `joint_do_BN` under `do(x)`), and the noise map is a bijection (`nmap_bijective`), so
+  every computation moves to independent bits. There, Lemma P becomes a product of 2×2
+  matrices: a *trek* (a source `s` with two disjoint sets of noise bits) gives the matrix
+  of `η s + Σ_R η` and `η s + Σ_L η`, with determinant
+  `q s 0 · q s 1 · (R₀² − R₁²) · (L₀² − L₁²)` (`trek_sum`, `det2_trek`), not `0` because
+  a sum of biased bits is biased (`bias_psum`); determinants multiply (`det2_mul`), and
+  independent parts split (`sum_prodW_mul`).

@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.256` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.257` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -121,11 +121,15 @@ keeps the joint law under `do(x)` (`Hedge.PM.joint2_gsh_do`), with the tree bits
 `inc_surj` (`Hedge.PM.exists_incT`). Brook's lemma, Lemma U and the gap of `Yb` on `W` then
 give the switch site: a node `W0 ∈ W`, a value `t` of `W` and a value of `W0` with the same
 read part, at which the two product models give different cross ratios under `do(x)`
-(`Hedge.PM.switch_site`, `Idc/SwitchSite`, v4.256).
+(`Hedge.PM.switch_site`, `Idc/SwitchSite`, v4.256). The tools for the path channel are
+general: independent bits and their sums, 2×2 determinants with the determinant of a
+trek, and bit networks on a DAG, whose joint weight is a product over the noise terms and
+whose noise map is a bijection (`Idc.sum_prodW_mul`, `Idc.det2_trek`, `Idc.joint_BN`,
+`Idc.nmap_bijective`, `Idc/BitNet`, v4.257).
 
-The project now has 106 Lean files, 105 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 29 550 lines, of which about 6 600 are comments and
-docstrings and about 17 750 are code. The largest file, `Adjustment.lean`, has 792 lines.
+The project now has 107 Lean files, 106 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 30 100 lines, of which about 6 700 are comments and
+docstrings and about 18 150 are code. The largest file, `Adjustment.lean`, has 792 lines.
 
 ## 0. Start here
 
@@ -798,7 +802,11 @@ them.
   the general shift `gsh`, `gsh2` with `sbV_gsh`, `joint_gsh_do`, `betaΦ_rec`,
   `joint2_gsh_do`; the tree solve `incT`, `exists_incT`; the read values `readS`,
   `read_uniform`, `read_law_eq`), `Idc/SwitchSite` (the read nodes `RW` and read parts
-  `rdW` of `W`, `fiberMass_marginal`, and the switch site `switch_site`).
+  `rdW` of `W`, `fiberMass_marginal`, and the switch site `switch_site`), `Idc/BitNet`
+  (independent bits `prodW`, independence `sum_prodW_mul`, sums of bits `psum`,
+  `bias_psum`; 2×2 determinants `det2`, `det2_mul`, the trek `trek_sum`, `det2_trek`; bit
+  networks `BitSpec`, `BN`, the noise map `nmap`, `joint_BN`, `nmap_bijective`,
+  `tsum_nmap`, `joint_do_BN`).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its
