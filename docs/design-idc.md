@@ -522,3 +522,8 @@ standard (Brook's lemma, the Möbius computation).
   triangular change of variables of step 2 in the form of a shift: `t` on the tree bits,
   `Φ` on the observed values, `betaΦ Φ` on the tail bits, with `t` solved by `inc_surj` on
   the tree of `F'` (in `M1`) or on the trees of `F` and of `F' ∖ F` (in `M2`).
+- Part B in Lean, case 2, step 3 done: `switch_site` (`Idc/SwitchSite`, v4.256) gives `W0`,
+  a value `t` of `W` and a value `y` of `W0` with the same read part as `t W0` (so
+  `g = y − t W0` lives on the unread coordinates), with
+  `P₁ₓ(t) · P₂ₓ(t') ≠ P₂ₓ(t) · P₁ₓ(t')` for `t' = t[W0 := y]`. The fiber masses of Brook's
+  lemma are the laws of the read values (`fiberMass_marginal`), equal by Lemma U.
