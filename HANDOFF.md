@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.258` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.259` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -129,11 +129,17 @@ whose noise map is a bijection (`Idc.sum_prodW_mul`, `Idc.det2_trek`, `Idc.joint
 back-door path to `Y`, open given `X ∪ (W ∖ {W0})` in `G` without the edges into `X` and
 out of `W0`, with a directed chain from every collider outside `W` to its first node in
 `W`; the path avoids `X`, ends with an edge into `W0`, and meets `W` only at colliders
-(`Idc.exists_bpath`, `Idc.BPath`, `Idc/BackdoorPath`, v4.258).
+(`Idc.exists_bpath`, `Idc.BPath`, `Idc/BackdoorPath`, v4.258). Lemma P is proved: the path
+channel along that path, a bit network with one bit per role, carries the bit `δ` of the
+parent of `W0` on the path to `y₀`. Under every `do(x)`, on the event that every
+coordinate of `W` is `0`, the 2×2 matrix of the two bits has a nonzero determinant
+(`Idc.lemmaP`, `Idc/PathChannel` and `Idc/LemmaP`, v4.259). The proof writes every bit as a sum of noise
+terms and goes one trek at a time, from `y₀` to the parent of `W0`, with the colliders
+between the treks (`Idc.BPath.det_Me`).
 
-The project now has 108 Lean files, 107 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 30 550 lines, of which about 6 750 are comments and
-docstrings and about 18 450 are code. The largest file, `Adjustment.lean`, has 792 lines.
+The project now has 110 Lean files, 109 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 31 900 lines, of which about 6 900 are comments and
+docstrings and about 19 600 are code. The largest file, `Adjustment.lean`, has 792 lines.
 
 ## 0. Start here
 
@@ -812,7 +818,12 @@ them.
   networks `BitSpec`, `BN`, the noise map `nmap`, `joint_BN`, `nmap_bijective`,
   `tsum_nmap`, `joint_do_BN`), `Idc/BackdoorPath` (walks as positions `wv`, `wd`,
   `wv_inj`, openness by position `open_pos`, directed chains `exists_dpath`,
-  `exists_chain`; the back-door path `BPath`, `exists_bpath`).
+  `exists_chain`; the back-door path `BPath`, `exists_bpath`), `Idc/PathChannel` (the path
+  channel `chanSpec` with its roles `πc`, `cc`; treks `srcL`, `left`, `fT`; the bits as
+  sums of noise terms `bit_end`, `bit_left`, `bit_coll`, `bit_chain`; the forms `πs`,
+  `chS`, `oη` and the coordinates they read), `Idc/LemmaP` (the observation of a collider
+  `bit_obs`, the event on `W`, `W_event`; one trek at a time, `BPath.Me`,
+  `BPath.det_Me`; Lemma P, `lemmaP`).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its

@@ -391,7 +391,7 @@ coordinate `a` is the parity model, and `b` carries the root parity down the tai
     property. *Idea:* without noise each step is a copy and each conditioned collider a
     sum, the paper's identity matrices; each noise of `1/4` multiplies the correlation
     by `1/2`, never by `0` (the role of `bias_step` in `Hedge/ProductBias`). *Status:
-    checked, not proved.*
+    proved* (`Idc.lemmaP`, v4.259, with `t = 0` and `w_d = 0`).
 
   The conditional of `Y` then differs (the `d_k` marginal of it already does), so the
   cross-multiplied `IdentifiableCond` fails at `x` and `t = (y, w, w_d)`.
@@ -544,3 +544,15 @@ standard (Brook's lemma, the Möbius computation).
   `X`; `d (k − 1) = true`; a node `v t` with `t < k` lies in `W` only if it is a collider;
   `k` and every `m t` are below `|V|`. The path need not be stopped at its first node in
   `Y`: other nodes of `Y` on it do no harm.
+- Part B in Lean, case 2, step 5 and Lemma P done (`Idc/PathChannel`, `Idc/LemmaP`,
+  v4.259). The roles are
+  coordinates `(t, i)` of a node's value, with `t, i < |V|`: `(t, 0)` at `v t` for the
+  path, `(t, i)` at `ch t i` for the chain of the collider `t`; every other coordinate is a
+  fair coin. `lemmaP` proves, under every `do(x)` and on the event that every coordinate
+  of every node of `W` is `0`, that the 2×2 matrix of the bit at position `k − 1` (the
+  bit `δ` read by `W0`) and the bit at `y₀` has nonzero determinant. The proof does not
+  use the identity matrices of the paper's induction: every bit is a sum of noise terms
+  (`bit_end`, `bit_left`, `bit_coll`, `bit_chain`); a coordinate of `W` is either the
+  observation of a collider or a free fair coin (`W_event`); and the matrix is a product
+  of trek matrices, one per trek of the path, split at the colliders by independence
+  (`BPath.det_Me`).
