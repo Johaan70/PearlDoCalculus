@@ -511,3 +511,6 @@ standard (Brook's lemma, the Möbius computation).
   `verification/idc_checks_output.txt`, and the results above (v4.251).
 - Part B, step 3: the repaired construction, section "Part B, step 3", checked in
   sections 7–11 of `verification/idc_checks.py` (v4.252). No Lean yet.
+- Part B in Lean, case 1: `eval_eq_of_identifiableCond`, `identifiable_of_doProb`,
+  `identifiable_union` and `idc_only_if_case1`, with the value types `Hedge.PM.Val2 U`
+  (`Idc/CaseOne`, v4.253). The hypothesis `hmov` is not needed in this case.

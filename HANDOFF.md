@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.252` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.253` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -105,12 +105,15 @@ theorem held on every graph tested. The printed proof inherits the tails gap of
 construction for the "only if" direction is designed in `docs/design-idc.md`, section
 "Part B, step 3", and checked in sections 7–11 of the same script (v4.252). It uses the
 product models of `Hedge` for `P_x(W)`, Brook's lemma, and a switch at one node of `W`
-fed by a path channel. Two of its lemmas (U and P) are checked but not proved; there is
-no Lean for it yet.
+fed by a path channel. Two of its lemmas (U and P) are checked but not proved. The Lean
+proof of part B starts with case 1, where the ID check says yes for the condition
+`P(W | do X)`: conditional identifiability and an identifiable condition would make the
+joint `P(Y ∪ W | do X)` identifiable (`Idc.identifiable_union`), which the hedge for it
+rules out (`Idc.idc_only_if_case1`, `Idc/CaseOne`, v4.253).
 
-The project now has 102 Lean files, 101 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 28 500 lines, of which about 6 400 are comments and
-docstrings and about 17 100 are code. The largest file, `Adjustment.lean`, has 792 lines.
+The project now has 103 Lean files, 102 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 28 700 lines, of which about 6 400 are comments and
+docstrings and about 17 200 are code. The largest file, `Adjustment.lean`, has 792 lines.
 
 ## 0. Start here
 
@@ -775,7 +778,9 @@ them.
   `identifiableCond_of_eval`; the soundness of the check, `idcCheck_sound`),
   `Idc/Derivation` (the check gives a derivation, `idcCheck_derives`; a derivation gives
   conditional identifiability, `identifiableCond_of_derives`; both,
-  `idcCheck_derives_identifiableCond`).
+  `idcCheck_derives_identifiableCond`), `Idc/CaseOne` (completeness of IDC, case 1: back
+  from `IdentifiableCond` to values, `eval_eq_of_identifiableCond`; the joint from the
+  conditional and the condition, `identifiable_union`; `idc_only_if_case1`).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its

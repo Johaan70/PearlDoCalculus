@@ -85,6 +85,7 @@ import PearlDoCalculus.Idc.Check
 import PearlDoCalculus.Idc.Maximal
 import PearlDoCalculus.Idc.Sound
 import PearlDoCalculus.Idc.Derivation
+import PearlDoCalculus.Idc.CaseOne
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -162,7 +163,8 @@ themselves print no axioms).
   the soundness of the check, `Idc.idcCheck_sound` (`Idc/Sound`), and a derivation in the
   do-calculus when the check says yes, `Idc.idcCheck_derives`, and conditional
   identifiability from such a derivation, `Idc.identifiableCond_of_derives`
-  (`Idc/Derivation`).
+  (`Idc/Derivation`); for the completeness of IDC, case 1, where the condition is
+  identifiable, `Idc.idc_only_if_case1` (`Idc/CaseOne`).
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.
