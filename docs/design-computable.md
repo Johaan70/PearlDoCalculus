@@ -158,3 +158,13 @@ these checks runs in about five seconds for Example C (nine vertices) with plain
 One commit and tag per unit, each after `scripts/check.sh` says `CHECK OK`: this note
 (`v4.264`), step 1 (`v4.265`), step 2 (`v4.266`), step 3 (`v4.267`). Then stop and report
 before step 4.
+
+## Progress
+
+* `v4.264`: this note.
+* `v4.265`: step 1, `Computable/Reach` and `Computable/DSep`.
+* `v4.266`: step 2, `Computable/Idc`; `#guard` runs of `idCheck` and `idcCheckC` on
+  `IdAlgo.idG` and the bow.
+* `v4.267`: step 3, `Examples/Computable`; every line of the table above is a theorem by
+  `decide`, the whole file builds in about 20 seconds. Example C needs
+  `maxRecDepth 100000`.

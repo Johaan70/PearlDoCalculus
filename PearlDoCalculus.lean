@@ -99,6 +99,7 @@ import PearlDoCalculus.Idc.Complete
 import PearlDoCalculus.Computable.Reach
 import PearlDoCalculus.Computable.DSep
 import PearlDoCalculus.Computable.Idc
+import PearlDoCalculus.Examples.Computable
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -190,7 +191,8 @@ themselves print no axioms).
   search (`Computable/Reach`) and d-separation decided by the Bayes-ball search, with its
   converse (`Computable.dsepSetB_iff`, `Computable/DSep`), and the IDC check computed,
   `Computable.idcCheckC`, equal to `Idc.idcCheck` (`Computable.idcCheckC_eq`,
-  `Computable/Idc`).
+  `Computable/Idc`), checked by `decide` on the bow, the front-door graph and Example C of
+  `notes/tails-gap.md` in `Examples/Computable`.
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.

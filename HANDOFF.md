@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.266` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.267` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -173,10 +173,15 @@ Step 2 is done: `IdAlgo.idCheck` runs with `#eval` as it is, and the IDC check c
 `Computable.idcCheckC_eq : idcCheckC G U X Y W = Idc.idcCheck G U X Y W`; so completeness
 and the triangle hold for it (`Computable.idcCheckC_iff`, `Computable.idcCheckC_triangle`,
 `Computable/Idc`, v4.266).
+Step 3 is done: `Examples/Computable` runs both checks by `decide` on the bow, the
+front-door graph and Example C of `notes/tails-gap.md` (with `y → z`), decides the
+front-door criterion's d-separations, and turns the answers into statements about
+identifiability through soundness and completeness (v4.267). Step 4, a command-line tool,
+is next, to be designed with the owner.
 
-The project now has 113 Lean files, 112 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 33 200 lines, of which about 7 150 are comments and
-docstrings and about 20 550 are code. The largest file, `Adjustment.lean`, has 792 lines.
+The project now has 117 Lean files, 116 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 33 800 lines, of which about 7 350 are comments and
+docstrings and about 20 800 are code. The largest file, `Adjustment.lean`, has 792 lines.
 
 ## 0. Start here
 
@@ -884,7 +889,9 @@ them.
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its
   condition and is not vacuous), `Examples/Backdoor` (the back-door formula is not
-  vacuous), `Examples/IdRecursion` (an effect that needs the recursion of IDENTIFY). No
+  vacuous), `Examples/IdRecursion` (an effect that needs the recursion of IDENTIFY),
+  `Examples/Computable` (the ID and IDC checks by `decide` on the bow, the front-door
+  graph `fdG` and Example C `exC`, with the consequences for identifiability). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
