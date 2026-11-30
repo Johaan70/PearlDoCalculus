@@ -139,7 +139,7 @@ theorem condIndep_fullJoint {G : DAG V} (M : G.CausalModel α) (X Y Z : Finset V
 theorem condIndep_iff_mass {X Y Z : Finset V} :
     CondIndep P X Y Z ↔ ∀ ω, mass P (X ∪ Y ∪ Z) ω * mass P Z ω =
       mass P (X ∪ Z) ω * mass P (Y ∪ Z) ω := by
-  haveI : ∀ v, Nonempty (α v) := nonempty_of_law P
+  have : ∀ v, Nonempty (α v) := nonempty_of_law P
   constructor
   · intro h ω
     exact h (ω.restrict (Finset.subset_univ _))

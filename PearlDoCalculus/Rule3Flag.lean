@@ -257,7 +257,6 @@ lemma flag_marginal_obs [∀ w, Nonempty (α w)] (M : G.CausalModel α) (Z : Fin
       simp [obsS, Assignment.restrict, hnone] at this
     · exact absurd rfl hu'
   · -- Steps 2 and 3: term by term.
-    beta_reduce
     rw [← ENNReal.tsum_mul_left]
     refine tsum_congr (fun u => ?_)
     have hiff : obsS S s = (obs u).restrict (Finset.subset_univ S) ↔
@@ -328,8 +327,7 @@ lemma flag_marginal_int [∀ w, Nonempty (α w)] (M : G.CausalModel α) (Z : Fin
       rw [hnone] at this
       exact this.symm
     · exact absurd rfl hu'
-  · beta_reduce
-    rw [← ENNReal.tsum_mul_left]
+  · rw [← ENNReal.tsum_mul_left]
     refine tsum_congr (fun a => ?_)
     rw [intC_eq_intv Z z₀ a]
     have hiff : intS Z S s = (intv Z (combineZ Z z₀ a)).restrict (Finset.subset_univ S) ↔
@@ -388,7 +386,6 @@ lemma flag_ge_obs [∀ w, Nonempty (α w)] (M : G.CausalModel α) (Z : Finset V)
   rw [PMF.map_apply, PMF.map_apply, ← ENNReal.tsum_mul_left]
   refine le_trans (le_of_eq ?_) (ENNReal.tsum_comp_le_tsum_of_injective obs_injective _)
   refine tsum_congr (fun u => ?_)
-  beta_reduce
   have hiff : obsS W w = (obs u).restrict (Finset.subset_univ W) ↔
       w = u.restrict (Finset.subset_univ W) := by
     constructor
@@ -415,7 +412,6 @@ lemma flag_ge_int [∀ w, Nonempty (α w)] (M : G.CausalModel α) (Z : Finset V)
   rw [PMF.map_apply]
   refine le_trans (le_of_eq ?_) (ENNReal.tsum_comp_le_tsum_of_injective (intC_injective Z) _)
   refine tsum_congr (fun a => ?_)
-  beta_reduce
   rw [intC_eq_intv Z z₀ a]
   have hiff : obsS W w = (intv Z (combineZ Z z₀ a)).restrict (Finset.subset_univ W) ↔
       w = (combineZ Z z₀ a).restrict (Finset.subset_univ W) := by
@@ -494,7 +490,6 @@ lemma marginal_sum_Z {α : V → Type*} (M : G.CausalModel α) {Z A B : Finset V
   rw [← marginal_restrict M hBA, PMF.map_apply]
   refine Eq.trans ?_ ((setZ_injective hZA a).tsum_eq ?_)
   · refine tsum_congr (fun z => ?_)
-    beta_reduce
     rw [if_pos (setZ_restrict_disj hBA hBZ a z).symm]
   · intro a' ha'
     have ha'' : (if a.restrict hBA = a'.restrict hBA then M.marginal A a' else 0) ≠ 0 := ha'
@@ -552,7 +547,7 @@ theorem rule3_nocut {α : V → Type*} (M : G.CausalModel α) (Y Z W : Finset V)
         intro v hv; simp only [Finset.mem_union]; tauto))).marginal W
         (t.restrict (show W ⊆ Y ∪ Z ∪ W by
           intro v hv; simp only [Finset.mem_union]; tauto)) := by
-  haveI : ∀ w, Nonempty (α w) := DSepSound.nonempty_of_model M
+  have : ∀ w, Nonempty (α w) := DSepSound.nonempty_of_model M
   have sZ : Z ⊆ Y ∪ Z ∪ W := by intro v hv; simp only [Finset.mem_union]; tauto
   have sW : W ⊆ Y ∪ Z ∪ W := by intro v hv; simp only [Finset.mem_union]; tauto
   have sYW : Y ∪ W ⊆ Y ∪ Z ∪ W := by

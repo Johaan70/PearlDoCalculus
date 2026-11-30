@@ -152,7 +152,7 @@ theorem identifiableCond_of_eval {α : V → Type*} {U X Y W : Finset V} (hXO : 
       (∀ a, M₁.marginal Uᶜ a ≠ 0) → eval M₁ (.prob Y W X) = eval M₂ (.prob Y W X)) :
     IdentifiableCond G α Uᶜ X Y ∅ W := by
   intro M₁ M₂ hM hpos x t
-  haveI : ∀ v, Nonempty (α v) := nonempty_of_model M₁
+  have : ∀ v, Nonempty (α v) := nonempty_of_model M₁
   have hpos₂ : ∀ a, M₂.marginal Uᶜ a ≠ 0 := fun a => hM ▸ hpos a
   have pX : X ⊆ Y ∪ ∅ ∪ (X ∪ W) := fun v hv =>
     Finset.mem_union_right _ (Finset.mem_union_left W hv)
@@ -194,7 +194,7 @@ theorem idcCheck_sound (G : DAG V) (U X Y W : Finset V) (hXO : X ⊆ Uᶜ) (hY :
     (h : idcCheck G U X Y W = true) (α : V → Type*) :
     IdentifiableCond G α Uᶜ X Y ∅ W := by
   refine identifiableCond_of_eval hXO hWO fun M₁ M₂ hM hpos => ?_
-  haveI : ∀ v, Nonempty (α v) := nonempty_of_model M₁
+  have : ∀ v, Nonempty (α v) := nonempty_of_model M₁
   have hpos₂ : ∀ a, M₂.marginal Uᶜ a ≠ 0 := fun a => hM ▸ hpos a
   have hMW := movedSet_subset G X Y W
   -- the effect left by the check is identifiable

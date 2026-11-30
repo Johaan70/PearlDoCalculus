@@ -271,7 +271,7 @@ lemma condIndep_transfer (M : CausalModel G α) (A : Finset V)
 conditionally independent given `Z` in every causal model on the graph. -/
 theorem dsep_sound (M : CausalModel G α) (Z : Finset V) (x y : V)
     (h : G.DSeparated Z x y) : CondIndep M {x} {y} Z := by
-  haveI : ∀ w, Nonempty (α w) := nonempty_of_model M
+  have : ∀ w, Nonempty (α w) := nonempty_of_model M
   by_cases hxZ : x ∈ Z
   · exact condIndep_of_mem_left M hxZ
   by_cases hyZ : y ∈ Z

@@ -189,7 +189,7 @@ theorem identifiable_of_derives {U X Y : Finset V} {e : Expr V}
     (hd : Derives G U (Expr.query Y X) e) (hfree : e.DoFree) (hvars : e.vars ⊆ Uᶜ) :
     Identifiable G α Uᶜ X Y := by
   intro M₁ M₂ hM hpos t
-  haveI : ∀ v, Nonempty (α v) := nonempty_of_model M₁
+  have : ∀ v, Nonempty (α v) := nonempty_of_model M₁
   have hpos₂ : ∀ a, M₂.marginal Uᶜ a ≠ 0 := fun a => hM ▸ hpos a
   let σ : ∀ v, α v := fun v => if hv : v ∈ Y ∪ X then t ⟨v, hv⟩ else Classical.arbitrary _
   have key : doProb M₁ X Y σ = doProb M₂ X Y σ := by

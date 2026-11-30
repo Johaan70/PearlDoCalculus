@@ -105,7 +105,7 @@ theorem doModel_marginal_ne_zero (M : G.CausalModel α) (U X : Finset V)
     (S : Finset V) (hS : S ⊆ Uᶜ) (s : Assignment (α := α) S)
     (hsx : ∀ v (hvS : v ∈ S) (hvX : v ∈ X), s ⟨v, hvS⟩ = x ⟨v, hvX⟩) :
     (doModel M X x).marginal S s ≠ 0 := by
-  haveI : ∀ v, Nonempty (α v) := nonempty_of_model M
+  have : ∀ v, Nonempty (α v) := nonempty_of_model M
   obtain ⟨a, ha⟩ := Assignment.restrict_surjective (Finset.union_subset hS hXO) (s.join x)
   have hax : a.restrict hXO = x := by
     rw [← Assignment.restrict_join_right s x hsx, ← ha, Assignment.restrict_restrict]
@@ -188,9 +188,9 @@ theorem eval_positive (M : G.CausalModel α) (U : Finset V) (hpos : ∀ a, M.mar
     rw [eval_div]
     exact ⟨ENNReal.div_ne_zero.mpr ⟨a0, bt⟩, ENNReal.div_ne_top at' b0⟩
   | sum S e ih =>
-    haveI : ∀ v, Nonempty (α v) := nonempty_of_model M
-    haveI : ∀ v, Fintype (α v) := M.fin
-    haveI : Fintype (Assignment (α := α) S) :=
+    have : ∀ v, Nonempty (α v) := nonempty_of_model M
+    have : ∀ v, Fintype (α v) := M.fin
+    have : Fintype (Assignment (α := α) S) :=
       inferInstanceAs (Fintype (∀ v : {v // v ∈ S}, α v.1))
     let τ : Assignment (α := α) S := fun _ => Classical.arbitrary _
     rw [eval_sum]

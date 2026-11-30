@@ -197,7 +197,7 @@ independence. -/
 theorem dsep_sound_set {α : V → Type*} (M : G.CausalModel α) (X Y Z : Finset V)
     (hXZ : Disjoint X Z) (hYZ : Disjoint Y Z) (h : DSeparatedSet G Z X Y) :
     M.CondIndep X Y Z := by
-  haveI : ∀ w, Nonempty (α w) := DSepSound.nonempty_of_model M
+  have : ∀ w, Nonempty (α w) := DSepSound.nonempty_of_model M
   have hA := ancestors_closed (G := G) (X ∪ Y ∪ Z)
   have hsep := moral_sep_of_dsep_set X Y hXZ h
   obtain ⟨L, R, hXL, hYR, hLR, hLZ, hRZ, hcover, hnoadj⟩ :=
