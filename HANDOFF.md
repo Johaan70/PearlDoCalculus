@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.269` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.270` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -188,6 +188,12 @@ witness and the formula output are later phases.
 The "Scope limits" of `README.md` are brought up to date: IDC is proved complete, and with
 it the do-calculus for conditional effects; the tool's input translation is not verified
 (v4.269).
+
+The next phase treats conditional independence as a graphoid: `Graphoid.CondIndep` for an
+arbitrary joint law, with `CausalModel.CondIndep` as the special case of `fullJoint`; the
+semi-graphoid axioms for it, intersection under positivity with a counterexample without
+it; and the same axioms, with intersection and composition, for d-separation of sets.
+Planned in `docs/design-graphoid.md` (v4.270).
 
 The project now has 117 Lean files, 116 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 33 800 lines, of which about 7 350 are comments and
