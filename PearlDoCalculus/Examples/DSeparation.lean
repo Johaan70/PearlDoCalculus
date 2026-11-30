@@ -161,6 +161,7 @@ def u1 : Assignment (α := fun _ : Fin 2 => Fin 3) (Finset.univ : Finset (Fin 2)
 /-- Witness: `(0,0)` has positive mass and `y = 0`. -/
 def u0 : Assignment (α := fun _ : Fin 2 => Fin 3) (Finset.univ : Finset (Fin 2)) := fun _ => 0
 
+set_option backward.isDefEq.respectTransparency.types false in
 /-- **Example: `CondIndep` is not trivially true.** -/
 theorem not_condIndep_dep : ¬ depModel.CondIndep {0} {1} ∅ := by
   intro h

@@ -79,6 +79,7 @@ def tB : C2 ({2} ∪ {1} ∪ {0}) := fun _ => 0
 /-- The all-zero assignment of every vertex. -/
 def u0 : C2 Finset.univ := fun _ => 0
 
+set_option backward.isDefEq.respectTransparency.types false in
 /-- **Example: back-door in a confounded graph.** The hypotheses hold, and the identity of
 `backdoor_stratum` has a left side `≠ 0`. -/
 theorem backdoor_holds_nontrivially :

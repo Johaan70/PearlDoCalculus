@@ -32,6 +32,7 @@ namespace BayesBall
 
 variable {V : Type*} [DecidableEq V] [Fintype V]
 
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The direction a Bayes ball comes from: from a child or from a parent. -/
 inductive BallDir where
   | fromChild  : BallDir
