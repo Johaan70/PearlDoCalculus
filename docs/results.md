@@ -20,6 +20,8 @@ rounds of the development.
 - [Conditional independence as a graphoid](#conditional-independence-as-a-graphoid)
 - [Identification with latent variables](#identification-with-latent-variables)
 - [Completeness of the do-calculus for identification](#completeness-of-the-do-calculus-for-identification)
+- [Conditional effects: the IDC check](#conditional-effects-the-idc-check)
+- [The checks, computed](#the-checks-computed)
 - [The identifying formula](#the-identifying-formula)
 - [Checks of the definitions](#checks-of-the-definitions)
 - [Proof architecture of d-separation soundness](#proof-architecture-of-d-separation-soundness)
@@ -649,6 +651,33 @@ The result states that a derivation exists (a `Prop`); it does not compute one. 
 expression is computed by `Formula.idFormula` (next section). It covers
 `P(Y | do(X))`, not conditional effects. The audit is `verification/AuditDoCalc.lean`,
 with the fresh-clone output in `verification/audit_docalc_output.txt`.
+
+---
+
+## Conditional effects: the IDC check
+
+(Lives in `PearlDoCalculus/Idc/*`; the plan is `docs/design-idc.md`, the audit
+`verification/AuditIdc.lean`.)
+
+The IDC check for `P(Y | do(X), W)` moves every conditioning variable that rule 2 allows
+into the intervention and then runs the ID check (`Idc.idcCheck`). It is sound
+(`Idc.idcCheck_sound`), and when it says yes the conditional effect is derivable in the
+do-calculus (`Idc.idcCheck_derives`). It is complete: the IDC check says yes exactly when
+the conditional effect is identifiable for every family of value types, exactly when it
+derives an observed expression without `do` (`Idc.idcCheck_iff`, `Idc.idc_triangle`,
+`Idc/Complete`). The history of the proof is in `HANDOFF.md`.
+
+---
+
+## The checks, computed
+
+(Lives in `PearlDoCalculus/Computable/*`; the plan is `docs/design-computable.md`.)
+
+d-separation is decided by the Bayes-ball search (`Computable.dsepSetB_iff`), and the IDC
+check computes as `Computable.idcCheckC`, proved equal to `Idc.idcCheck`
+(`Computable.idcCheckC_eq`). Both checks run by `decide` on the bow, the front-door graph
+and Example C (`Examples/Computable`), and the command-line tool `lake exe idcheck`
+(`Tool/IdCheck.lean`) runs them on a graph in a text file.
 
 ---
 

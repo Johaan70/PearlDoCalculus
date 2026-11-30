@@ -8,37 +8,15 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.279. The proofs are complete: no `sorry`, the main results use only Lean's
-three standard axioms, and a clean build prints no warnings. No external expert has
-reviewed the definitions yet. The completeness of the do-calculus for identification is
-proved as well ([design note](docs/design-docalc-completeness.md), folder
-`PearlDoCalculus/DoCalc/`). The IDC check for conditional effects is proved sound, and
-when it says yes the effect is derivable in the do-calculus ([design note](docs/design-idc.md),
-folder `PearlDoCalculus/Idc/`, audit `verification/AuditIdc.lean`), and it is complete:
-the IDC check says yes exactly when the conditional effect is identifiable, exactly when it
-is derivable (`Idc.idc_triangle`, `Idc/Complete`).
-Next, the checks are made to compute on concrete graphs
-([design note](docs/design-computable.md), folder `PearlDoCalculus/Computable/`):
-d-separation is decided by the Bayes-ball search (`Computable.dsepSetB_iff`), and the IDC
-check computes as `Computable.idcCheckC`, proved equal to `Idc.idcCheck`; both checks run
-by `decide` on the bow, the front-door graph and Example C
-([Examples/Computable](PearlDoCalculus/Examples/Computable.lean)), and a command-line
-tool runs them on a graph in a text file (below).
-Next, conditional independence is treated as a graphoid, for joint laws and for
-d-separation ([design note](docs/design-graphoid.md), folder `PearlDoCalculus/Graphoid/`):
-`Graphoid.CondIndep` for any joint law, with the causal-model version as a special case,
-satisfies the semi-graphoid axioms, and intersection under positivity (with a
-counterexample without it); d-separation of sets satisfies the same axioms, and
-intersection (with no positivity) and composition (`Graphoid/DSep`).
-Next, the checks write out the identifying formula: a computed expression, proved
-derivable from the effect when the check says yes, printed by the tool
-([design note](docs/design-formula.md), folder `PearlDoCalculus/Formula/`). For
-`P(Y | do(X))` this is `Formula.idFormula`, with `Formula.idFormula_derives`, and for
-`P(Y | do(X), W)` it is `Formula.idcFormula`, with `Formula.idcFormula_derives`.
-`Formula.render` prints an expression as text; it is display only and not verified. On
-the front-door and back-door graphs the computed expression evaluates to the textbook
-formula in every model with a positive observed marginal
-([Examples/Formula](PearlDoCalculus/Examples/Formula.lean)).
+**Status:** v4.280. No `sorry`, the main results use only Lean's three standard axioms,
+and a clean build prints no warnings; no external expert has reviewed the definitions yet.
+
+- **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`).
+- **Do-calculus completeness:** `DoCalc.docalc_complete`, `DoCalc.docalc_triangle` (`PearlDoCalculus/DoCalc/`).
+- **IDC completeness:** `Idc.idcCheck_iff`, `Idc.idc_triangle` (`PearlDoCalculus/Idc/`).
+- **Computable checks and the `idcheck` tool:** `Computable.dsepSetB_iff`, `Computable.idcCheckC_eq` (`PearlDoCalculus/Computable/`, `Tool/IdCheck.lean`).
+- **Graphoid axioms:** `Graphoid.condIndep_intersection`, `Graphoid.dsep_intersection` (`PearlDoCalculus/Graphoid/`).
+- **Identifying formulas:** `Formula.idFormula_derives`, `Formula.idcFormula_derives` (`PearlDoCalculus/Formula/`).
 
 ## What is proved
 

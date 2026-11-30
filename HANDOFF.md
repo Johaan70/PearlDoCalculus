@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.279` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.280` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -258,6 +258,9 @@ computed expression evaluates to the textbook formula in every model with a posi
 observed marginal (`Examples.FormulaExamples.fd_formula_eval`, `bd_formula_eval`; both are
 `P(y | do x)`, `fd_formula_effect`, `bd_formula_effect`; `Examples/Formula`, v4.279). The
 phase is done; simplifying the formulas is the next one.
+The status paragraph of `README.md` is cut to a short status and a list of the proved
+parts, one line each; its phase-by-phase account is in this file, and `docs/results.md`
+gained sections on the IDC check and the computed checks (v4.280).
 
 The project now has 126 Lean files, 125 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 35 350 lines, of which about 7 750 are comments and
