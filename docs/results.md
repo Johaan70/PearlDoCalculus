@@ -20,6 +20,7 @@ rounds of the development.
 - [Conditional independence as a graphoid](#conditional-independence-as-a-graphoid)
 - [Identification with latent variables](#identification-with-latent-variables)
 - [Completeness of the do-calculus for identification](#completeness-of-the-do-calculus-for-identification)
+- [The identifying formula](#the-identifying-formula)
 - [Checks of the definitions](#checks-of-the-definitions)
 - [Proof architecture of d-separation soundness](#proof-architecture-of-d-separation-soundness)
 - [Negative results](#negative-results)
@@ -605,8 +606,8 @@ distribution on `Y` (the definition of Pearl and Shpitser–Pearl, with positivi
 The completeness of the ID algorithm, for sets `X` and `Y`, is proved
 (`Hedge.idCheck_iff`, v4.80), and so is the completeness of the do-calculus for
 identification (next section). The positive side of ID (rounds 30–35) is stated with the recursion as
-a predicate (`IdentifyDerives`) with a computable check (`IdAlgo.identifyTop`, v4.32), not as an
-algorithm returning a formula. CausalSmith/
+a predicate (`IdentifyDerives`) with a computable check (`IdAlgo.identifyTop`, v4.32); the
+formula it identifies is computed separately, `Formula.idFormula` (v4.275). CausalSmith/
 Causalean (see Related work) has soundness of the full recursive ID algorithm in a
 measure-theoretic setting; what it does not have is the hedge side.
 
@@ -644,9 +645,42 @@ theorem docalc_triangle (G : DAG V) (U X Y : Finset V) (hroot : ∀ u ∈ U, ∀
       ∃ e : Expr V, e.DoFree ∧ e.vars ⊆ Uᶜ ∧ Derives G U (Expr.query Y X) e]
 ```
 
-The result states that a derivation exists (a `Prop`); it does not compute one. It covers
+The result states that a derivation exists (a `Prop`); it does not compute one. The
+expression is computed by `Formula.idFormula` (next section). It covers
 `P(Y | do(X))`, not conditional effects. The audit is `verification/AuditDoCalc.lean`,
 with the fresh-clone output in `verification/audit_docalc_output.txt`.
+
+---
+
+## The identifying formula
+
+(Lives in `PearlDoCalculus/Formula/*`; the plan is `docs/design-formula.md`.)
+
+The proof of `docalc_complete` builds the derived expression with choices that do not
+compute: a vertex of maximal rank (`Finset.exists_max_image`) and the list of
+c-components (`Finset.toList`). The functions of `Formula` make the same choices with a
+linear order on `V`: the largest vertex of `T ∖ U` with no child in `T ∖ U`
+(`Formula.childless`), and the c-components of the largest remaining vertices
+(`Formula.components`). Every recursion is structural on a fuel argument, so `#eval` and
+`decide` run them on graphs over `Fin n`.
+
+* `Formula.blockN` is Tian's formula for `Q[T ∩ S]` in `Q[T]`, `Formula.identN` a run of
+  IDENTIFY, and `Formula.topExpr` the run from `V`. Each has a specification: the c-factor
+  derives the computed expression, which is built from `Q[T]` alone (`blockN_spec`,
+  `identN_spec`, `topExpr_spec`). For `T = V` it has no `do`.
+* `Formula.idFormula G U X Y = Σ_{D ∖ Y} ∏_C topExpr G U C`, over the c-components `C` of
+  the ID check, and
+
+```lean
+theorem idFormula_derives (G : DAG V) (U X Y : Finset V)
+    (hroot : ∀ u ∈ U, ∀ w, ¬ G.edge w u) (hXO : X ⊆ Uᶜ) (hY : Y ⊆ Uᶜ)
+    (hXY : ∀ y ∈ Y, y ∉ X) (h : idCheck G U X Y = true) :
+    Derives G U (Expr.query Y X) (idFormula G U X Y) ∧
+      (idFormula G U X Y).DoFree ∧ (idFormula G U X Y).vars ⊆ Uᶜ
+```
+
+The formula is not simplified: it is Tian's product of ratios of sums of `P(O)`, with
+empty sums and factors `1` left in place. Simplifying it is a later phase.
 
 ---
 

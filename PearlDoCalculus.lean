@@ -104,6 +104,8 @@ import PearlDoCalculus.Graphoid.CondIndep
 import PearlDoCalculus.Graphoid.Axioms
 import PearlDoCalculus.Graphoid.Intersection
 import PearlDoCalculus.Graphoid.DSep
+import PearlDoCalculus.Formula.Block
+import PearlDoCalculus.Formula.Effect
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -206,6 +208,11 @@ themselves print no axioms).
   axioms for d-separation of sets, with intersection and composition (`Graphoid.dsep_symm`,
   `Graphoid.dsep_weakUnion`, `Graphoid.dsep_contraction`, `Graphoid.dsep_intersection`,
   `Graphoid/DSep`).
+* The identifying formula (`docs/design-formula.md`): `Formula/*`. The steps of IDENTIFY
+  as computed expressions, with their derivations (`Formula.blockN_spec`,
+  `Formula.identN_spec`, `Formula.topExpr_spec`, `Formula/Block`), and the formula for
+  `P(Y | do(X))`, derivable when the ID check says yes (`Formula.idFormula`,
+  `Formula.idFormula_derives`, `Formula/Effect`).
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.
