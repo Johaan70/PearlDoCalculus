@@ -183,7 +183,7 @@ theorem Q_marg [∀ v, Nonempty (α v)] (M : G.CausalModel α) (U T S : Finset V
           ∏ v ∈ T ∩ Sᶜ, kfac M Finset.univ
             (fill U T (updX U ((T ∩ Sᶜ) \ U) a x') (joinBlocks U T S w1 w2)) v := by
     intro x' w1 w2
-    rw [← Finset.prod_inter_mul_prod_diff T S, Finset.sdiff_eq_inter_compl T S]
+    rw [← Finset.prod_inter_mul_prod_sdiff T S, Finset.sdiff_eq_inter_compl T S]
     congr 1
     refine Finset.prod_congr rfl (fun v hv => ?_)
     obtain ⟨hvT, hvS⟩ := Finset.mem_inter.mp hv

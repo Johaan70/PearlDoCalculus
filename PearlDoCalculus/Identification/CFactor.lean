@@ -105,7 +105,7 @@ theorem anc_factor [∀ v, Nonempty (α v)] (M : G.CausalModel α) (U A S : Fins
       (∏ v ∈ A ∩ S, kfac M Finset.univ (fill U (A ∩ S) a w1) v) *
         ∏ v ∈ A ∩ Sᶜ, kfac M Finset.univ (fill U (A ∩ Sᶜ) a w2) v := by
     intro w1 w2
-    rw [← Finset.prod_inter_mul_prod_diff A S, Finset.sdiff_eq_inter_compl]
+    rw [← Finset.prod_inter_mul_prod_sdiff A S, Finset.sdiff_eq_inter_compl]
     congr 1
     · refine Finset.prod_congr rfl (fun v hv => kfac_congr M _ _ v
         (fill_joinBlocks_apply_left U A S a w1 w2 v (fun _ => hv))
@@ -468,7 +468,7 @@ theorem ccomp_isLeast (G : DAG V) (U : Finset V) (x : V) :
   · show IsClosedBlock G U (ccomp G U x) ∧ x ∈ ccomp G U x
     exact ⟨ccomp_closed G U x, self_mem_ccomp G U x⟩
   · intro S hS
-    simp only [Set.mem_setOf_eq] at hS
+    simp only [Set.mem_ofPred_eq] at hS
     exact ccomp_subset hS.1 hS.2
 
 /-- **Tian's condition is a condition on the c-component.** There is a closed block around

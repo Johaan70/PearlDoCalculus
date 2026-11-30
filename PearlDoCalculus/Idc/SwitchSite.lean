@@ -93,7 +93,7 @@ lemma fiberMass_marginal (J : PMF (Assignment (α := Val2 U) (Finset.univ : Fins
     rw [PMF.toOuterMeasure_apply]
     refine (tsum_fintype (L := SummationFilter.unconditional _) _).symm.trans
       (tsum_congr fun t' => ?_)
-    simp only [Set.indicator_apply, Set.mem_setOf_eq, rdW_iff]
+    simp only [Set.indicator_apply, Set.mem_ofPred_eq, rdW_iff]
   rw [h1, ← PMF.toOuterMeasure_apply_singleton, PMF.toOuterMeasure_map_apply,
     PMF.toOuterMeasure_map_apply]
   rfl
