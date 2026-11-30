@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.270. The proofs are complete: no `sorry`, the main results use only Lean's
+**Status:** v4.271. The proofs are complete: no `sorry`, the main results use only Lean's
 three standard axioms, and a clean build prints no warnings. No external expert has
 reviewed the definitions yet. The completeness of the do-calculus for identification is
 proved as well ([design note](docs/design-docalc-completeness.md), folder
@@ -25,7 +25,8 @@ by `decide` on the bow, the front-door graph and Example C
 ([Examples/Computable](PearlDoCalculus/Examples/Computable.lean)), and a command-line
 tool runs them on a graph in a text file (below).
 Next, conditional independence is treated as a graphoid, for joint laws and for
-d-separation ([design note](docs/design-graphoid.md)).
+d-separation ([design note](docs/design-graphoid.md), folder `PearlDoCalculus/Graphoid/`):
+`Graphoid.CondIndep` for any joint law, with the causal-model version as a special case.
 
 ## What is proved
 

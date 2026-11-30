@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.270` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.271` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -194,6 +194,11 @@ arbitrary joint law, with `CausalModel.CondIndep` as the special case of `fullJo
 semi-graphoid axioms for it, intersection under positivity with a counterexample without
 it; and the same axioms, with intersection and composition, for d-separation of sets.
 Planned in `docs/design-graphoid.md` (v4.270).
+Unit 1 is done: `Graphoid.CondIndep P X Y Z` for a joint law `P` on full assignments, with
+`CausalModel.CondIndep M X Y Z ↔ Graphoid.CondIndep M.fullJoint X Y Z` by definition
+(`Graphoid.condIndep_fullJoint`), and the mass form used by the proofs: the mass of a full
+assignment on a set, `Graphoid.condIndep_iff_mass`, monotonicity, and summing out a
+disjoint set, `Graphoid.mass_sum` (`Graphoid/CondIndep`, v4.271).
 
 The project now has 117 Lean files, 116 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 33 800 lines, of which about 7 350 are comments and
@@ -745,7 +750,7 @@ by `verification/public_statements.txt`, so they stay side by side:
   and `Identification.Bow`), `Verma`, `IdAlgo`, `Idc`, `Hedge` (folder `Hedge/`; the
   parity models and everything built on them are in `Hedge.PM`), the examples
   `Examples.DSeparation`, … (folder `Examples/`), `DoCalc` (folder `DoCalc/`),
-  `Computable` (folder `Computable/`) and `ZMod2`. Helpers about Mathlib
+  `Computable` (folder `Computable/`), `Graphoid` (folder `Graphoid/`) and `ZMod2`. Helpers about Mathlib
   types stay in Mathlib's namespaces (`PMF`, `ENNReal`, `Finset`), so dot notation works.
 - *A structure is named as its namespace*, which holds its API, as in Mathlib: the hedge
   families `Identification.HedgeChain`, `HedgeTemplate`, `PathTree`, `LatentTree`,
@@ -901,6 +906,9 @@ them.
   `Computable/Idc` (the IDC check with the computed instance, `decMovable`, `moveRoundC`,
   `movedSetC`, `idcCheckC`; `idcCheckC_eq`, `idcCheckC_iff`, `idcCheckC_triangle`; `#guard`
   runs on `IdAlgo.idG` and the bow).
+- Conditional independence as a graphoid (`docs/design-graphoid.md`): `Graphoid/CondIndep`
+  (`CondIndep` for a joint law, `marg`, `condIndep_fullJoint`; the mass form `mass`,
+  `Agree`, `upd`, `condIndep_iff_mass`, `mass_mono`, `mass_congr`, `mass_sum`).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its

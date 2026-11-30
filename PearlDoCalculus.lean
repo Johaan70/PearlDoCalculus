@@ -100,6 +100,7 @@ import PearlDoCalculus.Computable.Reach
 import PearlDoCalculus.Computable.DSep
 import PearlDoCalculus.Computable.Idc
 import PearlDoCalculus.Examples.Computable
+import PearlDoCalculus.Graphoid.CondIndep
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -193,6 +194,9 @@ themselves print no axioms).
   `Computable.idcCheckC`, equal to `Idc.idcCheck` (`Computable.idcCheckC_eq`,
   `Computable/Idc`), checked by `decide` on the bow, the front-door graph and Example C of
   `notes/tails-gap.md` in `Examples/Computable`.
+* Conditional independence as a graphoid (`docs/design-graphoid.md`): `Graphoid/*`, with
+  `Graphoid.CondIndep` for an arbitrary joint law and the causal-model version as its
+  special case (`Graphoid.condIndep_fullJoint`, `Graphoid/CondIndep`).
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.
