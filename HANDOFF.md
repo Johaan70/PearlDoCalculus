@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.275` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.276` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -232,9 +232,13 @@ following `IdAlgo.identifyN_sound`) and the run from `V` (`Formula.topExpr`,
 `Formula.idFormula G U X Y = Σ_{D ∖ Y} ∏_C topExpr G U C`. If the ID check says yes, then
 `P(Y | do(X))` derives `idFormula G U X Y`, which has no `do` and only observed variables
 (`Formula.idFormula_derives`, `Formula/Effect`, v4.275).
+Unit 2 is done: for a conditional effect, with the moved set `M` of the computed IDC check
+and `e = idFormula G U (X ∪ M) (Y ∪ (W ∖ M))`, `Formula.idcFormula G U X Y W = e / Σ_Y e`.
+If `Computable.idcCheckC` says yes, then `P(Y | do(X), W)` derives it, with no `do` and
+only observed variables (`Formula.idcFormula_derives`, `Formula/Conditional`, v4.276).
 
-The project now has 123 Lean files, 122 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 34 900 lines, of which about 7 600 are comments and
+The project now has 124 Lean files, 123 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 35 000 lines, of which about 7 650 are comments and
 docstrings and about 21 500 are code. The largest file, `Adjustment.lean`, has 792 lines.
 
 ## 0. Start here
@@ -331,7 +335,7 @@ the same `P(Y | do(X))`.
 | Decomposition (semi-graphoid) | `condIndep_single` | `Completeness` |
 | Graphoid axioms for any joint law (intersection under positivity, fails without) and for d-separation (with intersection and composition) | `Graphoid.condIndep_fullJoint`, `Graphoid.condIndep_weakUnion`, `Graphoid.condIndep_contraction`, `Graphoid.condIndep_intersection`, `Graphoid.intersection_fails_without_positivity`, `Graphoid.dsep_weakUnion`, `Graphoid.dsep_contraction`, `Graphoid.dsep_intersection` | `Graphoid/*` |
 | Do-calculus complete for identification; the triangle check / identifiable / derivable | `DoCalc.docalc_complete`, `DoCalc.docalc_triangle`, `DoCalc.docalc_triangle_iff`, `DoCalc.derives_sound`, `DoCalc.identifiable_of_derives` | `DoCalc/Complete`, `DoCalc/Triangle`, `DoCalc/Soundness` |
-| The identifying formula, computed: derivable from the effect when the check says yes | `Formula.idFormula`, `Formula.idFormula_derives` | `Formula/*` |
+| The identifying formula, computed: derivable from the effect when the check says yes | `Formula.idFormula`, `Formula.idFormula_derives`, `Formula.idcFormula`, `Formula.idcFormula_derives` | `Formula/*` |
 
 **Completeness of the do-calculus.** `DoCalc.Derives G U e₁ e₂` is a fixed equational
 calculus on expressions `DoCalc.Expr` (terms `P(Y | Z, do(X))`, `one`, products, quotients,
@@ -956,7 +960,8 @@ them.
   `blockExpr`, `blockN_spec`, `blockExpr_spec`; a run of IDENTIFY `identN`, `identN_spec`;
   from `V`, `topExpr`, `topExpr_spec`, `topExpr_doFree`), `Formula/Effect` (the list of
   c-components `components`, `components_spec`; `effectSet`, `effectComponents`; the
-  formula `idFormula`, `idFormula_derives`).
+  formula `idFormula`, `idFormula_derives`), `Formula/Conditional` (the formula for a
+  conditional effect `idcFormula`, `idcFormula_derives`).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its

@@ -679,6 +679,11 @@ theorem idFormula_derives (G : DAG V) (U X Y : Finset V)
       (idFormula G U X Y).DoFree ∧ (idFormula G U X Y).vars ⊆ Uᶜ
 ```
 
+For a conditional effect, `Formula.idcFormula G U X Y W = e / Σ_Y e`, where `M` is the
+moved set of the computed IDC check and `e = idFormula G U (X ∪ M) (Y ∪ (W ∖ M))`;
+`Formula.idcFormula_derives` says that `P(Y | do(X), W)` derives it when
+`Computable.idcCheckC` says yes, under the hypotheses of `Idc.idcCheck_derives`.
+
 The formula is not simplified: it is Tian's product of ratios of sums of `P(O)`, with
 empty sums and factors `1` left in place. Simplifying it is a later phase.
 
