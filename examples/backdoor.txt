@@ -1,0 +1,7 @@
+# The back-door graph: z is a common cause of x and y, and it is observed.
+z -> x
+z -> y
+x -> y
+
+# P(y | do(x)) is identifiable by the back-door formula, adjusting for z.
+query: y | do(x)

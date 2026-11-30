@@ -688,6 +688,11 @@ moved set of the computed IDC check and `e = idFormula G U (X ∪ M) (Y ∪ (W �
 bound variables that are in use outside their sum. The printer is display only: it is not
 verified, and the theorems are about the expressions, not about the text.
 
+`lake exe idcheck` prints the formula after `yes`, and its certificates state that the
+query derives the printed expression (`formula_derives`), with the kernel checking that the
+printed Lean term is the computed formula (`formula_eq`, by `decide` with the instance
+`DecidableEq (DoCalc.Expr V)` built from `DoCalc.Expr.beq`).
+
 The formula is not simplified: it is Tian's product of ratios of sums of `P(O)`, with
 empty sums and factors `1` left in place. Simplifying it is a later phase.
 

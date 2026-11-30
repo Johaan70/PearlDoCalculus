@@ -216,3 +216,9 @@ unit 5 (`v4.279`). Then stop and report.
 * `v4.277`: unit 3, `Formula/Print`. A sum keeps the parentheses around its body
   unless the body is a single term or another sum, so `Σ` never reaches further than it
   seems to.
+* `v4.278`: unit 4, the tool and `examples/backdoor.txt`; `Expr.beq` and the instance are in
+  `Formula/Print`. The tool prints the equation with `Formula.renderEquation`, which also
+  primes the variables of the query when a sum binds them: in
+  `P(y | m, do(x)) = Σ_{x'} …` the right side alone does not read `x`. All certificates of
+  the examples check, Example C (a no) in about 16 seconds, and a certificate with a
+  changed term fails at `formula_eq`.

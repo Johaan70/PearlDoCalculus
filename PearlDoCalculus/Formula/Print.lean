@@ -32,12 +32,23 @@ the whole expression reads it (a free variable), or an enclosing sum binds it. S
 front-door formula prints as `Σ_{m} (P(m | x) · (Σ_{x'} (P(y | x', m) · P(x'))))`: the
 bound `x` is `x'`, and `m`, bound only once and not free, keeps its name.
 
+`renderEquation name lhs rhs` prints `lhs = rhs`, with the variables of `lhs` in use on
+the right as well: in `P(y | m, do(x)) = Σ_{x'} …` the summed `x` is primed although the
+right side does not read `x` itself.
+
 **Lean syntax** (`toLean num e`): the expression as a term, `(.sum {2} (.mul …))`, with
 the vertex numbers `num v`. The certificates of `lake exe idcheck` contain this term, and
 the kernel checks that it is the computed formula. An error in `toLean` makes a certificate
 fail to check; it cannot make it state something false.
 
-**Main results.** `Formula.render`, `Formula.toLean`.
+**Comparing expressions** (verified). For the certificates, `formula_eq` states that the
+computed formula equals the printed term, and `decide` checks it. A derived
+`DecidableEq (Expr V)` gets stuck in the kernel on the casts of its `Finset` cases, so
+`DoCalc.Expr.beq` is a Boolean equality by structural recursion, with
+`DoCalc.Expr.beq_iff_eq`, and the instance is `decidable_of_iff` of it.
+
+**Main results.** `Formula.render`, `Formula.renderEquation`, `Formula.toLean`, `DoCalc.Expr.beq`,
+`DoCalc.Expr.beq_iff_eq`, and the instance `DecidableEq (DoCalc.Expr V)`.
 -/
 
 open PearlDoCalculus DoCalc
@@ -91,6 +102,12 @@ def renderAux (name : V → String) : (V → ℕ) → Finset V → Expr V → St
 def render (name : V → String) (e : Expr V) : String :=
   renderAux name (fun _ => 0) e.free e
 
+/-- **The text of an equation** `lhs = rhs` (display only, not verified). The variables of
+`lhs` count as in use on the right too, so a sum in `rhs` that binds one of them primes
+it, even where `rhs` alone does not read it. -/
+def renderEquation (name : V → String) (lhs rhs : Expr V) : String :=
+  render name lhs ++ " = " ++ renderAux name (fun _ => 0) (lhs.free ∪ rhs.free) rhs
+
 /-! ## Lean syntax -/
 
 /-- A `Finset` literal, `∅` or `{a, b, …}`, with the numbers `num v` in the order of `V`. -/
@@ -105,6 +122,39 @@ def toLean (num : V → String) : Expr V → String
   | .div a b => "(.div " ++ toLean num a ++ " " ++ toLean num b ++ ")"
   | .sum S a => "(.sum " ++ setLit num S ++ " " ++ toLean num a ++ ")"
 
+/-! ## Comparing expressions -/
+
+end Formula
+
+namespace DoCalc.Expr
+
+variable {V : Type*} [DecidableEq V]
+
+/-- Boolean equality of expressions, by structural recursion. -/
+def beq : Expr V → Expr V → Bool
+  | .prob Y Z X, .prob Y' Z' X' => decide (Y = Y') && decide (Z = Z') && decide (X = X')
+  | .one, .one => true
+  | .mul a b, .mul a' b' => beq a a' && beq b b'
+  | .div a b, .div a' b' => beq a a' && beq b b'
+  | .sum S a, .sum S' a' => decide (S = S') && beq a a'
+  | _, _ => false
+
+/-- `beq` decides equality. -/
+theorem beq_iff_eq {a b : Expr V} : a.beq b = true ↔ a = b := by
+  induction a generalizing b with
+  | prob Y Z X => cases b <;> simp [beq, and_assoc]
+  | one => cases b <;> simp [beq]
+  | mul a₁ a₂ ih₁ ih₂ => cases b <;> simp [beq, ih₁, ih₂]
+  | div a₁ a₂ ih₁ ih₂ => cases b <;> simp [beq, ih₁, ih₂]
+  | sum S a ih => cases b <;> simp [beq, ih]
+
+/-- Equality of expressions is decidable, in a form that the kernel evaluates. -/
+instance : DecidableEq (Expr V) := fun _ _ => decidable_of_iff _ beq_iff_eq
+
+end DoCalc.Expr
+
+namespace Formula
+
 /-! ## Checks of the printer -/
 
 /-- The front-door formula `Σ_m P(m | x) · Σ_x P(y | x, m) · P(x)` over
@@ -117,6 +167,13 @@ private def fdName : Fin 4 → String := fun v => #["u", "x", "m", "y"][v.val]!
 #guard render fdName fdText = "Σ_{m} (P(m | x) · (Σ_{x'} (P(y | x', m) · P(x'))))"
 #guard render fdName (.div (.prob {3} ∅ {1}) (.sum ∅ (.sum {3} (.prob {3, 2} ∅ ∅)))) =
   "P(y | do(x)) / (Σ_∅ Σ_{y'} P(m, y'))"
+#guard renderEquation fdName (.prob {3} {2} {1}) (.sum {1} (.prob {3} {1, 2} ∅)) =
+  "P(y | m, do(x)) = Σ_{x'} P(y | x', m)"
+
+/-- The kernel compares expressions with different spellings of the same sets. -/
+example : (DoCalc.Expr.sum ({2} ∪ ∅ : Finset (Fin 4)) (.prob {3, 1} ∅ ∅)) =
+    .sum {2} (.prob {1, 3} ∅ ∅) := by decide
+
 #guard toLean (fun v : Fin 4 => toString v.val) fdText =
   "(.sum {2} (.mul (.prob {2} {1} ∅) (.sum {1} (.mul (.prob {3} {1, 2} ∅) (.prob {1} ∅ ∅)))))"
 

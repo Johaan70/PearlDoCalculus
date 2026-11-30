@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.277` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.278` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -242,9 +242,17 @@ it is in use outside gets a prime, so the front-door formula reads
 `Σ_{m} (P(m | x) · (Σ_{x'} (P(y | x', m) · P(x'))))`. `Formula.toLean` prints the
 expression as a Lean term for the certificates. Both are display only and not verified;
 `#guard` lines check them on the front-door formula (`Formula/Print`, v4.277).
+Unit 4 is done: `lake exe idcheck` prints the formula after `yes`, as the equation
+`P(Y | do(X)) = …` (`Formula.renderEquation`: the variables of the query are primed when a
+sum on the right binds them), and with `--certify` the certificate also has the formula
+as a Lean term, `formula_eq` (the computed formula is that term, by `decide`) and
+`formula_derives` (the query derives it, with no `do` and only observed variables). For
+`decide`, equality of expressions is decidable through a Boolean equality
+(`DoCalc.Expr.beq`, `DoCalc.Expr.beq_iff_eq`, `Formula/Print`); a derived instance gets
+stuck in the kernel. New example `examples/backdoor.txt` (v4.278).
 
 The project now has 125 Lean files, 124 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 35 150 lines, of which about 7 700 are comments and
+`PearlDoCalculus.lean`: about 35 200 lines, of which about 7 700 are comments and
 docstrings and about 21 500 are code. The largest file, `Adjustment.lean`, has 792 lines.
 
 ## 0. Start here
@@ -969,7 +977,9 @@ them.
   formula `idFormula`, `idFormula_derives`), `Formula/Conditional` (the formula for a
   conditional effect `idcFormula`, `idcFormula_derives`), `Formula/Print` (display only,
   not verified: the text `render`, with `renderAux`, `setText`, `primes`, `parenAtom`;
-  the Lean term `toLean`, with `setLit`; `#guard` checks).
+  the Lean term `toLean`, with `setLit`; the equation `renderEquation`; `#guard` checks;
+  verified: the Boolean equality `DoCalc.Expr.beq`, `DoCalc.Expr.beq_iff_eq`, and the
+  instance `DecidableEq (DoCalc.Expr V)`).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its
