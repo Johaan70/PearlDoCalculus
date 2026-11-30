@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.282. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.283. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`).
@@ -214,6 +214,8 @@ numbering of the vertices so that it can be read against the input.
 
 - [EXPLAINER.md](EXPLAINER.md): the project in plain language, for a non-specialist reader.
 - [docs/results.md](docs/results.md): the results in detail, scope, related work.
+- [docs/design-bridge.md](docs/design-bridge.md): the plan for a bridge to Causalean
+  (CausalForge): a dictionary of notions and the target theorems.
 - [notes/tails-gap.md](notes/tails-gap.md): the gap in the published hedge argument, and the
   repair.
 - [HANDOFF.md](HANDOFF.md): for those who continue the work: file map, techniques, pitfalls,

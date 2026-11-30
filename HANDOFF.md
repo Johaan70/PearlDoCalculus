@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.282` (November 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.283` (November 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1042,8 +1042,8 @@ them.
   topological order, the generated Lean file, the certificate), `examples/` (its input
   files `frontdoor.txt` and `bow.txt`), `scripts/check.sh` (the commit gate), `docs/`
   (`results.md`, the results in detail: statements, proof ideas, checks of the definitions,
-  scope, related work; `docs/history/CLEANUP.md`, the finished cleanup plan with its progress
-  log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
+  scope, related work; `design-bridge.md`, the plan for a bridge to Causalean, v4.283;
+  `docs/history/CLEANUP.md`, the finished cleanup plan with its progress log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
   short overview), `EXPLAINER.md` (plain language), `CLAUDE.md` and this file.
 
 ## 5. Workflow that worked
