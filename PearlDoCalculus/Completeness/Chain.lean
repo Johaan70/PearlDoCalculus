@@ -310,6 +310,7 @@ lemma u1_pos {G : DAG V} {Z : Finset V} {x y : V} (C : Chain G Z x y) :
     · simp only [hsi, ↓reduceIte]
       rw [hor]
       simp [u1C, hvZ, ReachesParentAvoiding, reach_iff_parent hvZ (fun h => hsi h.symm)]
+      exact decide_eq_decide.mpr Iff.rfl
 
 /-- The assignment `x = 0`, `y = [s_i reaches y]` componentwise, and `Z = 0`. -/
 noncomputable def wC {G : DAG V} {Z : Finset V} {x y : V} (C : Chain G Z x y)

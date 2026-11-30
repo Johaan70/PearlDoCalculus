@@ -212,6 +212,7 @@ lemma uDC_kernel_pos {G : DAG V} {Z : Finset V} {x y : V} (C : Chain G Z x y) {z
     · simp only [hsi, ↓reduceIte]
       rw [ho]
       simp [uDC, hvz, hvZ, ReachesParentAvoiding, reach_iff_parent hvZ hvz]
+      exact decide_eq_decide.mpr Iff.rfl
 
 /-- Every kernel factor of `do(z = z0)` in `chainCopy` is nonzero at `uDC`, when `z0` sets
 `z` to `1`. -/

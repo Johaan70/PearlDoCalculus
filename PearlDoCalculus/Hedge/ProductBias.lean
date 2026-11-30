@@ -74,7 +74,8 @@ theorem pair_ratio {β : Type*} (p : PMF β) (σ : β → β) (f e : β → ZMod
   refine ((Function.Involutive.toPerm σ hinv).tsum_eq _).symm.trans ?_
   apply tsum_congr
   intro s
-  simp only [Function.Involutive.coe_toPerm, hf, he]
+  show @ite _ ((a, 0) = (f (σ s), e (σ s))) (Classical.propDecidable _) (p (σ s)) 0 = _
+  rw [hf, he]
   by_cases h1 : (a, (1 : ZMod 2)) = (f s, e s)
   · have he1 : e s = 1 := (congrArg Prod.snd h1).symm
     have ha : a = f s := congrArg Prod.fst h1

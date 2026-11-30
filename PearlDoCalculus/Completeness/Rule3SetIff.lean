@@ -178,6 +178,7 @@ lemma uDS_kernel_pos {G : DAG V} {Z : Finset V} {x y : V} (C : Chain G Z x y) {c
         · exact hvZ h
         · exact hvD h
       simp [uDS, hvc, hvZ, hvD, ReachesParentAvoiding, reach_iff_parent hvZD hvc]
+      exact decide_eq_decide.mpr Iff.rfl
 
 /-- Every kernel factor of `do(D = t0)` in `chainCopy` is nonzero at `uDS`, when `t0` is
 `uDS` on `D`. -/
