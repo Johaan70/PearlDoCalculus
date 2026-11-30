@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.276. The proofs are complete: no `sorry`, the main results use only Lean's
+**Status:** v4.277. The proofs are complete: no `sorry`, the main results use only Lean's
 three standard axioms, and a clean build prints no warnings. No external expert has
 reviewed the definitions yet. The completeness of the do-calculus for identification is
 proved as well ([design note](docs/design-docalc-completeness.md), folder
@@ -35,6 +35,7 @@ derivable from the effect when the check says yes, printed by the tool
 ([design note](docs/design-formula.md), folder `PearlDoCalculus/Formula/`). For
 `P(Y | do(X))` this is `Formula.idFormula`, with `Formula.idFormula_derives`, and for
 `P(Y | do(X), W)` it is `Formula.idcFormula`, with `Formula.idcFormula_derives`.
+`Formula.render` prints an expression as text; it is display only and not verified.
 
 ## What is proved
 

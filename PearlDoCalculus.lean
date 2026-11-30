@@ -107,6 +107,7 @@ import PearlDoCalculus.Graphoid.DSep
 import PearlDoCalculus.Formula.Block
 import PearlDoCalculus.Formula.Effect
 import PearlDoCalculus.Formula.Conditional
+import PearlDoCalculus.Formula.Print
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -215,7 +216,8 @@ themselves print no axioms).
   `P(Y | do(X))`, derivable when the ID check says yes (`Formula.idFormula`,
   `Formula.idFormula_derives`, `Formula/Effect`), and the formula for `P(Y | do(X), W)`,
   derivable when the IDC check says yes (`Formula.idcFormula`,
-  `Formula.idcFormula_derives`, `Formula/Conditional`).
+  `Formula.idcFormula_derives`, `Formula/Conditional`); a printer to text with the
+  variable names, display only and not verified (`Formula.render`, `Formula/Print`).
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.

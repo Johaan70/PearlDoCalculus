@@ -684,6 +684,10 @@ moved set of the computed IDC check and `e = idFormula G U (X ∪ M) (Y ∪ (W �
 `Formula.idcFormula_derives` says that `P(Y | do(X), W)` derives it when
 `Computable.idcCheckC` says yes, under the hypotheses of `Idc.idcCheck_derives`.
 
+`Formula.render` prints an expression as text, with the variable names, and primes on
+bound variables that are in use outside their sum. The printer is display only: it is not
+verified, and the theorems are about the expressions, not about the text.
+
 The formula is not simplified: it is Tian's product of ratios of sums of `P(O)`, with
 empty sums and factors `1` left in place. Simplifying it is a later phase.
 

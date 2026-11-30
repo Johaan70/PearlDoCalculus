@@ -213,3 +213,6 @@ unit 5 (`v4.279`). Then stop and report.
 * `v4.274`: this note.
 * `v4.275`: unit 1, `Formula/Block` and `Formula/Effect`.
 * `v4.276`: unit 2, `Formula/Conditional`.
+* `v4.277`: unit 3, `Formula/Print`. A sum keeps the parentheses around its body
+  unless the body is a single term or another sum, so `Σ` never reaches further than it
+  seems to.

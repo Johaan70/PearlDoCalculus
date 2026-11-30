@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.276` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.277` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -236,9 +236,15 @@ Unit 2 is done: for a conditional effect, with the moved set `M` of the computed
 and `e = idFormula G U (X ∪ M) (Y ∪ (W ∖ M))`, `Formula.idcFormula G U X Y W = e / Σ_Y e`.
 If `Computable.idcCheckC` says yes, then `P(Y | do(X), W)` derives it, with no `do` and
 only observed variables (`Formula.idcFormula_derives`, `Formula/Conditional`, v4.276).
+Unit 3 is done: `Formula.render name e` prints an expression as text with the variable
+names `name` (`P(y | z, do(x))`, `·`, `/`, `Σ_{m}`), and a variable bound by a sum while
+it is in use outside gets a prime, so the front-door formula reads
+`Σ_{m} (P(m | x) · (Σ_{x'} (P(y | x', m) · P(x'))))`. `Formula.toLean` prints the
+expression as a Lean term for the certificates. Both are display only and not verified;
+`#guard` lines check them on the front-door formula (`Formula/Print`, v4.277).
 
-The project now has 124 Lean files, 123 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 35 000 lines, of which about 7 650 are comments and
+The project now has 125 Lean files, 124 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 35 150 lines, of which about 7 700 are comments and
 docstrings and about 21 500 are code. The largest file, `Adjustment.lean`, has 792 lines.
 
 ## 0. Start here
@@ -961,7 +967,9 @@ them.
   from `V`, `topExpr`, `topExpr_spec`, `topExpr_doFree`), `Formula/Effect` (the list of
   c-components `components`, `components_spec`; `effectSet`, `effectComponents`; the
   formula `idFormula`, `idFormula_derives`), `Formula/Conditional` (the formula for a
-  conditional effect `idcFormula`, `idcFormula_derives`).
+  conditional effect `idcFormula`, `idcFormula_derives`), `Formula/Print` (display only,
+  not verified: the text `render`, with `renderAux`, `setText`, `primes`, `parenAtom`;
+  the Lean term `toLean`, with `setLit`; `#guard` checks).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its
