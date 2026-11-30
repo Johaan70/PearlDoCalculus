@@ -286,8 +286,7 @@ lake build              # must end in "Build completed", no "declaration uses 's
 lake env lean verification/AuditFinal.lean   # the audit (section 1, "Audits")
 lake env lean verification/AxiomCheck.lean   # axioms of the other results of section 1
 ```
-A clean build prints no warnings (since v4.207) on Lean v4.30.0-rc2; on the branch
-`lean-4.33` it prints 33 linter and deprecation warnings from the newer Lean and Mathlib.
+A clean build prints no warnings (since v4.207; again on the branch `lean-4.33`).
 Toolchain `leanprover/lean4:v4.33.0` (`lean-toolchain`); Mathlib pinned in
 `lake-manifest.json` (db584cd6, the revision Causalean uses). All Lean files are documented in English (step 5 of
 `docs/history/CLEANUP.md`, v4.164–v4.169; the `justification` strings of
