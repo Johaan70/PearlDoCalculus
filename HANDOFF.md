@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.271` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.272` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -199,6 +199,14 @@ Unit 1 is done: `Graphoid.CondIndep P X Y Z` for a joint law `P` on full assignm
 (`Graphoid.condIndep_fullJoint`), and the mass form used by the proofs: the mass of a full
 assignment on a set, `Graphoid.condIndep_iff_mass`, monotonicity, and summing out a
 disjoint set, `Graphoid.mass_sum` (`Graphoid/CondIndep`, v4.271).
+Unit 2 is done: the semi-graphoid axioms hold in every joint law, with no positivity and
+no finiteness of the value types: symmetry, decomposition, weak union and contraction
+(`Graphoid.condIndep_symm`, `condIndep_decomp`, `condIndep_weakUnion`,
+`condIndep_contraction`, `Graphoid/Axioms`). Intersection holds in a law that is positive
+on `X ∪ Y ∪ W ∪ Z` (`Graphoid.condIndep_intersection`), and fails without positivity:
+for three equal fair bits `x = y = w`, `x ⊥ y | w` and `x ⊥ w | y` hold but `x` and
+`{y, w}` are dependent (`Graphoid.intersection_fails_without_positivity`,
+`Graphoid.equalBits_not_positive`, `Graphoid/Intersection`, v4.272).
 
 The project now has 117 Lean files, 116 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 33 800 lines, of which about 7 350 are comments and
@@ -908,7 +916,11 @@ them.
   runs on `IdAlgo.idG` and the bow).
 - Conditional independence as a graphoid (`docs/design-graphoid.md`): `Graphoid/CondIndep`
   (`CondIndep` for a joint law, `marg`, `condIndep_fullJoint`; the mass form `mass`,
-  `Agree`, `upd`, `condIndep_iff_mass`, `mass_mono`, `mass_congr`, `mass_sum`).
+  `Agree`, `upd`, `condIndep_iff_mass`, `mass_mono`, `mass_congr`, `mass_sum`),
+  `Graphoid/Axioms` (`condIndep_symm`, `condIndep_decomp`, `condIndep_weakUnion`,
+  `condIndep_contraction`), `Graphoid/Intersection` (`condIndep_intersection`; the three
+  equal bits `equalBits`, `equalBits_not_positive`,
+  `intersection_fails_without_positivity`).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its

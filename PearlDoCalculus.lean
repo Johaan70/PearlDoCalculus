@@ -101,6 +101,8 @@ import PearlDoCalculus.Computable.DSep
 import PearlDoCalculus.Computable.Idc
 import PearlDoCalculus.Examples.Computable
 import PearlDoCalculus.Graphoid.CondIndep
+import PearlDoCalculus.Graphoid.Axioms
+import PearlDoCalculus.Graphoid.Intersection
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -196,7 +198,10 @@ themselves print no axioms).
   `notes/tails-gap.md` in `Examples/Computable`.
 * Conditional independence as a graphoid (`docs/design-graphoid.md`): `Graphoid/*`, with
   `Graphoid.CondIndep` for an arbitrary joint law and the causal-model version as its
-  special case (`Graphoid.condIndep_fullJoint`, `Graphoid/CondIndep`).
+  special case (`Graphoid.condIndep_fullJoint`, `Graphoid/CondIndep`); the semi-graphoid
+  axioms (`Graphoid/Axioms`), and intersection under positivity, with a counterexample
+  without it (`Graphoid.condIndep_intersection`,
+  `Graphoid.intersection_fails_without_positivity`, `Graphoid/Intersection`).
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.
