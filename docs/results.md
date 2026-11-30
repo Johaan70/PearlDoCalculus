@@ -693,6 +693,12 @@ query derives the printed expression (`formula_derives`), with the kernel checki
 printed Lean term is the computed formula (`formula_eq`, by `decide` with the instance
 `DecidableEq (DoCalc.Expr V)` built from `DoCalc.Expr.beq`).
 
+On the front-door graph and a back-door graph (`Examples/Formula`), the textbook formulas
+`Σ_m P(m | x) Σ_x P(y | x, m) P(x)` and `Σ_z P(y | z, x) P(z)` are derived by hand in the
+do-calculus, and the computed expression evaluates to them in every model with a positive
+observed marginal (`Examples.FormulaExamples.fd_formula_eval`,
+`Examples.FormulaExamples.bd_formula_eval`), by soundness of derivations.
+
 The formula is not simplified: it is Tian's product of ratios of sums of `P(O)`, with
 empty sums and factors `1` left in place. Simplifying it is a later phase.
 

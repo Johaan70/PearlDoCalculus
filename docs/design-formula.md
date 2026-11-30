@@ -222,3 +222,6 @@ unit 5 (`v4.279`). Then stop and report.
   `P(y | m, do(x)) = Σ_{x'} …` the right side alone does not read `x`. All certificates of
   the examples check, Example C (a no) in about 16 seconds, and a certificate with a
   changed term fails at `formula_eq`.
+* `v4.279`: unit 5, `Examples/Formula`, in the namespace `Examples.FormulaExamples`
+  (`Examples.Formula` would hide the namespace `Formula` inside the file). The file builds
+  in about 17 seconds. The phase is done.

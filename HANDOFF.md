@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.278` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.279` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -250,10 +250,18 @@ as a Lean term, `formula_eq` (the computed formula is that term, by `decide`) an
 `decide`, equality of expressions is decidable through a Boolean equality
 (`DoCalc.Expr.beq`, `DoCalc.Expr.beq_iff_eq`, `Formula/Print`); a derived instance gets
 stuck in the kernel. New example `examples/backdoor.txt` (v4.278).
+Unit 5 is done: on the front-door graph `Examples.Computable.fdG` and a back-door graph
+`bdG` (`z → x`, `z → y`, `x → y`), the textbook formulas `Σ_m P(m | x) Σ_x P(y | x, m) P(x)`
+and `Σ_z P(y | z, x) P(z)` are derived by hand in the do-calculus (Pearl's derivations,
+side conditions by `decide`), the computed formulas are written out by `decide`, and the
+computed expression evaluates to the textbook formula in every model with a positive
+observed marginal (`Examples.FormulaExamples.fd_formula_eval`, `bd_formula_eval`; both are
+`P(y | do x)`, `fd_formula_effect`, `bd_formula_effect`; `Examples/Formula`, v4.279). The
+phase is done; simplifying the formulas is the next one.
 
-The project now has 125 Lean files, 124 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 35 200 lines, of which about 7 700 are comments and
-docstrings and about 21 500 are code. The largest file, `Adjustment.lean`, has 792 lines.
+The project now has 126 Lean files, 125 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 35 350 lines, of which about 7 750 are comments and
+docstrings and about 21 600 are code. The largest file, `Adjustment.lean`, has 792 lines.
 
 ## 0. Start here
 
@@ -986,7 +994,9 @@ them.
   condition and is not vacuous), `Examples/Backdoor` (the back-door formula is not
   vacuous), `Examples/IdRecursion` (an effect that needs the recursion of IDENTIFY),
   `Examples/Computable` (the ID and IDC checks by `decide` on the bow, the front-door
-  graph `fdG` and Example C `exC`, with the consequences for identifiability). No
+  graph `fdG` and Example C `exC`, with the consequences for identifiability),
+  `Examples/Formula` (namespace `Examples.FormulaExamples`: the computed formula on the
+  front-door graph and the back-door graph `bdG` evaluates to the textbook formula). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
