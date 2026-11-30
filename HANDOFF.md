@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.265` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.266` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -168,6 +168,11 @@ Step 1 is done: the converse of Bayes-ball (every open walk is a run of the ball
 `Computable.dsepB_iff`, `Computable.dsepSetB_iff`, with `Decidable` instances for
 `DSeparated`, `DSeparatedPath` and `SetSound.DSeparatedSet`), built on a generic
 reachability search `Computable.reachSet` (`Computable/Reach`, `Computable/DSep`, v4.265).
+Step 2 is done: `IdAlgo.idCheck` runs with `#eval` as it is, and the IDC check computes as
+`Computable.idcCheckC`, the same rounds of moves filtered with the computed instance, with
+`Computable.idcCheckC_eq : idcCheckC G U X Y W = Idc.idcCheck G U X Y W`; so completeness
+and the triangle hold for it (`Computable.idcCheckC_iff`, `Computable.idcCheckC_triangle`,
+`Computable/Idc`, v4.266).
 
 The project now has 113 Lean files, 112 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 33 200 lines, of which about 7 150 are comments and
@@ -871,7 +876,10 @@ them.
   `ancSet`), `Computable/DSep` (the converse of Bayes-ball,
   `bbReachable_of_not_blockedAux`, `dSeparated_iff_not_bbReachable`; the search from the
   neighbours of `x`, `startSet`, `dSeparated_iff_ball`; the computed checks `dsepB`,
-  `dsepSetB` with `dsepB_iff`, `dsepSetB_iff`, and the `Decidable` instances).
+  `dsepSetB` with `dsepB_iff`, `dsepSetB_iff`, and the `Decidable` instances),
+  `Computable/Idc` (the IDC check with the computed instance, `decMovable`, `moveRoundC`,
+  `movedSetC`, `idcCheckC`; `idcCheckC_eq`, `idcCheckC_iff`, `idcCheckC_triangle`; `#guard`
+  runs on `IdAlgo.idG` and the bow).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its

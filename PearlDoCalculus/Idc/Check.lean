@@ -29,9 +29,11 @@ so after `|W|` rounds it stands still (`IdAlgo.iter_fix`); that is the moved set
 `M = movedSet` and `W' = W ∖ M`. That the moved set is the same for every order of
 single moves is proved in `Idc/Maximal`.
 
-**Decidability.** `SetSound.DSeparatedSet` is a `Prop`, and the project has no proved
-decidable criterion equivalent to it, so the round uses classical decidability and the
-check is `noncomputable`. It cannot be run by `decide`.
+**Decidability.** `SetSound.DSeparatedSet` is a `Prop`, and the round uses classical
+decidability, so the check is `noncomputable`. The computable version is
+`Computable.idcCheckC` (`Computable/Idc`), which filters with the Bayes-ball search of
+`Computable/DSep` and is proved equal to `idcCheck` (`Computable.idcCheckC_eq`); it runs
+with `#eval` and `decide`.
 
 **Main results.** `Idc.Movable`, `Idc.Move`, `Idc.Reachable`, `Idc.moveRound`,
 `Idc.movedSet`, `Idc.idcCheck`; the facts `movedSet_subset` and `moveRound_movedSet`.

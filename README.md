@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.265. The proofs are complete: no `sorry`, the main results use only Lean's
+**Status:** v4.266. The proofs are complete: no `sorry`, the main results use only Lean's
 three standard axioms, and a clean build prints no warnings. No external expert has
 reviewed the definitions yet. The completeness of the do-calculus for identification is
 proved as well ([design note](docs/design-docalc-completeness.md), folder
@@ -19,7 +19,8 @@ completeness is proved too: the IDC check says yes exactly when the conditional 
 identifiable, exactly when it is derivable (`Idc.idc_triangle`, `Idc/Complete`).
 Next, the checks are made to compute on concrete graphs
 ([design note](docs/design-computable.md), folder `PearlDoCalculus/Computable/`):
-d-separation is decided by the Bayes-ball search (`Computable.dsepSetB_iff`).
+d-separation is decided by the Bayes-ball search (`Computable.dsepSetB_iff`), and the IDC
+check computes as `Computable.idcCheckC`, proved equal to `Idc.idcCheck`.
 
 ## What is proved
 

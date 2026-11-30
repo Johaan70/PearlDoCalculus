@@ -56,7 +56,9 @@ All names are in the namespace `Idc`, in the new folder `PearlDoCalculus/Idc/`;
    implies Bayes-ball unreachability and moral separation (`BayesBall`, `Lauritzen`), but
    not the converse, so there is no proved decidable criterion to compute with. The round
    is therefore defined with classical decidability, and `idcCheck` is `noncomputable`.
-   Small examples cannot be run by `decide`, so none are added.
+   Small examples cannot be run by `decide`, so none are added. (Later: d-separation is
+   decided by the Bayes-ball search, and `Computable.idcCheckC` is a computable check
+   equal to `idcCheck`; `docs/design-computable.md`, v4.266.)
 3. **Monotonicity is subgraph monotonicity.** In every state reachable from `(∅, W)`,
    `W' = W ∖ M`, so the conditioning set `(X ∪ M) ∪ (W' ∖ {w})` is `X ∪ (W ∖ {w})`,
    whatever `M` is. Moving more vertices only removes edges (those into the new members
