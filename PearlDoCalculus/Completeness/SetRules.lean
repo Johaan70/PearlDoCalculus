@@ -124,7 +124,7 @@ lemma condIndep_single {G : DAG V} {α : V → Type*} (M : G.CausalModel α) {X 
     (hXY : Disjoint X Y) (hXZ : Disjoint X Z) (hYZ : Disjoint Y Z)
     (h : CondIndep M X Y Z) {x y : V} (hx : x ∈ X) (hy : y ∈ Y) :
     CondIndep M {x} {y} Z := by
-  haveI : ∀ w, Nonempty (α w) := DSepSound.nonempty_of_model M
+  have : ∀ w, Nonempty (α w) := DSepSound.nonempty_of_model M
   have h1 := condIndep_drop_right M hXY hYZ (Finset.singleton_subset_iff.mpr hy) h
   have hyX : Disjoint ({y} : Finset V) X :=
     Finset.disjoint_singleton_left.mpr (fun hyX => Finset.disjoint_left.mp hXY hyX hy)

@@ -2,7 +2,8 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.280` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.281` (November 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+versions Causalean uses): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -286,9 +287,9 @@ lake build              # must end in "Build completed", no "declaration uses 's
 lake env lean verification/AuditFinal.lean   # the audit (section 1, "Audits")
 lake env lean verification/AxiomCheck.lean   # axioms of the other results of section 1
 ```
-A clean build prints no warnings (since v4.207).
-Toolchain `leanprover/lean4:v4.30.0-rc2` (`lean-toolchain`); Mathlib pinned in
-`lake-manifest.json`. All Lean files are documented in English (step 5 of
+A clean build prints no warnings (since v4.207, and on Lean v4.33.0 since v4.281).
+Toolchain `leanprover/lean4:v4.33.0` (`lean-toolchain`); Mathlib pinned in
+`lake-manifest.json` (db584cd6, the revision Causalean uses). All Lean files are documented in English (step 5 of
 `docs/history/CLEANUP.md`, v4.164–v4.169; the `justification` strings of
 `EpistemicScope` followed in v4.170, the header of `verification/AxiomCheck.lean` in v4.172). Only the comments of the frozen
 `verification/AuditV480.lean` are still in Norwegian; `verification/AuditFinal.lean` makes

@@ -161,7 +161,6 @@ lemma product_form_mono {G' : DAG V} (M : CausalModel G' α) {L Z R X Y : Finset
     (fun r z => if r.restrict hY = w.restrict (subset_union3_mid X Y Z) then Gf r z else 0))
   apply tsum_congr
   intro u
-  dsimp only
   rw [hF u]
   by_cases hw : w = u.restrict hSB
   · obtain ⟨h1, h2, h3⟩ := (hiff u).mp hw
@@ -272,7 +271,7 @@ lemma condIndep_transfer (M : CausalModel G α) (A : Finset V)
 conditionally independent given `Z` in every causal model on the graph. -/
 theorem dsep_sound (M : CausalModel G α) (Z : Finset V) (x y : V)
     (h : G.DSeparated Z x y) : CondIndep M {x} {y} Z := by
-  haveI : ∀ w, Nonempty (α w) := nonempty_of_model M
+  have : ∀ w, Nonempty (α w) := nonempty_of_model M
   by_cases hxZ : x ∈ Z
   · exact condIndep_of_mem_left M hxZ
   by_cases hyZ : y ∈ Z

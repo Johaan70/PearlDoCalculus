@@ -393,7 +393,7 @@ theorem stuck_reach (G : DAG V) (U D T : Finset V) (y : V) (hst : Stuck G U D T)
     | zero =>
       intro _ b hb
       exact mem_ccomp.mpr (Relation.ReflTransGen.mono (latStep_induce_mono G U D T hst.sub)
-        (mem_ccomp.mp (hD b hb)))
+        _ _ (mem_ccomp.mp (hD b hb)))
     | succ k ih =>
       intro hk b hb
       have hbT := hAT (k + 1) hk hb

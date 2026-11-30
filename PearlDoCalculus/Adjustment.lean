@@ -591,7 +591,7 @@ lemma fd_h3 {X Y Z : Finset V} (hc : FrontdoorCriterion G X Y Z) :
   by_contra hp
   have hin : ∀ u v, (cutIn (cutIn G Z) X).edge u v → v ∉ X := fun u v e => e.2
   have hr := open_nofwd_reach hin p .start (by intro h; cases h) hp hx
-  exact hc.1 x hx y hy (Relation.ReflTransGen.mono (fun u v e => e.1) hr)
+  exact hc.1 x hx y hy (Relation.ReflTransGen.mono (fun u v e => e.1) _ _ hr)
 
 /-! ## The front-door criterion: h2, and the final theorem -/
 

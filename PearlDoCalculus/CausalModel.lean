@@ -58,8 +58,6 @@ structure CausalModel (G : DAG V) (α : V → Type v) where
   /-- The conditional kernel: value distribution at `v` given parent values. -/
   kernel : ∀ v, (∀ u : {u // u ∈ G.parents v}, α u.1) → PMF (α v)
 
-attribute [instance] CausalModel.fin CausalModel.deq
-
 /--
 Vertices with rank at most `n` — the finite "prefix" of the topological
 order used to build the joint distribution incrementally.
@@ -185,7 +183,7 @@ variable {G : DAG V} {α : V → Type v} (M : CausalModel G α)
 set `S : Finset V` — a dependent function matching `kernel`'s own
 signature, so that `restrict`/`extend` compose with it directly.
 -/
-def Assignment (S : Finset V) : Type (max u v) := ∀ v : {v // v ∈ S}, α v.1
+@[implicit_reducible] def Assignment (S : Finset V) : Type (max u v) := ∀ v : {v // v ∈ S}, α v.1
 
 /--
 Restriction of an assignment on `S` to an assignment on a subset `T ⊆ S`.

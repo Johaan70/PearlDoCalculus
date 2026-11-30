@@ -39,7 +39,7 @@ noncomputable def bdModel : bdG.CausalModel (fun _ => Fin 2) where
   kernel := fun v pa =>
     if h1 : v = 1 then PMF.pure (pa ⟨0, by subst h1; exact par_X⟩)
     else if h2 : v = 2 then PMF.pure (pa ⟨1, by subst h2; exact par_Y⟩)
-    else PMF.uniformOfFinset Finset.univ ⟨0, by simp⟩
+    else PMF.uniformOfFinset Finset.univ (by simp)
 
 /-- In `G_{X̲}` every walk from `Y = 2` to `X = 1` is blocked by `{Z} = {0}`: the first
 step must go backwards to `0`, and there `0` is a fork. -/

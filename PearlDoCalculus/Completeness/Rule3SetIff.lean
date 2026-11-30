@@ -48,7 +48,7 @@ open DoCalculus
 lemma reach_avoid_mono {G : DAG V} {Z1 Z2 : Finset V} {s v : V} (h12 : Z1 ⊆ Z2)
     (h : ReachesAvoiding G Z2 s v) : ReachesAvoiding G Z1 s v :=
   Relation.ReflTransGen.mono (p := fun a b => G.edge a b ∧ b ∉ Z1)
-    (fun _ _ hab => ⟨hab.1, fun hb => hab.2 (h12 hb)⟩) h
+    (fun _ _ hab => ⟨hab.1, fun hb => hab.2 (h12 hb)⟩) _ _ h
 
 /-- `ReachesParentAvoiding` for `Z2` gives `ReachesParentAvoiding` for the smaller set `Z1`. -/
 lemma reachesParentAvoiding_avoid_mono {G : DAG V} {Z1 Z2 : Finset V} {s c : V} (h12 : Z1 ⊆ Z2)
@@ -178,6 +178,7 @@ lemma uDS_kernel_pos {G : DAG V} {Z : Finset V} {x y : V} (C : Chain G Z x y) {c
         · exact hvZ h
         · exact hvD h
       simp [uDS, hvc, hvZ, hvD, ReachesParentAvoiding, reach_iff_parent hvZD hvc]
+      exact decide_eq_decide.mpr Iff.rfl
 
 /-- Every kernel factor of `do(D = t0)` in `chainCopy` is nonzero at `uDS`, when `t0` is
 `uDS` on `D`. -/

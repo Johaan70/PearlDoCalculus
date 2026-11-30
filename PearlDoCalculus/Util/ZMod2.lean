@@ -234,7 +234,8 @@ theorem map_ratio_of_invol {β : Type*} (p : PMF β) (τ : β → β) (f : β �
   refine ((Function.Involutive.toPerm τ hinv).tsum_eq _).symm.trans ?_
   apply tsum_congr
   intro s
-  simp only [Function.Involutive.coe_toPerm, hf]
+  show @ite _ (0 = f (τ s)) (Classical.propDecidable _) (p (τ s)) 0 = _
+  rw [hf]
   by_cases h1 : 1 = f s
   · rw [if_pos ((zero_eq_add_one_iff (f s)).mpr h1), if_pos h1, hp s h1.symm]
   · rw [if_neg (fun h => h1 ((zero_eq_add_one_iff (f s)).mp h)), if_neg h1, mul_zero]

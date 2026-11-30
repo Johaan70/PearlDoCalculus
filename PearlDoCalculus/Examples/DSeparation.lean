@@ -138,9 +138,9 @@ noncomputable def depModel : edgeG.CausalModel (fun _ => Fin 3) where
   kernel := fun v pa =>
     if hv : v = 1 then
       (if pa ⟨0, by subst hv; exact mem_parents_one⟩ = 0
-        then PMF.uniformOfFinset {0, 1} ⟨0, by simp⟩
-        else PMF.uniformOfFinset {1, 2} ⟨1, by simp⟩)
-    else PMF.uniformOfFinset {0, 1} ⟨0, by simp⟩
+        then PMF.uniformOfFinset {0, 1} (by simp)
+        else PMF.uniformOfFinset {1, 2} (by simp))
+    else PMF.uniformOfFinset {0, 1} (by simp)
 
 /-- The kernel factors of `depModel` on a full assignment. -/
 lemma kfac_dep (u : Assignment (α := fun _ : Fin 2 => Fin 3) (Finset.univ : Finset (Fin 2)))

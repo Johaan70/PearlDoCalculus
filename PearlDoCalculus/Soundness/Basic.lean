@@ -76,7 +76,7 @@ lemma DAG.induce_edge {A : Finset V} {u w : V}
 /-- Reachability in the induced subgraph implies reachability in `G`. -/
 lemma DAG.induce_reaches {A : Finset V} {u w : V}
     (h : (DAG.induce G A).Reaches u w) : G.Reaches u w := by
-  exact Relation.ReflTransGen.mono (fun _ _ e => DAG.induce_edge e) h
+  exact Relation.ReflTransGen.mono (fun _ _ e => DAG.induce_edge e) _ _ h
 
 /-! ## Ancestor sets -/
 

@@ -44,7 +44,7 @@ noncomputable def confModel : confG.CausalModel (fun _ => Fin 2) where
   fin := fun _ => inferInstance
   deq := fun _ => inferInstance
   kernel := fun v pa =>
-    if hv : v = 0 then PMF.uniformOfFinset Finset.univ ⟨0, by simp⟩
+    if hv : v = 0 then PMF.uniformOfFinset Finset.univ (by simp)
     else PMF.pure (pa ⟨0, zero_mem_parents hv⟩)
 
 /-- Assignments of bits to a set of vertices of `confG`. -/
@@ -130,7 +130,7 @@ noncomputable def copyModel : edgeG.CausalModel (fun _ => Fin 2) where
   deq := fun _ => inferInstance
   kernel := fun v pa =>
     if hv : v = 1 then PMF.pure (pa ⟨0, by subst hv; exact mem_parents_one⟩)
-    else PMF.uniformOfFinset Finset.univ ⟨0, by simp⟩
+    else PMF.uniformOfFinset Finset.univ (by simp)
 
 /-- In `G_{Z̲}` with `Z = {0}` there are no edges, so no walk between distinct
 vertices. -/

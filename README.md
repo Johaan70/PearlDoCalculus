@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.280. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.281. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`).
@@ -106,7 +106,7 @@ lake exe cache get    # download the compiled Mathlib
 lake build            # must end in "Build completed successfully"
 ```
 
-Requires Lean 4 (`lean-toolchain`: `leanprover/lean4:v4.30.0-rc2`, installed by elan) and
+Requires Lean 4 (`lean-toolchain`: `leanprover/lean4:v4.33.0`, installed by elan) and
 Mathlib (pinned in `lake-manifest.json`).
 
 ## Checking

@@ -502,7 +502,6 @@ theorem bit_coll (p : Assignment (α := fun _ : V => PK V → ZMod 2) (Finset.un
   congr 1
   have hne : P.πc (t - 1) ≠ P.πc (t + 1) := fun h => by
     have := congrArg (fun e : V × PK V => e.2.1.val) h
-    simp only at this
     rw [P.πc_pos (by have := P.hkn; omega), P.πc_pos (by have := P.hkn; omega)] at this
     omega
   rw [Finset.sum_union (Finset.disjoint_singleton.mpr hne), Finset.sum_singleton,
@@ -697,7 +696,6 @@ lemma BPath.rd_oη {t ℓ : ℕ} (htl : t + 1 < ℓ) (hℓ : ℓ ≤ P.k)
 lemma BPath.πc_inj {u u' : ℕ} (hu : u < Fintype.card V) (hu' : u' < Fintype.card V)
     (h : P.πc u = P.πc u') : u = u' := by
   have := congrArg (fun e : V × PK V => e.2.1.val) h
-  simp only at this
   rwa [P.πc_pos hu, P.πc_pos hu'] at this
 
 /-- `cc t` is injective on the levels. -/

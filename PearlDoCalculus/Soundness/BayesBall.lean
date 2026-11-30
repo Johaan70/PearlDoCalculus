@@ -36,7 +36,12 @@ variable {V : Type*} [DecidableEq V] [Fintype V]
 inductive BallDir where
   | fromChild  : BallDir
   | fromParent : BallDir
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+/-- Written by hand: the derived `Fintype` instance does not type-check under Lean 4.33's
+stricter check of metavariable assignments. -/
+instance : Fintype BallDir :=
+  ⟨{.fromChild, .fromParent}, fun x => by cases x <;> simp⟩
 
 /-- The state of a Bayes ball: the vertex it is at and the direction it came from. -/
 structure BallState (V : Type*) where

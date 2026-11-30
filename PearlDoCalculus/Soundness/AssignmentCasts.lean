@@ -37,8 +37,8 @@ point, and they use these lemmas to do so without handling the casts themselves.
 **How the proofs go.** Almost every cast lemma is proved by `subst` on the equality of
 finsets, after which both sides agree and `simp` closes the goal; the lemmas are stated
 with two separate finsets `S` and `T` so that `subst` applies. The unfoldings of
-`extendOverList` use `rw! (castMode := .all)` to move the index set, and
-`simp [eqRec_eq_cast, cast_cast]` to cancel the transports; in the `cons` case,
+`extendOverList` state the claim for an arbitrary index set equal to the one in the
+goal, so that `subst` cancels the transports; in the `cons` case,
 `extend_eq_iff` collapses the double sum of the `bind` to a single term.
 
 **Main results.** `extendOverList_nil`, `extendOverList_cons_insert`, `indicator_splits`,
@@ -105,17 +105,20 @@ lemma extend_eq_iff (S : Finset V) (v : V) (hvS : v ∉ S)
 
 /-- `extendOverList` on the empty list is the point mass on `base`.
 
-Note the technique for `cast`: `rw! (castMode := .all)` moves the index set, and
-`simp [eqRec_eq_cast, cast_cast]` cancels the transports. This combination is the key
-to all work with `extendOverList` and `jointUpTo`. -/
+Note the technique for `cast`: the claim is stated for any index set `C = B` and any
+proofs of the type equalities, so that `subst` on `C = B` cancels the transports. -/
 lemma extendOverList_nil (M : CausalModel G α) (B : Finset V)
     (base : Assignment (α := α) B)
     (hpar : ∀ v ∈ ([] : List V), G.parents v ⊆ B)
     (a : Assignment (α := α) (B ∪ ([] : List V).toFinset)) :
     (extendOverList M B base [] hpar) a = if a = cast (by simp) base then 1 else 0 := by
-  have hB : B ∪ ([] : List V).toFinset = B := by simp
-  rw! (castMode := .all) [hB]
-  simp [extendOverList, eqRec_eq_cast, cast_cast, PMF.pure_apply]
+  have key : ∀ (C : Finset V) (_ : C = B) (a : Assignment (α := α) C)
+      (h1 : PMF (Assignment (α := α) B) = PMF (Assignment (α := α) C))
+      (h2 : Assignment (α := α) B = Assignment (α := α) C),
+      (cast h1 (PMF.pure base)) a = if a = cast h2 base then 1 else 0 := by
+    rintro C rfl a h1 h2
+    simp [PMF.pure_apply]
+  exact key _ (by simp) a _ _
 /-- Moves a `cast` from one side of an equation to the other. -/
 lemma cast_eq_iff_eq_cast_symm {A B : Sort _} (h : A = B) (b : A) (a : B) :
     (cast h b = a) ↔ (b = cast h.symm a) := by
@@ -299,6 +302,22 @@ lemma cast_pmf_apply (S T : Finset V) (hset : S = T)
     (cast htype p) a = p (cast htype2 a) := by
   subst hset
   simp
+/-- The side condition of `jointUpTo` at level 0: a vertex of rank 0 has no parents. -/
+lemma parents_subset_empty_of_mem_verticesUpTo_zero :
+    ∀ v ∈ (G.verticesUpTo 0).toList, G.parents v ⊆ (∅ : Finset V) := fun v hv => by
+  have hv' : v ∈ G.verticesUpTo 0 := by simpa using hv
+  have hr0 : G.rank v = 0 := by
+    apply Nat.le_zero.mp
+    simp only [verticesUpTo, Finset.mem_filter, Finset.mem_univ, true_and] at hv'
+    exact hv'
+  simp [G.parents_empty_of_rank_zero hr0]
+
+/-- The side condition of `jointUpTo` at level `n + 1`: the parents of a vertex of rank
+`n + 1` have rank at most `n`. -/
+lemma parents_subset_of_mem_newAtRank_toList (n : ℕ) :
+    ∀ v ∈ (G.newAtRank (n + 1)).toList, G.parents v ⊆ G.verticesUpTo n := fun v hv =>
+  G.parents_subset_verticesUpTo_of_newAtRank n (by simpa using hv)
+
 /-- `jointUpTo` at level 0, with the transport hidden.
 
 It exposes `extendOverList` directly, so client proofs need not handle `cast`. This is
@@ -308,8 +327,8 @@ transport here does. -/
 lemma jointUpTo_zero_apply (M : CausalModel G α)
     (a : Assignment (α := α) (G.verticesUpTo 0)) :
     (jointUpTo M 0) a =
-      (M.extendOverList ∅ (fun v => absurd (jointUpTo._proof_2 v) (jointUpTo._proof_3 v))
-        (G.verticesUpTo 0).toList jointUpTo._proof_4)
+      (M.extendOverList ∅ (fun v => absurd v.2 (Finset.notMem_empty v.1))
+        (G.verticesUpTo 0).toList parents_subset_empty_of_mem_verticesUpTo_zero)
         (cast (by simp) a) := by
   unfold jointUpTo
   rw [cast_pmf_apply _ _ (by simp)]
@@ -326,7 +345,7 @@ lemma jointUpTo_succ_apply (M : CausalModel G α) (n : ℕ)
     (jointUpTo M (n + 1)) a =
       ((M.jointUpTo n).bind fun asg =>
         M.extendOverList (G.verticesUpTo n) asg (G.newAtRank (n + 1)).toList
-          (jointUpTo._proof_6 n))
+          (parents_subset_of_mem_newAtRank_toList n))
         (cast htype2 a) := by
   conv_lhs => unfold jointUpTo
   rw [cast_pmf_apply _ _ hset _ htype2]

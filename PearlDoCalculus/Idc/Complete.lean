@@ -153,7 +153,6 @@ theorem idc_only_if_case1_CVal (G : DAG V) (U X Y W : Finset V)
       (doModel (MP G U F F' D X (Y ∪ W) true) X (fun u => (x u).1)).marginal (Y ∪ W) := by
     ext oβ
     have e := congrArg (fun q => q (fun u => (oβ u, (0 : PK V → ZMod 2)))) heq
-    simp only at e
     rw [hsplit, hsplit] at e
     exact (ENNReal.mul_right_inj hc0 hct).mp e
   -- the parity of the tail bits on `Y ∪ W` would have the same law

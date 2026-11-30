@@ -75,7 +75,7 @@ theorem identifiable_of_doProb {O X S : Finset V}
       (∀ a, M₁.marginal O a ≠ 0) → ∀ σ, doProb M₁ X S σ = doProb M₂ X S σ) :
     Identifiable G α O X S := by
   intro M₁ M₂ hM hpos t
-  haveI : ∀ v, Nonempty (α v) := nonempty_of_model M₁
+  have : ∀ v, Nonempty (α v) := nonempty_of_model M₁
   let σ : ∀ v, α v := fun v => if hv : v ∈ S ∪ X then t ⟨v, hv⟩ else Classical.arbitrary _
   have key := h M₁ M₂ hM hpos σ
   have hS : ∀ (T : Finset V) (hT : T ⊆ S ∪ X), valuesOn σ T = t.restrict hT := by

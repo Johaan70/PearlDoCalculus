@@ -54,7 +54,7 @@ lemma reach_mono {G1 G2 : DAG V} {Z : Finset V} {s v : V}
     (hE : ∀ a b, G1.edge a b → G2.edge a b) (h : ReachesAvoiding G1 Z s v) :
     ReachesAvoiding G2 Z s v :=
   Relation.ReflTransGen.mono (p := fun a b => G2.edge a b ∧ b ∉ Z)
-    (fun a b hab => ⟨hE a b hab.1, hab.2⟩) h
+    (fun a b hab => ⟨hE a b hab.1, hab.2⟩) _ _ h
 
 /-- `ReachesParentAvoiding` passes to a graph with more edges. -/
 lemma reachesParentAvoiding_mono {G1 G2 : DAG V} {Z : Finset V} {s c : V}

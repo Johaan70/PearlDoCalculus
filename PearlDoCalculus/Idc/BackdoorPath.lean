@@ -216,7 +216,7 @@ lemma open_aux (Z : Finset V) {a b : V} (p : Walk G a b) :
         | zero =>
           by_cases hl : 0 < rest.length
           · have := h0 (by simp) hl
-            simpa [wd, wv] using this
+            simpa [wd, wv, incF] using this
           · simp [Walk.length] at ht
             omega
         | succ t =>

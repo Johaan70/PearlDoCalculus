@@ -142,7 +142,7 @@ lemma extendOverList_level_eq_zero_of_ne (M : CausalModel G α) (n : ℕ)
     (a1 : Assignment (α := α) (G.verticesUpTo n))
     (hne : a1 ≠ b.restrict Finset.subset_union_left) :
     (M.extendOverList (G.verticesUpTo n) a1 (G.newAtRank (n + 1)).toList
-      (jointUpTo._proof_6 n)) b = 0 := by
+      (parents_subset_of_mem_newAtRank_toList n)) b = 0 := by
   apply extendOverList_eq_zero_of_ne
   · exact Finset.nodup_toList _
   · intro w hw
@@ -158,18 +158,18 @@ lemma jointUpTo_bind_collapse (M : CausalModel G α) (n : ℕ)
     (∑' a1 : Assignment (α := α) (G.verticesUpTo n),
       (M.jointUpTo n) a1 *
         (M.extendOverList (G.verticesUpTo n) a1 (G.newAtRank (n + 1)).toList
-          (jointUpTo._proof_6 n)) b)
+          (parents_subset_of_mem_newAtRank_toList n)) b)
     = (M.jointUpTo n) (b.restrict Finset.subset_union_left) *
         (M.extendOverList (G.verticesUpTo n) (b.restrict Finset.subset_union_left)
-          (G.newAtRank (n + 1)).toList (jointUpTo._proof_6 n)) b := by
+          (G.newAtRank (n + 1)).toList (parents_subset_of_mem_newAtRank_toList n)) b := by
   have step : ∀ a1 : Assignment (α := α) (G.verticesUpTo n),
       (M.jointUpTo n) a1 *
         (M.extendOverList (G.verticesUpTo n) a1 (G.newAtRank (n + 1)).toList
-          (jointUpTo._proof_6 n)) b
+          (parents_subset_of_mem_newAtRank_toList n)) b
       = if a1 = b.restrict Finset.subset_union_left then
           (M.jointUpTo n) a1 *
             (M.extendOverList (G.verticesUpTo n) a1 (G.newAtRank (n + 1)).toList
-              (jointUpTo._proof_6 n)) b
+              (parents_subset_of_mem_newAtRank_toList n)) b
         else 0 := by
     intro a1
     by_cases h : a1 = b.restrict Finset.subset_union_left
@@ -321,7 +321,7 @@ lemma jointUpTo_factorizes (M : CausalModel G α) (L Z R : Finset V) (n : ℕ)
         · exact Finset.mem_union_left _ (Finset.mem_union_right _ h1)
       · exact Finset.mem_union_right _ (Finset.mem_union_left _ h)
     obtain ⟨F0, Gf0, hF0⟩ := extendOverList_factorizes M (L ∪ Z) (R ∪ Z) ∅
-      (G.verticesUpTo 0).toList jointUpTo._proof_4 hLR2 (Finset.nodup_toList _)
+      (G.verticesUpTo 0).toList parents_subset_empty_of_mem_verticesUpTo_zero hLR2 (Finset.nodup_toList _)
       (fun w _ => by simp) (fun w _ => hclique w)
     refine ⟨fun p q => F0 (fun v => absurd v.2 (by simp))
         (joinInter L Z _ (by simpa using p) (by simpa using q)),
@@ -359,7 +359,7 @@ lemma jointUpTo_factorizes (M : CausalModel G α) (L Z R : Finset V) (n : ℕ)
       simp only [verticesUpTo, Finset.mem_filter, Finset.mem_univ, true_and]
       omega
     obtain ⟨F1, Gf1, hF1⟩ := extendOverList_factorizes M (L ∪ Z) (R ∪ Z)
-      (G.verticesUpTo n) (G.newAtRank (n + 1)).toList (jointUpTo._proof_6 n) hLR2
+      (G.verticesUpTo n) (G.newAtRank (n + 1)).toList (parents_subset_of_mem_newAtRank_toList n) hLR2
       (Finset.nodup_toList _) hdisjN (fun w _ => hclique w)
     refine ⟨fun p q =>
         F0 (p.restrict (inter_verticesUpTo_mono_succ L n))

@@ -60,7 +60,7 @@ probability distributions is 1. -/
 lemma sum_assign_prod (M : G.CausalModel α) (X : Finset V)
     (K : ∀ v : {v // v ∈ X}, PMF (α v.1)) :
     ∑' x' : Assignment (α := α) X, ∏ v : {v // v ∈ X}, K v (x' v) = 1 := by
-  haveI : ∀ v, Fintype (α v) := M.fin
+  have : ∀ v, Fintype (α v) := M.fin
   show ∑' x' : (∀ v : {v // v ∈ X}, α v.1), ∏ v : {v // v ∈ X}, K v (x' v) = 1
   calc ∑' x' : (∀ v : {v // v ∈ X}, α v.1), ∏ v : {v // v ∈ X}, K v (x' v)
       = ∑ x' : (∀ v : {v // v ∈ X}, α v.1), ∏ v : {v // v ∈ X}, K v (x' v) := tsum_fintype _
@@ -106,7 +106,7 @@ theorem sum_Q_updX [∀ v, Nonempty (α v)] (M : G.CausalModel α) (U S X : Fins
           (∏ v : {v // v ∈ X}, M.kernel v.1 ((fill U S a w).restrict (Finset.subset_univ _)) (x' v)) *
             ∏ v ∈ S \ X, kfac M Finset.univ (fill U S a w) v :=
         tsum_congr (fun x' => by
-          rw [← Finset.prod_inter_mul_prod_diff S X, hSX, hxk x', hrest x'])
+          rw [← Finset.prod_inter_mul_prod_sdiff S X, hSX, hxk x', hrest x'])
     _ = (∑' x' : Assignment (α := α) X,
           ∏ v : {v // v ∈ X}, M.kernel v.1 ((fill U S a w).restrict (Finset.subset_univ _)) (x' v)) *
             ∏ v ∈ S \ X, kfac M Finset.univ (fill U S a w) v := ENNReal.tsum_mul_right
@@ -164,7 +164,7 @@ theorem Q_split_rel [∀ v, Nonempty (α v)] (M : G.CausalModel α) (U T S : Fin
       (∏ v ∈ T ∩ S, kfac M Finset.univ (fill U (T ∩ S) a w1) v) *
         ∏ v ∈ T ∩ Sᶜ, kfac M Finset.univ (fill U (T ∩ Sᶜ) a w2) v := by
     intro w1 w2
-    rw [← Finset.prod_inter_mul_prod_diff T S, Finset.sdiff_eq_inter_compl T S]
+    rw [← Finset.prod_inter_mul_prod_sdiff T S, Finset.sdiff_eq_inter_compl T S]
     congr 1
     · refine Finset.prod_congr rfl (fun v hv => kfac_congr M _ _ v
         (fill_joinBlocks_apply_left U T S a w1 w2 v (fun _ => hv))
@@ -302,7 +302,7 @@ theorem Q_do_gen [∀ v, Nonempty (α v)] (M : G.CausalModel α) (U T X : Finset
   unfold Q
   rw [← ENNReal.tsum_mul_left]
   refine tsum_congr (fun w => ?_)
-  rw [← Finset.prod_inter_mul_prod_diff T X]
+  rw [← Finset.prod_inter_mul_prod_sdiff T X]
   congr 1
   · rw [← Finset.prod_coe_sort (T ∩ X)]
     refine Finset.prod_congr rfl (fun v _ => ?_)
@@ -373,12 +373,11 @@ lemma latStep_symm {U : Finset V} {a b : V} (h : latStep G U a b) : latStep G U 
 /-- Two nodes in the same c-component have the same c-component. -/
 lemma ccomp_eq_of_mem {U : Finset V} {x v : V} (h : v ∈ ccomp G U x) :
     ccomp G U v = ccomp G U x := by
-  have hsymm : Symmetric (Relation.ReflTransGen (latStep G U)) :=
-    Relation.ReflTransGen.symmetric (fun _ _ h => latStep_symm h)
+  have : Std.Symm (latStep G U) := ⟨fun _ _ h => latStep_symm h⟩
   have hxv := mem_ccomp.mp h
   ext w
   rw [mem_ccomp, mem_ccomp]
-  exact ⟨fun hvw => hxv.trans hvw, fun hxw => (hsymm hxv).trans hxw⟩
+  exact ⟨fun hvw => hxv.trans hvw, fun hxw => (Std.Symm.symm _ _ hxv).trans hxw⟩
 
 /-- **Tian's theorem for sets.** If no `x ∈ X` has a child in its own c-component, then
 the effect of `X` on any set `Y` of observed nodes is identifiable. -/

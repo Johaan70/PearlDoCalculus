@@ -486,7 +486,8 @@ theorem read_uniform (hH : IsHedge G U X Y F F') (hD : Good G U F F' D)
   refine ((Function.Involutive.toPerm g hinv).tsum_eq _).symm.trans ?_
   apply tsum_congr
   intro s
-  simp only [Function.Involutive.coe_toPerm, hJ, hread, funext_iff, key]
+  erw [Function.Involutive.coe_toPerm]
+  simp only [hJ, hread, funext_iff, key]
 
 omit [DecidableEq V] [Fintype V] in
 /-- Two constant laws on a finite nonempty type are equal. -/
