@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.273` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.274` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -215,6 +215,13 @@ sets, are transferred from the axioms for joint laws through soundness and compl
 Intersection holds with no positivity, for `X` disjoint from `Y ∪ W`, by a graph argument:
 an open walk is cut at its first vertex in `Y ∪ W` (`Graphoid.exists_first_open`,
 `Graphoid.dsep_intersection`, `Graphoid/DSep`, v4.273). The phase is done.
+
+The next phase writes out the identifying formula: computable functions that build the
+expression for `P(Y | do(X))` and `P(Y | do(X), W)` by the steps of the checks, with
+theorems that a yes of the check makes the computed expression derivable, without `do` and
+over observed variables; a printer to text (display only, not verified); the formula in the
+output of `lake exe idcheck` and in its certificates; and the front-door and back-door
+formulas as examples. Planned in `docs/design-formula.md` (v4.274).
 
 The project now has 121 Lean files, 120 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 34 400 lines, of which about 7 500 are comments and
