@@ -19,7 +19,7 @@ and proves it sound, both semantically (identifiability) and syntactically (a de
 in the do-calculus of `DoCalc/Derives`).
 
 **Part B, the converse (identifiable implies `idcCheck = true`, the completeness of IDC),
-is postponed** until the appendix of the paper has been read and its construction has
+is done in Lean (v4.253–v4.262, `Idc/Complete`).** It was postponed the appendix of the paper has been read and its construction has
 been checked by exact computation. Part B, steps 1 and 2 (reading the appendix, and the exact
 check), are in the section "Part B" below; step 3, a repaired construction checked
 exactly, is in "Part B, step 3".
@@ -571,3 +571,11 @@ standard (Brook's lemma, the Möbius computation).
   `δ` (`event_split`), and `E₁ P₂ − E₂ P₁ = det Aq · (π₁(0) π₂(1) − π₁(1) π₂(0))`
   (`mobius`), with `det Aq ≠ 0` from Lemma P and the second factor nonzero from the switch
   site. The design held in every step; nothing had to be changed.
+- Part B in Lean done (`Idc/Complete`, v4.262). Case 1 is redone for the family `CVal U`
+  (`idc_only_if_case1_CVal`: the hedge models paired with a channel of fair coins and no
+  switch, `joint_Msw0`), so the target holds for one explicit family: `idc_only_if` is the
+  statement of "The target", stated for `idcCheck` directly. Step 7, the reduction to the
+  moved set, is `identifiableCond_moved`. With Part A: `idcCheck_iff` and the triangle
+  `idc_triangle` (check, identifiability for every family, derivability). The switch lemmas
+  of `Idc/Switch` now take the factorization of the joint weight as a hypothesis
+  (`marg_of_joint`), so that the case without a switch needs no edge into `W0`.

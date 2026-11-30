@@ -367,9 +367,10 @@ open Classical in
 `P_A(W = t) · a₀ + P_A(W = t') · a₁`, where `t'` is `t` with the switch undone and `a_d` is
 the weight of the channel event with switch bit `d`. -/
 theorem event_split {X W : Finset V} (A : G.CausalModel β) (B : G.CausalModel γ)
-    (hu0 : G.edge u0 w0) (hgv : ∀ v, v ≠ w0 → gv v = 0)
-    (hA : ∀ v, v ≠ w0 → ∀ h, kfac A Finset.univ (shiftG gv h) v = kfac A Finset.univ h v)
-    (hw0X : w0 ∉ X) (x : Assignment (α := fun v => β v × γ v) X)
+    (x : Assignment (α := fun v => β v × γ v) X)
+    (hJ : ∀ s, (doModel (Msw A B u0 rd gv) X x).fullJoint s =
+      (doModel A X (fun u => (x u).1)).fullJoint (undo rd gv s) *
+        (doModel B X (fun u => (x u).2)).fullJoint (sndS s))
     (t t' : Assignment (α := β) W)
     (hundo : ∀ p, undoOn rd gv t p = if dS rd p = 1 then t' else t)
     (o' : Assignment (α := γ) W) (R : Assignment (α := γ) (Finset.univ : Finset V) → Prop) :
@@ -384,7 +385,7 @@ theorem event_split {X W : Finset V} (A : G.CausalModel β) (B : G.CausalModel �
           ∑' p, (doModel B X (fun u => (x u).2)).fullJoint p *
             (if p.restrict (Finset.subset_univ W) = o' ∧ R p then 1 else 0) *
               (if dS rd p = 1 then 1 else 0) := by
-  rw [event_Msw rd gv _ _ _ (joint_do_Msw rd hu0 hgv hA hw0X x) t o' R]
+  rw [event_Msw rd gv _ _ _ hJ t o' R]
   have hm : ∀ p, (∑' h, (doModel A X (fun u => (x u).1)).fullJoint h *
       (if h.restrict (Finset.subset_univ W) = undoOn rd gv t p then 1 else 0)) =
       (if dS rd p = 1 then (doModel A X (fun u => (x u).1)).marginal W t'
@@ -447,11 +448,17 @@ theorem idc_only_if_case2 (G : DAG V) (U X Y W : Finset V)
   -- (E) and (P)
   have hM : (M false).marginal Uᶜ = (M true).marginal Uᶜ :=
     marg_Msw_eq (β := Val2 U) (γ := fun _ => PK V → ZMod 2) rd gv
-      (MP G U F F' D X W false) (MP G U F F' D X W true) B hu0 hgv (hA false) (hA true)
+      (MP G U F F' D X W false) (MP G U F F' D X W true) B
+      (joint_Msw (β := Val2 U) (γ := fun _ => PK V → ZMod 2) (A := MP G U F F' D X W false) (B := B)
+        rd hu0 hgv (hA false))
+      (joint_Msw (β := Val2 U) (γ := fun _ => PK V → ZMod 2) (A := MP G U F F' D X W true) (B := B)
+        rd hu0 hgv (hA true))
       (marg2_eq G U F F' D X W hH hD hroot T (fun v hv => Finset.mem_compl.mp hv))
   have hpos : ∀ a, (M false).marginal Uᶜ a ≠ 0 :=
     marg_Msw_ne_zero (β := Val2 U) (γ := fun _ => PK V → ZMod 2) rd gv
-      (MP G U F F' D X W false) B hu0 hgv (hA false)
+      (MP G U F F' D X W false) B
+      (joint_Msw (β := Val2 U) (γ := fun _ => PK V → ZMod 2) (A := MP G U F F' D X W false) (B := B)
+        rd hu0 hgv (hA false))
       (pos2 G U F F' D X W hH hD T' (fun v hv => Finset.mem_compl.mp hv)) (joint_BN_ne_zero P U)
   have hpos2 : ∀ a, (M true).marginal Uᶜ a ≠ 0 := fun a => hM ▸ hpos a
   -- the intervention, the value of `W`, and the bit of `y₀`
@@ -490,7 +497,9 @@ theorem idc_only_if_case2 (G : DAG V) (U X Y W : Finset V)
         (doModel (MP G U F F' D X W two) X (fun u => (x u).1)).marginal W t' * Aq 1 τ := by
     intro two τ
     refine Eq.trans ?_ ((event_split (β := Val2 U) (γ := fun _ => PK V → ZMod 2) rd gv
-      (MP G U F F' D X W two) B hu0 hgv (hA two) hw0X x t t' hundo
+      (MP G U F F' D X W two) B x
+      (joint_do_Msw (β := Val2 U) (γ := fun _ => PK V → ZMod 2) (A := MP G U F F' D X W two)
+        (B := B) rd hu0 hgv (hA two) hw0X x) t t' hundo
       (fun _ => (0 : PK V → ZMod 2))
       (fun p => p ⟨P.v 0, Finset.mem_univ _⟩ (P.πc 0).2 = τ)).trans ?_)
     · refine tsum_congr fun s => ?_

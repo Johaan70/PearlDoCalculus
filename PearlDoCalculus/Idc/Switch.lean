@@ -227,6 +227,66 @@ theorem joint_do_Msw (hu0 : G.edge u0 w0) (hgv : ∀ v, v ≠ w0 → gv v = 0)
 
 end joint
 
+/-! ## The switched model without a switch -/
+
+section noswitch
+
+variable (A : G.CausalModel β) (B : G.CausalModel γ) {u0 : V} (rd : γ u0 → ZMod 2)
+
+/-- With the translation `0` there is no switch: the kernel factor is the product of the
+two factors. -/
+theorem kfac_Msw0 (s : Assignment (α := fun v => β v × γ v) (Finset.univ : Finset V)) (v : V) :
+    kfac (Msw A B u0 rd (fun _ => 0)) Finset.univ s v =
+      kfac A Finset.univ (undo rd (fun _ => 0) s) v * kfac B Finset.univ (sndS s) v := by
+  classical
+  rw [kfac_univ, kfac_univ, kfac_univ]
+  show kernSw A B u0 rd (fun _ => 0) v _ _ = _
+  rw [kernSw_apply]
+  have hsw : ∀ pa2 : (∀ u : {u // u ∈ G.parents v}, γ u.1),
+      swSh u0 rd (fun w => (0 : β w)) v pa2 = 0 := fun pa2 => by
+    unfold swSh
+    split_ifs <;> rfl
+  have hu : undo rd (fun _ => 0) s = fstS s := funext fun u => by
+    show (s u).1 - (if dS rd (sndS s) = 1 then (0 : β u.1) else 0) = (s u).1
+    split_ifs <;> simp
+  rw [hsw, sub_zero, hu]
+  rfl
+
+/-- The joint weight without a switch. -/
+theorem joint_Msw0 (s : Assignment (α := fun v => β v × γ v) (Finset.univ : Finset V)) :
+    (Msw A B u0 rd (fun _ => 0)).fullJoint s =
+      A.fullJoint (undo rd (fun _ => 0) s) * B.fullJoint (sndS s) := by
+  rw [fullJoint_apply_prod, fullJoint_apply_prod, fullJoint_apply_prod, ← Finset.prod_mul_distrib]
+  exact Finset.prod_congr rfl fun v _ => kfac_Msw0 A B rd s v
+
+/-- The joint weight without a switch, under `do(x)`. -/
+theorem joint_do_Msw0 {X : Finset V} (x : Assignment (α := fun v => β v × γ v) X)
+    (s : Assignment (α := fun v => β v × γ v) (Finset.univ : Finset V)) :
+    (doModel (Msw A B u0 rd (fun _ => 0)) X x).fullJoint s =
+      (doModel A X (fun u => (x u).1)).fullJoint (undo rd (fun _ => 0) s) *
+        (doModel B X (fun u => (x u).2)).fullJoint (sndS s) := by
+  rw [fullJoint_apply_prod, fullJoint_apply_prod, fullJoint_apply_prod, ← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun v _ => ?_
+  rw [kfac_doModel, kfac_doModel, kfac_doModel]
+  by_cases hv : v ∈ X
+  · rw [dif_pos hv, dif_pos hv, dif_pos hv]
+    have hu : undo rd (fun _ => 0) s ⟨v, Finset.mem_univ v⟩ = (s ⟨v, Finset.mem_univ v⟩).1 := by
+      show (s ⟨v, _⟩).1 - (if dS rd (sndS s) = 1 then (0 : β v) else 0) = _
+      split_ifs <;> simp
+    rw [hu]
+    by_cases h1 : (s ⟨v, Finset.mem_univ v⟩).1 = (x ⟨v, hv⟩).1
+    · by_cases h2 : (s ⟨v, Finset.mem_univ v⟩).2 = (x ⟨v, hv⟩).2
+      · have h3 : s ⟨v, Finset.mem_univ v⟩ = x ⟨v, hv⟩ := Prod.ext h1 h2
+        simp [sndS, h3]
+      · have h3 : s ⟨v, Finset.mem_univ v⟩ ≠ x ⟨v, hv⟩ := fun e => h2 (congrArg Prod.snd e)
+        simp [sndS, h2, h3]
+    · have h3 : s ⟨v, Finset.mem_univ v⟩ ≠ x ⟨v, hv⟩ := fun e => h1 (congrArg Prod.fst e)
+      simp [sndS, h1, h3]
+  · rw [dif_neg hv, dif_neg hv, dif_neg hv]
+    exact kfac_Msw0 A B rd s v
+
+end noswitch
+
 /-! ## Pairs of assignments -/
 
 section pairs
@@ -353,20 +413,24 @@ section obs
 
 variable {u0 w0 : V} (rd : γ u0 → ZMod 2) (gv : ∀ v, β v)
 
+omit [DecidableEq V] in
 open Classical in
-/-- **The marginal of the switched model on `S ∋ W0`**, as a sum over the channel. -/
-theorem marg_Msw {S : Finset V} (A : G.CausalModel β) (B : G.CausalModel γ)
-    (hu0 : G.edge u0 w0) (hgv : ∀ v, v ≠ w0 → gv v = 0)
-    (hA : ∀ v, v ≠ w0 → ∀ h, kfac A Finset.univ (shiftG gv h) v = kfac A Finset.univ h v)
+/-- **A marginal of a factorized law**, as a sum over the channel: if the law `J` of full
+assignments of the switched model is `JA` at the hedge part with the switch undone times
+`JB` at the channel part, its marginal on `S` is a sum over the channel `p` of `JB p` times
+the marginal of `JA` at the hedge part with the switch of `p` undone. -/
+theorem marg_of_joint {S : Finset V}
+    (J : PMF (Assignment (α := fun v => β v × γ v) (Finset.univ : Finset V)))
+    (JA : PMF (Assignment (α := β) (Finset.univ : Finset V)))
+    (JB : PMF (Assignment (α := γ) (Finset.univ : Finset V)))
+    (hJ : ∀ s, J s = JA (undo rd gv s) * JB (sndS s))
     (o : Assignment (α := fun v => β v × γ v) S) :
-    (Msw A B u0 rd gv).marginal S o =
-      ∑' p, B.fullJoint p *
+    J.map (Assignment.restrict (Finset.subset_univ S)) o =
+      ∑' p, JB p *
         (if p.restrict (Finset.subset_univ S) = (fun u => (o u).2) then 1 else 0) *
-        A.marginal S (undoOn rd gv (fun u => (o u).1) p) := by
-  unfold CausalModel.marginal
+        JA.map (Assignment.restrict (Finset.subset_univ S)) (undoOn rd gv (fun u => (o u).1) p) := by
   rw [marginal_eq_tsum]
-  have hev := event_Msw rd gv (Msw A B u0 rd gv).fullJoint A.fullJoint B.fullJoint
-    (joint_Msw rd hu0 hgv hA) (fun u => (o u).1) (fun u => (o u).2) (fun _ => True)
+  have hev := event_Msw rd gv J JA JB hJ (fun u => (o u).1) (fun u => (o u).2) (fun _ => True)
   simp only [and_true] at hev
   have hc : ∀ s : Assignment (α := fun v => β v × γ v) (Finset.univ : Finset V),
       (s.restrict (Finset.subset_univ S) = o) ↔
@@ -380,36 +444,37 @@ theorem marg_Msw {S : Finset V} (A : G.CausalModel β) (B : G.CausalModel γ)
     · rintro ⟨h1, h2⟩
       funext u
       exact Prod.ext (congrFun h1 u) (congrFun h2 u)
-  rw [show (∑' s, (Msw A B u0 rd gv).fullJoint s *
-      (if s.restrict (Finset.subset_univ S) = o then 1 else 0)) =
-      ∑' s, (Msw A B u0 rd gv).fullJoint s *
+  rw [show (∑' s, J s * (if s.restrict (Finset.subset_univ S) = o then 1 else 0)) =
+      ∑' s, J s *
         (if (fstS s).restrict (Finset.subset_univ S) = (fun u => (o u).1) ∧
           (sndS s).restrict (Finset.subset_univ S) = (fun u => (o u).2) then 1 else 0) from
     tsum_congr fun s => by rw [if_congr (hc s) rfl rfl], hev]
   refine tsum_congr fun p => ?_
   rw [marginal_eq_tsum]
 
-/-- **Equal observed laws.** Two models `A₁`, `A₂` with the same marginal on `S ∋ W0`,
-switched with the same channel, have the same marginal on `S`. -/
+/-- **Equal observed laws.** Two models `A₁`, `A₂` with the same marginal on `S`, switched
+with the same channel, have the same marginal on `S`, when the joint weights factorize. -/
 theorem marg_Msw_eq {S : Finset V} (A₁ A₂ : G.CausalModel β) (B : G.CausalModel γ)
-    (hu0 : G.edge u0 w0) (hgv : ∀ v, v ≠ w0 → gv v = 0)
-    (hA₁ : ∀ v, v ≠ w0 → ∀ h, kfac A₁ Finset.univ (shiftG gv h) v = kfac A₁ Finset.univ h v)
-    (hA₂ : ∀ v, v ≠ w0 → ∀ h, kfac A₂ Finset.univ (shiftG gv h) v = kfac A₂ Finset.univ h v)
+    (hJ₁ : ∀ s, (Msw A₁ B u0 rd gv).fullJoint s = A₁.fullJoint (undo rd gv s) * B.fullJoint (sndS s))
+    (hJ₂ : ∀ s, (Msw A₂ B u0 rd gv).fullJoint s = A₂.fullJoint (undo rd gv s) * B.fullJoint (sndS s))
     (hm : A₁.marginal S = A₂.marginal S) :
     (Msw A₁ B u0 rd gv).marginal S = (Msw A₂ B u0 rd gv).marginal S := by
   ext o
-  rw [marg_Msw rd gv A₁ B hu0 hgv hA₁, marg_Msw rd gv A₂ B hu0 hgv hA₂, hm]
+  unfold CausalModel.marginal at hm ⊢
+  rw [marg_of_joint rd gv _ _ _ hJ₁, marg_of_joint rd gv _ _ _ hJ₂, hm]
 
-/-- **Positivity.** If `A` has a positive marginal on `S ∋ W0` and the channel gives every
-full assignment positive weight, the switched model has a positive marginal on `S`. -/
+/-- **Positivity.** If `A` has a positive marginal on `S` and the channel gives every full
+assignment positive weight, the switched model has a positive marginal on `S`, when its
+joint weight factorizes. -/
 theorem marg_Msw_ne_zero {S : Finset V} (A : G.CausalModel β) (B : G.CausalModel γ)
-    [∀ v, Inhabited (γ v)] (hu0 : G.edge u0 w0) (hgv : ∀ v, v ≠ w0 → gv v = 0)
-    (hA : ∀ v, v ≠ w0 → ∀ h, kfac A Finset.univ (shiftG gv h) v = kfac A Finset.univ h v)
+    [∀ v, Inhabited (γ v)]
+    (hJ : ∀ s, (Msw A B u0 rd gv).fullJoint s = A.fullJoint (undo rd gv s) * B.fullJoint (sndS s))
     (hpos : ∀ a, A.marginal S a ≠ 0) (hB : ∀ p, B.fullJoint p ≠ 0)
     (o : Assignment (α := fun v => β v × γ v) S) :
     (Msw A B u0 rd gv).marginal S o ≠ 0 := by
   classical
-  rw [marg_Msw rd gv A B hu0 hgv hA]
+  unfold CausalModel.marginal at hpos ⊢
+  rw [marg_of_joint rd gv _ _ _ hJ]
   let p0 : Assignment (α := γ) (Finset.univ : Finset V) :=
     fun u => if h : u.1 ∈ S then (o ⟨u.1, h⟩).2 else default
   have hp0 : p0.restrict (Finset.subset_univ S) = (fun u => (o u).2) := by

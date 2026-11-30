@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.261` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.262` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -96,7 +96,7 @@ v4.247). Conversely, every derivation of `P(Y | do(X), W)` into an observed expr
 without `do` makes it identifiable, for every family of value types and with no hypothesis
 on the latents (`Idc.identifiableCond_of_derives`); `Idc.idcCheck_derives_identifiableCond`
 collects the two directions (`Idc/Derivation`, v4.248). Part A of `docs/design-idc.md` is
-done; part B, the completeness of IDC, is postponed. Part A was audited from a fresh clone
+done; part B, the completeness of IDC, was postponed at that point. Part A was audited from a fresh clone
 (`verification/AuditIdc.lean`, output `verification/audit_idc_output.txt`, v4.249). For part B, the
 appendix proof of Theorem 6 of the IDC paper is summarized in `docs/design-idc.md` (v4.250),
 and its construction was checked exactly (`verification/idc_checks.py`, v4.251). The
@@ -146,11 +146,18 @@ with the value types `Idc.CVal U` (a product-model value and the bits of a path 
 `Idc.idc_only_if_case2`, `Idc/CaseTwo`, v4.261). The two models are the product models for
 `P_x(W)`, switched at the node of the switch site through the path channel of its
 back-door path; Lemma P and the switch site make the Möbius map of the conditional one to
-one (`Idc.mobius`).
+one (`Idc.mobius`). The IDC check is complete: if it says no, `P(Y | do X, W)` is not
+identifiable with the value types `CVal U` (`Idc.idc_only_if`; case 1 is redone for `CVal U`
+with a channel of fair coins and no switch, `Idc.idc_only_if_case1_CVal`, and conditional
+identifiability passes to the moved set by rule 2, `Idc.identifiableCond_moved`). With
+soundness and Part A this closes the triangle: the IDC check says yes, the conditional
+effect is identifiable for every family of value types, and it derives an observed
+expression without `do` are equivalent (`Idc.idcCheck_iff`, `Idc.idc_triangle`,
+`Idc/Complete`, v4.262). Part B of `docs/design-idc.md` is done.
 
-The project now has 112 Lean files, 111 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 32 850 lines, of which about 7 100 are comments and
-docstrings and about 20 300 are code. The largest file, `Adjustment.lean`, has 792 lines.
+The project now has 113 Lean files, 112 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 33 200 lines, of which about 7 150 are comments and
+docstrings and about 20 550 are code. The largest file, `Adjustment.lean`, has 792 lines.
 
 ## 0. Start here
 
@@ -239,6 +246,7 @@ the same `P(Y | do(X))`.
 | Test case where ID needs the recursion; `decide` on concrete graphs | `Examples.IdRecursion.idG_identifiable`, `Examples.IdRecursion.idG_not_tian_sets`, `IdAlgo.idG_identifiable_of_idCheck`, `IdAlgo.bow_idCheck` | `Examples/IdRecursion`, `IdAlgo` |
 | IDC: conditional effects `P(Y | do(X), Z, W)` | `Idc.idc_sound`, `Idc.IdentifiableCond`, `Idc.doModel_doModel_marginal` | `Idc` |
 | The IDC check: order of the moves, soundness, derivations | `Idc.idcCheck`, `Idc.reachable_movedSet`, `Idc.Reachable.subset_movedSet`, `Idc.idcCheck_sound`, `Idc.idcCheck_derives`, `Idc.identifiableCond_of_derives` | `Idc/Maximal`, `Idc/Sound`, `Idc/Derivation` |
+| Completeness of IDC and the triangle for conditional effects | `Idc.idc_only_if`, `Idc.idcCheck_iff`, `Idc.idc_triangle`, `Idc.lemmaP`, `Hedge.PM.read_law_eq`, `Hedge.PM.switch_site` | `Idc/CaseOne`, `Idc/CaseTwo`, `Idc/Complete` |
 | `idCheck = false` ⇒ IDENTIFY stuck, and the stuck set meets `X` | `Hedge.idCheck_false_meets`, `Hedge.stuck_meets_X`, `Hedge.identifyN_false` | `Hedge` |
 | `idCheck = false` ⇒ a hedge exists (Shpitser–Pearl Def. 5, set form) | `Hedge.idCheck_false_hedge`, `Hedge.IsHedge`, `Hedge.bow_hedge` | `Hedge` |
 | In a hedge: a forest into the roots (one chosen child per non-root) | `Hedge.nxt`, `Hedge.hedge_nxt`, `Hedge.hedge_reaches_root`, `Hedge.hedge_rootOf` | `Hedge` |
@@ -840,7 +848,9 @@ them.
   (completeness of IDC, case 2: the switch is not noticed, `Hedge.PM.kfac_MP_shift`; the
   positive channel `joint_BN_ne_zero`; the Möbius map `mobius`; summing over `Y`,
   `tsum_doProb_Y`, `cross_event`; the event through the switch `event_split`; the value
-  types `CVal`; `idc_only_if_case2`).
+  types `CVal`; `idc_only_if_case2`), `Idc/Complete` (case 1 for `CVal`, `trivSpec`,
+  `idc_only_if_case1_CVal`; the moved set, `identifiableCond_moved`; completeness
+  `idc_only_if`; `idcCheck_iff`; the triangle `idc_triangle`).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its
