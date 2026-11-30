@@ -258,8 +258,8 @@ lines in all; `IdAlgo.lean` with `identifyN`, `ccIn` and `idCheck` is about 300)
 **Common risks.**
 - **The module system.** Causalean is built with `requiresModuleSystem = true`, and its files
   start with `module` and `public import` **[read]**. This repository does not use the
-  module system. That a non-module file (the bridge) can import both is **[guess]**. A
-  two-file experiment settles it before any other work.
+  module system. A non-module file can import both: settled by the unit 0 build
+  (section 6).
 - **Name clashes.** Both libraries define `DAG` (`PearlDoCalculus.DAG`,
   `Causalean.Graph.DAG`), and both extend Mathlib namespaces (ours `Finset`, `PMF`,
   `ENNReal`; theirs `MeasureTheory`, `ProbabilityTheory`). A clash of full names would show
@@ -289,16 +289,12 @@ Computed by following the `import` lines of the source, starting from
 of free disk at the time of writing.
 
 - **Disk.** The CausalForge repository is about 600 MB checked out, of which 380 MB is
-  `CausalSmith/` (not Lean). Lake clones the whole repository for a git dependency.
-  Build output for 54 800 lines: this repository's 35 000 lines take 257 MB, so roughly
-  0.4–0.8 GB **[guess]**. The Mathlib cache is shared. **Fits**, with a few GB to spare.
-- **Time.** This repository's modules take about 12 minutes of compile time in all.
-  Causalean's closure is 1.6× as many lines of heavier measure theory: an estimate of
-  30–90 minutes on two cores for the first build **[guess]**.
-- **Memory.** The real risk. Large measure-theoretic files can need more than 4 GB. One Lean
-  process per core (`lake build -j1` if needed) and swap should get through, slowly.
-  **[guess]**: settle it with one build of `Causalean.SCM.ID.DiscreteID.Checker` before
-  committing to the plan.
+  `CausalSmith/` (not Lean). Lake clones the whole repository for a git dependency. The
+  177 Causalean modules took **310 MB** of build output (measured in unit 0). **Fits**, as
+  long as Mathlib is shared with this repository and not copied (section 6).
+- **Time.** **14 minutes** for the first build under the settings of section 6 (measured).
+- **Memory.** It fits under a 2500 MB cap with no OOM kills, though the cap was reached
+  and some memory went to swap (measured, section 6).
 
 ## 5. Where the bridge lives
 
@@ -315,6 +311,42 @@ A **separate repository** (for example `PearlCausaleanBridge`), with:
 Neither library depends on the other, and neither changes. This repository's frozen
 files, gate and public statements are untouched. The bridge has its own gate: a full
 build, no `sorry`, and `#print axioms` of the bridge theorems. An update of either side
-is a separate, pinned step. The first unit of a bridge phase should be the build
-experiment of section 4 and the module-system experiment of section 3. Neither needs
-any mathematics.
+is a separate, pinned step.
+
+**Setup rule, from unit 0.** The bridge repository must share Mathlib and its dependencies
+by symlinks to `~/PearlDoCalculus/.lake/packages`, and must **never run
+`lake exe cache get`**. In unit 0 that command decompressed all of Mathlib again into the
+new package directory, about 7 GB, even though the files were already present as hard
+links. The symlink set-up itself has not yet been tried in a build **[guess that it
+works]**.
+
+## 6. Unit 0: the build experiment (30 November 2026)
+
+No mathematics, and nothing committed to this repository. A minimal Lake package in
+`~/bridge-test` (Lean `v4.33.0`) required this repository (`path ../PearlDoCalculus`),
+Causalean (`path ../CausalForge`, commit `a7085d8`) and Mathlib `db584cd6`, in that order.
+Its one file `BridgeTest.lean` imported `PearlDoCalculus.Hedge.Complete` and
+`Causalean.SCM.ID.DiscreteID.Checker` and ran `#check` on `Hedge.idCheck_iff` and
+`Causalean.SCM.ID.idAlgorithm_sound`. Results, measured:
+
+- **The import works across the module system.** The file is not a module, and both
+  `#check`s print the full statements. Lean gives one warning: Causalean "is designed for
+  use with the module system; consider adding `module` to the start of this file". It is
+  advice, not an error.
+- **Build: 14 min 7 s** wall time, 3337 jobs, 0 errors. Run as
+  `systemd-run --user --scope -p MemoryMax=2500M`, with `nice -n 19` and
+  `LEAN_NUM_THREADS=1`, wrapped in `/usr/bin/time -v`. CPU time was 861 s user and 161 s
+  system.
+- **Memory: no OOM kills.** The scope's peak was the cap (2 621 440 000 bytes). The kernel
+  reclaimed memory at the limit 3414 times and swapped at most 155 MB. The largest single
+  process had a maximum resident set of 2 736 008 kB (`time -v`). This is above the cap,
+  probably because it counts memory-mapped Mathlib files charged outside the scope.
+- **177 Causalean modules, 310 MB** of build output in `~/CausalForge/.lake/build`; this
+  repository's modules were reused, not rebuilt. The 606 warnings all came from Causalean's
+  own files.
+- **The disk lesson.** The package directory of `~/bridge-test` was made of hard links to
+  this repository's `.lake/packages`, so that it would cost no disk. `lake exe cache get`
+  nevertheless decompressed 8312 Mathlib files again, replaced the links with new files,
+  and used about 7 GB. Free disk fell from 11 GB to 3.6 GB until the directory was
+  removed. This repository's build was not affected: `lake build --no-build` still found
+  all 2743 targets up to date. Hence the setup rule of section 5.
