@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.263. The proofs are complete: no `sorry`, the main results use only Lean's
+**Status:** v4.264. The proofs are complete: no `sorry`, the main results use only Lean's
 three standard axioms, and a clean build prints no warnings. No external expert has
 reviewed the definitions yet. The completeness of the do-calculus for identification is
 proved as well ([design note](docs/design-docalc-completeness.md), folder
@@ -17,6 +17,8 @@ when it says yes the effect is derivable in the do-calculus ([design note](docs/
 folder `PearlDoCalculus/Idc/`, audit `verification/AuditIdc.lean`); the proof of its
 completeness is proved too: the IDC check says yes exactly when the conditional effect is
 identifiable, exactly when it is derivable (`Idc.idc_triangle`, `Idc/Complete`).
+Next, the checks are made to compute on concrete graphs
+([design note](docs/design-computable.md)).
 
 ## What is proved
 

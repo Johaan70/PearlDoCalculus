@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.263` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.264` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -156,6 +156,11 @@ expression without `do` are equivalent (`Idc.idcCheck_iff`, `Idc.idc_triangle`,
 `Idc/Complete`, v4.262). Part B of `docs/design-idc.md` is done; it was audited from a
 fresh clone of `v4.262` (`verification/AuditIdc.lean`, output
 `verification/audit_idc_output.txt`, v4.263).
+
+The next phase makes the checks compute: d-separation decidable by the Bayes-ball search
+with a proof that it agrees, a computable IDC check equal to `Idc.idcCheck`, and examples
+by `decide`; planned in `docs/design-computable.md` (v4.264). A command-line tool (step 4)
+is designed later with the owner.
 
 The project now has 113 Lean files, 112 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 33 200 lines, of which about 7 150 are comments and
