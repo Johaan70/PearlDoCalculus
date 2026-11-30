@@ -302,6 +302,22 @@ lemma cast_pmf_apply (S T : Finset V) (hset : S = T)
     (cast htype p) a = p (cast htype2 a) := by
   subst hset
   simp
+/-- The side condition of `jointUpTo` at level 0: a vertex of rank 0 has no parents. -/
+lemma parents_subset_empty_of_mem_verticesUpTo_zero :
+    ∀ v ∈ (G.verticesUpTo 0).toList, G.parents v ⊆ (∅ : Finset V) := fun v hv => by
+  have hv' : v ∈ G.verticesUpTo 0 := by simpa using hv
+  have hr0 : G.rank v = 0 := by
+    apply Nat.le_zero.mp
+    simp only [verticesUpTo, Finset.mem_filter, Finset.mem_univ, true_and] at hv'
+    exact hv'
+  simp [G.parents_empty_of_rank_zero hr0]
+
+/-- The side condition of `jointUpTo` at level `n + 1`: the parents of a vertex of rank
+`n + 1` have rank at most `n`. -/
+lemma parents_subset_of_mem_newAtRank_toList (n : ℕ) :
+    ∀ v ∈ (G.newAtRank (n + 1)).toList, G.parents v ⊆ G.verticesUpTo n := fun v hv =>
+  G.parents_subset_verticesUpTo_of_newAtRank n (by simpa using hv)
+
 /-- `jointUpTo` at level 0, with the transport hidden.
 
 It exposes `extendOverList` directly, so client proofs need not handle `cast`. This is
@@ -311,8 +327,8 @@ transport here does. -/
 lemma jointUpTo_zero_apply (M : CausalModel G α)
     (a : Assignment (α := α) (G.verticesUpTo 0)) :
     (jointUpTo M 0) a =
-      (M.extendOverList ∅ (fun v => absurd (jointUpTo._proof_2 v) (jointUpTo._proof_3 v))
-        (G.verticesUpTo 0).toList jointUpTo._proof_4)
+      (M.extendOverList ∅ (fun v => absurd v.2 (Finset.notMem_empty v.1))
+        (G.verticesUpTo 0).toList parents_subset_empty_of_mem_verticesUpTo_zero)
         (cast (by simp) a) := by
   unfold jointUpTo
   rw [cast_pmf_apply _ _ (by simp)]
@@ -329,7 +345,7 @@ lemma jointUpTo_succ_apply (M : CausalModel G α) (n : ℕ)
     (jointUpTo M (n + 1)) a =
       ((M.jointUpTo n).bind fun asg =>
         M.extendOverList (G.verticesUpTo n) asg (G.newAtRank (n + 1)).toList
-          (jointUpTo._proof_6 n))
+          (parents_subset_of_mem_newAtRank_toList n))
         (cast htype2 a) := by
   conv_lhs => unfold jointUpTo
   rw [cast_pmf_apply _ _ hset _ htype2]
