@@ -503,7 +503,8 @@ standard (Brook's lemma, the Möbius computation).
   optional `idcCheck_derives_identifiableCond`, which collects units 4 and 5
   (`Idc/Derivation`, v4.248). Part A is done.
 - Audit: `verification/AuditIdc.lean`, run from a fresh clone of v4.248, output
-  `verification/audit_idc_output.txt` (v4.249).
+  `verification/audit_idc_output.txt` (v4.249); extended to Part B and run from a fresh
+  clone of v4.262 (v4.263).
 - Part B, step 1: the summary of the appendix proof of Theorem 6, section "Part B"
   (v4.250). The text was extracted from arXiv:1206.6876 with `pypdf` (poppler-utils
   could not be installed without a password) and read in full.

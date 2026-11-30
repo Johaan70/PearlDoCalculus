@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.262` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.263` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -153,7 +153,9 @@ identifiability passes to the moved set by rule 2, `Idc.identifiableCond_moved`)
 soundness and Part A this closes the triangle: the IDC check says yes, the conditional
 effect is identifiable for every family of value types, and it derives an observed
 expression without `do` are equivalent (`Idc.idcCheck_iff`, `Idc.idc_triangle`,
-`Idc/Complete`, v4.262). Part B of `docs/design-idc.md` is done.
+`Idc/Complete`, v4.262). Part B of `docs/design-idc.md` is done; it was audited from a
+fresh clone of `v4.262` (`verification/AuditIdc.lean`, output
+`verification/audit_idc_output.txt`, v4.263).
 
 The project now has 113 Lean files, 112 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 33 200 lines, of which about 7 150 are comments and
@@ -275,8 +277,8 @@ The outputs (`audit_v*_output.txt`) are kept in `verification/`; of the audit fi
 `AuditV480.lean` is kept, the older ones (`AuditV1` … `AuditV438`) are at tag `v4.152`.
 The completeness of the do-calculus was audited at tag `v4.241` from a fresh clone
 (`verification/AuditDoCalc.lean`, output `verification/audit_docalc_output.txt`), and the
-IDC check, Part A, at tag `v4.248` (`verification/AuditIdc.lean`, output
-`verification/audit_idc_output.txt`).
+IDC check, Part A, at tag `v4.248`, and Parts A and B at tag `v4.262`
+(`verification/AuditIdc.lean`, output `verification/audit_idc_output.txt`).
 
 The final state was audited at tag `v4.213` from a fresh clone (output
 `verification/audit_final_output.txt`, whose header records the procedure; a first
@@ -1044,6 +1046,14 @@ before `v4.80` (`AuditV1`, `AuditV2`, `AuditV22`, `AuditV423`, `AuditV433`,
 `AuditV438`) were removed in the cleanup (v4.154) and are kept at tag `v4.152`.
 
 Checked:
+- Clean build of tag `v4.262` from a fresh clone, with `verification/AuditIdc.lean` of
+  `v4.263` copied in (output `verification/audit_idc_output.txt`, whose header records the
+  procedure): everything of the Part A audit below, and for Part B the value types
+  `Idc.CVal` (`#print`), the exact statements of `Idc.idc_only_if` with its two cases and
+  `Idc.identifiableCond_moved`, of `Idc.idcCheck_iff` and `Idc.idc_triangle`, and of
+  Lemma U, the switch site and Lemma P; a third sanity check (on the bow, `P(y | do(x))`
+  is not identifiable with the value types `CVal`); and the axioms of 18 results: only
+  `propext`, `Classical.choice` and `Quot.sound`. `scripts/check.sh` passes in the clone.
 - Clean build of tag `v4.248` from a fresh clone, with `verification/AuditIdc.lean` of
   `v4.249` copied in (output `verification/audit_idc_output.txt`, whose header records the
   procedure): the definitions of `Idc.IdentifiableCond`, the single moves, the round, the

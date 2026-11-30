@@ -1,17 +1,18 @@
--- Output of `lake env lean verification/AuditIdc.lean`, run from a fresh clone of tag v4.248
--- (commit dd0c1bf22028aa3ffddccbe2ee68056487512069), 2026-11-27, with
--- `verification/AuditIdc.lean` of tag v4.249 copied in (the file imports only
--- `PearlDoCalculus`, and v4.249 changes no Lean file under `PearlDoCalculus/`).
--- Lean 4.30.0-rc2 (leanprover/lean4:v4.30.0-rc2), Lake 5.0.0; Mathlib
+-- Output of `lake env lean verification/AuditIdc.lean`, run from a fresh clone of tag v4.262
+-- (commit 58a82f9ac5a6addd676d25febd1986408c84d17f), 2026-11-30, with
+-- `verification/AuditIdc.lean` of tag v4.263 copied in (the file imports only
+-- `PearlDoCalculus`, and v4.263 changes no Lean file under `PearlDoCalculus/`).
+-- Lean 4.30.0-rc2 (leanprover/lean4:v4.30.0-rc2); Mathlib
 -- d49d6649f50b54b813042b80d5837fd62561b48f (lake-manifest.json). Procedure: a new directory,
--- `git clone https://github.com/Johaan70/PearlDoCalculus.git`, `git checkout v4.248`,
+-- `git clone https://github.com/Johaan70/PearlDoCalculus.git`, `git checkout v4.262`,
 -- `lake exe cache get` (the compiled Mathlib), `lake build` (ended in
--- "Build completed successfully (2662 jobs)", no warning), then
+-- "Build completed successfully (2673 jobs)", no warning), then
 -- `lake env lean verification/AuditIdc.lean` (exit code 0, no error, no warning).
 -- `scripts/check.sh` in the same clone ended in "CHECK OK" (full build, no forbidden
--- constructs, the 15 axiom lines of the frozen audit, unchanged public statements). The two
--- `example`s (with `W = ∅` the IDC check is the ID check; on the bow it says no) are
--- accepted, so they print nothing. All nine `#print axioms` lines read
+-- constructs, the 15 axiom lines of the frozen audit, unchanged public statements). The
+-- three `example`s (with `W = ∅` the IDC check is the ID check; on the bow it says no;
+-- on the bow `P(y | do(x))` is not identifiable with the value types `CVal`) are
+-- accepted, so they print nothing. All 18 `#print axioms` lines read
 -- [propext, Classical.choice, Quot.sound].
 --
 -- ==== verification/AuditIdc.lean ====
@@ -125,3 +126,131 @@ fun {V} [DecidableEq V] [Fintype V] G U X Y W =>
 'Idc.identifiableCond_of_derives' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Idc.idcCheck_derives_identifiableCond' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Idc.idc_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Idc.CVal.{u_1} : {V : Type u_1} → [DecidableEq V] → [Fintype V] → Finset V → V → Type :=
+fun {V} [DecidableEq V] [Fintype V] U v => Hedge.PM.Val2 U v × (Idc.PK V → ZMod 2)
+@Idc.idc_only_if_case1 : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U X Y W : Finset V),
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    X ⊆ Uᶜ →
+      Y ⊆ Uᶜ →
+        W ⊆ Uᶜ →
+          Disjoint Y X →
+            Disjoint X W →
+              IdAlgo.idCheck G U X W = true →
+                IdAlgo.idCheck G U X (Y ∪ W) = false → ¬Idc.IdentifiableCond G (Hedge.PM.Val2 U) Uᶜ X Y ∅ W
+@Idc.idc_only_if_case1_CVal : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U X Y W : Finset V),
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    X ⊆ Uᶜ →
+      Y ⊆ Uᶜ →
+        W ⊆ Uᶜ →
+          Disjoint Y X →
+            Disjoint X W →
+              IdAlgo.idCheck G U X W = true →
+                IdAlgo.idCheck G U X (Y ∪ W) = false → ¬Idc.IdentifiableCond G (Idc.CVal U) Uᶜ X Y ∅ W
+@Idc.idc_only_if_case2 : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U X Y W : Finset V),
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    X ⊆ Uᶜ →
+      W ⊆ Uᶜ →
+        Disjoint Y X →
+          Disjoint Y W →
+            Disjoint X W →
+              (∀ (w : V), ¬Idc.Movable G X Y ∅ W w) →
+                IdAlgo.idCheck G U X W = false → ¬Idc.IdentifiableCond G (Idc.CVal U) Uᶜ X Y ∅ W
+@Idc.identifiableCond_moved : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {α : V → Type u_2} {U X Y W : Finset V},
+  X ⊆ Uᶜ →
+    W ⊆ Uᶜ →
+      Disjoint Y X →
+        Disjoint Y W →
+          Disjoint X W →
+            Idc.IdentifiableCond G α Uᶜ X Y ∅ W →
+              Idc.IdentifiableCond G α Uᶜ (X ∪ Idc.movedSet G X Y W) Y ∅ (W \ Idc.movedSet G X Y W)
+@Idc.idc_only_if : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U X Y W : Finset V),
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    X ⊆ Uᶜ →
+      Y ⊆ Uᶜ →
+        W ⊆ Uᶜ →
+          Disjoint Y X →
+            Disjoint Y W →
+              Disjoint X W → Idc.idcCheck G U X Y W = false → ¬Idc.IdentifiableCond G (Idc.CVal U) Uᶜ X Y ∅ W
+@Idc.idcCheck_iff : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U X Y W : Finset V),
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    X ⊆ Uᶜ →
+      Y ⊆ Uᶜ →
+        W ⊆ Uᶜ →
+          Disjoint Y X →
+            Disjoint Y W →
+              Disjoint X W →
+                (Idc.idcCheck G U X Y W = true ↔
+                  ∀ (α : V → Type) [∀ (v : V), Nonempty (α v)], Idc.IdentifiableCond G α Uᶜ X Y ∅ W)
+@Idc.idc_triangle : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U X Y W : Finset V),
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    X ⊆ Uᶜ →
+      Y ⊆ Uᶜ →
+        W ⊆ Uᶜ →
+          Disjoint Y X →
+            Disjoint Y W →
+              Disjoint X W →
+                [Idc.idcCheck G U X Y W = true,
+                    ∀ (α : V → Type) [∀ (v : V), Nonempty (α v)], Idc.IdentifiableCond G α Uᶜ X Y ∅ W,
+                    ∃ e, e.DoFree ∧ e.vars ⊆ Uᶜ ∧ DoCalc.Derives G U (DoCalc.Expr.prob Y W X) e].TFAE
+@Hedge.PM.read_law_eq : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U F F' : Finset V) (D : Hedge.PM.Data V) (X Y : Finset V),
+  Hedge.IsHedge G U X Y F F' →
+    Hedge.PM.Good G U F F' D →
+      (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+        (∀ v ∈ X, v ∉ U) →
+          ∀ {d d' : V → ℕ},
+            Hedge.ParTree (Hedge.PM.OF U F) D.ρ D.par d →
+              Hedge.ParTree (Hedge.PM.OF U F') D.ρ D.par d' →
+                ∀ (R : Finset V),
+                  (∀ w ∈ R, w ∈ F' ∧ w ∉ U ∧ w ∉ Hedge.rootsIn G F ∧ w ∉ X) →
+                    ∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment X),
+                      PMF.map (Hedge.PM.readS U R)
+                          (DoCalculus.doModel (Hedge.PM.MP G U F F' D X Y false) X x).fullJoint =
+                        PMF.map (Hedge.PM.readS U R)
+                          (DoCalculus.doModel (Hedge.PM.MP G U F F' D X Y true) X x).fullJoint
+@Hedge.PM.switch_site : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U F F' : Finset V) (D : Hedge.PM.Data V) (X W : Finset V),
+  Hedge.IsHedge G U X W F F' →
+    Hedge.PM.Good G U F F' D →
+      (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+        (∀ v ∈ X, v ∉ U) →
+          (∀ w ∈ W, w ∉ U) →
+            (∀ w ∈ W, w ∉ X) →
+              ∀ {d d' : V → ℕ},
+                Hedge.ParTree (Hedge.PM.OF U F) D.ρ D.par d →
+                  Hedge.ParTree (Hedge.PM.OF U F') D.ρ D.par d' →
+                    ∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment X),
+                      ∃ w0 t y,
+                        Hedge.PM.rdW G U F F' W w0 y = Hedge.PM.rdW G U F F' W w0 (t w0) ∧
+                          ((DoCalculus.doModel (Hedge.PM.MP G U F F' D X W false) X x).marginal W) t *
+                              ((DoCalculus.doModel (Hedge.PM.MP G U F F' D X W true) X x).marginal W)
+                                (Function.update t w0 y) ≠
+                            ((DoCalculus.doModel (Hedge.PM.MP G U F F' D X W true) X x).marginal W) t *
+                              ((DoCalculus.doModel (Hedge.PM.MP G U F F' D X W false) X x).marginal W)
+                                (Function.update t w0 y)
+@Idc.lemmaP : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {X Y W : Finset V} {w0 : V} (P : Idc.BPath G X Y W w0) (U : Finset V),
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    Disjoint W X →
+      ∀ (xγ : PearlDoCalculus.DAG.CausalModel.Assignment X),
+        (Idc.det2 fun d0 τ =>
+            ∑' (p : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ),
+              (DoCalculus.doModel (Idc.BN (Idc.chanSpec P U)) X xγ).fullJoint p *
+                if Idc.pv p (P.πc (P.k - 1)) = d0 ∧ Idc.pv p (P.πc 0) = τ ∧ ∀ w ∈ W, p ⟨w, ⋯⟩ = 0 then 1 else 0) ≠
+          0
+'Idc.idc_only_if_case1_CVal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Idc.idc_only_if_case2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Idc.identifiableCond_moved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Idc.idc_only_if' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Idc.idcCheck_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Idc.idc_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hedge.PM.read_law_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hedge.PM.switch_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Idc.lemmaP' depends on axioms: [propext, Classical.choice, Quot.sound]
