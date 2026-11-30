@@ -96,6 +96,8 @@ import PearlDoCalculus.Idc.LemmaP
 import PearlDoCalculus.Idc.Switch
 import PearlDoCalculus.Idc.CaseTwo
 import PearlDoCalculus.Idc.Complete
+import PearlDoCalculus.Computable.Reach
+import PearlDoCalculus.Computable.DSep
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -183,6 +185,9 @@ themselves print no axioms).
   (`Idc/LemmaP`); the switch at one node, `Idc.Msw` (`Idc/Switch`); the completeness of
   IDC, case 2, `Idc.idc_only_if_case2` (`Idc/CaseTwo`); completeness,
   `Idc.idc_only_if`, and the triangle `Idc.idc_triangle` (`Idc/Complete`).
+* The checks, computed (`docs/design-computable.md`): `Computable/*`, with a reachability
+  search (`Computable/Reach`) and d-separation decided by the Bayes-ball search, with its
+  converse (`Computable.dsepSetB_iff`, `Computable/DSep`).
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.

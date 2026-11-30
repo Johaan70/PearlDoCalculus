@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.264` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.265` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -161,6 +161,13 @@ The next phase makes the checks compute: d-separation decidable by the Bayes-bal
 with a proof that it agrees, a computable IDC check equal to `Idc.idcCheck`, and examples
 by `decide`; planned in `docs/design-computable.md` (v4.264). A command-line tool (step 4)
 is designed later with the owner.
+Step 1 is done: the converse of Bayes-ball (every open walk is a run of the ball,
+`Computable.bbReachable_of_not_blockedAux`; for `x ∉ Z` the ball decides d-separation,
+`Computable.dSeparated_iff_not_bbReachable`), and a computed search from the neighbours of
+`x` that decides d-separation with no assumption (`Computable.dSeparated_iff_ball`,
+`Computable.dsepB_iff`, `Computable.dsepSetB_iff`, with `Decidable` instances for
+`DSeparated`, `DSeparatedPath` and `SetSound.DSeparatedSet`), built on a generic
+reachability search `Computable.reachSet` (`Computable/Reach`, `Computable/DSep`, v4.265).
 
 The project now has 113 Lean files, 112 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 33 200 lines, of which about 7 150 are comments and
@@ -711,7 +718,8 @@ by `verification/public_statements.txt`, so they stay side by side:
   `Identification/`, with one sub-namespace per topic, such as `Identification.CFactor`
   and `Identification.Bow`), `Verma`, `IdAlgo`, `Idc`, `Hedge` (folder `Hedge/`; the
   parity models and everything built on them are in `Hedge.PM`), the examples
-  `Examples.DSeparation`, … (folder `Examples/`), `DoCalc` (folder `DoCalc/`) and `ZMod2`. Helpers about Mathlib
+  `Examples.DSeparation`, … (folder `Examples/`), `DoCalc` (folder `DoCalc/`),
+  `Computable` (folder `Computable/`) and `ZMod2`. Helpers about Mathlib
   types stay in Mathlib's namespaces (`PMF`, `ENNReal`, `Finset`), so dot notation works.
 - *A structure is named as its namespace*, which holds its API, as in Mathlib: the hedge
   families `Identification.HedgeChain`, `HedgeTemplate`, `PathTree`, `LatentTree`,
@@ -858,6 +866,12 @@ them.
   types `CVal`; `idc_only_if_case2`), `Idc/Complete` (case 1 for `CVal`, `trivSpec`,
   `idc_only_if_case1_CVal`; the moved set, `identifiableCond_moved`; completeness
   `idc_only_if`; `idcCheck_iff`; the triangle `idc_triangle`).
+- The checks, computed (`docs/design-computable.md`): `Computable/Reach` (the states a
+  decidable relation reaches from a finite set, `reachSet`, `mem_reachSet`; the ancestors
+  `ancSet`), `Computable/DSep` (the converse of Bayes-ball,
+  `bbReachable_of_not_blockedAux`, `dSeparated_iff_not_bbReachable`; the search from the
+  neighbours of `x`, `startSet`, `dSeparated_iff_ball`; the computed checks `dsepB`,
+  `dsepSetB` with `dsepB_iff`, `dsepSetB_iff`, and the `Decidable` instances).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its
