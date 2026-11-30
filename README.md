@@ -106,7 +106,7 @@ lake exe cache get    # download the compiled Mathlib
 lake build            # must end in "Build completed successfully"
 ```
 
-Requires Lean 4 (`lean-toolchain`: `leanprover/lean4:v4.30.0-rc2`, installed by elan) and
+Requires Lean 4 (`lean-toolchain`: `leanprover/lean4:v4.33.0`, installed by elan) and
 Mathlib (pinned in `lake-manifest.json`).
 
 ## Checking
