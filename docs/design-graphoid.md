@@ -142,3 +142,4 @@ One commit and tag per unit, each after `scripts/check.sh` says `CHECK OK`: this
 * `v4.270`: this note.
 * `v4.271`: unit 1, `Graphoid/CondIndep`.
 * `v4.272`: unit 2, `Graphoid/Axioms` and `Graphoid/Intersection`.
+* `v4.273`: unit 3, `Graphoid/DSep`. The phase is done.

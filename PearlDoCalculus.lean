@@ -103,6 +103,7 @@ import PearlDoCalculus.Examples.Computable
 import PearlDoCalculus.Graphoid.CondIndep
 import PearlDoCalculus.Graphoid.Axioms
 import PearlDoCalculus.Graphoid.Intersection
+import PearlDoCalculus.Graphoid.DSep
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -201,7 +202,10 @@ themselves print no axioms).
   special case (`Graphoid.condIndep_fullJoint`, `Graphoid/CondIndep`); the semi-graphoid
   axioms (`Graphoid/Axioms`), and intersection under positivity, with a counterexample
   without it (`Graphoid.condIndep_intersection`,
-  `Graphoid.intersection_fails_without_positivity`, `Graphoid/Intersection`).
+  `Graphoid.intersection_fails_without_positivity`, `Graphoid/Intersection`); the same
+  axioms for d-separation of sets, with intersection and composition (`Graphoid.dsep_symm`,
+  `Graphoid.dsep_weakUnion`, `Graphoid.dsep_contraction`, `Graphoid.dsep_intersection`,
+  `Graphoid/DSep`).
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.

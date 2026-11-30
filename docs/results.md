@@ -17,6 +17,7 @@ rounds of the development.
 - [Adjustment formulas](#adjustment-formulas)
 - [Completeness of d-separation](#completeness-of-d-separation)
 - [D-separation as an exact criterion, and completeness of rules 1 and 2](#d-separation-as-an-exact-criterion-and-completeness-of-rules-1-and-2)
+- [Conditional independence as a graphoid](#conditional-independence-as-a-graphoid)
 - [Identification with latent variables](#identification-with-latent-variables)
 - [Completeness of the do-calculus for identification](#completeness-of-the-do-calculus-for-identification)
 - [Checks of the definitions](#checks-of-the-definitions)
@@ -302,6 +303,35 @@ G_{X̄Z(W)̄}, and let `z` be the vertex of `Z` of highest rank reached by its l
 source. Then `z` reaches no other vertex of `Z`, and `z` is an ancestor of `W`
 (otherwise the chain would survive in G_{X̄Z̄}). do(Z) sets `z` to 1 and the rest
 of `Z` to 0 (`rule3_complete_chaincopy_set`, `set_gap_core`).
+
+---
+
+## Conditional independence as a graphoid
+
+`Graphoid.CondIndep P X Y Z` is conditional independence in an arbitrary joint law
+`P : PMF (Assignment univ)`, stated multiplicatively as `CausalModel.CondIndep`:
+`P(X ∪ Y ∪ Z) · P(Z) = P(X ∪ Z) · P(Y ∪ Z)` at every assignment of `X ∪ Y ∪ Z`. The
+causal-model version is the case of the joint law of the model, by definition
+(`Graphoid.condIndep_fullJoint`). Design: `docs/design-graphoid.md`.
+
+**Joint laws** (`Graphoid/Axioms`, `Graphoid/Intersection`). With no positivity and no
+finiteness of the value types: symmetry (`condIndep_symm`), decomposition
+`X ⊥ Y ∪ W | Z → X ⊥ Y | Z` (`condIndep_decomp`, `W` disjoint from the rest), weak union
+`X ⊥ Y ∪ W | Z → X ⊥ Y | Z ∪ W` (`condIndep_weakUnion`, `Y` disjoint from the rest) and
+contraction `X ⊥ Y | Z → X ⊥ W | Z ∪ Y → X ⊥ Y ∪ W | Z` (`condIndep_contraction`).
+Intersection `X ⊥ Y | Z ∪ W → X ⊥ W | Z ∪ Y → X ⊥ Y ∪ W | Z` holds in a law that is
+positive on `X ∪ Y ∪ W ∪ Z` (`condIndep_intersection`), and fails for three equal fair bits
+(`intersection_fails_without_positivity`, `equalBits_not_positive`). The proofs work at
+one full assignment `ω` with the masses of its restrictions (`Graphoid.mass`), so that sets
+written in different ways are compared as `Finset`s; summing out a set is `mass_sum`, and
+a factor is cancelled only when it is nonzero.
+
+**d-separation** (`Graphoid/DSep`). `SetSound.DSeparatedSet` is a compositional graphoid.
+Decomposition and composition are immediate from the pairwise definition. Symmetry, weak
+union and contraction, for pairwise disjoint sets, follow from the axioms for joint laws
+through soundness and completeness of d-separation (`Completeness.dsepSet_iff`).
+Intersection holds with no positivity, for `X` disjoint from `Y ∪ W`, by cutting an open
+walk at its first vertex in `Y ∪ W` (`exists_first_open`, `dsep_intersection`).
 
 ---
 
