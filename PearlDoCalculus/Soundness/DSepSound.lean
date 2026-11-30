@@ -161,7 +161,6 @@ lemma product_form_mono {G' : DAG V} (M : CausalModel G' α) {L Z R X Y : Finset
     (fun r z => if r.restrict hY = w.restrict (subset_union3_mid X Y Z) then Gf r z else 0))
   apply tsum_congr
   intro u
-  dsimp only
   rw [hF u]
   by_cases hw : w = u.restrict hSB
   · obtain ⟨h1, h2, h3⟩ := (hiff u).mp hw

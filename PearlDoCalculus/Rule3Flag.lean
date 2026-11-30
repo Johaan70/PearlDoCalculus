@@ -67,11 +67,6 @@ lemma flag_kernel_some [∀ w, Nonempty (α w)] (M : G.CausalModel α) (Z : Fins
   simp only [flagModel, if_pos hv]
   rw [PMF.bind_apply, tsum_fintype, Fintype.sum_bool]
   simp [PMF.uniformOfFintype_apply, PMF.pure_apply]
-  congr 1
-  refine (tsum_eq_single a ?_).trans ?_
-  · intro b hb
-    simp [Ne.symm hb]
-  · simp
 
 /-- The flag kernel on `Z` at `none`: ½. -/
 lemma flag_kernel_none_mem [∀ w, Nonempty (α w)] (M : G.CausalModel α) (Z : Finset V)
