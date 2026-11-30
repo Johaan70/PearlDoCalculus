@@ -8,15 +8,15 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.268. The proofs are complete: no `sorry`, the main results use only Lean's
+**Status:** v4.269. The proofs are complete: no `sorry`, the main results use only Lean's
 three standard axioms, and a clean build prints no warnings. No external expert has
 reviewed the definitions yet. The completeness of the do-calculus for identification is
 proved as well ([design note](docs/design-docalc-completeness.md), folder
 `PearlDoCalculus/DoCalc/`). The IDC check for conditional effects is proved sound, and
 when it says yes the effect is derivable in the do-calculus ([design note](docs/design-idc.md),
-folder `PearlDoCalculus/Idc/`, audit `verification/AuditIdc.lean`); the proof of its
-completeness is proved too: the IDC check says yes exactly when the conditional effect is
-identifiable, exactly when it is derivable (`Idc.idc_triangle`, `Idc/Complete`).
+folder `PearlDoCalculus/Idc/`, audit `verification/AuditIdc.lean`), and it is complete:
+the IDC check says yes exactly when the conditional effect is identifiable, exactly when it
+is derivable (`Idc.idc_triangle`, `Idc/Complete`).
 Next, the checks are made to compute on concrete graphs
 ([design note](docs/design-computable.md), folder `PearlDoCalculus/Computable/`):
 d-separation is decided by the Bayes-ball search (`Computable.dsepSetB_iff`), and the IDC
@@ -172,18 +172,30 @@ numbering of the vertices so that it can be read against the input.
 
 - **Finite and discrete.** Finite graphs and finite value types; no continuous variables.
 - **Interventions only.** No counterfactuals, transportability or selection bias.
-- **Latents without parents.** `idCheck_iff`, `hedge_not_ident_Y` and `tian_iff` assume it;
-  the soundness results do not.
+- **Latents without parents.** The completeness results (`idCheck_iff`,
+  `hedge_not_ident_Y`, `docalc_complete`, `docalc_triangle`, `Idc.idcCheck_iff`,
+  `Idc.idc_triangle`) and `tian_iff` assume it; the soundness results do not.
+- **Disjoint sets.** The completeness results assume that `X` and `Y` are disjoint sets
+  of observed variables, and for conditional effects that `X`, `Y` and `W` are pairwise
+  disjoint.
 - **All value types.** Completeness quantifies over the value types, and the countermodels
-  are bit vectors. That a no from `idCheck` excludes identifiability when all variables are
-  binary is proved only in special cases (`tian_iff`, and hedge families).
-- **Positivity.** `Identifiable` compares only models with a positive observed distribution.
-- **Yes or no.** `idCheck` returns no formula, and `docalc_complete` proves that a
-  derivation exists without computing it. Explicit formulas are proved for the back-door,
-  front-door and Tian cases.
-- **Not proved:** the IDC algorithm beyond the one step above, and its completeness; the
-  completeness of the do-calculus for conditional effects; that no conditional
-  independence implies the Verma constraint.
+  are built from bits (bit vectors for `P(Y | do(X))`, product-model values with the bits
+  of a path channel for `P(Y | do(X), W)`). That a no from `idCheck` excludes
+  identifiability when all variables are binary is proved only in special cases
+  (`tian_iff`, and hedge families).
+- **Positivity.** `Identifiable` and `IdentifiableCond` compare only models with a
+  positive observed distribution.
+- **Yes or no.** `idCheck` and the IDC check return no formula, and `docalc_complete` and
+  `Idc.idc_triangle` prove that a derivation exists without computing it. Explicit formulas
+  are proved for the back-door, front-door and Tian cases. The command-line tool answers
+  yes or no (with the moved set for IDC); it gives no hedge and no formula.
+- **The tool's input.** `lake exe idcheck` evaluates the proved functions, and its
+  certificates are checked by the kernel, but the translation from the text file to the
+  graph is not verified; the certificate lists the numbering of the vertices so it can be
+  checked by eye.
+- **Not proved:** that no conditional independence implies the Verma constraint. (The
+  IDC algorithm is proved sound and complete for `P(Y | do(X), W)`, `Idc.idcCheck_iff`,
+  and with `Idc.idc_triangle` the do-calculus is complete for these conditional effects.)
 - **Definitions.** Lean checks that the proofs follow from the definitions, not that the
   definitions mean what the literature means.
 

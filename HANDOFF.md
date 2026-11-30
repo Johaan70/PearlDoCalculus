@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.268` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.269` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -185,6 +185,9 @@ v4.268). The tool imports nothing from the library (an executable over Mathlib w
 all of Mathlib compiled to C): it writes the graph over `Fin n` as a Lean file and runs
 `lean` on it, which evaluates `IdAlgo.idCheck` or `Computable.idcCheckC`. The hedge
 witness and the formula output are later phases.
+The "Scope limits" of `README.md` are brought up to date: IDC is proved complete, and with
+it the do-calculus for conditional effects; the tool's input translation is not verified
+(v4.269).
 
 The project now has 117 Lean files, 116 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 33 800 lines, of which about 7 350 are comments and
