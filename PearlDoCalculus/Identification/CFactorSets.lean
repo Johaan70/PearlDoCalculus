@@ -373,8 +373,9 @@ lemma latStep_symm {U : Finset V} {a b : V} (h : latStep G U a b) : latStep G U 
 /-- Two nodes in the same c-component have the same c-component. -/
 lemma ccomp_eq_of_mem {U : Finset V} {x v : V} (h : v ∈ ccomp G U x) :
     ccomp G U v = ccomp G U x := by
+  haveI : Std.Symm (latStep G U) := ⟨fun _ _ h => latStep_symm h⟩
   have hsymm : Symmetric (Relation.ReflTransGen (latStep G U)) :=
-    Relation.ReflTransGen.symmetric (fun _ _ h => latStep_symm h)
+    fun _ _ h => Std.Symm.symm _ _ h
   have hxv := mem_ccomp.mp h
   ext w
   rw [mem_ccomp, mem_ccomp]

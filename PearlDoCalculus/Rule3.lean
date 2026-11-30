@@ -56,7 +56,7 @@ lemma support_mapSub {H H' : DAG V} (hsub : ∀ u v, H'.edge u v → H.edge u v)
 /-- A vertex reached in the smaller graph is reached in the larger one. -/
 lemma reaches_mono {H H' : DAG V} (hsub : ∀ u v, H'.edge u v → H.edge u v)
     {u v : V} (h : H'.Reaches u v) : H.Reaches u v :=
-  Relation.ReflTransGen.mono (fun a b hab => hsub a b hab) h
+  Relation.ReflTransGen.mono (fun a b hab => hsub a b hab) _ _ h
 
 /-- Blocked in the larger graph gives blocked in the smaller one: non-colliders block in
 the same way, and a collider has fewer descendants in the smaller graph. -/

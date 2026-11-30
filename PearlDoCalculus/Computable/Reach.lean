@@ -92,6 +92,6 @@ theorem mem_ancSet (G : DAG V) (Z : Finset V) (v : V) :
     v ∈ ancSet G Z ↔ ∃ z ∈ Z, G.Reaches v z := by
   rw [ancSet, mem_reachSet]
   exact exists_congr fun z => and_congr_right fun _ =>
-    ⟨fun h => h.swap, fun h => Relation.ReflTransGen.swap h⟩
+    ⟨fun h => Relation.ReflTransGen.swap _ _ h, fun h => Relation.ReflTransGen.swap _ _ h⟩
 
 end Computable
