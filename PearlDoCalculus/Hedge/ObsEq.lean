@@ -32,7 +32,10 @@ observed value and carries the joint distribution of `M1` to that of `M2`. Then
    is an involution because the shift does not change `δ`, so the same `t` is chosen
    both times (`phiS_invol`). It keeps the observed values (`phiS_restrict`).
 4. *Equal factors.* When a solution exists, every kernel factor of `M2` at `phiS s` equals
-   that of `M1` at `s` (`sbV1_sh_out`, `kfac_phiS`).
+   that of `M1` at `s` (`sbV1_sh_out`, `kfac_phiS`). The latent bits are uniform, so the
+   shift, which changes only latent bits, leaves the latent kernel factors unchanged; this
+   is set in `Hedge/ParityModels` by the first branch of `PM.kern` (`PM.kern_lat`), and
+   the factor is the constant `1/|Val U v|` of `PM.kfac_lat`.
 5. *Telescoping.* If every observed node of `F' \ F` (`Out`) satisfies its equation in
    `M1`, then `δ` sums to zero over `OF` (`tele`). The sum of `δ` collects the bits and
    values that flow from `Out` into `F`, and summing the equations over `Out` makes every
