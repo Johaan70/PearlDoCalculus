@@ -1,0 +1,351 @@
+/-
+Copyright (c) 2026 Johan. Released under Apache 2.0 license.
+Authors: Johan, Claude
+-/
+
+/-!
+# `idcheck`: the ID and IDC checks from the command line
+
+`lake exe idcheck [--certify[=PATH]] FILE` reads a causal graph and a query from a text
+file and says whether the effect is identifiable (`docs/design-computable.md`, step 4).
+
+**Input.** One item per line; `#` starts a comment.
+
+* `a -> b`: a directed edge.
+* `a <-> b`: a hidden common cause of `a` and `b` (a latent vertex with edges to both).
+* `a`: a variable without edges.
+* `query: Y | do(X)` for `P(Y | do(X))`, or `query: Y | do(X), W` for `P(Y | do(X), W)`;
+  `Y`, `X`, `W` are comma-separated names, and `X` may be empty.
+
+**What runs.** The tool does not compute the answer itself. It numbers the vertices (the
+latents first, then the observed variables in a topological order, so that every edge goes
+up and `rank v = v` is a rank), writes a Lean file with the graph over `Fin n`, and runs
+`lean` on it: the file evaluates `IdAlgo.idCheck` (no `W`) or `Computable.idcCheckC` with
+the moved set `Computable.movedSetC` (with `W`), the functions of the library about which
+the completeness theorems are proved. So the tool needs the library built (`lake build`),
+and it imports nothing from it: it is only a front end, and it builds in seconds.
+
+**Output.** `yes` or `no`; for a query with `W`, a second line `moved: {…}` with the
+variables of `W` that IDC moves into the intervention.
+
+**Certificates.** With `--certify` the tool also writes a Lean file (next to the input,
+with the extension `.lean`, or at `PATH`) in which the answer is a theorem proved by
+`decide`, together with its consequence for identifiability through `Hedge.idCheck_iff`
+or `Computable.idcCheckC_iff`. `lake env lean` on that file checks it with the kernel.
+The translation from the text file to the graph is not verified; the certificate lists
+the numbering, so a reader can check it.
+
+**Errors.** Unreadable lines, unknown or latent names in the query, overlapping `Y`, `X`,
+`W`, and cycles of directed edges are reported with exit code 1.
+-/
+
+namespace IdCheckTool
+
+/-! ## The input -/
+
+/-- A query `P(Y | do(X))`, or `P(Y | do(X), W)` when `w` is given. -/
+structure Query where
+  y : List String
+  x : List String
+  w : Option (List String)
+
+/-- One line of the input. -/
+inductive Item where
+  | directed (a b : String)
+  | bidirected (a b : String)
+  | vertex (a : String)
+  | query (q : Query)
+
+/-- A name: letters, digits, `_`, `'` and `.`. -/
+def validName (s : String) : Bool :=
+  !s.isEmpty && s.all fun c => c.isAlphanum || c == '_' || c == '\'' || c == '.'
+
+/-- A trimmed name, or an error. -/
+def name (ln : Nat) (s : String) : Except String String :=
+  let t := s.trimAscii.toString
+  if validName t then .ok t else .error s!"line {ln}: '{t}' is not a variable name"
+
+/-- A comma-separated list of names; the empty string gives the empty list. -/
+def names (ln : Nat) (s : String) : Except String (List String) :=
+  if s.trimAscii.isEmpty then .ok [] else (s.splitOn ",").mapM (name ln)
+
+/-- The query after `query:`. -/
+def parseQuery (ln : Nat) (s : String) : Except String Query := do
+  let err := s!"line {ln}: a query reads 'query: Y | do(X)' or 'query: Y | do(X), W'"
+  let [ys, rest] := s.splitOn "|" | .error err
+  let y ← names ln ys
+  if y.isEmpty then .error s!"line {ln}: the query has no outcome Y"
+  let rest := rest.trimAscii.toString
+  unless rest.startsWith "do(" do .error err
+  let [xs, after] := (rest.drop 3).toString.splitOn ")" | .error err
+  let x ← names ln xs
+  let after := after.trimAscii.toString
+  if after.isEmpty then return { y, x, w := none }
+  unless after.startsWith "," do .error err
+  let w ← names ln (after.drop 1).toString
+  if w.isEmpty then .error s!"line {ln}: the conditioning set after 'do(...),' is empty"
+  return { y, x, w := some w }
+
+/-- One line, without its comment; `none` for an empty line. -/
+def parseLine (ln : Nat) (line : String) : Except String (Option Item) := do
+  let s := ((line.splitOn "#").headD "").trimAscii.toString
+  if s.isEmpty then return none
+  if s.startsWith "query:" then
+    return some (.query (← parseQuery ln (s.drop 6).toString))
+  match s.splitOn "<->" with
+  | [a, b] => return some (.bidirected (← name ln a) (← name ln b))
+  | [_] =>
+    match s.splitOn "->" with
+    | [a, b] => return some (.directed (← name ln a) (← name ln b))
+    | [a] => return some (.vertex (← name ln a))
+    | _ => .error s!"line {ln}: one edge per line"
+  | _ => .error s!"line {ln}: one edge per line"
+
+/-! ## The graph over `Fin n` -/
+
+/-- The graph, numbered: vertices `0, …, nLat - 1` are the latents, and every edge goes
+from a lower to a higher number. -/
+structure Numbered where
+  /-- The display name of each vertex. -/
+  label : Array String
+  nLat : Nat
+  edges : List (Nat × Nat)
+  /-- The number of an observed variable. -/
+  index : String → Option Nat
+
+/-- Add `a` to `l` unless it is there. -/
+def addNew (l : Array String) (a : String) : Array String :=
+  if l.contains a then l else l.push a
+
+/-- Observed variables in a topological order of the directed edges: repeatedly the first
+variable (in the order of the file) whose parents are all placed. `none` for a cycle. -/
+def topoOrder (vs : Array String) (es : List (String × String)) : Option (Array String) :=
+  go vs.size #[]
+where
+  go : Nat → Array String → Option (Array String)
+    | 0, acc => if acc.size == vs.size then some acc else none
+    | k + 1, acc =>
+      match vs.find? fun v => !acc.contains v &&
+          es.all fun (a, b) => b != v || acc.contains a with
+      | some v => go k (acc.push v)
+      | none => if acc.size == vs.size then some acc else none
+
+/-- Number the graph of the parsed items. -/
+def number (items : List Item) : Except String Numbered := do
+  let mut obs : Array String := #[]
+  let mut dir : List (String × String) := []
+  let mut lat : List (String × String) := []
+  for it in items do
+    match it with
+    | .directed a b =>
+      if a == b then .error s!"'{a} -> {a}' is a loop"
+      obs := addNew (addNew obs a) b
+      unless dir.contains (a, b) do dir := dir ++ [(a, b)]
+    | .bidirected a b =>
+      if a == b then .error s!"'{a} <-> {a}' joins a variable to itself"
+      obs := addNew (addNew obs a) b
+      unless lat.contains (a, b) || lat.contains (b, a) do lat := lat ++ [(a, b)]
+    | .vertex a => obs := addNew obs a
+    | .query _ => pure ()
+  let some order := topoOrder obs dir | .error "the directed edges contain a cycle"
+  let k := lat.length
+  let index : String → Option Nat := fun v => (order.idxOf? v).map (k + ·)
+  let idx (v : String) : Nat := (index v).getD 0
+  let latEdges := (lat.zipIdx).flatMap fun ((a, b), i) => [(i, idx a), (i, idx b)]
+  let dirEdges := dir.map fun (a, b) => (idx a, idx b)
+  let latLabels := lat.toArray.map fun (a, b) => s!"latent of {a} <-> {b}"
+  return { label := latLabels ++ order, nLat := k, edges := latEdges ++ dirEdges, index }
+
+/-! ## The Lean file -/
+
+/-- A `Finset` literal. -/
+def finsetLit (l : List Nat) : String :=
+  if l.isEmpty then "∅" else "{" ++ ", ".intercalate (l.map toString) ++ "}"
+
+/-- The numbers of the variables of the query, checked: known, observed, disjoint. -/
+structure Sets where
+  y : List Nat
+  x : List Nat
+  w : Option (List Nat)
+
+/-- Look up and check the variables of the query. -/
+def querySets (g : Numbered) (q : Query) : Except String Sets := do
+  let look (v : String) : Except String Nat :=
+    match g.index v with
+    | some i => .ok i
+    | none => .error s!"the query names '{v}', which is not a variable of the graph"
+  let y ← q.y.mapM look
+  let x ← q.x.mapM look
+  let w ← q.w.mapM (·.mapM look)
+  let clash (a b : List String) := a.find? (b.contains ·)
+  if let some v := clash q.y q.x then .error s!"'{v}' is both in Y and in X"
+  if let some v := clash q.y (q.w.getD []) then .error s!"'{v}' is both in Y and in W"
+  if let some v := clash q.x (q.w.getD []) then .error s!"'{v}' is both in X and in W"
+  return { y := y.eraseDups, x := x.eraseDups, w := w.map (·.eraseDups) }
+
+/-- The header of the generated file: the graph and the sets. -/
+def header (src : String) (g : Numbered) (s : Sets) : String :=
+  let n := g.label.size
+  let numbering := (g.label.toList.zipIdx).map fun (l, i) => s!"* `{i}`: {l}"
+  let pairs := ", ".intercalate (g.edges.map fun (a, b) => s!"({a}, {b})")
+  let lat := finsetLit (List.range g.nLat)
+  "import PearlDoCalculus.Computable.Idc\n\n" ++
+  s!"/-!\n# Generated by `lake exe idcheck` from `{src}`\n\n" ++
+  "The vertices, the latent variables first:\n\n" ++ "\n".intercalate numbering ++ "\n-/\n\n" ++
+  "open PearlDoCalculus DAG Identification Idc Computable\n\n" ++
+  "set_option maxRecDepth 100000\n\n" ++
+  "namespace IdCheckInput\n\n" ++
+  s!"/-- The edges, as pairs of vertex numbers. -/\ndef edges : List (ℕ × ℕ) := [{pairs}]\n\n" ++
+  s!"/-- The graph. Every edge goes up, so `rank v = v` is a rank. -/\n" ++
+  s!"def G : DAG (Fin {n}) where\n" ++
+  "  edge u v := (u.val, v.val) ∈ edges\n" ++
+  "  decEdge := fun u v => inferInstanceAs (Decidable ((u.val, v.val) ∈ edges))\n" ++
+  "  rank v := v.val\n" ++
+  "  rank_strict_mono := by decide\n\n" ++
+  s!"/-- The latent variables. -/\ndef U : Finset (Fin {n}) := {lat}\n" ++
+  s!"/-- The intervention. -/\ndef X : Finset (Fin {n}) := {finsetLit s.x}\n" ++
+  s!"/-- The outcome. -/\ndef Y : Finset (Fin {n}) := {finsetLit s.y}\n" ++
+  (match s.w with
+    | some w => s!"/-- The conditioning set. -/\ndef W : Finset (Fin {n}) := {finsetLit w}\n"
+    | none => "") ++ "\n"
+
+/-- The lines that evaluate the check. -/
+def evalPart (n : Nat) (s : Sets) : String :=
+  match s.w with
+  | none => "#eval IO.println s!\"IDCHECK-ANSWER {IdAlgo.idCheck G U X Y}\"\n"
+  | some _ =>
+    "#eval IO.println s!\"IDCHECK-ANSWER {idcCheckC G U X Y W}\"\n" ++
+    s!"#eval IO.println s!\"IDCHECK-MOVED \{((List.finRange {n}).filter fun i => " ++
+      "decide (i ∈ movedSetC G X Y W)).map (·.val)}\"\n"
+
+/-- The theorems of the certificate, for the computed answer. -/
+def certPart (n : Nat) (s : Sets) (ans : Bool) (moved : List Nat) : String :=
+  let all := s!"∀ (α : Fin {n} → Type) [∀ v, Nonempty (α v)], "
+  let fin := "\nend IdCheckInput\n"
+  match s.w with
+  | none =>
+    let stmt := all ++ "Identifiable G α Uᶜ X Y"
+    let hyps := "(by decide) (by decide) (by decide) (by decide)"
+    s!"/-- The ID check, computed by `decide`. -/\n" ++
+    s!"theorem check : IdAlgo.idCheck G U X Y = {ans} := by decide\n\n" ++
+    (if ans then
+      "/-- So `P(Y | do(X))` is identifiable (`Hedge.idCheck_iff`). -/\n" ++
+      s!"theorem identifiable :\n    {stmt} :=\n" ++
+      s!"  (Hedge.idCheck_iff G U X Y {hyps}).mp check\n"
+    else
+      "/-- So `P(Y | do(X))` is not identifiable for some value types (`Hedge.idCheck_iff`). -/\n" ++
+      s!"theorem not_identifiable :\n    ¬ {stmt} := by\n" ++
+      s!"  rw [← Hedge.idCheck_iff G U X Y {hyps}, check]\n  decide\n") ++ fin
+  | some _ =>
+    let stmt := all ++ "IdentifiableCond G α Uᶜ X Y ∅ W"
+    let hyps := "\n    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)" ++
+      " (by decide)"
+    s!"/-- The moved set of IDC, computed by `decide`. -/\n" ++
+    s!"theorem moved : movedSetC G X Y W = {finsetLit moved} := by decide\n\n" ++
+    s!"/-- The IDC check, computed by `decide`. -/\n" ++
+    s!"theorem check : idcCheckC G U X Y W = {ans} := by decide\n\n" ++
+    (if ans then
+      "/-- So `P(Y | do(X), W)` is identifiable (`Computable.idcCheckC_iff`). -/\n" ++
+      s!"theorem identifiable :\n    {stmt} :=\n" ++
+      s!"  (idcCheckC_iff G U X Y W {hyps}).mp check\n"
+    else
+      "/-- So `P(Y | do(X), W)` is not identifiable for some value types\n" ++
+      "(`Computable.idcCheckC_iff`). -/\n" ++
+      s!"theorem not_identifiable :\n    ¬ {stmt} := by\n" ++
+      s!"  rw [← idcCheckC_iff G U X Y W {hyps}, check]\n  decide\n") ++ fin
+
+/-! ## Running -/
+
+/-- Read the values printed by the generated file. -/
+def readOutput (out : String) : Option (Bool × List Nat) := do
+  let lines := out.splitOn "\n"
+  let ans ← lines.findSome? fun l =>
+    if l.startsWith "IDCHECK-ANSWER " then
+      match (l.drop 15).trimAscii.toString with
+      | "true" => some true
+      | "false" => some false
+      | _ => none
+    else none
+  let moved := (lines.findSome? fun l =>
+    if l.startsWith "IDCHECK-MOVED " then
+      let inner := ((l.drop 14).trimAscii.toString.replace "[" "").replace "]" ""
+      some ((inner.splitOn ",").filterMap (·.trimAscii.toString.toNat?))
+    else none).getD []
+  return (ans, moved)
+
+def usage : String :=
+  "usage: lake exe idcheck [--certify[=PATH]] FILE\n" ++
+  "  FILE has one edge per line ('a -> b', or 'a <-> b' for a hidden common cause),\n" ++
+  "  '#' comments, and one line 'query: Y | do(X)' or 'query: Y | do(X), W'.\n" ++
+  "  --certify writes a Lean file with the answer as a theorem by `decide`\n" ++
+  "  (default: FILE with the extension .lean); check it with `lake env lean`."
+
+/-- The command line: the input file and where to write a certificate, if asked. -/
+def parseArgs (args : List String) : Except String (String × Option (Option String)) := do
+  let mut file : Option String := none
+  let mut cert : Option (Option String) := none
+  for a in args do
+    if a == "--certify" then cert := some none
+    else if a.startsWith "--certify=" then cert := some (some (a.drop 10).toString)
+    else if a.startsWith "-" then .error s!"unknown option {a}"
+    else if file.isSome then .error "only one input file"
+    else file := some a
+  let some f := file | .error "no input file"
+  return (f, cert)
+
+/-- Run `lean` on a generated file and return its standard output. -/
+def runLean (content : String) : IO (Except String String) := do
+  let lean := (← IO.getEnv "LEAN").getD "lean"
+  let (h, path) ← IO.FS.createTempFile
+  h.putStr content
+  h.flush
+  let out ← IO.Process.output { cmd := lean, args := #[path.toString] }
+  IO.FS.removeFile path
+  if out.exitCode == 0 then return .ok out.stdout
+  return .error s!"lean failed on the generated file (is the library built? run `lake build`):\n{out.stdout}{out.stderr}"
+
+def fail (msg : String) : IO UInt32 := do
+  IO.eprintln s!"idcheck: {msg}"
+  return 1
+
+def main (args : List String) : IO UInt32 := do
+  let (file, cert) ← match parseArgs args with
+    | .ok r => pure r
+    | .error e => do IO.eprintln s!"idcheck: {e}\n{usage}"; return 1
+  let text ← try IO.FS.readFile file catch e => return ← fail s!"cannot read {file}: {e}"
+  let lines := (text.splitOn "\n").zipIdx
+  let items ← match lines.filterMapM (fun (l, i) => parseLine (i + 1) l) with
+    | .ok r => pure r
+    | .error e => return ← fail e
+  let queries := items.filterMap fun | .query q => some q | _ => none
+  let q ← match queries with
+    | [q] => pure q
+    | [] => return ← fail "no line 'query: ...'"
+    | _ => return ← fail "more than one query line"
+  let g ← match number items with
+    | .ok g => pure g
+    | .error e => return ← fail e
+  let s ← match querySets g q with
+    | .ok s => pure s
+    | .error e => return ← fail e
+  let n := g.label.size
+  -- the base name only: a path may contain `/-`, which would open a nested comment
+  let head := header ((System.FilePath.mk file).fileName.getD "input") g s
+  let out ← match ← runLean (head ++ evalPart n s ++ "\nend IdCheckInput\n") with
+    | .ok o => pure o
+    | .error e => return ← fail e
+  let some (ans, moved) := readOutput out | return ← fail s!"unexpected output of lean:\n{out}"
+  IO.println (if ans then "yes" else "no")
+  if s.w.isSome then
+    let movedNames := moved.filterMap fun i => g.label[i]?
+    IO.println ("moved: {" ++ ", ".intercalate movedNames ++ "}")
+  if let some path := cert then
+    let path := path.getD ((System.FilePath.mk file).withExtension "lean").toString
+    if path == file then return ← fail s!"the certificate would overwrite {file}"
+    IO.FS.writeFile path (head ++ certPart n s ans moved)
+    IO.println s!"certificate: {path} (check it with: lake env lean {path})"
+  return 0
+
+end IdCheckTool
+
+def main (args : List String) : IO UInt32 := IdCheckTool.main args

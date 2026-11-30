@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.267` (November 2026): the mathematics is done (completeness of the ID algorithm,
+tag `v4.268` (November 2026): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -176,8 +176,15 @@ and the triangle hold for it (`Computable.idcCheckC_iff`, `Computable.idcCheckC_
 Step 3 is done: `Examples/Computable` runs both checks by `decide` on the bow, the
 front-door graph and Example C of `notes/tails-gap.md` (with `y → z`), decides the
 front-door criterion's d-separations, and turns the answers into statements about
-identifiability through soundness and completeness (v4.267). Step 4, a command-line tool,
-is next, to be designed with the owner.
+identifiability through soundness and completeness (v4.267). Step 4 is done: the
+command-line tool `lake exe idcheck FILE` reads a graph (`a -> b`, `a <-> b`) and a query
+(`query: Y | do(X)` or `query: Y | do(X), W`) from a text file and answers yes or no, with
+the moved set for IDC; `--certify` writes a Lean file with the answer as a `decide`
+theorem and its consequence for identifiability (`Tool/IdCheck.lean`, `examples/`,
+v4.268). The tool imports nothing from the library (an executable over Mathlib would need
+all of Mathlib compiled to C): it writes the graph over `Fin n` as a Lean file and runs
+`lean` on it, which evaluates `IdAlgo.idCheck` or `Computable.idcCheckC`. The hedge
+witness and the formula output are later phases.
 
 The project now has 117 Lean files, 116 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 33 800 lines, of which about 7 350 are comments and
@@ -928,7 +935,10 @@ them.
   `idc_monotone_check_output.txt`, and the exact check of the construction in the proof of
   Theorem 6 of the IDC paper, `idc_checks.py` with `idc_checks_output.txt`).
 - Outside `PearlDoCalculus/`: `PearlDoCalculus.lean` (imports every module; `lake build`
-  builds exactly what it imports), `scripts/check.sh` (the commit gate), `docs/`
+  builds exactly what it imports, and the tool), `Tool/IdCheck.lean` (the command-line
+  tool `lake exe idcheck`: parsing, the numbering of the vertices with latents first and a
+  topological order, the generated Lean file, the certificate), `examples/` (its input
+  files `frontdoor.txt` and `bow.txt`), `scripts/check.sh` (the commit gate), `docs/`
   (`results.md`, the results in detail: statements, proof ideas, checks of the definitions,
   scope, related work; `docs/history/CLEANUP.md`, the finished cleanup plan with its progress
   log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the

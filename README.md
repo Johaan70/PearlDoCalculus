@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.267. The proofs are complete: no `sorry`, the main results use only Lean's
+**Status:** v4.268. The proofs are complete: no `sorry`, the main results use only Lean's
 three standard axioms, and a clean build prints no warnings. No external expert has
 reviewed the definitions yet. The completeness of the do-calculus for identification is
 proved as well ([design note](docs/design-docalc-completeness.md), folder
@@ -22,7 +22,8 @@ Next, the checks are made to compute on concrete graphs
 d-separation is decided by the Bayes-ball search (`Computable.dsepSetB_iff`), and the IDC
 check computes as `Computable.idcCheckC`, proved equal to `Idc.idcCheck`; both checks run
 by `decide` on the bow, the front-door graph and Example C
-([Examples/Computable](PearlDoCalculus/Examples/Computable.lean)).
+([Examples/Computable](PearlDoCalculus/Examples/Computable.lean)), and a command-line
+tool runs them on a graph in a text file (below).
 
 ## What is proved
 
@@ -131,6 +132,41 @@ value types, and prints 15 axiom lines, which must all read
 other forbidden constructs, these axioms only, and the statements of the public results
 unchanged. The output of a fresh-clone audit is in
 [audit_final_output.txt](verification/audit_final_output.txt).
+
+## Running the check on your own graph
+
+`lake exe idcheck FILE` answers whether a causal effect is identifiable in a graph. The
+file has one edge per line: `a -> b` for a directed edge, `a <-> b` for a hidden common
+cause of `a` and `b`, a bare name for a variable without edges, and `#` for comments.
+One line holds the query: `query: Y | do(X)` for `P(Y | do(X))`, or
+`query: Y | do(X), W` for the conditional effect `P(Y | do(X), W)`, with comma-separated
+names. [examples/frontdoor.txt](examples/frontdoor.txt):
+
+```
+x -> m
+m -> y
+x <-> y
+query: y | do(x)
+```
+
+```bash
+lake build                                   # the tool needs the built library
+lake exe idcheck examples/frontdoor.txt      # yes
+lake exe idcheck examples/bow.txt            # no
+```
+
+The answer is `yes` or `no`; for a query with `W` a second line gives the variables of
+`W` that IDC moves into the intervention (for `query: y | do(x), m` on the front-door
+graph: `yes` and `moved: {m}`). The tool writes the graph as a Lean file and evaluates the
+library's `IdAlgo.idCheck` or `Computable.idcCheckC`, the functions that the completeness
+theorems are about; it takes a few seconds, mostly for loading the library.
+
+With `--certify` (or `--certify=PATH`) the tool also writes a Lean file, by default next to
+the input with the extension `.lean`, in which the answer is a theorem proved by `decide`,
+with its consequence: `P(Y | do(X))` is identifiable, or it is not identifiable for some
+value types. `lake env lean examples/frontdoor.lean` checks it with Lean's kernel. The
+translation from the text file to the graph is not verified; the certificate lists the
+numbering of the vertices so that it can be read against the input.
 
 ## Scope limits
 

@@ -15,3 +15,10 @@ require mathlib from git
 lean_lib «PearlDoCalculus» where
   -- The library is the root module `PearlDoCalculus` and everything it imports, so a
   -- new file is built only once `PearlDoCalculus.lean` (or a module it imports) imports it.
+
+/-- The command-line front end of the ID and IDC checks (`Tool/IdCheck.lean`). It imports
+nothing from the library: it writes a Lean file over the built library and runs `lean`.
+It is a default target, so `lake build` (and the gate) compiles it too. -/
+@[default_target]
+lean_exe idcheck where
+  root := `Tool.IdCheck

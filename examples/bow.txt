@@ -1,0 +1,6 @@
+# The bow: x -> y, and a hidden common cause of x and y.
+x -> y
+x <-> y
+
+# P(y | do(x)) is not identifiable: the bow is the smallest hedge.
+query: y | do(x)

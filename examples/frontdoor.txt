@@ -1,0 +1,12 @@
+# The front-door graph: x affects y only through the mediator m,
+# and a hidden common cause confounds x and y.
+x -> m
+m -> y
+x <-> y
+
+# P(y | do(x)) is identifiable by the front-door formula.
+query: y | do(x)
+
+# Conditional effects work too. Replace the query line with one of these:
+#   query: y | do(x), m     (yes; m moves into the intervention)
+#   query: y | do(m), x     (yes; x stays, P(y, x | do(m)) is identifiable)

@@ -159,6 +159,40 @@ One commit and tag per unit, each after `scripts/check.sh` says `CHECK OK`: this
 (`v4.264`), step 1 (`v4.265`), step 2 (`v4.266`), step 3 (`v4.267`). Then stop and report
 before step 4.
 
+## Step 4: the command-line tool
+
+Specified by the owner after step 3. `lake exe idcheck [--certify[=PATH]] FILE`.
+
+* **Input.** One item per line, `#` for comments: `a -> b` (a directed edge), `a <-> b`
+  (a hidden common cause, which becomes a latent vertex with edges to `a` and `b`), a bare
+  name (a variable without edges), and one line `query: Y | do(X)` or
+  `query: Y | do(X), W` with comma-separated names (`X` may be empty). Names are letters,
+  digits, `_`, `'` and `.`.
+* **Output.** `yes` or `no`; with `W` also `moved: {…}`, the moved set of IDC. Errors
+  (unreadable lines, unknown names, overlapping `Y`, `X`, `W`, a directed cycle) go to
+  standard error with exit code 1. The disjointness is required because the completeness
+  theorems assume it.
+* **Numbering.** Latents first (`0, …, k - 1`, one per `<->` line), then the observed
+  variables in a topological order (Kahn's algorithm, ties in the order of the file). Every
+  edge then goes up, so the graph is a `DAG (Fin n)` with `rank v = v`, edges given as a
+  list of pairs, and `rank_strict_mono` by `decide`; the latents are roots, as the
+  completeness theorems require.
+* **How it computes.** An executable that imports the library would link Mathlib, and the
+  Mathlib cache has no compiled C objects: building it means compiling thousands of C files.
+  So `Tool/IdCheck.lean` imports only Lean's core library. It writes the graph and the sets
+  as a Lean file importing `PearlDoCalculus.Computable.Idc`, with `#eval` of
+  `IdAlgo.idCheck` (no `W`) or `Computable.idcCheckC` and `Computable.movedSetC`, and runs
+  `$LEAN` (set by `lake exe`) on it. The answer is therefore computed by the functions the
+  theorems are about, by Lean's interpreter; the tool itself only parses and prints. It
+  needs the library built (`lake build`); it is a default target, so the gate compiles it.
+* **Certificates.** `--certify` writes the same header with theorems instead of `#eval`:
+  `check : idCheck G U X Y = b` (or `moved` and `check` for IDC) by `decide`, and the
+  consequence by `Hedge.idCheck_iff` or `Computable.idcCheckC_iff`, with every hypothesis
+  by `decide`: `identifiable` for yes, `not_identifiable` (for some value types) for no.
+  `lake env lean FILE` checks it with the kernel. The certificate lists the numbering; the
+  translation from the text is not verified.
+* **Not in this step:** the hedge witness and the formula, later phases.
+
 ## Progress
 
 * `v4.264`: this note.
@@ -168,3 +202,7 @@ before step 4.
 * `v4.267`: step 3, `Examples/Computable`; every line of the table above is a theorem by
   `decide`, the whole file builds in about 20 seconds. Example C needs
   `maxRecDepth 100000`.
+* `v4.268`: step 4, `Tool/IdCheck.lean` with `examples/frontdoor.txt` and
+  `examples/bow.txt`. Checked on both examples, the IDC queries of the front-door graph and
+  Example C (the same answers as `Examples/Computable`; the certificates check, Example C in
+  about 10 seconds), and the error cases.
