@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.Factorization
-import PearlDoCalculus.DoCalc.Subst
+module
+
+public import PearlDoCalculus.DoCalc.Factorization
+public import PearlDoCalculus.DoCalc.Subst
 
 /-!
 # The `block` step of IDENTIFY as a derivation
@@ -41,6 +43,8 @@ later vertices. Only the form of `E` is stated in Lean, not this explicit produc
 
 **Main results.** `Derives.qExpr_erase`, `Derives.block_step`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus
 

@@ -1,4 +1,6 @@
-import PearlDoCalculus.Hedge.FromID
+module
+
+public import PearlDoCalculus.Hedge.FromID
 
 /-!
 # Tails from the roots of a hedge to `Y` (step H4, first part)
@@ -36,6 +38,8 @@ shows that each flip of a root changes the parity on `Y` once. The file needs on
 
 **Main results.** `anc_child_in`, `tp_spec`, `tp_reaches`, `tI_rec`, `sum_tI_Y`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 open IdAlgo

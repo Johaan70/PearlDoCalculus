@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Idc.BitNet
-import PearlDoCalculus.Idc.BackdoorPath
+module
+
+public import PearlDoCalculus.Idc.BitNet
+public import PearlDoCalculus.Idc.BackdoorPath
 
 /-!
 # The path channel
@@ -42,6 +44,8 @@ the channel carries the bit `δ` read by `W0` to `y₀`, is proved in `Idc/Lemma
 **Main results.** `Idc.chanSpec`, `Idc.BPath.srcL`, `Idc.BPath.left_isC`, `Idc.bit_end`,
 `Idc.bit_left`, `Idc.bit_coll`, `Idc.bit_chain`, `Idc.BPath.oη`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus
 open scoped ENNReal

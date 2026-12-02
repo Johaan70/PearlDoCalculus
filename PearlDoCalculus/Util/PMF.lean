@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import Mathlib.Probability.Distributions.Uniform
+module
+
+public import Mathlib.Probability.Distributions.Uniform
 
 /-!
 # Small facts about `PMF`
@@ -35,6 +37,8 @@ or the support of a map and evaluate the resulting sum.
 `PMF.map_some_apply_none`, `PMF.map_uniformOfFintype_apply_ne_zero_iff`,
 `PMF.map_congr_on_support`.
 -/
+
+@[expose] public section
 
 namespace PMF
 

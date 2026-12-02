@@ -1,4 +1,6 @@
-import PearlDoCalculus.Hedge.FromID
+module
+
+public import PearlDoCalculus.Hedge.FromID
 
 /-!
 # The forest and the spanning tree inside a hedge (step H3, combinatorics)
@@ -51,6 +53,8 @@ file. (The subtree lemma `ParTree.desc_par_iff` and the injectivity of incidence
 **Main results.** `hedge_nxt`, `hedge_reaches_root`, `hedge_rootOf`, `cconn_sib`,
 `sib_tree`, `hedge_tree`, `hedge_spanning`, `inc_surj`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 open IdAlgo

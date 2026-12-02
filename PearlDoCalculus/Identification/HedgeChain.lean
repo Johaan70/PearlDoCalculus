@@ -1,4 +1,6 @@
-import PearlDoCalculus.Identification.Bow
+module
+
+public import PearlDoCalculus.Identification.Bow
 
 /-!
 # Hedge chains of any length are not identifiable
@@ -26,6 +28,8 @@ models are described in the first section below.
 
 Main result: `Identification.HedgeChain.not_identifiable`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Idc.Maximal
-import PearlDoCalculus.DoCalc.Soundness
+module
+
+public import PearlDoCalculus.Idc.Maximal
+public import PearlDoCalculus.DoCalc.Soundness
 
 /-!
 # Soundness of the IDC check
@@ -41,6 +43,8 @@ Step 4 is used again for derivations in `Idc/Derivation`.
 **Main results.** `derives_of_reachable`, `derives_moved`, `derives_ratio`,
 `derives_frame`, `identifiableCond_of_eval`, `idcCheck_sound`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification DoCalc Classical
 

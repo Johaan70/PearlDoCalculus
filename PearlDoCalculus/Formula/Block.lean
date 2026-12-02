@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.Identify
+module
+
+public import PearlDoCalculus.DoCalc.Identify
 
 /-!
 # The steps of IDENTIFY as computed expressions
@@ -49,6 +51,8 @@ the instance `DecidableEq V` of the existing definitions.
 `Formula.identN`, `Formula.topExpr`, `Formula.blockN_spec`, `Formula.identN_spec`,
 `Formula.topExpr_spec`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus DoCalc IdAlgo Identification.CFactor
 

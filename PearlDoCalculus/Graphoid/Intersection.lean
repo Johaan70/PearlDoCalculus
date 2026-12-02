@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Graphoid.Axioms
-import Mathlib.Probability.Distributions.Uniform
+module
+
+public import PearlDoCalculus.Graphoid.Axioms
+public import Mathlib.Probability.Distributions.Uniform
 
 /-!
 # Intersection, under positivity
@@ -28,6 +30,8 @@ with the second hypothesis gives `X ⊥ Y ∪ W | Z`.
 **Main results.** `Graphoid.condIndep_intersection`, `Graphoid.equalBits`,
 `Graphoid.equalBits_not_positive`, `Graphoid.intersection_fails_without_positivity`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel
 open scoped ENNReal

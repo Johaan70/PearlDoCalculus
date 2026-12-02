@@ -1,5 +1,7 @@
-import PearlDoCalculus.Rule3
-import PearlDoCalculus.Util.PMF
+module
+
+public import PearlDoCalculus.Rule3
+public import PearlDoCalculus.Util.PMF
 
 /-!
 # Rule 3 without positivity: the flag model
@@ -21,6 +23,8 @@ applies to it directly. The facts about `PMF.map some` that this needs are in
 **Main results.** `Rule3Flag.flagModel`, `Rule3Flag.rule3_nocut`, `Rule3Flag.rule3_core`,
 `Rule3Flag.rule3_general`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

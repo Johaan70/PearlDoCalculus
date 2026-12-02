@@ -1,5 +1,7 @@
-import PearlDoCalculus.IdAlgo
-import PearlDoCalculus.DoCalc.Positivity
+module
+
+public import PearlDoCalculus.IdAlgo
+public import PearlDoCalculus.DoCalc.Positivity
 
 /-!
 # IDC: identification of conditional effects `P(Y | do(X), Z, W)`
@@ -34,6 +36,8 @@ form, so that no division is needed:
 
 **Main results.** `Idc.IdentifiableCond`, `Idc.idc_sound`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Classical
 

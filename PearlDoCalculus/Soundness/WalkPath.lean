@@ -1,4 +1,6 @@
-import PearlDoCalculus.Soundness.DSepSound
+module
+
+public import PearlDoCalculus.Soundness.DSepSound
 
 /-!
 # Walks and paths
@@ -21,6 +23,8 @@ one step and clean the rest, by strong induction on the length (`exists_open_pat
 
 **Main results.** `DAG.dsepPath_iff_dsep`, `WalkPath.dsep_sound_path`.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus
 namespace DAG

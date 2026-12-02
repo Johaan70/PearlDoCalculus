@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Walks
+module
+
+public import PearlDoCalculus.Walks
 
 /-!
 # Colliders and blocked walks
@@ -28,6 +30,8 @@ constructor.
 
 **Main definitions.** `Incoming`, `Walk.blockedAux`, `Walk.Blocked`, `Walk.Open`.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus
 

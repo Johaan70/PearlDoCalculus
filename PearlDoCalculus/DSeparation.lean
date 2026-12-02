@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Blocking
+module
+
+public import PearlDoCalculus.Blocking
 
 /-!
 # The d-separation relation
@@ -28,6 +30,8 @@ sets in `Soundness/SetSound`.
 **Main definitions and results.** `DAG.DSeparated`, `DAG.not_dSeparated_iff`,
 `DAG.not_dSeparated_of_edge`.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus
 

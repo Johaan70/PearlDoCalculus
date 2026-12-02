@@ -257,9 +257,11 @@ lines in all; `IdAlgo.lean` with `identifyN`, `ccIn` and `idCheck` is about 300)
 
 **Common risks.**
 - **The module system.** Causalean is built with `requiresModuleSystem = true`, and its files
-  start with `module` and `public import` **[read]**. This repository does not use the
-  module system. A non-module file can import both: settled by the unit 0 build
-  (section 6).
+  start with `module` and `public import` **[read]**. A non-module file can import both:
+  settled by the unit 0 build (section 6). A module file cannot import a non-module file
+  (checked on 1 December 2026: Lean stops with ``cannot import non-`module` … from
+  `module` ``), so a bridge written as a Causalean module needs this library as modules.
+  Since v4.285 every library file is a module.
 - **Name clashes.** Both libraries define `DAG` (`PearlDoCalculus.DAG`,
   `Causalean.Graph.DAG`), and both extend Mathlib namespaces (ours `Finset`, `PMF`,
   `ENNReal`; theirs `MeasureTheory`, `ProbabilityTheory`). A clash of full names would show

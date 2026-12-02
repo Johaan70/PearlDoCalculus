@@ -1,4 +1,6 @@
-import PearlDoCalculus.Soundness.BayesBall
+module
+
+public import PearlDoCalculus.Soundness.BayesBall
 
 /-!
 # Lauritzen's theorem via Bayes-ball
@@ -25,6 +27,8 @@ into an open walk, contradicting d-separation.
 
 **Main result.** `Lauritzen.moral_sep_of_dsep_lauritzen`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG Classical BayesBall
 

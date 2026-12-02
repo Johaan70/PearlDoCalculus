@@ -15,6 +15,9 @@ require mathlib from git
 lean_lib «PearlDoCalculus» where
   -- The library is the root module `PearlDoCalculus` and everything it imports, so a
   -- new file is built only once `PearlDoCalculus.lean` (or a module it imports) imports it.
+  -- Every library file is a `module` (since v4.285), so that module files, such as
+  -- Causalean's, can import the library: a module cannot import a non-module file.
+  requiresModuleSystem := true
 
 /-- The command-line front end of the ID and IDC checks (`Tool/IdCheck.lean`). It imports
 nothing from the library: it writes a Lean file over the built library and runs `lean`.

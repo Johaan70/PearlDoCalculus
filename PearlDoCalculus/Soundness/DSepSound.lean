@@ -1,5 +1,7 @@
-import PearlDoCalculus.Soundness.Lauritzen
-import PearlDoCalculus.Util.Marginal
+module
+
+public import PearlDoCalculus.Soundness.Lauritzen
+public import PearlDoCalculus.Util.Marginal
 
 /-!
 # Soundness of d-separation: final assembly
@@ -34,6 +36,8 @@ The cases `x ∈ Z` and `y ∈ Z` are trivial and handled first (`condIndep_of_m
 `product_form_mono`, `condIndep_of_form` and `condIndep_transfer` are reused by the
 version for sets (`Soundness/SetSound`).
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel Classical
 

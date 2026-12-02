@@ -1,4 +1,6 @@
-import PearlDoCalculus.Identification.CFactor
+module
+
+public import PearlDoCalculus.Identification.CFactor
 
 /-!
 # Tian's theorem for sets, factorization over many blocks, and `Q[S]` as a causal effect
@@ -30,6 +32,8 @@ Main results: `Identification.CFactor.tian_identifiable_sets`,
 `Identification.CFactor.tian_identifiable_set_ccomp`, `Identification.CFactor.marginal_prod`
 and `Identification.CFactor.Q_causal`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

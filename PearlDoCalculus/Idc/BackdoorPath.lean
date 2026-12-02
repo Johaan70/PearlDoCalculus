@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Idc.Maximal
+module
+
+public import PearlDoCalculus.Idc.Maximal
 
 /-!
 # The back-door path of a node that cannot be moved
@@ -35,6 +37,8 @@ by position by induction on the walk, following the definition of `Walk.blockedA
 
 **Main results.** `Idc.wv`, `Idc.wd`, `Idc.open_pos`, `Idc.BPath`, `Idc.exists_bpath`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus
 

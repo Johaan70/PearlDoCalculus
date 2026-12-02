@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.Derives
-import PearlDoCalculus.Idc
+module
+
+public import PearlDoCalculus.DoCalc.Derives
+public import PearlDoCalculus.Idc
 
 /-!
 # The three rules of the do-calculus for expressions
@@ -40,6 +42,8 @@ definition.
 **Main results.** `doProb_union_of_subset`, `doProb_eq_of_union_eq`, `doProb_doModel`,
 `eval_rule1`, `eval_rule2`, `eval_rule3`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus
 

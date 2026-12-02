@@ -1,5 +1,7 @@
-import PearlDoCalculus.DoCalculus
-import PearlDoCalculus.Util.ENNReal
+module
+
+public import PearlDoCalculus.DoCalculus
+public import PearlDoCalculus.Util.ENNReal
 
 /-!
 # Rule 3 of the do-calculus, with positivity
@@ -30,6 +32,8 @@ a positivity assumption: `Rule3.rule3_pos` (without `X`) and `Rule3.rule3` (Pear
 **Main results.** `Rule3.dsepSet_mono`, `Rule3.doModel_marginal_of_ancestral`,
 `Rule3.doModel_comp`, `Rule3.rule3_pos`, `Rule3.rule3`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Classical
 

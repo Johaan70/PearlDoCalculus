@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Util.Assignment
+module
+
+public import PearlDoCalculus.Util.Assignment
 
 /-!
 # Conditional independence for an arbitrary joint law
@@ -36,6 +38,8 @@ with its values on `W` replaced by `u`.
 `Graphoid.condIndep_fullJoint`, `Graphoid.mass`, `Graphoid.condIndep_iff_mass`,
 `Graphoid.upd`, `Graphoid.mass_mono`, `Graphoid.mass_congr`, `Graphoid.mass_sum`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel Classical
 open scoped ENNReal

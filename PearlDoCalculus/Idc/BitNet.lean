@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Hedge.Complete
+module
+
+public import PearlDoCalculus.Hedge.Complete
 
 /-!
 # Independent bits, 2×2 matrices and bit networks
@@ -42,6 +44,8 @@ general tools; nothing here is about paths.
 `Idc.bias_psum`, `Idc.det2_mul`, `Idc.trek_sum`, `Idc.det2_trek`, `Idc.BN`,
 `Idc.joint_BN`, `Idc.nmap_bijective`, `Idc.joint_do_BN`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus
 open scoped ENNReal

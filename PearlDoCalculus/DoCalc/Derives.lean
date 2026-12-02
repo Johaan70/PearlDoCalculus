@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.Positivity
-import PearlDoCalculus.Rule3Flag
+module
+
+public import PearlDoCalculus.DoCalc.Positivity
+public import PearlDoCalculus.Rule3Flag
 
 /-!
 # Derivations in the do-calculus
@@ -56,6 +58,8 @@ with a positive observed marginal.
 
 **Main results.** `Derives`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus
 

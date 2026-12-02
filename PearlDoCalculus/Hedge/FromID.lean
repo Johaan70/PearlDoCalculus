@@ -1,4 +1,6 @@
-import PearlDoCalculus.Hedge.Defs
+module
+
+public import PearlDoCalculus.Hedge.Defs
 
 /-!
 # From a failing ID check to a hedge (step H2)
@@ -35,6 +37,8 @@ and `Hedge/Tails`.
 `stuck_reach`, `idCheck_false_hedge` (public), and the bow examples `bow_stuck`,
 `bow_hedge`.
 -/
+
+@[expose] public section
 
 /-! ## Where IDENTIFY gets stuck
 

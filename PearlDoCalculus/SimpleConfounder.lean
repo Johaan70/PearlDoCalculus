@@ -2,9 +2,11 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 
 /-!
 # The minimal confounder model
@@ -51,6 +53,8 @@ The observable form, with `P(Y | X, Z)` computed from the joint by division, is 
 
 **Main results.** `SimpleConfounderModel`, `doX`, `backdoor_adjustment`.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus
 

@@ -1,17 +1,19 @@
-import PearlDoCalculus.Idc
-import PearlDoCalculus.Hedge.Defs
-import PearlDoCalculus.Hedge.FromID
-import PearlDoCalculus.Hedge.Tree
-import PearlDoCalculus.Hedge.ParityModels
-import PearlDoCalculus.Hedge.ObsEq
-import PearlDoCalculus.Hedge.Positivity
-import PearlDoCalculus.Hedge.DoGapM1
-import PearlDoCalculus.Hedge.DoGapM2
-import PearlDoCalculus.Hedge.Roots
-import PearlDoCalculus.Hedge.Tails
-import PearlDoCalculus.Hedge.Product
-import PearlDoCalculus.Hedge.ProductBias
-import PearlDoCalculus.Hedge.Complete
+module
+
+public import PearlDoCalculus.Idc
+public import PearlDoCalculus.Hedge.Defs
+public import PearlDoCalculus.Hedge.FromID
+public import PearlDoCalculus.Hedge.Tree
+public import PearlDoCalculus.Hedge.ParityModels
+public import PearlDoCalculus.Hedge.ObsEq
+public import PearlDoCalculus.Hedge.Positivity
+public import PearlDoCalculus.Hedge.DoGapM1
+public import PearlDoCalculus.Hedge.DoGapM2
+public import PearlDoCalculus.Hedge.Roots
+public import PearlDoCalculus.Hedge.Tails
+public import PearlDoCalculus.Hedge.Product
+public import PearlDoCalculus.Hedge.ProductBias
+public import PearlDoCalculus.Hedge.Complete
 
 /-!
 # Completeness of the ID algorithm: the `Hedge` library
@@ -117,3 +119,5 @@ namespace `Hedge`, the parity models and everything built on them in `Hedge.PM`
   along the tail from `r0`; `fS S s`: the function `Yb + gS + Σ_{v ∈ S} η_v` of the
   induction.
 -/
+
+@[expose] public section

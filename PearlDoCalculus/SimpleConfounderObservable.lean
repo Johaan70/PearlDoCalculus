@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.SimpleConfounder
+module
+
+public import PearlDoCalculus.SimpleConfounder
 
 /-!
 # The back-door formula in observable form
@@ -49,6 +51,8 @@ convenience.
 
 **Main results.** `pZX_eq`, `condY_eq_kernel`, `backdoor_adjustment_observable`.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus
 

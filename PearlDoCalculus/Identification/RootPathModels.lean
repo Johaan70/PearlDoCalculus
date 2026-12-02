@@ -1,4 +1,6 @@
-import PearlDoCalculus.Identification.LatentTree
+module
+
+public import PearlDoCalculus.Identification.LatentTree
 
 /-!
 # Root-path configurations and their models
@@ -33,6 +35,8 @@ Main results: the configurations `MultiRoot` and `RootPath`, the models
 `RootPath.NA`, `NB`, `NC`, and the identities `RootPath.resid`, `eqs_sum`,
 `eqr_iff` and `keyAC`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

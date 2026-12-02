@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Idc.BitNet
+module
+
+public import PearlDoCalculus.Idc.BitNet
 
 /-!
 # The switch: coupling a model to a channel at one node
@@ -41,6 +43,8 @@ The translation `gv` is `0` away from `W0`.
 **Main results.** `Idc.Msw`, `Idc.joint_Msw`, `Idc.joint_do_Msw`, `Idc.tsum_swE`,
 `Idc.marg_Msw_eq`, `Idc.marg_Msw_ne_zero`, `Idc.event_do_Msw`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus
 open scoped ENNReal

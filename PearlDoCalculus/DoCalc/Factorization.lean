@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.MaxVertex
+module
+
+public import PearlDoCalculus.DoCalc.MaxVertex
 
 /-!
 # C-component factorization as a derivation
@@ -45,6 +47,8 @@ the others are closed in, and cover, what is left.
 **Main results.** `Derives.qExpr_factor_step`, `Derives.qExpr_factor`, `prodExpr`,
 `Derives.qExpr_factor_list`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus
 

@@ -1,5 +1,7 @@
-import PearlDoCalculus.Identification.RootTree
-import PearlDoCalculus.Identification.CFactor
+module
+
+public import PearlDoCalculus.Identification.RootTree
+public import PearlDoCalculus.Identification.CFactor
 
 /-!
 # The dividing line for a single `x` (`tian_iff`)
@@ -27,6 +29,8 @@ below.
 Main results: `Identification.CFactor.tian_iff` (public) and
 `Identification.CFactor.not_ident_of_child`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

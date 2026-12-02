@@ -1,16 +1,18 @@
-import PearlDoCalculus.Identification.Basic
-import PearlDoCalculus.Identification.Bow
-import PearlDoCalculus.Identification.HedgeChain
-import PearlDoCalculus.Identification.HedgeTemplate
-import PearlDoCalculus.Identification.LatentTree
-import PearlDoCalculus.Identification.RootPathModels
-import PearlDoCalculus.Identification.RootPath
-import PearlDoCalculus.Identification.RootTree
-import PearlDoCalculus.Identification.CFactor
-import PearlDoCalculus.Identification.TianIff
-import PearlDoCalculus.Identification.CFactorSets
-import PearlDoCalculus.Identification.Identify
-import PearlDoCalculus.Identification.IdSound
+module
+
+public import PearlDoCalculus.Identification.Basic
+public import PearlDoCalculus.Identification.Bow
+public import PearlDoCalculus.Identification.HedgeChain
+public import PearlDoCalculus.Identification.HedgeTemplate
+public import PearlDoCalculus.Identification.LatentTree
+public import PearlDoCalculus.Identification.RootPathModels
+public import PearlDoCalculus.Identification.RootPath
+public import PearlDoCalculus.Identification.RootTree
+public import PearlDoCalculus.Identification.CFactor
+public import PearlDoCalculus.Identification.TianIff
+public import PearlDoCalculus.Identification.CFactorSets
+public import PearlDoCalculus.Identification.Identify
+public import PearlDoCalculus.Identification.IdSound
 
 /-!
 # Identification with latent variables
@@ -96,3 +98,5 @@ values at the roots, as a bit; `RootPath.c2`: the probability `1/2` of a bit.
 *Other short names.* `CFactor.Q`: Tian's factor `Q[S]`; `CFactor.ccomp`: the
 c-component of a node; `CFactor.IdentifyDerives`: the derivations of Tian's IDENTIFY.
 -/
+
+@[expose] public section

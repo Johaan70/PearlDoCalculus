@@ -1,4 +1,6 @@
-import PearlDoCalculus.Soundness.Factorizes
+module
+
+public import PearlDoCalculus.Soundness.Factorizes
 /-!
 # The separator splits the joint, and a product form gives independence
 
@@ -35,6 +37,8 @@ with its own partition lemma built on `ReachableAvoiding`.
 
 **Main results.** `separator_partition`, `joint_splits` and `condIndep_of_product_form`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

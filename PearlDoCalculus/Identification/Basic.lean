@@ -1,5 +1,7 @@
-import PearlDoCalculus.Completeness
-import PearlDoCalculus.Util.Finset
+module
+
+public import PearlDoCalculus.Completeness
+public import PearlDoCalculus.Util.Finset
 
 /-!
 # Identifiability with latent variables: the definition and the easy cases
@@ -37,6 +39,8 @@ Main results:
   identifiability passes to subsets of `Y`, so non-identifiability of one `y` gives it
   for every `Y` containing `y` (with `Y` and `X` disjoint).
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

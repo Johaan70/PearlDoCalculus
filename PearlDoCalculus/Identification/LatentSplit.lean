@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Identification.Basic
-import PearlDoCalculus.Util.ENNReal
+module
+
+public import PearlDoCalculus.Identification.Basic
+public import PearlDoCalculus.Util.ENNReal
 
 /-!
 # Splitting the latent variables
@@ -47,6 +49,8 @@ need only the bijection given by the `eq_..._iff` lemmas here.
 `tsum_eq_tsum_joinBlocks`, `eq_restrict_fill_joinBlocks_iff`,
 `eq_updX_and_restrict_eq_iff`, all in namespace `Identification.CFactor`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

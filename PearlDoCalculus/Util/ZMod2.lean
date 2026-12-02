@@ -2,9 +2,11 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import Mathlib.Algebra.CharP.Two
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
+
+public import Mathlib.Algebra.CharP.Two
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # Arithmetic and distributions in `ZMod 2`
@@ -47,6 +49,8 @@ reindex the sum that defines `P(f = 0)` along the involution.
 **Main results.** `ZMod2.ofBool`, `ZMod2.toBool`, `ZMod2.eq_add_iff_eq_add`,
 `ZMod2.pmf_zero_add_one`, `ZMod2.map_ratio_of_invol`, `ZMod2.map_fair_of_invol`.
 -/
+
+@[expose] public section
 
 namespace ZMod2
 

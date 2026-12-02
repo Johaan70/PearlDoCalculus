@@ -1,4 +1,6 @@
-import PearlDoCalculus.Completeness.SingleRules
+module
+
+public import PearlDoCalculus.Completeness.SingleRules
 
 /-!
 # Rule 3: the chain-copy model
@@ -35,6 +37,8 @@ support lemmas of `Completeness/Chain.lean` (`chain_support`,
 
 **Main result.** `rule3_complete_chaincopy`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel Classical
 

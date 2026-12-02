@@ -1,4 +1,6 @@
-import PearlDoCalculus.Soundness.Basic
+module
+
+public import PearlDoCalculus.Soundness.Basic
 /-!
 # Casts and splits of assignments
 
@@ -45,6 +47,8 @@ goal, so that `subst` cancels the transports; in the `cons` case,
 `jointUpTo_zero_apply`, `jointUpTo_succ_apply`, `fullJoint_apply`, `restrict_cast_eq`
 and `cast_apply_eq`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

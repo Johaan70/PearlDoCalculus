@@ -2,9 +2,11 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DAG
-import PearlDoCalculus.CausalModel
-import PearlDoCalculus.DSeparation
+module
+
+public import PearlDoCalculus.DAG
+public import PearlDoCalculus.CausalModel
+public import PearlDoCalculus.DSeparation
 
 /-!
 # Epistemic scope
@@ -47,6 +49,8 @@ would suggest that Lean can check it.
 `FiniteDiscreteValues`; the wrapper `ScopedResult`; the weight of an argument,
 `ArgumentWeight` and `WeightedCausalSufficiency`.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus.EpistemicScope
 

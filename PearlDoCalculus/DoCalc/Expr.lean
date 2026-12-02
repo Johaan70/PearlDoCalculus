@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Adjustment
+module
+
+public import PearlDoCalculus.Adjustment
 
 /-!
 # Expressions of the do-calculus: syntax and semantics
@@ -54,6 +56,8 @@ positive and all variables are observed.
 intervention `doProb` is an observed marginal) and `eval_congr_free` (`eval` reads only
 the free variables).
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus
 

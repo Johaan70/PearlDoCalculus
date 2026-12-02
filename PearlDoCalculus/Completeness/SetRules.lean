@@ -1,4 +1,6 @@
-import PearlDoCalculus.Completeness.SingleRules
+module
+
+public import PearlDoCalculus.Completeness.SingleRules
 
 /-!
 # Completeness of d-separation and of the do-rules for sets
@@ -29,6 +31,8 @@ setting them is conditioning on them. The proofs here only supply the chain.
 `rule3_iff_set_nonanc`, `rule3_complete_set_root`, the decomposition `condIndep_single` and
 `exists_chain_not_condIndep_set`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel Classical
 

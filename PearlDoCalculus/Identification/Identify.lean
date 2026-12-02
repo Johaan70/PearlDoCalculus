@@ -1,4 +1,6 @@
-import PearlDoCalculus.Identification.CFactorSets
+module
+
+public import PearlDoCalculus.Identification.CFactorSets
 
 /-!
 # Tian's IDENTIFY, `Q_marg`, Tian's lemma 11 and the Verma sums
@@ -30,6 +32,8 @@ Main results: `Identification.CFactor.Q_marg`, `Identification.CFactor.Q_ident_w
 `Identification.CFactor.IdentifyDerives`, `Identification.CFactor.identifyDerives_ident`,
 `Identification.CFactor.verma_sum`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

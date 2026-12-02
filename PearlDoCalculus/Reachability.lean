@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DAG
+module
+
+public import PearlDoCalculus.DAG
 
 /-!
 # Directed reachability
@@ -25,6 +27,8 @@ acyclicity at the level of edges.
 **Main definitions and results.** `DAG.Reaches`, `DAG.rank_le_of_reaches`,
 `DAG.not_reaches_of_edge`.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus
 

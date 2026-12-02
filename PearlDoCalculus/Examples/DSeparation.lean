@@ -1,5 +1,7 @@
-import PearlDoCalculus.Soundness.AncestralReduction
-import PearlDoCalculus.Util.PMF
+module
+
+public import PearlDoCalculus.Soundness.AncestralReduction
+public import PearlDoCalculus.Util.PMF
 
 /-!
 # Examples: regression tests for the semantics of d-separation
@@ -24,6 +26,8 @@ by `Examples/Rule2`.
 
 **Main results.** `chain_not_dsep_empty`, `chain_dsep_cond`, `not_condIndep_dep`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel
 

@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.Derives
+module
+
+public import PearlDoCalculus.DoCalc.Derives
 
 /-!
 # Expressions over one term, and substitution
@@ -33,6 +35,8 @@ result has no `do`.
 `Expr.onlyProb_substProb`, `Expr.vars_substProb_subset`, `Expr.OnlyProb.doFree`,
 `Expr.OnlyProb.positive`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus
 

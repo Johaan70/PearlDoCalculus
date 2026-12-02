@@ -1,4 +1,6 @@
-import PearlDoCalculus.Completeness.Rule3ChainCopy
+module
+
+public import PearlDoCalculus.Completeness.Rule3ChainCopy
 
 /-!
 # Completeness of rule 3 for single vertices
@@ -28,6 +30,8 @@ reused by the set version, `Completeness/Rule3SetIff.lean`.
 
 **Main results.** `rule3_iff`, `rule3_complete`, `rule3_complete_gap`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel Classical
 

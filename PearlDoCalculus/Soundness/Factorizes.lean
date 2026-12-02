@@ -1,4 +1,6 @@
-import PearlDoCalculus.Soundness.AssignmentCasts
+module
+
+public import PearlDoCalculus.Soundness.AssignmentCasts
 /-!
 # Factorisation of `jointUpTo` along a separator
 
@@ -33,6 +35,8 @@ combine.
 **Main results.** `jointUpTo_factorizes`, `extendOverList_apply_prod` and
 `jointUpTo_bind_collapse`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

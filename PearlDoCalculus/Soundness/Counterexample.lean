@@ -1,5 +1,7 @@
-import PearlDoCalculus.Soundness.AncestralReduction
-import PearlDoCalculus.Soundness.Separator
+module
+
+public import PearlDoCalculus.Soundness.AncestralReduction
+public import PearlDoCalculus.Soundness.Separator
 
 /-!
 # Counterexample: `moral_sep_of_dsep` is false as stated
@@ -32,6 +34,8 @@ against one, so `2` is a collider with no descendant in `∅` (`blocked_from_sin
 **Main results.** `moral_sep_of_dsep_counterexample`, `collider_dsep_empty`,
 `collider_not_dsep_cond`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG
 

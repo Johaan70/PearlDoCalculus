@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Util.Assignment
+module
+
+public import PearlDoCalculus.Util.Assignment
 
 /-!
 # Marginals on a subset
@@ -38,6 +40,8 @@ the resulting sum; the other two results are short corollaries.
 `marginal_eq_restrict_of_subset_of_subset`, all in namespace
 `PearlDoCalculus.DAG.CausalModel`.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus.DAG.CausalModel
 

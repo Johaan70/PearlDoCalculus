@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.Expr
-import PearlDoCalculus.Util.ENNReal
+module
+
+public import PearlDoCalculus.DoCalc.Expr
+public import PearlDoCalculus.Util.ENNReal
 
 /-!
 # Sums over the values of a set of variables
@@ -41,6 +43,8 @@ term once for each value on `S ∩ T`.
 `tsum_updateOn_comm`, and for expressions `eval_sum_empty`, `eval_sum_union`,
 `eval_sum_comm`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel
 

@@ -2,8 +2,8 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.284` (November 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
-versions Causalean uses): the mathematics is done (completeness of the ID algorithm,
+tag `v4.285` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
 the cleanup is finished (`v4.86`–`v4.214`; summary in section 0).
@@ -288,6 +288,17 @@ lake env lean verification/AuditFinal.lean   # the audit (section 1, "Audits")
 lake env lean verification/AxiomCheck.lean   # axioms of the other results of section 1
 ```
 A clean build prints no warnings (since v4.207, and on Lean v4.33.0 since v4.281).
+Since v4.285 every file of the library (`PearlDoCalculus.lean` and `PearlDoCalculus/`) is a
+Lean `module`: the header `module`, `public import`s, and `@[expose] public section` after
+the module docstring, the conversion used for Causalean's vendored packages; the lakefile sets
+`requiresModuleSystem`. A module file, such as a Causalean file, cannot import a non-module
+file; a non-module file can import modules, so `verification/`, `Tool/` and the files that
+`lake exe idcheck` writes stay non-module. Two adjustments: in a module, `#guard` evaluates
+code at compile time only through `meta import`s, so `Computable/Idc` and `Formula/Print`
+`meta import` the modules their `#guard` runs use; and `Verma.verma_constraint` sets
+`backward.proofsInPublic`, so that the `by decide` proofs in its statement stay inline and
+the printed statement is the frozen one. No statement changed; the audits print the same
+output as at v4.284.
 Toolchain `leanprover/lean4:v4.33.0` (`lean-toolchain`); Mathlib pinned in
 `lake-manifest.json` (db584cd6, the revision Causalean uses). All Lean files are documented in English (step 5 of
 `docs/history/CLEANUP.md`, v4.164–v4.169; the `justification` strings of

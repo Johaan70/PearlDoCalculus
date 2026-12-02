@@ -1,4 +1,6 @@
-import PearlDoCalculus.IdAlgo
+module
+
+public import PearlDoCalculus.IdAlgo
 
 /-!
 # Example: an effect that needs the recursion of IDENTIFY
@@ -23,6 +25,8 @@ Edges: `x → y`, `u₁ → x`, `u₁ → b`, `u₂ → b`, `u₂ → y`, that i
 **Main results.** `Examples.IdRecursion.idG_not_tian_sets`,
 `Examples.IdRecursion.identifyDerives_idG`, `Examples.IdRecursion.idG_identifiable`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus Identification Identification.CFactor
 open IdAlgo (idG)

@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Formula.Effect
-import PearlDoCalculus.Computable.Idc
+module
+
+public import PearlDoCalculus.Formula.Effect
+public import PearlDoCalculus.Computable.Idc
 
 /-!
 # The identifying formula for `P(Y | do(X), W)`
@@ -25,6 +27,8 @@ to `Idc.movedSet`.
 
 **Main results.** `Formula.idcFormula`, `Formula.idcFormula_derives`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus DoCalc Idc Computable
 

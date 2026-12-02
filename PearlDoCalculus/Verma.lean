@@ -1,4 +1,6 @@
-import PearlDoCalculus.Identification
+module
+
+public import PearlDoCalculus.Identification
 
 /-!
 # The Verma constraint in the classical example
@@ -30,6 +32,8 @@ observed distribution than d-separation does.
 
 **Main result.** `Verma.verma_constraint`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 
@@ -118,6 +122,11 @@ theorem verma_Q (M : vG.CausalModel α) (a a' : Assignment (α := α) ({0} : Fin
   · exact hc
   · exact hd
 
+-- In a module, Lean lifts the `by decide` proofs of a statement into auxiliary lemmas,
+-- which `#check` then prints by name. This option keeps them inline, as before the move to
+-- the module system, so the printed statement stays the one in
+-- `verification/public_statements.txt`.
+set_option backward.proofsInPublic true in
 /-- **The Verma constraint.** For every model on the Verma graph with positive `P`,
 `Σ_b P(a,b,c,d) P(a,b) / (P(a,b,c) P(a))` is the same for two assignments that agree on
 `c` and `d`; so it does not depend on `a`. -/

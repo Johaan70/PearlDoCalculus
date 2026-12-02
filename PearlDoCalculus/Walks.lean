@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Reachability
+module
+
+public import PearlDoCalculus.Reachability
 
 /-!
 # Walks with oriented steps
@@ -29,6 +31,8 @@ the same d-separation.
 **Main definitions.** `DAG.Walk`, `Walk.length`, `Walk.support`, with
 `Walk.length_support`.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus
 

@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Idc.CaseTwo
+module
+
+public import PearlDoCalculus.Idc.CaseTwo
 
 /-!
 # Completeness of IDC and the triangle
@@ -36,6 +38,8 @@ of value types, and it derives an expression without `do` are equivalent
 **Main results.** `Idc.idc_only_if_case1_CVal`, `Idc.identifiableCond_moved`,
 `Idc.idc_only_if`, `Idc.idcCheck_iff`, `Idc.idc_triangle`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification DoCalc
 open scoped ENNReal

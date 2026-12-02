@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.Expr
+module
+
+public import PearlDoCalculus.DoCalc.Expr
 
 /-!
 # Positivity of interventional marginals
@@ -53,6 +55,8 @@ by induction on the expression.
 `doProb_ne_top`, `eval_prob_ne_zero`, `eval_prob_ne_top`, `Expr.Positive`,
 `eval_positive`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus
 

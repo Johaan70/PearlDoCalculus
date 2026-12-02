@@ -1,4 +1,6 @@
-import PearlDoCalculus.Identification.RootPathModels
+module
+
+public import PearlDoCalculus.Identification.RootPathModels
 
 /-!
 # Non-identifiability along a root path
@@ -30,6 +32,8 @@ Main results:
 * `MultiRoot.not_identifiable`: the corollary for `MultiRoot`, the special case `r = 0`
   with the path `{u₀}`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Hedge.Complete
+module
+
+public import PearlDoCalculus.Hedge.Complete
 
 /-!
 # Lemma U: the read values of the hedge models are fair coins under `do(x)`
@@ -41,6 +43,8 @@ Brook's lemma (`Idc/Brook`) needs.
 **Main results.** `PM.gsh`, `PM.gsh2`, `PM.joint_gsh_do`, `PM.joint2_gsh_do`,
 `PM.exists_incT`, `PM.readS`, `PM.read_uniform`, `PM.read_law_eq`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 open IdAlgo

@@ -1,4 +1,6 @@
-import PearlDoCalculus.Identification.Identify
+module
+
+public import PearlDoCalculus.Identification.Identify
 
 /-!
 # ID soundness for sets
@@ -31,6 +33,8 @@ from equal sums over `O ∖ S` to equal marginals on `Y`.
 
 Main results: `Identification.CFactor.id_sound`, `Identification.CFactor.id_sound_anc`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

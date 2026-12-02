@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Formula.Print
-import PearlDoCalculus.Examples.Computable
+module
+
+public import PearlDoCalculus.Formula.Print
+public import PearlDoCalculus.Examples.Computable
 
 /-!
 # The computed formula on the front-door and back-door graphs
@@ -37,6 +39,8 @@ For each graph:
    `bdKnown`). By soundness of derivations (`DoCalc.derives_sound`) both have the value of
    `P(y | do(x))` (`fd_formula_effect`, `bd_formula_effect`).
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus DoCalc Formula Examples.Computable
 

@@ -2,10 +2,12 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import Mathlib.Data.ENNReal.Operations
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Data.ENNReal.Operations
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.Ring
 
 /-!
 # Brook's lemma in block form
@@ -35,6 +37,8 @@ kernel reads, and the rest of the block is free.
 
 **Main results.** `Idc.cross_trans`, `Idc.cross_chain`, `Idc.eq_of_cross`.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

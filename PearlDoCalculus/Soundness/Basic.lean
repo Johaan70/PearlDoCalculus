@@ -1,11 +1,13 @@
-import PearlDoCalculus.CausalModel
-import PearlDoCalculus.DSeparation
-import PearlDoCalculus.Blocking
-import PearlDoCalculus.Walks
-import PearlDoCalculus.Reachability
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Sym.Sym2
-import Mathlib.Combinatorics.SimpleGraph.Clique
+module
+
+public import PearlDoCalculus.CausalModel
+public import PearlDoCalculus.DSeparation
+public import PearlDoCalculus.Blocking
+public import PearlDoCalculus.Walks
+public import PearlDoCalculus.Reachability
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Combinatorics.SimpleGraph.Clique
 /-!
 # Induced subgraphs, ancestors and the moral graph
 
@@ -38,6 +40,8 @@ family clique, two members of `{v} ∪ parents v` are either `v` and a parent (a
 **Main results.** `DAG.induce`, `ancestors`, `moralGraph`, `Separates` and
 `moral_family_clique`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

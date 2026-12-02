@@ -1,4 +1,6 @@
-import PearlDoCalculus.Completeness.Chain
+module
+
+public import PearlDoCalculus.Completeness.Chain
 
 /-!
 # Completeness of the do-rules for single vertices
@@ -44,6 +46,8 @@ sets `Y` and `Z` in place of `{y}` and `{z}` (`rule2_fails_of_chain`,
 `kfac_liftSub`, `kfac_doModel_liftSub`, `marginal_eq_of_kfac`, `dsep_isolated`,
 `dsep_isolated_set`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel Classical
 

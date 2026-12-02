@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Computable.Idc
+module
+
+public import PearlDoCalculus.Computable.Idc
 
 /-!
 # The computed checks on three graphs
@@ -34,6 +36,8 @@ roots, and `rank v = v`.
 Each check takes a few seconds of `decide` at most; on Example C the kernel needs a larger
 `maxRecDepth`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus Identification Idc Computable
 

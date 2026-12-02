@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Finite directed acyclic graphs
@@ -32,6 +34,8 @@ facts about it are used throughout the project:
 * `DAG.mem_parents`, `DAG.parents_subset_of_closed`
 * `DAG.not_self_edge`: no vertex is its own parent.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus
 

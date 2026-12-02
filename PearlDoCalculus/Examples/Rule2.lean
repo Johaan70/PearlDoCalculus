@@ -1,5 +1,7 @@
-import PearlDoCalculus.Examples.DSeparation
-import PearlDoCalculus.DoCalculus
+module
+
+public import PearlDoCalculus.Examples.DSeparation
+public import PearlDoCalculus.DoCalculus
 
 /-!
 # Examples for rule 2 of the do-calculus: it needs its condition, and is not vacuous
@@ -20,6 +22,8 @@ directions.
 **Main results.** `Examples.Rule2.rule2_fails_with_confounder`,
 `Examples.Rule2.rule2_holds_nontrivially`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Classical
 open Examples.DSeparation (edgeG mem_parents_one)

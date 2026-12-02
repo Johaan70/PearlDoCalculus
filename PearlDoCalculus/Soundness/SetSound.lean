@@ -1,5 +1,7 @@
-import PearlDoCalculus.Soundness.WalkPath
-import PearlDoCalculus.Soundness.Lauritzen
+module
+
+public import PearlDoCalculus.Soundness.WalkPath
+public import PearlDoCalculus.Soundness.Lauritzen
 
 /-!
 # Soundness of d-separation for sets
@@ -23,6 +25,8 @@ whole model.
 **Main results.** `SetSound.moral_sep_of_dsep_set`, `SetSound.separator_partition_set`,
 `SetSound.dsep_sound_set`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel BayesBall
 

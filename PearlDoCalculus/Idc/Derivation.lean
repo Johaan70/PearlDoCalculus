@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Idc.Sound
-import PearlDoCalculus.DoCalc.Complete
+module
+
+public import PearlDoCalculus.Idc.Sound
+public import PearlDoCalculus.DoCalc.Complete
 
 /-!
 # The IDC check and the do-calculus
@@ -40,6 +42,8 @@ derivation, and the derivation gives conditional identifiability.
 **Main results.** `idcCheck_derives`, `identifiableCond_of_derives`,
 `idcCheck_derives_identifiableCond`.
 -/
+
+@[expose] public section
 open PearlDoCalculus DAG DoCalculus DoCalc
 
 namespace Idc

@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Idc.Derivation
-import PearlDoCalculus.Hedge.Complete
+module
+
+public import PearlDoCalculus.Idc.Derivation
+public import PearlDoCalculus.Hedge.Complete
 
 /-!
 # Completeness of IDC, case 1: the condition is identifiable
@@ -35,6 +37,8 @@ does case 1, where the ID check says yes for the condition `P(W | do X)`
 **Main results.** `eval_eq_of_identifiableCond`, `identifiable_of_doProb`,
 `identifiable_union`, `idc_only_if_case1`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification DoCalc Classical
 

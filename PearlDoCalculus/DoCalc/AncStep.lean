@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.OuterFrame
+module
+
+public import PearlDoCalculus.DoCalc.OuterFrame
 
 /-!
 # C-factors as expressions, and the `anc` step
@@ -49,6 +51,8 @@ This is the only place where the latents must be roots (`hroot`, as in
 `qExpr_univ`, `doFree_qExpr_univ`, `Derives.query_ancestral_qExpr`, `mem_of_reaches_anc`,
 `disjoint_ancestors_anc`, `Derives.anc_step`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus
 

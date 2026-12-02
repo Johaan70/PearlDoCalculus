@@ -1,4 +1,6 @@
-import PearlDoCalculus.Identification.LatentSplit
+module
+
+public import PearlDoCalculus.Identification.LatentSplit
 
 /-!
 # Tian's factorization and identification theorem (c-factor side, first part)
@@ -41,6 +43,8 @@ Main results:
 * `CFactor.ccomp_isLeast`, `CFactor.tian_cond_iff`: the c-component is the smallest
   closed block, so Tian's condition is a condition on the c-component.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

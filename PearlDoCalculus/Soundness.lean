@@ -1,14 +1,16 @@
-import PearlDoCalculus.Soundness.Basic
-import PearlDoCalculus.Soundness.AssignmentCasts
-import PearlDoCalculus.Soundness.Factorizes
-import PearlDoCalculus.Soundness.AncestralReduction
-import PearlDoCalculus.Soundness.Separator
-import PearlDoCalculus.Soundness.BayesBall
-import PearlDoCalculus.Soundness.Lauritzen
-import PearlDoCalculus.Soundness.DSepSound
-import PearlDoCalculus.Soundness.WalkPath
-import PearlDoCalculus.Soundness.SetSound
-import PearlDoCalculus.Soundness.Counterexample
+module
+
+public import PearlDoCalculus.Soundness.Basic
+public import PearlDoCalculus.Soundness.AssignmentCasts
+public import PearlDoCalculus.Soundness.Factorizes
+public import PearlDoCalculus.Soundness.AncestralReduction
+public import PearlDoCalculus.Soundness.Separator
+public import PearlDoCalculus.Soundness.BayesBall
+public import PearlDoCalculus.Soundness.Lauritzen
+public import PearlDoCalculus.Soundness.DSepSound
+public import PearlDoCalculus.Soundness.WalkPath
+public import PearlDoCalculus.Soundness.SetSound
+public import PearlDoCalculus.Soundness.Counterexample
 
 /-!
 # Soundness of d-separation
@@ -63,3 +65,5 @@ the probability part kept apart:
 `CondIndep` is stated multiplicatively, `P(X∪Y∪Z) · P(Z) = P(X∪Z) · P(Y∪Z)`, so no layer
 needs division or positivity.
 -/
+
+@[expose] public section

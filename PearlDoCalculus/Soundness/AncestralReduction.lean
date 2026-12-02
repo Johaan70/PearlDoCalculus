@@ -1,4 +1,6 @@
-import PearlDoCalculus.Soundness.Factorizes
+module
+
+public import PearlDoCalculus.Soundness.Factorizes
 /-!
 # The joint as a product of kernels, and reduction to an ancestral set
 
@@ -41,6 +43,8 @@ serve the concrete models of `Completeness/*` and of the example files.
 `marginal_ne_zero_of_kfac_ne_zero`, `sum_compl_kfac_eq_one`,
 `marginal_ancestral_apply`, `CausalModel.restrictTo` and `marginal_eq_restricted_joint`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

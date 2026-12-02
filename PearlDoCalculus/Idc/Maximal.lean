@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Idc.Check
-import PearlDoCalculus.Rule3
+module
+
+public import PearlDoCalculus.Idc.Check
+public import PearlDoCalculus.Rule3
 
 /-!
 # The moved set does not depend on the order of the moves
@@ -42,6 +44,8 @@ removes edges. Hence movability is monotone in `M` (`movable_mono`).
 **Main results.** `Movable.after_move`, `Movable.after_move_of_movable`,
 `movable_mono`, `Reachable.subset_movedSet`, `reachable_movedSet`, `not_movable_movedSet`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus Classical
 

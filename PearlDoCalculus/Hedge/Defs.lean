@@ -1,4 +1,6 @@
-import PearlDoCalculus.IdAlgo
+module
+
+public import PearlDoCalculus.IdAlgo
 
 /-!
 # Hedges: the basic definitions
@@ -27,6 +29,8 @@ forest and the tree in `Hedge/Tree`).
 
 **Main definitions.** `rootsIn`, `CConn`, `IsHedge` (public).
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 open IdAlgo

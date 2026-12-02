@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Small facts about `Finset`
@@ -27,6 +29,8 @@ proofs are an induction and an element-wise comparison.
 
 **Main results.** `Finset.iterate_subset`, `Finset.inter_eq_erase_inter_of_notMem`.
 -/
+
+@[expose] public section
 
 namespace Finset
 

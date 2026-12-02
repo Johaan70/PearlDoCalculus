@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Computable.Reach
-import PearlDoCalculus.Soundness.SetSound
+module
+
+public import PearlDoCalculus.Computable.Reach
+public import PearlDoCalculus.Soundness.SetSound
 
 /-!
 # d-separation is decidable: the converse of Bayes-ball
@@ -38,6 +40,8 @@ agrees with `DAG.DSeparated` (`dsepB_iff`). Through the equivalence of walks and
 `Computable.dsepSetB`, `Computable.dsepSetB_iff`, the instances
 `Computable.decDSeparated`, `Computable.decDSeparatedPath`, `Computable.decDSeparatedSet`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG BayesBall
 

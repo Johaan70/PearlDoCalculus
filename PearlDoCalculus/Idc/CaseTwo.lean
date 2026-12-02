@@ -2,10 +2,12 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Idc.CaseOne
-import PearlDoCalculus.Idc.SwitchSite
-import PearlDoCalculus.Idc.LemmaP
-import PearlDoCalculus.Idc.Switch
+module
+
+public import PearlDoCalculus.Idc.CaseOne
+public import PearlDoCalculus.Idc.SwitchSite
+public import PearlDoCalculus.Idc.LemmaP
+public import PearlDoCalculus.Idc.Switch
 
 /-!
 # Completeness of IDC, case 2: the condition is not identifiable
@@ -42,6 +44,8 @@ of the parent of `W0` on the path is `1`.
 **Main results.** `Idc.CVal`, `Hedge.PM.kfac_MP_shift`, `Idc.joint_BN_ne_zero`,
 `Idc.mobius`, `Idc.idc_only_if_case2`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification DoCalc
 open scoped ENNReal

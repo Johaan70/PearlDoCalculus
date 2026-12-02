@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Formula.Block
-import PearlDoCalculus.DoCalc.Complete
+module
+
+public import PearlDoCalculus.Formula.Block
+public import PearlDoCalculus.DoCalc.Complete
 
 /-!
 # The identifying formula for `P(Y | do(X))`
@@ -37,6 +39,8 @@ are equal or disjoint (`DoCalc.ccIn_eq_or_disjoint`); and they cover `D`.
 **Main results.** `Formula.components`, `Formula.components_spec`, `Formula.effectSet`,
 `Formula.effectComponents`, `Formula.idFormula`, `Formula.idFormula_derives`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus DoCalc IdAlgo
 

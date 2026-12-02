@@ -1,5 +1,7 @@
-import PearlDoCalculus.Hedge.Tree
-import PearlDoCalculus.Util.ZMod2
+module
+
+public import PearlDoCalculus.Hedge.Tree
+public import PearlDoCalculus.Util.ZMod2
 
 /-!
 # The parity models on a hedge (step H3)
@@ -45,6 +47,8 @@ from the formulas proved here, and the product models of step H4 (`Hedge/Product
 **Main results.** `marginal_eq_of_invol`, `PM.obs_ext`, `PM.M`, `PM.kfac_obs`,
 `PM.kfac_r0`, `PM.Good`, `PM.sb_read`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 open IdAlgo

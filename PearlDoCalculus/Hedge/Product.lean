@@ -1,5 +1,7 @@
-import PearlDoCalculus.Hedge.Roots
-import PearlDoCalculus.Hedge.Tails
+module
+
+public import PearlDoCalculus.Hedge.Roots
+public import PearlDoCalculus.Hedge.Tails
 
 /-!
 # The product models: carrying the root parity to `Y` (step H4, second part)
@@ -51,6 +53,8 @@ interfere with the kernels of `F` and `F'`.
 **Main results.** `PM.MP`, `PM.kfac2_eq`, `PM.joint2_eq`, `PM.marg2_eq`, `PM.pos2`,
 `PM.psi2_invol`, `PM.joint_psi2`, `PM.Yb_psi2`, `PM.Yb_half`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 open IdAlgo

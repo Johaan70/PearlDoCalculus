@@ -2,9 +2,11 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Idc.Brook
-import PearlDoCalculus.Idc.ReadUniform
-import PearlDoCalculus.DoCalc.Positivity
+module
+
+public import PearlDoCalculus.Idc.Brook
+public import PearlDoCalculus.Idc.ReadUniform
+public import PearlDoCalculus.DoCalc.Positivity
 
 /-!
 # The switch site: where the hedge models differ on an unread coordinate
@@ -33,6 +35,8 @@ But it is fair in `MP false` (`PM.Yb_half`) and biased in `MP true` (`PM.Yb_bias
 
 **Main results.** `PM.RW`, `PM.rdW`, `PM.fiberMass_marginal`, `PM.switch_site`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 open IdAlgo

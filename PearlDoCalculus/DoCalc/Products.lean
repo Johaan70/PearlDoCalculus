@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.Factorization
+module
+
+public import PearlDoCalculus.DoCalc.Factorization
 
 /-!
 # Products of expressions over a list
@@ -27,6 +29,8 @@ over a list that put the factors back together.
 **Main results.** `Derives.prodExpr_map`, `doFree_prodExpr`, `vars_prodExpr_subset`,
 `Expr.vars_sum_subset`, `Derives.exists_prodExpr`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus
 

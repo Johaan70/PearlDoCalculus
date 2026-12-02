@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.FrontDoor
+module
+
+public import PearlDoCalculus.FrontDoor
 
 /-!
 # The front-door formula in observable form
@@ -40,6 +42,8 @@ consistently).
 
 **Main results.** `sum_pU_given_X_times_pY`, `frontdoor_adjustment_observable`.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus
 

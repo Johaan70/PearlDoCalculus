@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Idc
+module
+
+public import PearlDoCalculus.Idc
 
 /-!
 # The IDC check
@@ -38,6 +40,8 @@ with `#eval` and `decide`.
 **Main results.** `Idc.Movable`, `Idc.Move`, `Idc.Reachable`, `Idc.moveRound`,
 `Idc.movedSet`, `Idc.idcCheck`; the facts `movedSet_subset` and `moveRound_movedSet`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus Classical
 

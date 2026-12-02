@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+public import Mathlib.Tactic.Ring
 
 /-!
 # Small facts about `ℝ≥0∞`
@@ -47,6 +49,8 @@ layer: `Identification/LatentSplit`, `Identification/CFactor`,
 `ENNReal.tsum_eq_tsum_tsum_of_iff`, `ENNReal.tsum_ite_eq_tsum_tsum_of_iff`,
 `ENNReal.tsum_ite_eq_tsum_of_iff`, `ENNReal.tsum_eq_tsum_ite_tsum_of_iff`.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

@@ -1,4 +1,6 @@
-import PearlDoCalculus.Hedge.Product
+module
+
+public import PearlDoCalculus.Hedge.Product
 
 /-!
 # The product model `MP true` gives a biased parity on `Y` (step H4, third part)
@@ -47,6 +49,8 @@ parity, so the proof removes the noise terms one at a time. `Yb_biased` is used 
 **Main results.** `pair_ratio`, `bias_step`, `bias_base`, `PM.Yb_tele`, `PM.fS_const`,
 `PM.joint_sig`, `PM.joint_tau2`, `PM.Yb_biased`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 open IdAlgo

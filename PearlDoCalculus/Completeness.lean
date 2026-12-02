@@ -1,9 +1,11 @@
-import PearlDoCalculus.Completeness.Chain
-import PearlDoCalculus.Completeness.SingleRules
-import PearlDoCalculus.Completeness.SetRules
-import PearlDoCalculus.Completeness.Rule3ChainCopy
-import PearlDoCalculus.Completeness.Rule3Iff
-import PearlDoCalculus.Completeness.Rule3SetIff
+module
+
+public import PearlDoCalculus.Completeness.Chain
+public import PearlDoCalculus.Completeness.SingleRules
+public import PearlDoCalculus.Completeness.SetRules
+public import PearlDoCalculus.Completeness.Rule3ChainCopy
+public import PearlDoCalculus.Completeness.Rule3Iff
+public import PearlDoCalculus.Completeness.Rule3SetIff
 
 /-!
 # Completeness of d-separation and of the do-rules
@@ -35,3 +37,5 @@ ORs and XORs of parents) along the open path. The files, in order:
 5. `Rule3Iff`: rule 3 for single vertices in all cases (`rule3_complete`, `rule3_iff`).
 6. `Rule3SetIff`: rule 3 for sets in all cases (`rule3_complete_set`, `rule3_iff_set`).
 -/
+
+@[expose] public section

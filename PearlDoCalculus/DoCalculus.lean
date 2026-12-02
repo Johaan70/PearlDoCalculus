@@ -1,4 +1,6 @@
-import PearlDoCalculus.Soundness.SetSound
+module
+
+public import PearlDoCalculus.Soundness.SetSound
 
 /-!
 # The do-calculus: interventions and rules 1 and 2
@@ -31,6 +33,8 @@ conditionals are undefined.
 
 **Main results.** `doModel`, `doModel_fullJoint`, `rule1`, `rule2_core`, `rule2`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel Classical
 

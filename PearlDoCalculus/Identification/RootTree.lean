@@ -1,4 +1,6 @@
-import PearlDoCalculus.Identification.RootPath
+module
+
+public import PearlDoCalculus.Identification.RootPath
 
 /-!
 # Root trees and embedded hedges
@@ -23,6 +25,8 @@ Main results:
 * `RootTree.embedded_not_identifiable`: a `RootTree` structure inside `G` with roots in `Y`
   makes `P(Y | do(x))` not identifiable.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

@@ -1,4 +1,6 @@
-import PearlDoCalculus.Identification
+module
+
+public import PearlDoCalculus.Identification
 
 /-!
 # The ID algorithm as a computable check (step H1)
@@ -38,6 +40,8 @@ evaluated; the functions here can, and soundness links the two.
 **Main results.** `IdAlgo.ancIn`, `IdAlgo.ccIn`, `IdAlgo.identifyTop`,
 `IdAlgo.identifyTop_sound`, `IdAlgo.ccIn_eq`, `IdAlgo.idCheck`, `IdAlgo.idCheck_sound`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus Identification Identification.CFactor
 

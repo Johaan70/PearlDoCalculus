@@ -2,9 +2,11 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DAG
-import PearlDoCalculus.DSeparation
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
+
+public import PearlDoCalculus.DAG
+public import PearlDoCalculus.DSeparation
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # Causal models on an arbitrary DAG
@@ -37,6 +39,8 @@ needed.
 **Main definitions.** `CausalModel`, `CausalModel.Assignment`, `jointUpTo`, `fullJoint`,
 `marginal`, `CondIndep`. Main result: `marginal_restrict`.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus
 namespace DAG

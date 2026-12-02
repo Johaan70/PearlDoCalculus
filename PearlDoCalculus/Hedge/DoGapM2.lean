@@ -1,4 +1,6 @@
-import PearlDoCalculus.Hedge.DoGapM1
+module
+
+public import PearlDoCalculus.Hedge.DoGapM1
 
 /-!
 # The effect in `M2`: the root parity is biased under `do(x)` (step H3)
@@ -41,6 +43,8 @@ step H3. The flip `tauS` at `r0`, the noise term `gS` and their lemmas (`parR_g`
 **Main results.** `ParTree.iff_root`, `PM.cross_edge`, `PM.noise_ratio`, `PM.sum_sbV2`,
 `PM.parR_g`, `PM.joint_tau`, `PM.parR_three`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 open IdAlgo

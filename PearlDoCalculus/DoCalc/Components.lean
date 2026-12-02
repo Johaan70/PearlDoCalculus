@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.BlockStep
+module
+
+public import PearlDoCalculus.DoCalc.BlockStep
 
 /-!
 # The c-components of the ID check
@@ -47,6 +49,8 @@ from `V` (`identifyDerives_of_idCheck`, from `IdAlgo.identifyTop_sound`).
 `ccIn_cutIn_eq_ccomp`, `identifyDerives_of_idCheck`, `ccIn_closed_in`, `ccIn_eq_of_mem`, `ccIn_eq_or_disjoint`, `qExpr_inter_ccIn`,
 `Derives.qExpr_factor_ccIn`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus IdAlgo
 

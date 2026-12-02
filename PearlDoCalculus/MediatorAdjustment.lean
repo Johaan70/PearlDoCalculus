@@ -2,9 +2,11 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 
 /-!
 # Back-door adjustment with a mediator
@@ -42,6 +44,8 @@ into the types of `pM_given_X` and `pY_given_MZ`.
 As in `SimpleConfounderObservable.lean`, `jointMass` is the factorized joint law; the
 bridge to the `joint` built with `bind` is a routine `tsum` collapse, not included.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus
 

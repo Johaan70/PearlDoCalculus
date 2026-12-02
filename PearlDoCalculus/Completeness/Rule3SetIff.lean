@@ -1,5 +1,7 @@
-import PearlDoCalculus.Completeness.Rule3Iff
-import PearlDoCalculus.Completeness.SetRules
+module
+
+public import PearlDoCalculus.Completeness.Rule3Iff
+public import PearlDoCalculus.Completeness.SetRules
 
 /-!
 # Completeness of rule 3 for sets
@@ -32,6 +34,8 @@ outside `X ∪ W ∪ Z` count (`rule3_complete_chaincopy_set`).
 **Main results.** `rule3_iff_set` (public), `rule3_complete_set`,
 `rule3_complete_chaincopy_set`, `set_gap_core`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel Classical
 

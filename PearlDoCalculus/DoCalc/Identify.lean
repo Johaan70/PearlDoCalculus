@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.BlockStep
+module
+
+public import PearlDoCalculus.DoCalc.BlockStep
 
 /-!
 # A run of IDENTIFY as a derivation
@@ -34,6 +36,8 @@ This is how each c-component of the ID check gets an expression without `do`.
 
 **Main results.** `Derives.of_identifyDerives`, `Derives.of_identifyDerives_univ`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus
 

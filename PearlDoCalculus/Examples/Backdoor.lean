@@ -1,4 +1,6 @@
-import PearlDoCalculus.Adjustment
+module
+
+public import PearlDoCalculus.Adjustment
 
 /-!
 # Example: the back-door formula in a confounded graph
@@ -12,6 +14,8 @@ nonzero left side, so it does not hold merely because both sides are `0`.
 
 **Main result.** `Examples.Backdoor.backdoor_holds_nontrivially`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Classical
 

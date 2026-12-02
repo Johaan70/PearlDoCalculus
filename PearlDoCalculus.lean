@@ -2,113 +2,115 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Util.ZMod2
-import PearlDoCalculus.Util.PMF
-import PearlDoCalculus.Util.ENNReal
-import PearlDoCalculus.Util.Finset
-import PearlDoCalculus.Util.Assignment
-import PearlDoCalculus.Util.Marginal
-import PearlDoCalculus.SimpleConfounder
-import PearlDoCalculus.SimpleConfounderObservable
-import PearlDoCalculus.MediatorAdjustment
-import PearlDoCalculus.BackdoorGeneral
-import PearlDoCalculus.FrontDoor
-import PearlDoCalculus.FrontDoorObservable
-import PearlDoCalculus.DAG
-import PearlDoCalculus.Reachability
-import PearlDoCalculus.Walks
-import PearlDoCalculus.Blocking
-import PearlDoCalculus.DSeparation
-import PearlDoCalculus.Soundness
-import PearlDoCalculus.EpistemicScope
-import PearlDoCalculus.Examples.DSeparation
-import PearlDoCalculus.DoCalculus
-import PearlDoCalculus.Examples.Rule2
-import PearlDoCalculus.Rule3
-import PearlDoCalculus.Rule3Flag
-import PearlDoCalculus.Adjustment
-import PearlDoCalculus.Examples.Backdoor
-import PearlDoCalculus.Completeness
-import PearlDoCalculus.Identification.Basic
-import PearlDoCalculus.Identification.Bow
-import PearlDoCalculus.Identification.HedgeChain
-import PearlDoCalculus.Identification.HedgeTemplate
-import PearlDoCalculus.Identification.LatentTree
-import PearlDoCalculus.Identification.RootPathModels
-import PearlDoCalculus.Identification.RootPath
-import PearlDoCalculus.Identification.RootTree
-import PearlDoCalculus.Identification.LatentSplit
-import PearlDoCalculus.Identification.CFactor
-import PearlDoCalculus.Identification.TianIff
-import PearlDoCalculus.Identification.CFactorSets
-import PearlDoCalculus.Identification.Identify
-import PearlDoCalculus.Identification.IdSound
-import PearlDoCalculus.Identification
-import PearlDoCalculus.Verma
-import PearlDoCalculus.IdAlgo
-import PearlDoCalculus.Examples.IdRecursion
-import PearlDoCalculus.Idc
-import PearlDoCalculus.Hedge.Defs
-import PearlDoCalculus.Hedge.FromID
-import PearlDoCalculus.Hedge.Tree
-import PearlDoCalculus.Hedge.ParityModels
-import PearlDoCalculus.Hedge.ObsEq
-import PearlDoCalculus.Hedge.Positivity
-import PearlDoCalculus.Hedge.DoGapM1
-import PearlDoCalculus.Hedge.DoGapM2
-import PearlDoCalculus.Hedge.Roots
-import PearlDoCalculus.Hedge.Tails
-import PearlDoCalculus.Hedge.Product
-import PearlDoCalculus.Hedge.ProductBias
-import PearlDoCalculus.Hedge.Complete
-import PearlDoCalculus.Hedge
-import PearlDoCalculus.DoCalc.Expr
-import PearlDoCalculus.DoCalc.Positivity
-import PearlDoCalculus.DoCalc.Sum
-import PearlDoCalculus.DoCalc.Derives
-import PearlDoCalculus.DoCalc.Rules
-import PearlDoCalculus.DoCalc.Soundness
-import PearlDoCalculus.DoCalc.NonAncestors
-import PearlDoCalculus.DoCalc.OuterFrame
-import PearlDoCalculus.DoCalc.AncStep
-import PearlDoCalculus.DoCalc.MaxVertexGraph
-import PearlDoCalculus.DoCalc.MaxVertex
-import PearlDoCalculus.DoCalc.Factorization
-import PearlDoCalculus.DoCalc.Subst
-import PearlDoCalculus.DoCalc.BlockStep
-import PearlDoCalculus.DoCalc.Components
-import PearlDoCalculus.DoCalc.Identify
-import PearlDoCalculus.DoCalc.Products
-import PearlDoCalculus.DoCalc.Complete
-import PearlDoCalculus.DoCalc.Triangle
-import PearlDoCalculus.Idc.Check
-import PearlDoCalculus.Idc.Maximal
-import PearlDoCalculus.Idc.Sound
-import PearlDoCalculus.Idc.Derivation
-import PearlDoCalculus.Idc.CaseOne
-import PearlDoCalculus.Idc.Brook
-import PearlDoCalculus.Idc.ReadUniform
-import PearlDoCalculus.Idc.SwitchSite
-import PearlDoCalculus.Idc.BitNet
-import PearlDoCalculus.Idc.BackdoorPath
-import PearlDoCalculus.Idc.PathChannel
-import PearlDoCalculus.Idc.LemmaP
-import PearlDoCalculus.Idc.Switch
-import PearlDoCalculus.Idc.CaseTwo
-import PearlDoCalculus.Idc.Complete
-import PearlDoCalculus.Computable.Reach
-import PearlDoCalculus.Computable.DSep
-import PearlDoCalculus.Computable.Idc
-import PearlDoCalculus.Examples.Computable
-import PearlDoCalculus.Graphoid.CondIndep
-import PearlDoCalculus.Graphoid.Axioms
-import PearlDoCalculus.Graphoid.Intersection
-import PearlDoCalculus.Graphoid.DSep
-import PearlDoCalculus.Formula.Block
-import PearlDoCalculus.Formula.Effect
-import PearlDoCalculus.Formula.Conditional
-import PearlDoCalculus.Formula.Print
-import PearlDoCalculus.Examples.Formula
+module
+
+public import PearlDoCalculus.Util.ZMod2
+public import PearlDoCalculus.Util.PMF
+public import PearlDoCalculus.Util.ENNReal
+public import PearlDoCalculus.Util.Finset
+public import PearlDoCalculus.Util.Assignment
+public import PearlDoCalculus.Util.Marginal
+public import PearlDoCalculus.SimpleConfounder
+public import PearlDoCalculus.SimpleConfounderObservable
+public import PearlDoCalculus.MediatorAdjustment
+public import PearlDoCalculus.BackdoorGeneral
+public import PearlDoCalculus.FrontDoor
+public import PearlDoCalculus.FrontDoorObservable
+public import PearlDoCalculus.DAG
+public import PearlDoCalculus.Reachability
+public import PearlDoCalculus.Walks
+public import PearlDoCalculus.Blocking
+public import PearlDoCalculus.DSeparation
+public import PearlDoCalculus.Soundness
+public import PearlDoCalculus.EpistemicScope
+public import PearlDoCalculus.Examples.DSeparation
+public import PearlDoCalculus.DoCalculus
+public import PearlDoCalculus.Examples.Rule2
+public import PearlDoCalculus.Rule3
+public import PearlDoCalculus.Rule3Flag
+public import PearlDoCalculus.Adjustment
+public import PearlDoCalculus.Examples.Backdoor
+public import PearlDoCalculus.Completeness
+public import PearlDoCalculus.Identification.Basic
+public import PearlDoCalculus.Identification.Bow
+public import PearlDoCalculus.Identification.HedgeChain
+public import PearlDoCalculus.Identification.HedgeTemplate
+public import PearlDoCalculus.Identification.LatentTree
+public import PearlDoCalculus.Identification.RootPathModels
+public import PearlDoCalculus.Identification.RootPath
+public import PearlDoCalculus.Identification.RootTree
+public import PearlDoCalculus.Identification.LatentSplit
+public import PearlDoCalculus.Identification.CFactor
+public import PearlDoCalculus.Identification.TianIff
+public import PearlDoCalculus.Identification.CFactorSets
+public import PearlDoCalculus.Identification.Identify
+public import PearlDoCalculus.Identification.IdSound
+public import PearlDoCalculus.Identification
+public import PearlDoCalculus.Verma
+public import PearlDoCalculus.IdAlgo
+public import PearlDoCalculus.Examples.IdRecursion
+public import PearlDoCalculus.Idc
+public import PearlDoCalculus.Hedge.Defs
+public import PearlDoCalculus.Hedge.FromID
+public import PearlDoCalculus.Hedge.Tree
+public import PearlDoCalculus.Hedge.ParityModels
+public import PearlDoCalculus.Hedge.ObsEq
+public import PearlDoCalculus.Hedge.Positivity
+public import PearlDoCalculus.Hedge.DoGapM1
+public import PearlDoCalculus.Hedge.DoGapM2
+public import PearlDoCalculus.Hedge.Roots
+public import PearlDoCalculus.Hedge.Tails
+public import PearlDoCalculus.Hedge.Product
+public import PearlDoCalculus.Hedge.ProductBias
+public import PearlDoCalculus.Hedge.Complete
+public import PearlDoCalculus.Hedge
+public import PearlDoCalculus.DoCalc.Expr
+public import PearlDoCalculus.DoCalc.Positivity
+public import PearlDoCalculus.DoCalc.Sum
+public import PearlDoCalculus.DoCalc.Derives
+public import PearlDoCalculus.DoCalc.Rules
+public import PearlDoCalculus.DoCalc.Soundness
+public import PearlDoCalculus.DoCalc.NonAncestors
+public import PearlDoCalculus.DoCalc.OuterFrame
+public import PearlDoCalculus.DoCalc.AncStep
+public import PearlDoCalculus.DoCalc.MaxVertexGraph
+public import PearlDoCalculus.DoCalc.MaxVertex
+public import PearlDoCalculus.DoCalc.Factorization
+public import PearlDoCalculus.DoCalc.Subst
+public import PearlDoCalculus.DoCalc.BlockStep
+public import PearlDoCalculus.DoCalc.Components
+public import PearlDoCalculus.DoCalc.Identify
+public import PearlDoCalculus.DoCalc.Products
+public import PearlDoCalculus.DoCalc.Complete
+public import PearlDoCalculus.DoCalc.Triangle
+public import PearlDoCalculus.Idc.Check
+public import PearlDoCalculus.Idc.Maximal
+public import PearlDoCalculus.Idc.Sound
+public import PearlDoCalculus.Idc.Derivation
+public import PearlDoCalculus.Idc.CaseOne
+public import PearlDoCalculus.Idc.Brook
+public import PearlDoCalculus.Idc.ReadUniform
+public import PearlDoCalculus.Idc.SwitchSite
+public import PearlDoCalculus.Idc.BitNet
+public import PearlDoCalculus.Idc.BackdoorPath
+public import PearlDoCalculus.Idc.PathChannel
+public import PearlDoCalculus.Idc.LemmaP
+public import PearlDoCalculus.Idc.Switch
+public import PearlDoCalculus.Idc.CaseTwo
+public import PearlDoCalculus.Idc.Complete
+public import PearlDoCalculus.Computable.Reach
+public import PearlDoCalculus.Computable.DSep
+public import PearlDoCalculus.Computable.Idc
+public import PearlDoCalculus.Examples.Computable
+public import PearlDoCalculus.Graphoid.CondIndep
+public import PearlDoCalculus.Graphoid.Axioms
+public import PearlDoCalculus.Graphoid.Intersection
+public import PearlDoCalculus.Graphoid.DSep
+public import PearlDoCalculus.Formula.Block
+public import PearlDoCalculus.Formula.Effect
+public import PearlDoCalculus.Formula.Conditional
+public import PearlDoCalculus.Formula.Print
+public import PearlDoCalculus.Examples.Formula
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -226,3 +228,5 @@ themselves print no axioms).
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.
 -/
+
+@[expose] public section

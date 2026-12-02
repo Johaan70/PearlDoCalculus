@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.AncStep
-import PearlDoCalculus.DoCalc.MaxVertexGraph
+module
+
+public import PearlDoCalculus.DoCalc.AncStep
+public import PearlDoCalculus.DoCalc.MaxVertexGraph
 
 /-!
 # Splitting off a vertex without children
@@ -44,6 +46,8 @@ chain rule and the two cancellations; so `Q[T] = 1` when `T ∖ U = ∅`
 **Main results.** `Derives.prob_empty`, `Derives.qExpr_of_empty`, `Derives.qExpr_split`,
 `Derives.prob_split_ratio`, `Derives.qExpr_inter_split`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus
 

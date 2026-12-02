@@ -1,4 +1,6 @@
-import PearlDoCalculus.Hedge.DoGapM2
+module
+
+public import PearlDoCalculus.Hedge.DoGapM2
 
 /-!
 # A hedge blocks identification at its roots (step H3)
@@ -38,6 +40,8 @@ repeats the argument of `not_ident_PM` with the parity on `Y` in place of the pa
 **Main results.** `PM.not_ident_PM`, `PM.mkData`, `PM.hedge_data`, `PM.hedge_not_ident`
 (public).
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 open IdAlgo

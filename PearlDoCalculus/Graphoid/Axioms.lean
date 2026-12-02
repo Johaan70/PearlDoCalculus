@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Graphoid.CondIndep
+module
+
+public import PearlDoCalculus.Graphoid.CondIndep
 
 /-!
 # The semi-graphoid axioms for a joint law
@@ -30,6 +32,8 @@ a mass `p(Z)` or `p(Y ∪ Z)`, use the hypotheses, and cancel that mass when it 
 **Main results.** `Graphoid.condIndep_symm`, `Graphoid.condIndep_decomp`,
 `Graphoid.condIndep_weakUnion`, `Graphoid.condIndep_contraction`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel
 

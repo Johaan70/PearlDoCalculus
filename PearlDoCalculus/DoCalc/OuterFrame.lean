@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.NonAncestors
-import PearlDoCalculus.IdAlgo
+module
+
+public import PearlDoCalculus.DoCalc.NonAncestors
+public import PearlDoCalculus.IdAlgo
 
 /-!
 # The outer frame: marginalization over an ancestral set
@@ -40,6 +42,8 @@ latent vertices and vertices of `X`. Any set `S ⊇ Y` that is closed under pare
 **Main results.** `ancestors_subset_of_closed`, `Derives.query_ancestral`,
 `Derives.query_ancestral_closed`, `Derives.query_ancIn`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus
 

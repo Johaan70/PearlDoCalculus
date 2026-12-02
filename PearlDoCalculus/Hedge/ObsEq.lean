@@ -1,4 +1,6 @@
-import PearlDoCalculus.Hedge.ParityModels
+module
+
+public import PearlDoCalculus.Hedge.ParityModels
 
 /-!
 # The two parity models have the same observed distribution (step H3)
@@ -50,6 +52,8 @@ observed value and carries the joint distribution of `M1` to that of `M2`. Then
 `PM.phiS_invol`, `PM.phiS_restrict`, `PM.kfac_phiS`, `PM.tele`, `PM.joint_phiS`,
 `PM.marg_eq`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 open IdAlgo

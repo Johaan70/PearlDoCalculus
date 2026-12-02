@@ -2,9 +2,11 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 
 /-!
 # The front-door model: structural form and the cancellation lemma
@@ -34,6 +36,8 @@ the `0/0 = 0` convention, and the reduction under positivity.
 
 **Main results.** `FrontDoorModel`, `frontdoor_structural`, `frontdoor_X_cancellation`.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus
 

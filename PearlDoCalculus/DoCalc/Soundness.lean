@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.Rules
-import PearlDoCalculus.DoCalc.Sum
+module
+
+public import PearlDoCalculus.DoCalc.Rules
+public import PearlDoCalculus.DoCalc.Sum
 
 /-!
 # Soundness of derivations
@@ -42,6 +44,8 @@ with the same observed marginal give such an expression the same value
 **Main results.** `marginal_tsum_updateOn`, `eval_marg`, `eval_chain`, `eval_sum_mul`,
 `derives_sound`, `eval_eq_of_doFree`, `identifiable_of_derives`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification
 

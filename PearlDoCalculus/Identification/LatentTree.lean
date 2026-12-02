@@ -1,4 +1,6 @@
-import PearlDoCalculus.Identification.HedgeTemplate
+module
+
+public import PearlDoCalculus.Identification.HedgeTemplate
 
 /-!
 # Latent trees
@@ -31,6 +33,8 @@ exactly one solution), `Identification.LatentTree.not_identifiable`.
 `latentTree_not_identifiable_set`, in v4.163; both are covered by the hedge criterion
 `Hedge.PM.hedge_not_ident_Y` and kept at tag `v4.152`.)
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

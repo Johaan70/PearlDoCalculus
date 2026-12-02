@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.CausalModel
+module
+
+public import PearlDoCalculus.CausalModel
 
 /-!
 # Joining, extending and restricting assignments
@@ -34,6 +36,8 @@ definitions of `join` and `restrict` and compares the two sides pointwise.
 `Assignment.restrict_join_right`, `Assignment.restrict_surjective`,
 `Assignment.restrict_injective_of_subset`.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus.DAG.CausalModel
 

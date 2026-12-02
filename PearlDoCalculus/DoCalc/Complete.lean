@@ -2,10 +2,12 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.Components
-import PearlDoCalculus.DoCalc.Identify
-import PearlDoCalculus.DoCalc.Products
-import PearlDoCalculus.Hedge.Complete
+module
+
+public import PearlDoCalculus.DoCalc.Components
+public import PearlDoCalculus.DoCalc.Identify
+public import PearlDoCalculus.DoCalc.Products
+public import PearlDoCalculus.Hedge.Complete
 
 /-!
 # Completeness of the do-calculus for identification
@@ -40,6 +42,8 @@ Every hypothesis is used: `hroot` by `idCheck_iff` and by every step of the deri
 
 **Main results.** `docalc_complete`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus IdAlgo Identification
 

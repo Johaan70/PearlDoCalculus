@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Idc.PathChannel
+module
+
+public import PearlDoCalculus.Idc.PathChannel
 
 /-!
 # Lemma P: the path channel carries `δ` to `y₀`
@@ -35,6 +37,8 @@ in `Idc/PathChannel`.
 
 **Main results.** `Idc.W_event`, `Idc.BPath.det_Me`, `Idc.lemmaP`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus
 open scoped ENNReal

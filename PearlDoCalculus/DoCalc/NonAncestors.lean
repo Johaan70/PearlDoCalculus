@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.Derives
-import PearlDoCalculus.Completeness.SetRules
+module
+
+public import PearlDoCalculus.DoCalc.Derives
+public import PearlDoCalculus.Completeness.SetRules
 
 /-!
 # Rule 3 for non-ancestors, and small derived steps
@@ -42,6 +44,8 @@ directed from `z` to `y`, and `z` is an ancestor of `y`. Either way `z` is an an
 `open_walk_to_root`, `dsepSet_of_noParents`, `dsepSet_rule3_nonanc`,
 `Derives.rule3_nonanc`, `Derives.query_rule3_nonanc`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus
 

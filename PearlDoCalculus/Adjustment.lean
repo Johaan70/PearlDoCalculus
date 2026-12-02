@@ -1,4 +1,6 @@
-import PearlDoCalculus.Rule3Flag
+module
+
+public import PearlDoCalculus.Rule3Flag
 
 /-!
 # Adjustment formulas: back-door and front-door
@@ -31,6 +33,8 @@ steps need.
 `Adjustment.frontdoor_adjustment_criterion`, and the forms with d-separation
 hypotheses `Adjustment.backdoor_adjustment`, `Adjustment.frontdoor_adjustment`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

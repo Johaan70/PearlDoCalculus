@@ -1,5 +1,7 @@
-import PearlDoCalculus.Soundness.AncestralReduction
-import PearlDoCalculus.Soundness.Separator
+module
+
+public import PearlDoCalculus.Soundness.AncestralReduction
+public import PearlDoCalculus.Soundness.Separator
 
 /-!
 # Bayes-ball reachability gives open walks
@@ -25,6 +27,8 @@ prepends one edge to the open walk built so far, with the direction of the move 
 `not_blocked_of_bbReachable`, `exists_open_walk_of_bbReachable`,
 `not_bbReachable_of_dSeparated`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG Classical
 

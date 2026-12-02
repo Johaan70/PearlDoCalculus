@@ -1,4 +1,6 @@
-import PearlDoCalculus.Identification.Basic
+module
+
+public import PearlDoCalculus.Identification.Basic
 
 /-!
 # The bow graph is not identifiable
@@ -33,6 +35,8 @@ Main results:
 * `Identification.Bow.bow_not_identifiable`
 * `Identification.BowEmbedded.bow_not_identifiable_general`
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 open scoped ENNReal

@@ -1,4 +1,6 @@
-import PearlDoCalculus.Hedge.ObsEq
+module
+
+public import PearlDoCalculus.Hedge.ObsEq
 
 /-!
 # Positivity of the parity model `M1` (step H3)
@@ -34,6 +36,8 @@ that extends `a` and has a nonzero product of kernel factors.
 
 **Main results.** `PM.noise_pos`, `PM.sbV_base`, `PM.pos_M1`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 open IdAlgo

@@ -1,4 +1,6 @@
-import PearlDoCalculus.Hedge.Positivity
+module
+
+public import PearlDoCalculus.Hedge.Positivity
 
 /-!
 # The effect in `M1`: the root parity is a fair coin under `do(x)` (step H3)
@@ -45,6 +47,8 @@ reused for the product models of step H4 (`Hedge/Product`), and `iter_obs` for t
 **Main results.** `nrI_rec`, `sum_nrI_roots`, `PM.psiS_invol`, `PM.sbV_psi`,
 `PM.phiC_rec`, `PM.joint_psi`, `PM.parR_half`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 open IdAlgo

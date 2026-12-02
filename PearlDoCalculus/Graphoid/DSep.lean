@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Completeness.SetRules
-import PearlDoCalculus.Graphoid.Axioms
+module
+
+public import PearlDoCalculus.Completeness.SetRules
+public import PearlDoCalculus.Graphoid.Axioms
 
 /-!
 # d-separation is a compositional graphoid
@@ -35,6 +37,8 @@ d-separated given `Z`), satisfies the axioms of conditional independence
 `Graphoid.dsep_contraction`, `Graphoid.dsep_intersection`, `Graphoid.dsep_composition`,
 `Graphoid.exists_first_open`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel SetSound
 

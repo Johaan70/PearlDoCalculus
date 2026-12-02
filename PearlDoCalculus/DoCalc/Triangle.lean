@@ -2,8 +2,10 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.Complete
-import PearlDoCalculus.DoCalc.Soundness
+module
+
+public import PearlDoCalculus.DoCalc.Complete
+public import PearlDoCalculus.DoCalc.Soundness
 
 /-!
 # The triangle: the ID check, identifiability and derivability
@@ -31,6 +33,8 @@ equivalences (`docalc_triangle_iff`).
 
 **Main results.** `docalc_triangle`, `docalc_triangle_iff`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus IdAlgo Identification
 

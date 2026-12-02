@@ -1,5 +1,7 @@
-import PearlDoCalculus.Identification.HedgeChain
-import PearlDoCalculus.Util.ZMod2
+module
+
+public import PearlDoCalculus.Identification.HedgeChain
+public import PearlDoCalculus.Util.ZMod2
 
 /-!
 # A template for hedge counter-models, and latent paths with a tree to `y`
@@ -30,6 +32,8 @@ exactly one node of the tree, so the contributions of the tree cancel (`sum_zero
 Main results: `Identification.HedgeTemplate.not_identifiable`,
 `Identification.PathTree.not_identifiable`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Rule3 Classical
 

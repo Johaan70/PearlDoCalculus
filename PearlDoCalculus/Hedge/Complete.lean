@@ -1,4 +1,6 @@
-import PearlDoCalculus.Hedge.ProductBias
+module
+
+public import PearlDoCalculus.Hedge.ProductBias
 
 /-!
 # Completeness of the ID algorithm (steps H4 and H5)
@@ -35,6 +37,8 @@ This is the last file of the proof; `idCheck_iff` is the main public result of t
 **Main results.** `PM.not_ident2`, `PM.hedge_not_ident_Y` (public),
 `idCheck_iff` (public).
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel DoCalculus Identification Identification.CFactor
 open IdAlgo

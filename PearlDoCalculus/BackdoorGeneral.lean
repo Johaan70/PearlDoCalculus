@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.SimpleConfounderObservable
+module
+
+public import PearlDoCalculus.SimpleConfounderObservable
 
 /-!
 # The back-door adjustment formula, abstractly
@@ -34,6 +36,8 @@ second with the real one, `condY_eq_kernel` under overlap.
 
 **Main result.** `backdoor_general`.
 -/
+
+@[expose] public section
 
 namespace PearlDoCalculus
 

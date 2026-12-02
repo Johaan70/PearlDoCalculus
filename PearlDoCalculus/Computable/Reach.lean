@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.IdAlgo
+module
+
+public import PearlDoCalculus.IdAlgo
 
 /-!
 # Reachability in a finite type, computed
@@ -22,6 +24,8 @@ search along reversed edges (`mem_ancSet`).
 **Main results.** `Computable.reachSet`, `Computable.mem_reachSet`, `Computable.ancSet`,
 `Computable.mem_ancSet`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG
 

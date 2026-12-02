@@ -1,5 +1,7 @@
-import PearlDoCalculus.Adjustment
-import PearlDoCalculus.Soundness.Counterexample
+module
+
+public import PearlDoCalculus.Adjustment
+public import PearlDoCalculus.Soundness.Counterexample
 
 /-!
 # Completeness of d-separation: chains and the full theorem
@@ -51,6 +53,8 @@ full graph; `Completeness/Rule3ChainCopy` changes one kernel of it. `Rule3Iff` a
 `ReachesAvoiding` with `reach_notMem` and `reach_iff_parent`, and the explaining-away check
 `collider_explaining_away`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DAG.CausalModel Classical
 

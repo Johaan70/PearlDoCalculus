@@ -2,7 +2,9 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.DoCalc.NonAncestors
+module
+
+public import PearlDoCalculus.DoCalc.NonAncestors
 
 /-!
 # Graph lemmas for the block step: a vertex without children
@@ -41,6 +43,8 @@ But `m` has no child in `A`.
 **Main results.** `exists_childless`, `disjoint_ancestors_childless`, `open_walk_block`,
 `dsepSet_rule2_block`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus
 

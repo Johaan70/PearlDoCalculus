@@ -2,8 +2,16 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Computable.DSep
-import PearlDoCalculus.Idc.Complete
+module
+
+public import PearlDoCalculus.Computable.DSep
+public import PearlDoCalculus.Idc.Complete
+-- The `#guard` runs at the end evaluate code at compile time; in a module that needs
+-- `meta` imports of what they use.
+meta import Mathlib.Data.Finset.Insert
+meta import Mathlib.Data.Finset.Empty
+meta import PearlDoCalculus.Identification.Bow
+meta import PearlDoCalculus.IdAlgo
 
 /-!
 # The IDC check, computed
@@ -25,6 +33,8 @@ examples, proved by `decide`, are in `Examples/Computable`).
 `Computable.movedSetC`, `Computable.idcCheckC`, `Computable.idcCheckC_eq`,
 `Computable.idcCheckC_iff`, `Computable.idcCheckC_triangle`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DAG DoCalculus DoCalc Identification Idc
 

@@ -2,7 +2,13 @@
 Copyright (c) 2026 Johan. Released under Apache 2.0 license.
 Authors: Johan, Claude
 -/
-import PearlDoCalculus.Formula.Conditional
+module
+
+public import PearlDoCalculus.Formula.Conditional
+-- The `#guard` runs at the end evaluate code at compile time; in a module that needs
+-- `meta` imports of what they use.
+meta import Mathlib.Order.Fin.Basic
+meta import PearlDoCalculus.DoCalc.Expr
 
 /-!
 # Printing an expression
@@ -50,6 +56,8 @@ computed formula equals the printed term, and `decide` checks it. A derived
 **Main results.** `Formula.render`, `Formula.renderEquation`, `Formula.toLean`, `DoCalc.Expr.beq`,
 `DoCalc.Expr.beq_iff_eq`, and the instance `DecidableEq (DoCalc.Expr V)`.
 -/
+
+@[expose] public section
 
 open PearlDoCalculus DoCalc
 
