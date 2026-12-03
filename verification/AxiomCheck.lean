@@ -8,7 +8,10 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`), without `sorryAx`.
 Together with `verification/AuditFinal.lean` (the public results of `docs/history/CLEANUP.md`) it
 covers every declaration named in the results table of `HANDOFF.md`, section 1, and the
 three public definitions. Since v4.213 the modules themselves contain no `#print axioms`
-lines; these two files are where the axioms are checked.
+lines; these two files are where the axioms are checked. Since v4.307 the last section
+covers the main results since v4.285 (the simplification of the identifying formula, the
+hedge witness, and A1 to A7 of the ADMG phase); the output is recorded in
+`verification/axiom_check_output.txt`.
 
 Run with: lake env lean verification/AxiomCheck.lean
 -/
@@ -105,3 +108,52 @@ The entries that `AuditFinal.lean` already checks are not repeated. -/
 #print axioms Hedge.hedge_reaches_root
 #print axioms Hedge.hedge_rootOf
 #print axioms Completeness.condIndep_single
+
+/-! ## The main results since v4.285
+
+The simplification of the identifying formula (v4.290–v4.294), the hedge witness
+(v4.296–v4.298), and the ADMG phase, A1 to A7 (v4.301–v4.306). -/
+
+-- simplification by proved steps
+#print axioms Formula.simplify_derives
+#print axioms Formula.idFormulaS_derives
+#print axioms Formula.idcFormulaS_derives
+-- T1, T2: the simplified front-door and back-door formulas are the textbook ones
+#print axioms Examples.FormulaExamples.fd_simplified
+#print axioms Examples.FormulaExamples.bd_simplified
+
+-- the hedge witness
+#print axioms Hedge.cconn_iff_ccIn
+#print axioms Hedge.isHedge_iff
+#print axioms Hedge.instDecidableIsHedge
+#print axioms Hedge.hedge_of_stuck
+#print axioms Hedge.hedgeFrom_spec
+#print axioms Hedge.hedgeFrom_isSome_iff
+#print axioms Hedge.hedgeFrom_isSome
+#print axioms Examples.HedgeWitness.bow_hedges
+
+-- ADMGs: A1, the projection of the exogenous form
+#print axioms PearlDoCalculus.ADMG.proj_exo
+-- A2, m-separation is d-separation in the canonical DAG
+#print axioms PearlDoCalculus.ADMG.msep_iff_ball
+#print axioms PearlDoCalculus.ADMG.dsep_iff_msep_ofDAG
+#print axioms PearlDoCalculus.ADMG.msep_iff_dsep
+-- A3, d-separation of observed sets in G, in the projection and in exo G U
+#print axioms PearlDoCalculus.ADMG.dsep_iff_msep_proj
+#print axioms PearlDoCalculus.ADMG.dsep_obs_exo
+#print axioms PearlDoCalculus.ADMG.dsepSet_obs_exo
+-- A4, the backward embedding
+#print axioms PearlDoCalculus.ADMG.exo_embed
+#print axioms PearlDoCalculus.ADMG.identifiable_exo_of_embed
+#print axioms PearlDoCalculus.ADMG.not_identifiable_of_exo
+-- A5, the ID check on G and on exo G U
+#print axioms PearlDoCalculus.ADMG.identifyTop_iff
+#print axioms PearlDoCalculus.ADMG.identifyTop_exo
+#print axioms PearlDoCalculus.ADMG.idCheck_exo
+-- A6, completeness of ID without root latents
+#print axioms PearlDoCalculus.ADMG.idCheck_iff_general
+-- A7, completeness of IDC without root latents
+#print axioms PearlDoCalculus.ADMG.movedSet_exo
+#print axioms PearlDoCalculus.ADMG.idcCheck_exo
+#print axioms PearlDoCalculus.ADMG.identifiableCond_exo_of_embed
+#print axioms PearlDoCalculus.ADMG.idcCheck_iff_general
