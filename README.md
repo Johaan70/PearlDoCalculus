@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.307. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.308. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -217,12 +217,14 @@ numbering of the vertices so that it can be read against the input.
 
 - **Finite and discrete.** Finite graphs and finite value types; no continuous variables.
 - **Interventions only.** No counterfactuals, transportability or selection bias.
-- **Latents without parents.** The completeness results (`idCheck_iff`,
-  `hedge_not_ident_Y`, `docalc_complete`, `docalc_triangle`, `Idc.idcCheck_iff`,
-  `Idc.idc_triangle`) and `tian_iff` assume it; the soundness results do not. The
-  completeness of the ID and IDC checks holds without it (`ADMG.idCheck_iff_general`,
-  `ADMG.idcCheck_iff_general`, through the exogenous form of the graph,
-  `docs/design-admg.md`).
+- **Latents with parents.** The completeness of the ID and IDC checks holds for latents
+  anywhere in the DAG (A6 `ADMG.idCheck_iff_general`, A7 `ADMG.idcCheck_iff_general`, for
+  a vertex type in `Type`; `docs/design-admg.md`). `Hedge.idCheck_iff` and
+  `Idc.idcCheck_iff` are the special case of latent roots, and A6 and A7 are proved from
+  them through the exogenous form of the graph. The completeness of the do-calculus
+  (`docalc_complete`, `docalc_triangle`, `Idc.idc_triangle`), the hedge criterion
+  `hedge_not_ident_Y` and `tian_iff` are still stated for latents that are roots; the
+  soundness results never assumed it.
 - **Disjoint sets.** The completeness results assume that `X` and `Y` are disjoint sets
   of observed variables, and for conditional effects that `X`, `Y` and `W` are pairwise
   disjoint.

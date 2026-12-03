@@ -987,7 +987,9 @@ disjoint, the effect is identifiable for all value types exactly when `idCheck` 
 This covers the cases the hedge families above did not (paths from several roots that
 merge before reaching `Y`, `X` meeting the hedge in more than one vertex).
 
-Not covered: latents with latent parents; continuous variables; counterfactuals. The
+Latents with parents are covered for the ID and IDC checks by A6 and A7
+(`ADMG.idCheck_iff_general`, `ADMG.idcCheck_iff_general`, see Latents with parents:
+ADMGs). Not covered: continuous variables; counterfactuals. The
 completeness of the do-calculus for identification (Shpitser–Pearl, Huang–Valtorta) is
 proved as a separate statement (`DoCalc.docalc_complete`, see the section on it).
 
