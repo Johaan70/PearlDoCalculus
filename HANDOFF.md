@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.316` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.317` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -423,9 +423,14 @@ the violation: `vermaL P`, the Verma functional of an observed law (`vermaF_eq_v
 `M'` (fair coins, `d = a` with probability `3/4`) with `Q_M'` and `vermaSum_M'`, the Verma
 sum `q(d | a)`; and `verma_converse_bool`. The arithmetic stayed in `ENNReal`, with values
 `2⁻¹`, `3/4` and `1/4` read off the kernels; the fallback (cross-multiplying) was not needed.
+Unit 7 (v4.317) made the main statement the one for a latent of any type, as the owner
+decided: `verma_converse`, with the value types `vα β` (`β` at `u`, `Bool` elsewhere) and
+`obsLaw M`, the observed law transported by `castE`; `vermaL_castE` and `vermaSum_castE`
+carry the Verma sum across, and `M'_not_vG` is the argument for any value types with a
+bijection to Boolean assignments.
 
 The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 40 600 lines (v4.316). The largest file, `Adjustment.lean`,
+`PearlDoCalculus.lean`: about 40 800 lines (v4.317). The largest file, `Adjustment.lean`,
 has 796 lines.
 
 ## 0. Start here
@@ -1079,7 +1084,10 @@ them.
   Verma constraint: `vG'`, `Implied`, `dsepB_pairs`, `implied_pair_iff`, `vG'_sep`,
   `implied_pair`, `implied_dsep`; `vermaL`, `vermaF_eq_vermaL`, `vG'_identify`,
   `vermaL_eq_Q`, the model `M'` with `coin`, `dKernel`, `qd`, `kfac_M'`, `M'_pos`, `Q_M'`,
-  `bSet`, `vermaSum_M'`; the check `M0`, `vermaSum_M0`; `verma_converse_bool`).
+  `bSet`, `vermaSum_M'`; the check `M0`, `vermaSum_M0`; `aF`, `aT`, `vermaSum_M'_ne`,
+  `M'_condIndep`, `M'_not_vG`, `verma_converse_bool`; for a latent of any type `castE`,
+  `castE_symm_apply`, `map_equiv_apply`, `map_restrict_castE`, `vermaL_castE`, `castE_updX`,
+  `vermaSum_castE`, `vα`, `vα_obs`, `obsLaw`, and the main result `verma_converse`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,

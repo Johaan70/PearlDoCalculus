@@ -39,12 +39,24 @@ for positive laws `vermaL` is the factor `Q[{u, b, d}]` on `vG'` too (`vermaL_eq
 arithmetic, the model `M0` on `vG` itself, all fair coins, has the Verma sum `1/2` for every
 `a` (`vermaSum_M0`).
 
-**Main results.** `verma_converse_bool`: the law of `M'` is positive, satisfies every
-implied independence, violates the constraint, and so is the observed law of no model on
-the Verma graph with Boolean values.
+**A latent of any type.** The value types `vα β` give the latent `u` the type `β` and the
+observed vertices `Bool`; `obsLaw M` is the observed law of a model with them, transported
+to Boolean assignments by `castE`. The Verma functional and the Verma sum commute with the
+transport (`vermaL_castE`, `vermaSum_castE`), so the argument of the Boolean case
+(`M'_not_vG`) applies to every `β`.
+
+**Main results.** `verma_converse`: the law of `M'` is positive, satisfies every implied
+independence, violates the constraint, and so is the observed law of no model on the Verma
+graph, whatever the type of the latent. `verma_converse_bool` is the case of Boolean
+values throughout.
 -/
 
 @[expose] public section
+
+-- In a module, Lean lifts the `by decide` proofs of a statement into auxiliary lemmas,
+-- which `#check` then prints by name (as in `Verma.lean`). This option keeps them inline,
+-- so the printed statements do not depend on the order of the declarations.
+set_option backward.proofsInPublic true
 
 open PearlDoCalculus DAG DAG.CausalModel Identification Identification.CFactor
 
@@ -337,6 +349,44 @@ lemma three_quarters_ne : (3 / 4 : ℝ≥0∞) ≠ 1 / 4 := by
   rw [ENNReal.toReal_div, ENNReal.toReal_div] at this
   norm_num at this
 
+/-- The assignment with all observed values `false`. -/
+def aF : Assignment (α := fun _ : Fin 5 => Bool) ({0} : Finset (Fin 5))ᶜ := fun _ => false
+
+/-- The assignment with `a = true` and the other observed values `false`. -/
+def aT : Assignment (α := fun _ : Fin 5 => Bool) ({0} : Finset (Fin 5))ᶜ :=
+  fun v => decide (v.1 = 1)
+
+/-- **`M'` violates the Verma constraint**: `aF` and `aT` agree on `c` and `d`, and the
+Verma sums are `3/4` and `1/4`. -/
+theorem vermaSum_M'_ne :
+    ∑' x' : Assignment (α := fun _ : Fin 5 => Bool) bSet,
+        vermaL (M'.marginal {0}ᶜ) (updX {0} bSet aF x') ≠
+      ∑' x' : Assignment (α := fun _ : Fin 5 => Bool) bSet,
+        vermaL (M'.marginal {0}ᶜ) (updX {0} bSet aT x') := by
+  rw [vermaSum_M', vermaSum_M']
+  simpa [qd, aF, aT] using three_quarters_ne
+
+/-- **`M'` satisfies every independence the Verma ADMG implies.** -/
+theorem M'_condIndep (X Y Z : Finset (Fin 5)) (h : Implied X Y Z) : M'.CondIndep X Y Z :=
+  SetSound.dsep_sound_set M' X Y Z h.2.2.2.1 h.2.2.2.2.1 (implied_dsep h)
+
+/-- **No model on the Verma graph with the same value types has the law of `M'`**: it
+would satisfy the constraint (`Verma.verma_constraint`), and `M'` does not. -/
+theorem M'_not_vG {α : Fin 5 → Type*} (M : Verma.vG.CausalModel α)
+    (e : Assignment (α := α) ({0} : Finset (Fin 5))ᶜ ≃
+      Assignment (α := fun _ : Fin 5 => Bool) ({0} : Finset (Fin 5))ᶜ)
+    (hpos : ∀ b, M.marginal ({0} : Finset (Fin 5))ᶜ b ≠ 0)
+    (hsum : ∀ a, ∑' x' : Assignment (α := α) bSet,
+        vermaL (M.marginal {0}ᶜ) (updX {0} bSet (e.symm a) x') =
+      ∑' x' : Assignment (α := fun _ : Fin 5 => Bool) bSet,
+        vermaL (M'.marginal {0}ᶜ) (updX {0} bSet a x'))
+    (h3 : e.symm aF ⟨3, by decide⟩ = e.symm aT ⟨3, by decide⟩)
+    (h4 : e.symm aF ⟨4, by decide⟩ = e.symm aT ⟨4, by decide⟩) : False := by
+  have : ∀ v, Nonempty (α v) := DSepSound.nonempty_of_model M
+  have hc := Verma.verma_constraint M hpos (e.symm aF) (e.symm aT) h3 h4
+  rw [vermaF_eq_vermaL M, hsum, hsum] at hc
+  exact vermaSum_M'_ne hc
+
 /-- **The Verma converse, with Boolean values.** A positive law, the observed law of a model
 on `vG'`, that satisfies every independence the Verma ADMG implies, violates the Verma
 constraint, and so is the observed law of no model on the Verma graph with Boolean
@@ -355,22 +405,128 @@ theorem verma_converse_bool :
             vermaL (M'.marginal {0}ᶜ) (updX {0} _ a' x')) ∧
       ∀ M : Verma.vG.CausalModel (fun _ => Bool),
         M.marginal ({0} : Finset (Fin 5))ᶜ ≠ M'.marginal ({0} : Finset (Fin 5))ᶜ := by
-  let a : Assignment (α := fun _ : Fin 5 => Bool) ({0} : Finset (Fin 5))ᶜ := fun _ => false
-  let a' : Assignment (α := fun _ : Fin 5 => Bool) ({0} : Finset (Fin 5))ᶜ :=
-    fun v => decide (v.1 = 1)
-  have hne : ∑' x' : Assignment (α := fun _ : Fin 5 => Bool) bSet,
-        vermaL (M'.marginal {0}ᶜ) (updX {0} bSet a x') ≠
-      ∑' x' : Assignment (α := fun _ : Fin 5 => Bool) bSet,
-        vermaL (M'.marginal {0}ᶜ) (updX {0} bSet a' x') := by
-    rw [vermaSum_M', vermaSum_M']
-    simpa [qd, a, a'] using three_quarters_ne
-  refine ⟨M', M'_pos, fun X Y Z h => ?_, ⟨a, a', rfl, rfl, hne⟩, fun M hM => ?_⟩
-  · exact SetSound.dsep_sound_set M' X Y Z h.2.2.2.1 h.2.2.2.2.1 (implied_dsep h)
-  · have hposM : ∀ b, M.marginal ({0} : Finset (Fin 5))ᶜ b ≠ 0 := fun b => by
-      rw [hM]
-      exact M'_pos b
-    have hc := Verma.verma_constraint M hposM a a' rfl rfl
-    rw [vermaF_eq_vermaL M, hM] at hc
-    exact hne hc
+  refine ⟨M', M'_pos, M'_condIndep, ⟨aF, aT, rfl, rfl, vermaSum_M'_ne⟩, fun M hM => ?_⟩
+  refine M'_not_vG M (Equiv.refl _) (fun b => ?_) (fun a => by rw [hM]; rfl) rfl rfl
+  rw [hM]
+  exact M'_pos b
+
+/-! ## A latent of any type -/
+
+section transport
+
+universe u
+
+variable {α α' : Fin 5 → Type u}
+
+/-- Transport of assignments along value types that are equal on `S`. -/
+def castE {S : Finset (Fin 5)} (h : ∀ v ∈ S, α v = α' v) :
+    Assignment (α := α) S ≃ Assignment (α := α') S :=
+  Equiv.piCongrRight fun v => Equiv.cast (h v.1 v.2)
+
+/-- The inverse transport, at a vertex. -/
+lemma castE_symm_apply {S : Finset (Fin 5)} (h : ∀ v ∈ S, α v = α' v)
+    (a : Assignment (α := α') S) (v : {v // v ∈ S}) :
+    (castE h).symm a v = cast (h v.1 v.2).symm (a v) :=
+  rfl
+
+/-- The law pushed along a bijection, at the image of a point, is the law at the point. -/
+lemma map_equiv_apply {A B : Type*} (P : PMF A) (e : A ≃ B) (x : A) : (P.map e) (e x) = P x := by
+  rw [PMF.map_apply, tsum_eq_single x]
+  · simp
+  · intro x' hx'
+    rw [if_neg (fun h => hx' (e.injective h).symm)]
+
+/-- Restriction commutes with the transport. -/
+lemma map_restrict_castE {S T : Finset (Fin 5)} (hTS : T ⊆ S) (h : ∀ v ∈ S, α v = α' v)
+    (P : PMF (Assignment (α := α) S)) (a : Assignment (α := α) S) :
+    ((P.map (castE h)).map (Assignment.restrict hTS)) ((castE h a).restrict hTS) =
+      (P.map (Assignment.restrict hTS)) (a.restrict hTS) := by
+  rw [PMF.map_comp]
+  have hc : Assignment.restrict hTS ∘ castE h =
+      castE (fun v hv => h v (hTS hv)) ∘ Assignment.restrict hTS := rfl
+  rw [hc, ← PMF.map_comp]
+  exact map_equiv_apply _ (castE (fun v hv => h v (hTS hv))) (a.restrict hTS)
+
+/-- **The Verma functional commutes with the transport.** -/
+lemma vermaL_castE (h : ∀ v ∈ ({0} : Finset (Fin 5))ᶜ, α v = α' v)
+    (P : PMF (Assignment (α := α) ({0} : Finset (Fin 5))ᶜ))
+    (a : Assignment (α := α) ({0} : Finset (Fin 5))ᶜ) :
+    vermaL (P.map (castE h)) (castE h a) = vermaL P a := by
+  unfold vermaL
+  rw [map_restrict_castE, map_restrict_castE, map_restrict_castE, map_restrict_castE]
+
+/-- Overwriting commutes with the transport. -/
+lemma castE_updX (h : ∀ v ∈ ({0} : Finset (Fin 5))ᶜ, α v = α' v) {X : Finset (Fin 5)}
+    (hX : ∀ v ∈ X, α v = α' v) (a : Assignment (α := α) ({0} : Finset (Fin 5))ᶜ)
+    (x' : Assignment (α := α) X) :
+    castE h (updX {0} X a x') = updX {0} X (castE h a) (castE hX x') := by
+  funext v
+  show cast (h v.1 v.2) (updX {0} X a x' v) = updX {0} X (castE h a) (castE hX x') v
+  unfold updX
+  split_ifs <;> rfl
+
+/-- **The Verma sum commutes with the transport.** -/
+lemma vermaSum_castE (h : ∀ v ∈ ({0} : Finset (Fin 5))ᶜ, α v = α' v)
+    (hb : ∀ v ∈ bSet, α v = α' v)
+    (P : PMF (Assignment (α := α) ({0} : Finset (Fin 5))ᶜ))
+    (a : Assignment (α := α) ({0} : Finset (Fin 5))ᶜ) :
+    ∑' x' : Assignment (α := α) bSet, vermaL P (updX {0} bSet a x') =
+      ∑' y' : Assignment (α := α') bSet,
+        vermaL (P.map (castE h)) (updX {0} bSet (castE h a) y') := by
+  rw [← (castE hb).tsum_eq]
+  refine tsum_congr fun x' => ?_
+  rw [← castE_updX h hb, vermaL_castE]
+
+end transport
+
+/-- **The value types for a latent of type `β`**: `β` at `u`, `Bool` at the observed
+vertices. -/
+def vα (β : Type) : Fin 5 → Type := fun v => if v = 0 then β else Bool
+
+/-- The observed vertices take Boolean values. -/
+lemma vα_obs (β : Type) : ∀ v ∈ ({0} : Finset (Fin 5))ᶜ, vα β v = Bool := fun v hv =>
+  if_neg (by simpa using hv)
+
+/-- **The observed law of a model with a latent of type `β`**, as a law on Boolean
+assignments of the observed vertices. -/
+noncomputable def obsLaw {β : Type} (M : Verma.vG.CausalModel (vα β)) :
+    PMF (Assignment (α := fun _ : Fin 5 => Bool) ({0} : Finset (Fin 5))ᶜ) :=
+  (M.marginal ({0} : Finset (Fin 5))ᶜ).map (castE (vα_obs β))
+
+/-- **The Verma converse.** A positive law on the four observed Boolean variables, the
+observed law of a model on `vG'`, satisfies every conditional independence the Verma ADMG
+implies (`Implied`, exactly the independences of all models on `vG`), and violates the Verma
+constraint: its Verma sum differs for two assignments that agree on `c` and `d`. So it is
+the observed law of no model on the Verma graph, whatever the type `β` of the latent `u`
+(finite, since a model has finite value types): the constraint is not a consequence of
+the independences. -/
+theorem verma_converse :
+    ∃ M' : vG'.CausalModel (fun _ => Bool),
+      (∀ b, M'.marginal ({0} : Finset (Fin 5))ᶜ b ≠ 0) ∧
+      (∀ X Y Z, Implied X Y Z → M'.CondIndep X Y Z) ∧
+      (∃ a a' : Assignment (α := fun _ : Fin 5 => Bool) ({0} : Finset (Fin 5))ᶜ,
+        a ⟨3, by decide⟩ = a' ⟨3, by decide⟩ ∧ a ⟨4, by decide⟩ = a' ⟨4, by decide⟩ ∧
+        ∑' x' : Assignment (α := fun _ : Fin 5 => Bool)
+            (({0, 2, 4} ∩ ({0, 4} : Finset (Fin 5))ᶜ) \ {0}),
+            vermaL (M'.marginal {0}ᶜ) (updX {0} _ a x') ≠
+          ∑' x' : Assignment (α := fun _ : Fin 5 => Bool)
+            (({0, 2, 4} ∩ ({0, 4} : Finset (Fin 5))ᶜ) \ {0}),
+            vermaL (M'.marginal {0}ᶜ) (updX {0} _ a' x')) ∧
+      ∀ (β : Type) (M : Verma.vG.CausalModel (vα β)),
+        obsLaw M ≠ M'.marginal ({0} : Finset (Fin 5))ᶜ := by
+  refine ⟨M', M'_pos, M'_condIndep, ⟨aF, aT, rfl, rfl, vermaSum_M'_ne⟩, fun β M hM => ?_⟩
+  have h0 : (0 : Fin 5) ∉ bSet := by decide
+  have hb : ∀ v ∈ bSet, vα β v = Bool := fun v hv => vα_obs β v (by
+    simp only [Finset.mem_compl, Finset.mem_singleton]
+    rintro rfl
+    exact h0 hv)
+  have hM' : (M.marginal ({0} : Finset (Fin 5))ᶜ).map (castE (vα_obs β)) =
+      M'.marginal ({0} : Finset (Fin 5))ᶜ := hM
+  refine M'_not_vG M (castE (vα_obs β)) (fun b => ?_) (fun a => ?_)
+    (by rw [castE_symm_apply, castE_symm_apply]; rfl)
+    (by rw [castE_symm_apply, castE_symm_apply]; rfl)
+  · have h1 := M'_pos (castE (vα_obs β) b)
+    rwa [← hM', map_equiv_apply] at h1
+  · rw [vermaSum_castE (vα_obs β) hb, Equiv.apply_symm_apply, hM']
 
 end VermaConverse

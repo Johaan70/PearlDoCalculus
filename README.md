@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.316. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.317. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -256,10 +256,11 @@ numbering of the vertices so that it can be read against the input.
   certificates are checked by the kernel, but the translation from the text file to the
   graph is not verified; the certificate lists the numbering of the vertices so it can be
   checked by eye.
-- **The Verma converse** (`VermaConverse.verma_converse_bool`): a positive law satisfies
-  every conditional independence of the Verma ADMG and violates the Verma constraint, so
-  the constraint is not a consequence of the independences; no model on the Verma graph
-  with Boolean values has this law. (The
+- **The Verma converse** (`VermaConverse.verma_converse`): a positive law on four Boolean
+  variables satisfies every conditional independence of the Verma ADMG and violates the
+  Verma constraint, so the constraint is not a consequence of the independences; no model
+  on the Verma graph has this law, whatever the type of the latent. Only the observed
+  variables are Boolean; `verma_converse_bool` is the case of a Boolean latent. (The
   IDC algorithm is proved sound and complete for `P(Y | do(X), W)`, `Idc.idcCheck_iff`,
   and with `Idc.idc_triangle` the do-calculus is complete for these conditional effects.)
 - **Definitions.** Lean checks that the proofs follow from the definitions, not that the

@@ -601,3 +601,11 @@ owner's decision; the phase stops before the freeze, so that the owner runs the 
   `PMF.ofFintype` with values `2⁻¹`, `3/4`, `1/4` in `ENNReal` rather than
   `PMF.bernoulli`: no coercions from `ℝ≥0` were needed, and `3/4 ≠ 1/4` is checked through
   `ENNReal.toReal`. Going through `Q` avoided computing the four marginals.
+* `v4.317`: unit 7, the main statement `verma_converse` for a latent of any type `β`
+  (the owner's decision; finite, since a model carries `Fintype` instances): value types
+  `vα β`, the transport `castE` (`Equiv.piCongrRight` of `Equiv.cast`), and `obsLaw M`.
+  The Boolean proof was split into `vermaSum_M'_ne`, `M'_condIndep` and `M'_not_vG` (any
+  value types with a bijection to Boolean assignments), which both theorems use;
+  destructuring `verma_converse_bool` instead made Lean unfold `M'` and time out. The file
+  sets `backward.proofsInPublic`, so the `by decide` proofs in the statements print
+  inline, as in `Verma.lean`.

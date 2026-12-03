@@ -536,8 +536,10 @@ distribution on `Y` (the definition of Pearl and Shpitser–Pearl, with positivi
   one is `a ⊥ c | b` (`implied_pair_iff`). The model `M'` on `vG` plus `a → d` (fair coins,
   and `d = a` with probability `3/4`) keeps it (`implied_dsep`), is positive, and has the
   Verma sum `q(d | a)`, `3/4` or `1/4` depending on `a` (`vermaSum_M'`, through
-  `vermaL_eq_Q` and `Q_M'`). So its law is the observed law of no model on the Verma graph
-  with Boolean values (`verma_converse_bool`).
+  `vermaL_eq_Q` and `Q_M'`). So its law is the observed law of no model on the Verma graph,
+  whatever the type `β` of the latent (`verma_converse`, with value types `vα β`, the
+  observed law transported to Boolean assignments by `castE`; `verma_converse_bool` is
+  the Boolean case).
 - `IdAlgo` (ID as a computable check): Tian's IDENTIFY as a function to `Bool`
   (`identifyN`, `identifyTop`), with ancestors and c-closure inside `T` computed by
   iteration (`ancIn`, `ccIn`, fixed point by `iter_fix`). Soundness:
