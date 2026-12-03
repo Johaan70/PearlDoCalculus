@@ -4,7 +4,7 @@ Authors: Johan, Claude
 -/
 module
 
-public import PearlDoCalculus.Nested.Fixing
+public import PearlDoCalculus.Nested.Reach
 public import PearlDoCalculus.ADMG.Projection
 public import PearlDoCalculus.Verma
 
@@ -24,7 +24,15 @@ the answer is known; they agree with `verification/nested_checks.py`.
   and `{y}` are reachable, while `{m, y}` would need `⟨x⟩` alone, which is not valid.
 * **The source's `two_fix`** (1→2, 2→3, 1→3, 3→4, 4→5, 2→5, 2↔5, 1↔4, here numbered from
   0): the valid orders of `{1, 3, 4}` are `⟨3,1,4⟩`, `⟨3,4,1⟩`, `⟨4,1,3⟩`, `⟨4,3,1⟩`.
-* **A chain** with no arcs: every order is valid.
+* **A chain** with no arcs: every order is valid, and every set is reachable.
+
+With `reachCheck` (`Nested/Reach`) reachability is decidable, and so is the ID check read
+through fixing, `idCheckF`:
+* bow: `{y}` is not reachable, and `P(y | do(x))` is not identified;
+* front door: `{m}` and `{y}` are intrinsic, `{m, y}` is not reachable, and `P(y | do(x))`
+  is identified (districts of `Y* = {m, y}`: `{m}`, `{y}`);
+* Verma ADMG: `P(d | do(b))` is identified, as the source's example in `subsec:id` says,
+  and `IdAlgo.idCheck` on `Verma.vG` agrees.
 -/
 
 @[expose] public section
@@ -53,6 +61,12 @@ theorem vA_valid : ∀ l ∈ [[va, vb, vc], [va, vc, vb], [vb, va, vc], [vb, vc,
 
 theorem vA_reachable_d : vA.Reachable {vd} := ⟨[va, vc, vb], by decide, by decide⟩
 
+theorem vA_intrinsic_d : vA.Intrinsic {vd} := by decide
+
+theorem vA_idCheckF : vA.idCheckF {vb} {vd} = true := by decide
+
+theorem vG_idCheck : IdAlgo.idCheck Verma.vG {0} {2} {4} = true := by decide
+
 /-! ## The bow -/
 
 /-- The bow: `x → y`, `x ↔ y`. -/
@@ -71,6 +85,10 @@ theorem bowF_fixable : ∀ r, bowF.Fixable ∅ r ↔ r = 1 := by decide
 theorem bowF_reachable_x : bowF.Reachable {0} := ⟨[1], by decide, by decide⟩
 
 theorem bowF_not_valid_x : ¬ bowF.ValidSeq ∅ [0] := by decide
+
+theorem bowF_not_reachable_y : ¬ bowF.Reachable {1} := by decide
+
+theorem bowF_idCheckF : bowF.idCheckF {0} {1} = false := by decide
 
 /-! ## The front door -/
 
@@ -92,6 +110,14 @@ theorem frontDoor_reachable_m : frontDoor.Reachable {1} := ⟨[2, 0], by decide,
 theorem frontDoor_reachable_y : frontDoor.Reachable {2} := ⟨[1, 0], by decide, by decide⟩
 
 theorem frontDoor_not_valid_x : ¬ frontDoor.ValidSeq ∅ [0] := by decide
+
+theorem frontDoor_intrinsic : frontDoor.Intrinsic {1} ∧ frontDoor.Intrinsic {2} := by decide
+
+/-- `P(m, y | do(x))` is identified, but `{m, y}` is not reachable. -/
+theorem frontDoor_not_reachable_my : ¬ frontDoor.Reachable {1, 2} := by decide
+
+theorem frontDoor_idCheckF : frontDoor.idCheckF {0} {2} = true ∧
+    frontDoor.idCheckF {0} {1, 2} = true := by decide
 
 /-! ## The source's `two_fix` -/
 
@@ -116,6 +142,8 @@ theorem twoFix_valid : ∀ l ∈ ([[0, 2, 3], [0, 3, 2], [2, 0, 3], [2, 3, 0], [
     twoFix.ValidSeq ∅ l ↔
       l = [2, 0, 3] ∨ l = [2, 3, 0] ∨ l = [3, 0, 2] ∨ l = [3, 2, 0] := by decide
 
+theorem twoFix_reachable : twoFix.Reachable {1, 4} := by decide
+
 /-! ## A chain without arcs -/
 
 /-- The chain `0 → 1 → 2`. -/
@@ -133,5 +161,7 @@ def chain3 : ADMG (Fin 3) where
 theorem chain3_valid : ∀ l ∈ ([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1],
     [2, 1, 0]] : List (List (Fin 3))), chain3.ValidSeq ∅ l := by
   decide
+
+theorem chain3_reachable : ∀ R : Finset (Fin 3), chain3.Reachable R := by decide
 
 end Examples.Nested

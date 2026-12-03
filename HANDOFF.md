@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.322` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.323` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -445,7 +445,12 @@ of the fixed set (`fixG`), fixability, valid sequences, reachable and intrinsic 
 the two facts the theory runs on: fixability is antitone in the fixed set
 (`fixable_mono`), and every district has a fixable vertex (`exists_fixable`). The textbook
 graphs are checked by `decide`; `List.permutations` does not reduce in the kernel, so the
-examples list the orders explicitly.
+examples list the orders explicitly. Unit 3 (v4.323, `Nested/Reach`) decided
+reachability: a round fixes every vertex outside `R` that is fixable now, which by
+`fixable_mono` is valid in any order, and `reachCheck_iff` shows the rounds reach `Rᶜ`
+exactly when some valid sequence does. Every district of a reachable graph is intrinsic
+(`intrinsic_of_district`), and `idCheckF`, the ID check read through fixing, is defined;
+the examples now decide reachability and `idCheckF` on the textbook graphs.
 
 The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 40 800 lines (v4.318). The largest file, `Adjustment.lean`,
@@ -1119,7 +1124,11 @@ them.
   (fixing on graphs: `fixG`, `fixG_fixG`, `fixG_empty`, `fixG_self`; `desc`, `dis`,
   `paSet`, `mb` with `mem_desc`, `mem_dis`, `dis_eq_of_mem`, `eq_of_mem_desc_rank`;
   `Fixable`, `fixable_iff`, `fixable_mono`, `exists_fixable`, `fixable_of_noBi`;
-  `ValidSeq`, `validSeq_nodup`, `validSeq_append`, `Reachable`, `Intrinsic`).
+  `ValidSeq`, `validSeq_nodup`, `validSeq_append`, `Reachable`, `Intrinsic`), `Reach`
+  (greedy reachability: `validSeq_of_fixable`, `exists_validSeq_of_progress`, `fixRound`,
+  `reachCheck`, `reachCheck_iff`, the instances deciding `Reachable` and `Intrinsic`;
+  `dis_fixG_compl`, `intrinsic_of_district`; the ID check through fixing: `upOut`,
+  `ystar`, `districtsIn`, `idCheckF`, `idCheckF_iff_reachable`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,

@@ -125,6 +125,7 @@ public import PearlDoCalculus.VermaConverse
 public import PearlDoCalculus.Examples.ADMG
 public import PearlDoCalculus.Examples.Overlap
 public import PearlDoCalculus.Nested.Fixing
+public import PearlDoCalculus.Nested.Reach
 public import PearlDoCalculus.Examples.Nested
 
 /-!

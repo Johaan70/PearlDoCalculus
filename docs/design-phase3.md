@@ -905,3 +905,8 @@ decision; the phase stops before the freeze.
 * `v4.322`, unit 2: `Nested/Fixing` and `Examples/Nested`, as planned. `Fixable` uses
   `Computable.reachSet` for `desc` and `dis`. The sanity theorems list the orders of a set
   explicitly, since `List.permutations` does not reduce under `decide`.
+* `v4.323`, unit 3: `Nested/Reach`. `reachCheck` fixes, in each round, every vertex
+  outside `R` that is fixable then (no choice of a vertex is needed, since by
+  `fixable_mono` any order of them is valid). `reachCheck_iff`, `intrinsic_of_district`
+  and `idCheckF` as planned; the examples decide them on the textbook graphs, and
+  `idCheckF` on the Verma ADMG agrees with `IdAlgo.idCheck` on `Verma.vG`.
