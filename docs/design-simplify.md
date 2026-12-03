@@ -204,3 +204,8 @@ Each unit is one commit and one tag after `CHECK OK`.
 ## Progress
 
 * `v4.288`: this note. `v4.289`: the owner's decisions.
+* `v4.290`: unit 1, `Formula/Simplify`. S5 uses the existing `Derives.prob_empty`
+  (`DoCalc/MaxVertex`, a shorter derivation by the chain rule and one cancellation), and
+  S3 is the new derived step `Derives.div_one`. A scratch evaluation confirmed that
+  `simplify` takes the computed front-door and back-door formulas to `fdKnown` and
+  `bdKnown`; unit 2 states it as theorems.

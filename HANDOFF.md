@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.289` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.290` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -278,10 +278,18 @@ denominator as the last unit, sum factors last, and the intervened variables pri
 first). Every step that changes the expression is a derivation from the existing
 constructors of `Derives`, and the printer only chooses notation; no new constructor is
 needed.
+Unit 1 is done: `Formula.simplify U` rewrites an expression bottom-up by the steps S1–S7
+of the note (empty sums, factors `1`, division by `1`, marginals of a `prob` term,
+`P(∅ | Z, do X) = 1`, ratios that are conditionals, sum factors last), testing each side
+condition itself, and the result is derivable from the original in every DAG, with no
+`do` and no variable added (`Formula.simplify_derives`, `simplify_doFree`,
+`simplify_vars`). So the simplified formulas are derivable from the query when the check
+says yes (`Formula.idFormulaS_derives`, `Formula.idcFormulaS_derives`,
+`Formula/Simplify`, v4.290).
 
-The project now has 126 Lean files, 125 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 35 350 lines, of which about 7 750 are comments and
-docstrings and about 21 600 are code. The largest file, `Adjustment.lean`, has 792 lines.
+The project now has 127 Lean files, 126 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 36 200 lines (v4.290). The largest file, `Adjustment.lean`,
+has 796 lines.
 
 ## 0. Start here
 
@@ -389,6 +397,7 @@ the same `P(Y | do(X))`.
 | Graphoid axioms for any joint law (intersection under positivity, fails without) and for d-separation (with intersection and composition) | `Graphoid.condIndep_fullJoint`, `Graphoid.condIndep_weakUnion`, `Graphoid.condIndep_contraction`, `Graphoid.condIndep_intersection`, `Graphoid.intersection_fails_without_positivity`, `Graphoid.dsep_weakUnion`, `Graphoid.dsep_contraction`, `Graphoid.dsep_intersection` | `Graphoid/*` |
 | Do-calculus complete for identification; the triangle check / identifiable / derivable | `DoCalc.docalc_complete`, `DoCalc.docalc_triangle`, `DoCalc.docalc_triangle_iff`, `DoCalc.derives_sound`, `DoCalc.identifiable_of_derives` | `DoCalc/Complete`, `DoCalc/Triangle`, `DoCalc/Soundness` |
 | The identifying formula, computed: derivable from the effect when the check says yes | `Formula.idFormula`, `Formula.idFormula_derives`, `Formula.idcFormula`, `Formula.idcFormula_derives` | `Formula/*` |
+| The formula simplified by proved steps, still derivable | `Formula.simplify_derives`, `Formula.idFormulaS_derives`, `Formula.idcFormulaS_derives` | `Formula/Simplify` |
 
 **Completeness of the do-calculus.** `DoCalc.Derives G U e₁ e₂` is a fixed equational
 calculus on expressions `DoCalc.Expr` (terms `P(Y | Z, do(X))`, `one`, products, quotients,
@@ -1014,7 +1023,12 @@ them.
   from `V`, `topExpr`, `topExpr_spec`, `topExpr_doFree`), `Formula/Effect` (the list of
   c-components `components`, `components_spec`; `effectSet`, `effectComponents`; the
   formula `idFormula`, `idFormula_derives`), `Formula/Conditional` (the formula for a
-  conditional effect `idcFormula`, `idcFormula_derives`), `Formula/Print` (display only,
+  conditional effect `idcFormula`, `idcFormula_derives`), `Formula/Simplify` (the
+  simplification by proved steps, `docs/design-simplify.md`: the steps at one node
+  `probNode`, `sumNode`, `divNode`, `mulNode`, `insertSum`, with their `_derives`,
+  `_doFree` and `_vars` lemmas; `simplify`, `simplify_derives`, `simplify_doFree`,
+  `simplify_vars`; `idFormulaS`, `idFormulaS_derives`, `idcFormulaS`,
+  `idcFormulaS_derives`; the derived step `DoCalc.Derives.div_one`), `Formula/Print` (display only,
   not verified: the text `render`, with `renderAux`, `setText`, `primes`, `parenAtom`;
   the Lean term `toLean`, with `setLit`; the equation `renderEquation`; `#guard` checks;
   verified: the Boolean equality `DoCalc.Expr.beq`, `DoCalc.Expr.beq_iff_eq`, and the

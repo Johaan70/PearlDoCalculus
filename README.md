@@ -16,7 +16,7 @@ and a clean build prints no warnings; no external expert has reviewed the defini
 - **IDC completeness:** `Idc.idcCheck_iff`, `Idc.idc_triangle` (`PearlDoCalculus/Idc/`).
 - **Computable checks and the `idcheck` tool:** `Computable.dsepSetB_iff`, `Computable.idcCheckC_eq` (`PearlDoCalculus/Computable/`, `Tool/IdCheck.lean`).
 - **Graphoid axioms:** `Graphoid.condIndep_intersection`, `Graphoid.dsep_intersection` (`PearlDoCalculus/Graphoid/`).
-- **Identifying formulas:** `Formula.idFormula_derives`, `Formula.idcFormula_derives` (`PearlDoCalculus/Formula/`).
+- **Identifying formulas:** `Formula.idFormula_derives`, `Formula.idcFormula_derives`, and simplified by proved steps, `Formula.idFormulaS_derives`, `Formula.idcFormulaS_derives` (`PearlDoCalculus/Formula/`).
 
 ## What is proved
 

@@ -109,6 +109,7 @@ public import PearlDoCalculus.Graphoid.DSep
 public import PearlDoCalculus.Formula.Block
 public import PearlDoCalculus.Formula.Effect
 public import PearlDoCalculus.Formula.Conditional
+public import PearlDoCalculus.Formula.Simplify
 public import PearlDoCalculus.Formula.Print
 public import PearlDoCalculus.Examples.Formula
 
@@ -219,7 +220,9 @@ themselves print no axioms).
   `P(Y | do(X))`, derivable when the ID check says yes (`Formula.idFormula`,
   `Formula.idFormula_derives`, `Formula/Effect`), and the formula for `P(Y | do(X), W)`,
   derivable when the IDC check says yes (`Formula.idcFormula`,
-  `Formula.idcFormula_derives`, `Formula/Conditional`); a printer to text with the
+  `Formula.idcFormula_derives`, `Formula/Conditional`); both simplified by proved steps,
+  so that they stay derivable (`Formula.simplify_derives`, `Formula.idFormulaS_derives`,
+  `Formula.idcFormulaS_derives`, `Formula/Simplify`, `docs/design-simplify.md`); a printer to text with the
   variable names, display only and not verified (`Formula.render`, `Formula/Print`); on
   the front-door and back-door graphs the computed expression evaluates to the textbook
   formula in every positive model (`Examples.FormulaExamples.fd_formula_eval`,
