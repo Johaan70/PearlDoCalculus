@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.314` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.315` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -413,9 +413,14 @@ normalizes overlapping queries and prints `normalized: P(…)`. Unit 4 (v4.314,
 sets, m-separation in the projection is the conditional independence of all models on `G`
 with bit-vector values (`ADMG.msepSet_proj_iff`), and for an ADMG on its own, of all models
 on its canonical DAG (`ADMG.msepSet_iff`); A3 or A2 and `Completeness.dsepSet_iff` do it.
+Unit 5 (v4.315, `VermaConverse`) began the converse of the Verma constraint: `Implied X Y Z`
+is m-separation of disjoint observed sets in the Verma ADMG, and between two observed
+vertices the only one is `a ⊥ c | b` (`implied_pair_iff`, through A3 and one `decide +kernel`
+over all pairs and sets on `vG`, about 7 s); the graph `vG'` (`vG` with `a → d`) keeps it, so
+every implied independence is a d-separation of `vG'` (`implied_dsep`).
 
-The project now has 138 Lean files, 137 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 40 300 lines (v4.314). The largest file, `Adjustment.lean`,
+The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 40 400 lines (v4.315). The largest file, `Adjustment.lean`,
 has 796 lines.
 
 ## 0. Start here
@@ -975,7 +980,7 @@ by `verification/public_statements.txt`, so they stay side by side:
   of `Soundness/`), `Completeness` (folder `Completeness/`), `DoCalculus`, `Rule3`,
   `Rule3Flag` (the flag model of rule 3), `Adjustment`, `Identification` (folder
   `Identification/`, with one sub-namespace per topic, such as `Identification.CFactor`
-  and `Identification.Bow`), `Verma`, `IdAlgo`, `Idc`, `Hedge` (folder `Hedge/`; the
+  and `Identification.Bow`), `Verma`, `VermaConverse`, `IdAlgo`, `Idc`, `Hedge` (folder `Hedge/`; the
   parity models and everything built on them are in `Hedge.PM`), the examples
   `Examples.DSeparation`, … (folder `Examples/`), `DoCalc` (folder `DoCalc/`),
   `Computable` (folder `Computable/`), `Graphoid` (folder `Graphoid/`) and `ZMod2`. Helpers about Mathlib
@@ -1065,7 +1070,9 @@ them.
   `idcCheckN_iff`, `idcCheckN_eq`, `idcCheck_iff_overlapXW`), `ADMG/MSepComplete` (phase 2,
   completeness of m-separation: `obsSet_singleton`, `msepSet_proj_iff_dsepSet`,
   `msepSet_proj_iff`, `condIndep_of_msepSet_proj`, `msepSet_singleton`,
-  `msepSet_iff_dsepSet`, `msepSet_iff`).
+  `msepSet_iff_dsepSet`, `msepSet_iff`), `VermaConverse` (phase 2, the converse of the
+  Verma constraint: `vG'`, `Implied`, `dsepB_pairs`, `implied_pair_iff`, `vG'_sep`,
+  `implied_pair`, `implied_dsep`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,

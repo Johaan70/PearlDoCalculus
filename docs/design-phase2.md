@@ -588,3 +588,9 @@ owner's decision; the phase stops before the freeze, so that the owner runs the 
   `chainLat_dependent`, and on the ADMGs `bowA` (`x → y`, `x ↔ y`) and `arcA`
   (`a ↔ c ← b`), `bowA_dependent` and `arcA_condIndep`, whose m-separations are decided
   by `decide` through A2.
+* `v4.315`: unit 5, `VermaConverse` part 1: `vG'`, `Implied`, `implied_pair_iff`,
+  `vG'_sep`, and `implied_dsep` (every implied independence is a d-separation of `vG'`).
+  The cost of `decide` was measured first: the whole list, all pairs and all sets `Z`
+  (`dsepB_pairs`, on the Bool check `Computable.dsepB` of `vG`), takes about 7 s with
+  `decide +kernel` once `synthInstance.maxSize` is raised for the `Decidable` instance; no
+  split and no fallback were needed.

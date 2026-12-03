@@ -121,6 +121,7 @@ public import PearlDoCalculus.ADMG.MSep
 public import PearlDoCalculus.ADMG.Complete
 public import PearlDoCalculus.ADMG.Overlap
 public import PearlDoCalculus.ADMG.MSepComplete
+public import PearlDoCalculus.VermaConverse
 public import PearlDoCalculus.Examples.ADMG
 public import PearlDoCalculus.Examples.Overlap
 
