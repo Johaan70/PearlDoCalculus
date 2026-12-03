@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.294` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.295` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -314,6 +314,12 @@ simplifies to `Σ_x P(y | x, m) P(x)` and the one for `P(y | x, do(m))` to `P(y 
 both derivable from the conditional effect (T5, `Examples.FormulaExamples.fd_idc_simplified`,
 `fd_idc_x_simplified`, `fd_idc_derives`, `fd_idc_x_derives`); T1 and T2 still hold, and the
 tool prints these formulas (v4.294).
+The next item, a hedge witness in `idcheck`, is designed in `docs/design-hedge-witness.md`
+(v4.295, not yet approved). After `no` the tool would print the hedge `(F, F')` and its
+roots, and the certificate would prove `Hedge.IsHedge G U X Y F F'` by `decide` (with a
+`Decidable` instance through `ccIn`). The printed pair is the one the proof of
+`Hedge.idCheck_false_hedge` builds, and `Hedge.PM.hedge_not_ident_Y` applied to it gives
+non-identifiability directly.
 
 The project now has 127 Lean files, 126 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 36 200 lines (v4.290). The largest file, `Adjustment.lean`,
@@ -1118,7 +1124,8 @@ them.
   (`results.md`, the results in detail: statements, proof ideas, checks of the definitions,
   scope, related work; `design-bridge.md`, the plan for a bridge to Causalean, v4.283; `roadmap.md`, the
   phases planned after the current work, v4.286; `design-simplify.md`, the design of the
-  proved simplification of the formulas, v4.288;
+  proved simplification of the formulas, v4.288; `design-hedge-witness.md`, the design of
+  the hedge witness in `idcheck`, v4.295;
   `docs/history/CLEANUP.md`, the finished cleanup plan with its progress log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
   short overview), `EXPLAINER.md` (plain language), `CLAUDE.md` and this file.
 

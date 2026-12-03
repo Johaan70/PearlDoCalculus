@@ -38,7 +38,8 @@ DAGs with finite value types and latents that are roots. This file says what com
   textbook front-door and back-door formulas (`docs/design-simplify.md`). Done at
   v4.290–v4.294, with the IDC denominator as the last unit.
 - A hedge witness in `idcheck`: when the answer is no, print the hedge that makes the
-  effect non-identifiable.
+  effect non-identifiable, and prove in the certificate, by `decide`, that it is a hedge
+  for the query (`docs/design-hedge-witness.md`, v4.295, awaiting the owner's review).
 - A kernel replay: done at v4.287 with `leanchecker`, the toolchain's successor of
   lean4checker (`docs/results.md`, "Kernel replay with leanchecker"). It replays every
   declaration with **Lean's own kernel**, so it guards against everything outside the
