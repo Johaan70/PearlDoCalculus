@@ -978,3 +978,10 @@ phase stops before the freeze.
   Markov blanket in the graph induced on `S` is `A.mb (W ∪ Sᶜ) t`, so no new definition
   `mbIn` was needed. Topological lists are `List.Pairwise`; `cross_no_common_order` is
   proved from `preL` by hand, not by `decide` over permutations.
+* `v4.337`, unit 5: `Nested/DistFactor`, about 780 lines. Order independence is proved for
+  good lists (distinct, topological, with an ancestral set), not only for full ones, so the
+  induction can drop the last vertex: the last vertex of one list is bubbled to the end of
+  the other (`bubble`), and the two lists then agree on it. One swap (`prod_swap`) uses
+  `swap_msep` when the two vertices are in different districts and the chain rule on the
+  pair otherwise. `nestedFactorizes_of_nestedMarkov` needs no order independence, as the
+  note said; `NestedFactorizesK` is proved along with it.

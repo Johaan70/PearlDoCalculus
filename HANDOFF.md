@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.336` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.337` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -554,6 +554,13 @@ ordered local separation (`local_msep`), the separation of a fixable vertex by i
 blanket (`nd_msep`) and the adjacent swap (`swap_msep`). No augmented graph is used. It
 also has topological lists (`exists_topo`, `exists_friendly`) and the sets of
 `lem:permute`.
+Unit 5 (v4.337, `Nested/DistFactor`) defines the district factors along a topological list
+(`distK`), proves that a Markov kernel is their product with each factor a kernel over its
+district depending only on the district and its parents, and that they do not depend on the
+list (`distK_order`, the source's Lemma 15): a childless last vertex is bubbled to the end
+by adjacent swaps (`swap_msep` across districts, the chain rule within one). So a positive
+nested Markov law nested-factorizes, with kernel factors
+(`nestedFactorizesK_of_nestedMarkov`, `nestedFactorizes_of_nestedMarkov`).
 
 The project now has 149 Lean files, 148 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 44 700 lines (v4.330). The largest file, `ADMG/MSep.lean`,
@@ -1289,7 +1296,12 @@ them.
   `dis_fixG_insert`, `eq_of_mem_dis_desc`, `notMem_paSet_dis`, `disjoint_mb_desc`, `ndSet`,
   `isAncestral_ndSet`, `not_dir_ndSet`, `mb_compl_desc`, `nd_msep`, `insert_mb_erase`,
   `mb_insert_subset`; `exists_topo`, `exists_friendly`, `preL_subset_preL`,
-  `mem_preL_of_dir`, `not_dir_preL`, `isAncestral_preL`).
+  `mem_preL_of_dir`, `not_dir_preL`, `isAncestral_preL`), `DistFactor` (phase 3b, item 1,
+  step C, and item 2's first direction: `distK`, `NestedFactorizesK`, `GoodL`,
+  `posKern_fixSeqK`, `posKern_pmf`, `prod_districtsIn`, `prod_distK`, `chainK_eq_mb`,
+  `dependsOn_distK`, `sumOut_distK`; order independence `prod_swap`, `GoodL.swap`,
+  `bubble`, `prod_chainK_order`, `distK_order`; `exists_distFactors`,
+  `nestedFactorizesK_of_nestedMarkov`, `nestedFactorizes_of_nestedMarkov`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
