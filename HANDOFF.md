@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.287` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.288` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -269,6 +269,11 @@ successor of lean4checker: per module (126 of 126), and in the fresh mode, which
 all 404 054 constants of the import closure, Lean core and Mathlib included, into an empty
 environment (`verification/kernel_check.sh`, output `verification/kernel_check_output.txt`,
 `docs/results.md`, section "Kernel replay with leanchecker"; v4.287).
+The simplification of the formulas, so that `lake exe idcheck` prints the textbook
+front-door and back-door formulas, is designed in `docs/design-simplify.md` (v4.288, not
+yet approved). Every step that changes the expression is a derivation from the existing
+constructors of `Derives`, and the printer only chooses notation; no new constructor is
+needed.
 
 The project now has 126 Lean files, 125 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 35 350 lines, of which about 7 750 are comments and
@@ -1062,7 +1067,8 @@ them.
   files `frontdoor.txt` and `bow.txt`), `scripts/check.sh` (the commit gate), `docs/`
   (`results.md`, the results in detail: statements, proof ideas, checks of the definitions,
   scope, related work; `design-bridge.md`, the plan for a bridge to Causalean, v4.283; `roadmap.md`, the
-  phases planned after the current work, v4.286;
+  phases planned after the current work, v4.286; `design-simplify.md`, the design of the
+  proved simplification of the formulas, v4.288;
   `docs/history/CLEANUP.md`, the finished cleanup plan with its progress log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
   short overview), `EXPLAINER.md` (plain language), `CLAUDE.md` and this file.
 
