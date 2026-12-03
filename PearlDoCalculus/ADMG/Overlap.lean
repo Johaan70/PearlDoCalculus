@@ -175,4 +175,243 @@ theorem idCheck_iff_overlap (G : DAG V) (U X Y : Finset V) (hXO : X ⊆ Uᶜ) (h
 
 end general
 
+/-! ## IDC: the definition depends on `Y` and `W` only through two unions -/
+
+section cond
+
+variable {V : Type*} [DecidableEq V] [Fintype V]
+
+/-- `IdentifiableCond` with the two sets it compares, `S = Y ∪ Z ∪ (X ∪ W)` and
+`T = Z ∪ (X ∪ W)`, as parameters. -/
+def CondOn (G : DAG V) (α : V → Type*) (O X S T : Finset V) (h : T ⊆ S) : Prop :=
+  ∀ M₁ M₂ : G.CausalModel α, M₁.marginal O = M₂.marginal O → (∀ a, M₁.marginal O a ≠ 0) →
+    ∀ (x : Assignment (α := α) X) (t : Assignment (α := α) S),
+      (doModel M₁ X x).marginal S t * (doModel M₂ X x).marginal T (t.restrict h) =
+        (doModel M₂ X x).marginal S t * (doModel M₁ X x).marginal T (t.restrict h)
+
+lemma condOn_congr {G : DAG V} {α : V → Type*} {O X S S' T T' : Finset V} (hS : S = S')
+    (hT : T = T') (h : T ⊆ S) (h' : T' ⊆ S') : CondOn G α O X S T h ↔ CondOn G α O X S' T' h' := by
+  subst hS hT
+  rfl
+
+/-- **`IdentifiableCond` depends on `Y` and `W` only through `Y ∪ Z ∪ (X ∪ W)` and
+`Z ∪ (X ∪ W)`.** -/
+theorem identifiableCond_congr {α : V → Type*} {G : DAG V} {O X Y Y' Z W W' : Finset V}
+    (h₁ : Y ∪ Z ∪ (X ∪ W) = Y' ∪ Z ∪ (X ∪ W')) (h₂ : Z ∪ (X ∪ W) = Z ∪ (X ∪ W')) :
+    Idc.IdentifiableCond G α O X Y Z W ↔ Idc.IdentifiableCond G α O X Y' Z W' :=
+  condOn_congr (G := G) (α := α) (O := O) (X := X) h₁ h₂
+    (fun v hv => by simp only [Finset.mem_union] at hv ⊢; tauto)
+    (fun v hv => by simp only [Finset.mem_union] at hv ⊢; tauto)
+
+end cond
+
+/-! ## IDC: the raw check ignores `X ∩ W` -/
+
+section rounds
+
+variable {V : Type*} [DecidableEq V] [Fintype V]
+
+/-- A walk that ends at a vertex without edges is empty. -/
+lemma eq_of_walk_isolated {H : DAG V} {w : V} (h : ∀ u, ¬ H.edge u w ∧ ¬ H.edge w u) :
+    ∀ {a : V} (_ : Walk H a w), a = w := by
+  intro a p
+  induction p with
+  | nil => rfl
+  | fwd e _ ih =>
+    obtain rfl := ih h
+    exact absurd e (h _).1
+  | bwd e _ ih =>
+    obtain rfl := ih h
+    exact absurd e (h _).2
+
+/-- A vertex of `X ∩ W` is movable at once: in `G_{X̄ ∪ M, w̲}` it has no edges. -/
+lemma movable_of_mem_X {G : DAG V} {X Y M W' : Finset V} {w : V} (hYX : Disjoint Y X)
+    (hw : w ∈ W') (hwX : w ∈ X) : Idc.Movable G X Y M W' w := by
+  refine ⟨hw, fun y hy w' hw' p _ => ?_⟩
+  rw [Finset.mem_singleton] at hw'
+  subst w'
+  have hiso : ∀ u, ¬ (cutOut (cutIn G (X ∪ M)) {w}).edge u w ∧
+      ¬ (cutOut (cutIn G (X ∪ M)) {w}).edge w u := fun u =>
+    ⟨fun e => e.1.2 (Finset.mem_union_left _ hwX), fun e => e.2 (Finset.mem_singleton_self w)⟩
+  have := eq_of_walk_isolated hiso p
+  rw [this] at hy
+  exact absurd hwX (Finset.disjoint_left.mp hYX hy)
+
+open Classical in
+/-- **One round on `W` is one round on `W \ X`, plus `W ∩ X`**, from a set `M ∪ A` with
+`M ⊆ W \ X` and `A ⊆ W ∩ X`. -/
+lemma moveRound_sdiff (G : DAG V) {X Y W M A : Finset V} (hYX : Disjoint Y X)
+    (hM : M ⊆ W \ X) (hA : A ⊆ W ∩ X) :
+    Idc.moveRound G X Y W (M ∪ A) = Idc.moveRound G X Y (W \ X) M ∪ (W ∩ X) := by
+  have hAX : ∀ v ∈ A, v ∈ X := fun v hv => (Finset.mem_inter.mp (hA hv)).2
+  have hMX : ∀ v ∈ M, v ∉ X := fun v hv => (Finset.mem_sdiff.mp (hM hv)).2
+  have hXMA : X ∪ (M ∪ A) = X ∪ M := by
+    ext v
+    simp only [Finset.mem_union]
+    constructor
+    · rintro (h | h | h)
+      · exact Or.inl h
+      · exact Or.inr h
+      · exact Or.inl (hAX v h)
+    · rintro (h | h)
+      · exact Or.inl h
+      · exact Or.inr (Or.inl h)
+  have hmov : ∀ v, v ∉ X → (Idc.Movable G X Y (M ∪ A) (W \ (M ∪ A)) v ↔
+      Idc.Movable G X Y M ((W \ X) \ M) v) := by
+    intro v hvX
+    have hmem : v ∈ W \ (M ∪ A) ↔ v ∈ (W \ X) \ M := by
+      simp only [Finset.mem_sdiff, Finset.mem_union]
+      constructor
+      · rintro ⟨h1, h2⟩
+        exact ⟨⟨h1, hvX⟩, fun h => h2 (Or.inl h)⟩
+      · rintro ⟨⟨h1, -⟩, h2⟩
+        exact ⟨h1, fun h => h.elim h2 fun h => hvX (hAX v h)⟩
+    have hZ : X ∪ (M ∪ A) ∪ ((W \ (M ∪ A)) \ {v}) = X ∪ M ∪ (((W \ X) \ M) \ {v}) := by
+      rw [hXMA]
+      ext u
+      simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_singleton]
+      by_cases huX : u ∈ X
+      · simp only [huX, true_or]
+      · have huA : u ∉ A := fun h => huX (hAX u h)
+        simp only [huX, huA, false_or, or_false, not_false_eq_true, and_true]
+    unfold Idc.Movable
+    rw [hmem, hZ, hXMA]
+  ext v
+  simp only [Idc.moveRound, Finset.mem_union, Finset.mem_filter, Finset.mem_inter]
+  by_cases hvX : v ∈ X
+  · have hvM : v ∉ M := fun h => hMX v h hvX
+    constructor
+    · rintro ((h | h) | ⟨h, -⟩)
+      · exact absurd h hvM
+      · exact Or.inr ⟨(Finset.mem_inter.mp (hA h)).1, hvX⟩
+      · exact Or.inr ⟨(Finset.mem_sdiff.mp h).1, hvX⟩
+    · rintro ((h | ⟨h, -⟩) | ⟨hW, -⟩)
+      · exact absurd h hvM
+      · exact absurd hvX (Finset.mem_sdiff.mp (Finset.mem_sdiff.mp h).1).2
+      · by_cases hvA : v ∈ A
+        · exact Or.inl (Or.inr hvA)
+        · have hv : v ∈ W \ (M ∪ A) := by
+            simp only [Finset.mem_sdiff, Finset.mem_union]
+            exact ⟨hW, fun h => h.elim hvM hvA⟩
+          exact Or.inr ⟨hv, movable_of_mem_X hYX hv hvX⟩
+  · have hvA : v ∉ A := fun h => hvX (hAX v h)
+    constructor
+    · rintro ((h | h) | ⟨h, hm⟩)
+      · exact Or.inl (Or.inl h)
+      · exact absurd h hvA
+      · have hm' := (hmov v hvX).mp hm
+        exact Or.inl (Or.inr ⟨hm'.1, hm'⟩)
+    · rintro ((h | ⟨h, hm⟩) | ⟨-, h⟩)
+      · exact Or.inl (Or.inl h)
+      · have hm' := (hmov v hvX).mpr hm
+        exact Or.inr ⟨hm'.1, hm'⟩
+      · exact absurd h hvX
+
+/-- After the first round, the run on `W` is the run on `W \ X`, plus `W ∩ X`. -/
+lemma iterate_moveRound_sdiff (G : DAG V) {X Y W : Finset V} (hYX : Disjoint Y X) :
+    ∀ k, (Idc.moveRound G X Y W)^[k + 1] ∅ =
+      (Idc.moveRound G X Y (W \ X))^[k + 1] ∅ ∪ (W ∩ X)
+  | 0 => by
+    have := moveRound_sdiff G hYX (Finset.empty_subset (W \ X)) (Finset.empty_subset (W ∩ X))
+    rw [Finset.empty_union] at this
+    exact this
+  | k + 1 => by
+    rw [Function.iterate_succ_apply' (Idc.moveRound G X Y W) (k + 1),
+      iterate_moveRound_sdiff G hYX k,
+      moveRound_sdiff G hYX (Finset.iterate_subset (W \ X) _
+        (Idc.moveRound_subset G X Y (W \ X)) ∅ (Finset.empty_subset _) (k + 1)) subset_rfl,
+      Function.iterate_succ_apply' (Idc.moveRound G X Y (W \ X)) (k + 1)]
+
+/-- The moved set on `W` is the moved set on `W \ X`, plus `W ∩ X`. -/
+lemma movedSet_sdiff (G : DAG V) {X Y W : Finset V} (hYX : Disjoint Y X) :
+    Idc.movedSet G X Y W = Idc.movedSet G X Y (W \ X) ∪ (W ∩ X) := by
+  rcases Nat.eq_zero_or_pos W.card with h0 | hpos
+  · have hW : W = ∅ := Finset.card_eq_zero.mp h0
+    subst hW
+    simp [Idc.movedSet]
+  · obtain ⟨k, hk⟩ : ∃ k, W.card = k + 1 := ⟨W.card - 1, by omega⟩
+    unfold Idc.movedSet
+    rw [hk, iterate_moveRound_sdiff G hYX k]
+    congr 1
+    have hle : (W \ X).card ≤ k + 1 := hk ▸ Finset.card_le_card Finset.sdiff_subset
+    obtain ⟨j, hj⟩ := Nat.exists_eq_add_of_le hle
+    rw [hj, add_comm, Function.iterate_add_apply]
+    exact Function.iterate_fixed (Idc.moveRound_movedSet G X Y (W \ X)) j
+
+/-- **The raw IDC check ignores `X ∩ W`**, when `Y` misses `X`. -/
+theorem idcCheck_sdiff_X (G : DAG V) (U X Y W : Finset V) (hYX : Disjoint Y X) :
+    Idc.idcCheck G U X Y W = Idc.idcCheck G U X Y (W \ X) := by
+  unfold Idc.idcCheck
+  rw [movedSet_sdiff G hYX]
+  congr 1
+  · ext v
+    simp only [Finset.mem_union, Finset.mem_inter]
+    tauto
+  · ext v
+    simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_inter]
+    tauto
+
+end rounds
+
+/-! ## A7 without disjointness -/
+
+section generalIdc
+
+variable {V : Type} [DecidableEq V] [Fintype V]
+
+/-- **The normalized IDC check**: the query `P(Y | do(X), W)` with `Y` replaced by
+`Y \ (X ∪ W)` and `W` by `W \ X`, which has the same meaning
+(`identifiableCond_congr`). -/
+noncomputable def idcCheckN (G : DAG V) (U X Y W : Finset V) : Bool :=
+  Idc.idcCheck G U X (Y \ (X ∪ W)) (W \ X)
+
+/-- **A7 without disjointness: the completeness of the normalized IDC check.** For observed
+`X`, `Y` and `W`, which may overlap, the normalized check says yes exactly when
+`P(Y | do(X), W)` is identifiable for all value types. The vertex type lies in `Type`, as
+in A7. -/
+theorem idcCheckN_iff (G : DAG V) (U X Y W : Finset V) (hXO : X ⊆ Uᶜ) (hY : Y ⊆ Uᶜ)
+    (hWO : W ⊆ Uᶜ) :
+    idcCheckN G U X Y W = true ↔
+      ∀ (α : V → Type) [∀ v, Nonempty (α v)], Idc.IdentifiableCond G α Uᶜ X Y ∅ W := by
+  unfold idcCheckN
+  have d1 : Disjoint (Y \ (X ∪ W)) X := Finset.disjoint_left.mpr fun v hv hv' => by
+    simp only [Finset.mem_sdiff, Finset.mem_union] at hv
+    exact hv.2 (Or.inl hv')
+  have d2 : Disjoint (Y \ (X ∪ W)) (W \ X) := Finset.disjoint_left.mpr fun v hv hv' => by
+    simp only [Finset.mem_sdiff, Finset.mem_union] at hv hv'
+    exact hv.2 (Or.inr hv'.1)
+  have d3 : Disjoint X (W \ X) := Finset.disjoint_left.mpr fun v hv hv' =>
+    (Finset.mem_sdiff.mp hv').2 hv
+  rw [idcCheck_iff_general G U X _ _ hXO (Finset.sdiff_subset.trans hY)
+    (Finset.sdiff_subset.trans hWO) d1 d2 d3]
+  refine forall_congr' fun α => forall_congr' fun _ => identifiableCond_congr ?_ ?_
+  · ext v
+    simp only [Finset.mem_union, Finset.mem_sdiff, Finset.notMem_empty, or_false]
+    tauto
+  · ext v
+    simp only [Finset.mem_union, Finset.mem_sdiff, Finset.notMem_empty, false_or]
+    tauto
+
+/-- On a disjoint query the normalized check is the raw one. -/
+theorem idcCheckN_eq (G : DAG V) (U X Y W : Finset V) (hYX : Disjoint Y X)
+    (hYW : Disjoint Y W) (hXW : Disjoint X W) :
+    idcCheckN G U X Y W = Idc.idcCheck G U X Y W := by
+  unfold idcCheckN
+  rw [Finset.sdiff_eq_self_of_disjoint (Finset.disjoint_union_right.mpr ⟨hYX, hYW⟩),
+    Finset.sdiff_eq_self_of_disjoint hXW.symm]
+
+/-- **A7 without `hXW`, for the raw check.** When `Y` misses `X` and `W`, the IDC check
+itself is complete, whether or not `X` and `W` overlap. (`Y ∩ X` and `Y ∩ W` must stay
+empty for the raw check: `Examples.Overlap.idcCheck_overlap_incomplete`.) -/
+theorem idcCheck_iff_overlapXW (G : DAG V) (U X Y W : Finset V) (hXO : X ⊆ Uᶜ)
+    (hY : Y ⊆ Uᶜ) (hWO : W ⊆ Uᶜ) (hYX : Disjoint Y X) (hYW : Disjoint Y W) :
+    Idc.idcCheck G U X Y W = true ↔
+      ∀ (α : V → Type) [∀ v, Nonempty (α v)], Idc.IdentifiableCond G α Uᶜ X Y ∅ W := by
+  have h := idcCheckN_iff G U X Y W hXO hY hWO
+  unfold idcCheckN at h
+  rwa [Finset.sdiff_eq_self_of_disjoint (Finset.disjoint_union_right.mpr ⟨hYX, hYW⟩),
+    ← idcCheck_sdiff_X G U X Y W hYX] at h
+
+end generalIdc
+
 end PearlDoCalculus.ADMG

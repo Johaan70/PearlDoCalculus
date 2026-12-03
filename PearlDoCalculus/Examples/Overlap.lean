@@ -5,6 +5,7 @@ Authors: Johan, Claude
 module
 
 public import PearlDoCalculus.Examples.Computable
+public import PearlDoCalculus.ADMG.Overlap
 
 /-!
 # Examples: queries whose `X`, `Y` and `W` overlap
@@ -17,8 +18,9 @@ theorem about overlapping queries:
    with `W = {x, w}`, but no when `Y` also contains `x` or `w`, although the conditional
    effect is the same (`ovG_idcCheck`). The rule-2 test does not separate `w` from
    itself, nor from its parent `x`, so `w` is not moved, and the ID check meets the bow
-   `x → w`, `x ↔ w`. This is why the general IDC theorem of phase 2 uses the normalized
-   check.
+   `x → w`, `x ↔ w`. Yet `P(x, y | do x, w)` is identifiable for all value types
+   (`idcCheck_overlap_incomplete`, from `ADMG.idcCheckN_iff`): the raw check is not
+   complete on overlapping queries, and the general IDC theorem uses the normalized check.
 2. **The ID check ignores `X ∩ Y`**: on `ovG`, on the front-door graph (yes) and on the bow
    (no), `idCheck` gives the same answer for `Y` and `Y \ X` (`ovG_idCheck`,
    `fd_idCheck_overlap`, `bow_idCheck_overlap`).
@@ -67,6 +69,18 @@ theorem fd_idCheck_overlap :
 theorem bow_idCheck_overlap :
     IdAlgo.idCheck Identification.Bow.bowG {0} {1} {1, 2} = false ∧
       IdAlgo.idCheck Identification.Bow.bowG {0} {1} {2} = false := by
+  decide
+
+/-- **The raw IDC check is not complete on overlapping queries**: it says no to
+`P(x, y | do x, w)` on `ovG`, which is identifiable for all value types (by the normalized
+check, `ADMG.idcCheckN_iff`). -/
+theorem idcCheck_overlap_incomplete :
+    Computable.idcCheckC ovG {0} {1} {1, 3} {2} = false ∧
+      ∀ (α : Fin 4 → Type) [∀ v, Nonempty (α v)],
+        Idc.IdentifiableCond ovG α ({0} : Finset (Fin 4))ᶜ {1} {1, 3} ∅ {2} := by
+  refine ⟨by decide, ?_⟩
+  rw [← ADMG.idcCheckN_iff ovG {0} {1} {1, 3} {2} (by decide) (by decide) (by decide),
+    ADMG.idcCheckN, ← Computable.idcCheckC_eq]
   decide
 
 end Examples.Overlap

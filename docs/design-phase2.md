@@ -573,3 +573,12 @@ owner's decision; the phase stops before the freeze, so that the owner runs the 
   `doModel_marginal_self`: a full assignment of positive probability under `do(X = x)`
   agrees with `x` on `X`), `identifiable_sdiff_iff`, `idCheck_sdiff` (the extra vertices
   `X ∩ Y` of the ancestral set never enter a c-closure), and `idCheck_iff_overlap`.
+* `v4.313`: unit 3, the IDC part of `ADMG/Overlap`. `identifiableCond_congr` goes through
+  `CondOn`, the definition with the two compared sets as parameters, so the set equations
+  are used by `subst`. `idcCheck_sdiff_X` needs only `Disjoint Y X`: a vertex of `X ∩ W`
+  has no edges in `G_{X̄ ∪ M, w̲}` (`movable_of_mem_X`), so it moves in the first round;
+  from then on a round on `W` is a round on `W \ X` plus `W ∩ X` (`moveRound_sdiff`), and
+  the run on `W \ X` has reached its fixed point by round `|W|`. `idcCheckN_iff`,
+  `idcCheckN_eq`, `idcCheck_iff_overlapXW`; `Examples.Overlap.idcCheck_overlap_incomplete`.
+  `lake exe idcheck` normalizes an overlapping query and prints `normalized: P(…)` before
+  the answer; a query with `Y ⊆ X ∪ W` is reported as trivial.

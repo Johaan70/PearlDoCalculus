@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.312` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.313` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -401,10 +401,17 @@ meets `X` or `W` the IDC check can say no where the normalized query `Y \ (X ∪
 Unit 2 (v4.312, `ADMG/Overlap`) proved the ID part: under `do(X = x)` the marginal on `Y`
 is the one on `Y \ X` (`marginal_doModel_sdiff`), so identifiability for `Y` and `Y \ X`
 agree (`identifiable_sdiff_iff`); the check agrees (`idCheck_sdiff`); and A6 holds without
-`hXY` (`ADMG.idCheck_iff_overlap`).
+`hXY` (`ADMG.idCheck_iff_overlap`). Unit 3 (v4.313) did IDC: the definition depends on `Y`
+and `W` only through two unions (`identifiableCond_congr`); the normalized check
+`idcCheckN` (on `Y \ (X ∪ W)`, `W \ X`) is complete for any overlap
+(`ADMG.idcCheckN_iff`); the raw check ignores `X ∩ W`, since a vertex of `X ∩ W` is
+isolated in the rule-2 graph and moves in the first round, after which the two runs agree
+(`idcCheck_sdiff_X`), so it is complete without `hXW` (`ADMG.idcCheck_iff_overlapXW`); and
+`Examples.Overlap.idcCheck_overlap_incomplete` shows that `hYX` must stay for it. The tool
+normalizes overlapping queries and prints `normalized: P(…)`.
 
 The project now has 137 Lean files, 136 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 39 800 lines (v4.312). The largest file, `Adjustment.lean`,
+`PearlDoCalculus.lean`: about 40 100 lines (v4.313). The largest file, `Adjustment.lean`,
 has 796 lines.
 
 ## 0. Start here
@@ -1049,7 +1056,9 @@ them.
   `idCheck_iff_general`; for IDC `cutOut_exo`, `movedSet_exo`, `idcCheck_exo`,
   `identifiableCond_exo_of_embed`, A7 `idcCheck_iff_general`), `ADMG/Overlap` (phase 2,
   overlapping queries: `marginal_doModel_sdiff`, `identifiable_sdiff_iff`,
-  `idCheck_sdiff`, `idCheck_iff_overlap`).
+  `idCheck_sdiff`, `idCheck_iff_overlap`; `CondOn`, `identifiableCond_congr`,
+  `movable_of_mem_X`, `moveRound_sdiff`, `movedSet_sdiff`, `idcCheck_sdiff_X`, `idcCheckN`,
+  `idcCheckN_iff`, `idcCheckN_eq`, `idcCheck_iff_overlapXW`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
@@ -1190,7 +1199,7 @@ them.
   d-separation against m-separation on three graphs (S-3), the ID check on `G` and on
   `exo G U` (S-4) with A6 and A7 on the latent chain, and `exo G U = G` on graphs with root
   latents), `Examples/Overlap` (the IDC check on overlapping queries on `ovG`, and the ID
-  check with `Y` and `Y \ X`). No
+  check with `Y` and `Y \ X`, and `idcCheck_overlap_incomplete`). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool

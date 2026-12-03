@@ -705,6 +705,18 @@ whose interior is latent; its latents are roots (`ADMG.exo_root`).
   with `Idc.idcCheck_iff` on `exo G U` and A4 for conditional effects
   (`ADMG.identifiableCond_exo_of_embed`) this gives the completeness of IDC for latents
   with parents (A7, `ADMG.idcCheck_iff_general`).
+- **Overlapping queries** (`ADMG/Overlap`, phase 2). Under `do(X = x)` the marginal on `Y`
+  is the one on `Y \ X` (`ADMG.marginal_doModel_sdiff`), so identifiability and the ID
+  check do not see `X ∩ Y` (`ADMG.identifiable_sdiff_iff`, `ADMG.idCheck_sdiff`), and the
+  ID check is complete for overlapping `X` and `Y` (`ADMG.idCheck_iff_overlap`). A
+  conditional effect depends on `Y` and `W` only through `Y ∪ Z ∪ (X ∪ W)` and
+  `Z ∪ (X ∪ W)` (`ADMG.identifiableCond_congr`), so it is the effect of the normalized
+  query `Y \ (X ∪ W)`, `W \ X`, for which the IDC check is complete
+  (`ADMG.idcCheckN_iff`). The IDC check on the query as given ignores `X ∩ W`
+  (`ADMG.idcCheck_sdiff_X`) but not `Y ∩ X` or `Y ∩ W`: on `u → x`, `u → w`, `x → w`,
+  `x → y` it says no to `P(x, y | do x, w)`, which is identifiable
+  (`Examples.Overlap.idcCheck_overlap_incomplete`). Checked first in Python
+  (`verification/overlap_checks.py`).
 
 ---
 

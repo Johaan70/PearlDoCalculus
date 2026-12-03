@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.312. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.313. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -229,9 +229,14 @@ numbering of the vertices so that it can be read against the input.
   (`docalc_complete`, `docalc_triangle`, `Idc.idc_triangle`), the hedge criterion
   `hedge_not_ident_Y` and `tian_iff` are still stated for latents that are roots; the
   soundness results never assumed it.
-- **Disjoint sets.** The completeness results assume that `X` and `Y` are disjoint sets
-  of observed variables, and for conditional effects that `X`, `Y` and `W` are pairwise
-  disjoint.
+- **Overlapping sets.** The completeness results of the earlier phases assume that `X`
+  and `Y` are disjoint, and for conditional effects that `X`, `Y` and `W` are pairwise
+  disjoint. Phase 2 removes this: the ID check is complete for overlapping `X` and `Y`
+  (`ADMG.idCheck_iff_overlap`), and the IDC check on the normalized query (`Y \ (X ∪ W)`,
+  `W \ X`) for any overlap (`ADMG.idcCheckN_iff`); the IDC check on the query as given
+  is complete when `Y` misses `X ∪ W` (`ADMG.idcCheck_iff_overlapXW`), but not otherwise
+  (`Examples.Overlap.idcCheck_overlap_incomplete`). `lake exe idcheck` normalizes the
+  query and says so. The variables of `X`, `Y` and `W` must still be observed.
 - **All value types.** Completeness quantifies over the value types, and the countermodels
   are built from bits (bit vectors for `P(Y | do(X))`, product-model values with the bits
   of a path channel for `P(Y | do(X), W)`). That a no from `idCheck` excludes

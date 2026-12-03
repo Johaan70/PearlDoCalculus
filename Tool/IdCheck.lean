@@ -25,6 +25,15 @@ the moved set `Computable.movedSetC` (with `W`), the functions of the library ab
 the completeness theorems are proved. So the tool needs the library built (`lake build`),
 and it imports nothing from it: it is only a front end, and it builds in seconds.
 
+**Overlapping sets.** If `Y` meets `X` or `W`, or `X` meets `W`, the tool normalizes the
+query first: `Y` without `X ∪ W`, `W` without `X`. This is the same effect
+(`ADMG.identifiable_sdiff_iff`, `ADMG.identifiableCond_congr`), and the IDC check is complete
+only on the normalized query (`ADMG.idcCheckN_iff`; the raw check can say no on an
+overlapping query whose normalized form is identifiable, `Examples.Overlap`). The first
+line of the output then reads `normalized: P(…)` with the normalized query, and the rest,
+the certificate included, is about it. If no variable of `Y` is left, the tool reports an
+error: the query is trivial.
+
 **Output.** `yes` or `no`; for a query with `W`, a second line `moved: {…}` with the
 variables of `W` that IDC moves into the intervention. After `yes`, a line
 `P(Y | do(X)) = …` (or `P(Y | W, do(X)) = …`) with the identifying formula, simplified by
@@ -71,8 +80,8 @@ with the value types `Hedge.PM.Val2 U` from the printed hedge alone, by
 (`hedge_case`). The translation from the text file to the graph is not verified; the
 certificate lists the numbering, so a reader can check it.
 
-**Errors.** Unreadable lines, unknown or latent names in the query, overlapping `Y`, `X`,
-`W`, and cycles of directed edges are reported with exit code 1.
+**Errors.** Unreadable lines, unknown or latent names in the query, an outcome `Y` inside
+`X ∪ W`, and cycles of directed edges are reported with exit code 1.
 -/
 
 namespace IdCheckTool
@@ -198,13 +207,17 @@ def number (items : List Item) : Except String Numbered := do
 def finsetLit (l : List Nat) : String :=
   if l.isEmpty then "∅" else "{" ++ ", ".intercalate (l.map toString) ++ "}"
 
-/-- The numbers of the variables of the query, checked: known, observed, disjoint. -/
+/-- The numbers of the variables of the query, checked (known, observed) and normalized
+(disjoint). -/
 structure Sets where
   y : List Nat
   x : List Nat
   w : Option (List Nat)
+  /-- The normalized query, printed, when the given one had overlapping sets. -/
+  normalized : Option String := none
 
-/-- Look up and check the variables of the query. -/
+/-- Look up and check the variables of the query, and normalize it: `Y` without `X ∪ W`,
+`W` without `X`. -/
 def querySets (g : Numbered) (q : Query) : Except String Sets := do
   let look (v : String) : Except String Nat :=
     match g.index v with
@@ -213,11 +226,20 @@ def querySets (g : Numbered) (q : Query) : Except String Sets := do
   let y ← q.y.mapM look
   let x ← q.x.mapM look
   let w ← q.w.mapM (·.mapM look)
-  let clash (a b : List String) := a.find? (b.contains ·)
-  if let some v := clash q.y q.x then .error s!"'{v}' is both in Y and in X"
-  if let some v := clash q.y (q.w.getD []) then .error s!"'{v}' is both in Y and in W"
-  if let some v := clash q.x (q.w.getD []) then .error s!"'{v}' is both in X and in W"
-  return { y := y.eraseDups, x := x.eraseDups, w := w.map (·.eraseDups) }
+  let x := x.eraseDups
+  let w := w.map (·.eraseDups)
+  let y := y.eraseDups
+  let wl := w.getD []
+  let y' := y.filter fun v => !(x.contains v || wl.contains v)
+  let w' := w.map (·.filter fun v => !x.contains v)
+  if y'.isEmpty then
+    .error "every variable of Y is in X or W, so the query is trivial"
+  let name (i : Nat) := g.label[i]?.getD s!"{i}"
+  let names (l : List Nat) := ", ".intercalate (l.map name)
+  let changed := y'.length != y.length || (w'.map List.length) != (w.map List.length)
+  let shown := s!"P({names y'} | do({names x})" ++
+    (match w' with | some (a :: l) => s!", {names (a :: l)}" | _ => "") ++ ")"
+  return { y := y', x := x, w := w', normalized := if changed then some shown else none }
 
 /-- The header of the generated file: the graph and the sets. -/
 def header (src : String) (g : Numbered) (s : Sets) : String :=
@@ -538,6 +560,8 @@ def main (args : List String) : IO UInt32 := do
     | .ok o => pure o
     | .error e => return ← fail e
   let some (ans, moved) := readOutput out | return ← fail s!"unexpected output of lean:\n{out}"
+  if let some shown := s.normalized then
+    IO.println s!"normalized: {shown} (Y without X and W, W without X: the same effect)"
   IO.println (if ans then "yes" else "no")
   if s.w.isSome then
     let movedNames := moved.filterMap fun i => g.label[i]?
