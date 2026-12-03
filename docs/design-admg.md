@@ -298,3 +298,19 @@ unit 3 (A4) for review.
   5 vertices rather than the 6 of "Risks": the 32 768 graphs with 6 vertices and 41 latent
   sets each are about 1.3 million instances, with up to 1 024 queries each: many hours in
   Python, so 6 and 7 vertices are sampled.
+* `v4.303`: unit 3, A4, in one unit. `ADMG/Embed`: a vertex `v` *needs* the vertices
+  `w` with `v ∈ latReach G U w` (for an observed `v`, its parents in `exo G U`); a latent
+  carries itself and what it needs, an observed vertex only itself (`carry`). Every needed
+  vertex is carried by a parent (`exists_parent_carry`, the last edge of the path through
+  latents), and `src` chooses one. The kernel of `embed M` at `v` reads the needed values
+  at `src`, draws the value of `v` from `M`, and copies the rest. The joint is the
+  pushforward by `expand` (`fullJoint_embed`): on a consistent assignment the factors are
+  those of `M` (`kfac_embed_of_cons`), and on an inconsistent one a latent of least rank
+  with a wrong copy has the factor `0` (`exists_kfac_embed_eq_zero`). Under `do(X)` for
+  observed `X` the same holds (`fullJoint_do_embed`), since the zero factor sits at a
+  latent. A4 itself is `exo_embed`; `identifiable_exo_of_embed` and its contrapositive
+  `not_identifiable_of_exo` carry it to `Identifiable`. Two points for A6: the file takes
+  `V : Type` (not `Type*`), so that `embedTypes G U α` lies in `Type` like the value types
+  over which `idCheck_iff` quantifies; and the latent types are tuples, as foreseen under
+  "Value types". `Examples/ADMG` adds `chainLat_carry` and `chainLat_needs_y` by
+  `decide`. The forward direction (A8) is not needed and was not started.

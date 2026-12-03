@@ -4,7 +4,7 @@ Authors: Johan, Claude
 -/
 module
 
-public import PearlDoCalculus.ADMG.Projection
+public import PearlDoCalculus.ADMG.Embed
 public import PearlDoCalculus.Examples.Computable
 
 /-!
@@ -21,6 +21,10 @@ Sanity checks for `ADMG/Projection` (`docs/design-admg.md`, S-1 and S-2), by `de
 2. **S-2, latents that are already roots**: on the bow, the front-door graph and Example
    C, `exo G U` has the edges of `G`, by `decide` (`bow_exo`, `fd_exo`, `exC_exo`) and by
    `ADMG.exo_edge_of_root` in general.
+3. **The embedding A4 on the latent chain**: what each vertex carries in the model
+   `ADMG.embed` (`chainLat_carry`). The latent `u₂` carries `a`, `u₁` and itself, since
+   `y` needs `a` and `u₁` and reads them from `u₂`; the observed `y` needs its four
+   parents in `exo` (`chainLat_needs_y`).
 -/
 
 @[expose] public section
@@ -61,6 +65,17 @@ theorem chainLat_proj_bi : ∀ a b : {v : Fin 5 // v ∉ chainLatU},
 theorem chainLat_proj_exo :
     proj (exo chainLatG chainLatU) chainLatU = proj chainLatG chainLatU :=
   proj_exo _ _
+
+/-- What each vertex of the latent chain carries in the embedded model. -/
+theorem chainLat_carry :
+    carry chainLatG chainLatU 0 = {0} ∧ carry chainLatG chainLatU 1 = {0, 1} ∧
+      carry chainLatG chainLatU 2 = {0, 1, 2} ∧ carry chainLatG chainLatU 3 = {3} ∧
+      carry chainLatG chainLatU 4 = {4} := by
+  decide
+
+/-- The observed `y` needs `a`, `u₁`, `u₂` and `x`: its parents in `exo`. -/
+theorem chainLat_needs_y : needs chainLatG chainLatU 4 = {0, 1, 2, 3} := by
+  decide
 
 /-! ## S-2: latents that are already roots -/
 

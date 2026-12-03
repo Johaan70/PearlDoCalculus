@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.302` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.303` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -353,10 +353,19 @@ on every graph with at most 5 vertices and on 11 500 random graphs with 6 and 7 
 each with a latent that has a parent, the check gives the same answer on `G` and on
 `exo G U` for all 7.26 million queries (about 288 000 of them with the answer no), and
 `IdAlgo.idCheck` in Lean agrees with the Python transcription on 40 instances (20 with the
-answer no).
+answer no). Unit 3 proved A4, the backward projection lemma `ADMG.exo_embed`
+(`ADMG/Embed`, v4.303): every model on `exo G U` is simulated by a model `ADMG.embed` on `G`
+whose latents carry copies of what reaches them through latents (value types
+`ADMG.embedTypes`), with the same marginals on observed sets, with and without an
+intervention on an observed set. The joint of `embed M` is the joint of `M` pushed forward
+by `expand`: on an assignment whose copies are consistent the kernel factors agree, and
+on an inconsistent one a latent of least rank with a wrong copy has the factor `0`. So
+identifiability on `G` with the types `embedTypes α` gives identifiability on `exo G U`
+with `α` (`identifiable_exo_of_embed`, and the contrapositive `not_identifiable_of_exo`
+that completeness will use).
 
-The project now has 132 Lean files, 131 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 37 300 lines (v4.301). The largest file, `Adjustment.lean`,
+The project now has 133 Lean files, 132 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 37 800 lines (v4.303). The largest file, `Adjustment.lean`,
 has 796 lines.
 
 ## 0. Start here
@@ -988,7 +997,10 @@ them.
   `Hedge/FromID` has the lemma `hedge_of_stuck` that both use.
 - ADMGs (phase 1, `docs/design-admg.md`): `ADMG/Defs` (the structure `ADMG`, `ADMG.ext`),
   `ADMG/Projection` (`latReach`, the exogenous form `exo`, the latent projection `proj`,
-  A1 `proj_exo`).
+  A1 `proj_exo`), `ADMG/Embed` (A4 `exo_embed`: the embedded model `embed` with the value
+  types `embedTypes`, built from `needs` and `carry`; `fullJoint_embed`,
+  `fullJoint_do_embed`, `marginal_embed`, `marginal_do_embed`,
+  `identifiable_exo_of_embed`, `not_identifiable_of_exo`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
@@ -1125,7 +1137,8 @@ them.
   `Examples/HedgeWitness` (hedges and witnesses checked by `decide`: the bow, the chain
   `chainG` with two latents, Example C, and none on the front-door graph),
   `Examples/ADMG` (namespace `Examples.ADMGExamples`: the exogenous form and the
-  projection of a latent chain, and `exo G U = G` on graphs with root latents). No
+  projection of a latent chain, what its vertices carry in the embedded model of A4, and
+  `exo G U = G` on graphs with root latents). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool

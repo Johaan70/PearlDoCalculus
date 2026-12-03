@@ -233,8 +233,8 @@ numbering of the vertices so that it can be read against the input.
   derivable when the check says yes, and printed by the tool. `Formula.simplify` simplifies
   it by proved steps, and gives the textbook front-door and back-door formulas exactly,
   and the tool prints the simplified formula; but it is a fixed list of steps, not a
-  search for the simplest formula. The printed text is not verified. The tool
-  gives no hedge for a no.
+  search for the simplest formula. The printed text is not verified. For a no, the
+  tool prints the hedge, and its certificate proves by `decide` that it is one.
 - **The tool's input.** `lake exe idcheck` evaluates the proved functions, and its
   certificates are checked by the kernel, but the translation from the text file to the
   graph is not verified; the certificate lists the numbering of the vertices so it can be
