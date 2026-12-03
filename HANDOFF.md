@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.334` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.335` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -542,6 +542,11 @@ fixed, `KIndep` is `Graphoid.CondIndep` for positive laws (`ADMG.kIndep_empty_if
 for the kernel of a model `CausalModel.CondIndep` (`Nested.kIndep_obsK_iff`), with no
 hypothesis on the latents; so the empty sequence of `NestedMarkov` is the ordinary global
 Markov property (`Nested.condIndep_of_nestedMarkov`).
+Unit 3 (v4.335, `Nested/KernelCalc`) is the calculus of kernels: positive kernels after
+`W` (`PosKern`, kept by fixing, `posKern_fixK`), marginals modulo `W`, the cross-multiplied
+form of either case of `KIndep` (`cross_of_kIndep`), conditionals that ignore more
+conditioning (`cross_of_cross`), the marginals that fixing keeps (`margK_fixK`), the chain
+rule along lists (`prod_chainK`) and telescoping sums (`sumOut_prod_suffix`).
 
 The project now has 149 Lean files, 148 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 44 700 lines (v4.330). The largest file, `ADMG/MSep.lean`,
@@ -1265,7 +1270,13 @@ them.
   `funOf_lat`, `nestedMarkov_lat`), `CondIndep` (phase 3b, `docs/design-phase3b.md`, item
   4: `KIndep ∅` is conditional independence: `mass_eq_margK`, `kIndep_empty_iff_cross`,
   `kIndep_empty_iff`, `augW_empty`; `margK_obsK`, `obsK_eq_pmf`, `kIndep_obsK_iff`,
-  `condIndep_of_nestedMarkov`, `condIndep_of_msep_lat`).
+  `condIndep_of_nestedMarkov`, `condIndep_of_msep_lat`), `KernelCalc` (phase 3b, item 1,
+  step A: `PosKern`, `condK`; `DependsOn.setOn`, `margK_congr`, `dependsOn_margK`,
+  `sumOut_margK`, `margK_ne_zero`, `margK_le_one`, `sumOut_condK`; `cross_of_funOf`,
+  `cross_of_kIndep`, `cross_of_cross`, `dependsOn_condK_of_kIndep`; `notMem_mb_of_fixable`,
+  `fixK_mul_condK`, `fixK_eq_div`, `sumOut_fixK`, `margK_fixK`, `posKern_fixK`; the chain
+  rule along lists: `preL`, `chainK`, `prod_chainK`, `prod_chainK_eq`, `sumOut_chainK`,
+  `sumOut_prod_suffix`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,

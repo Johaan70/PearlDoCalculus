@@ -964,3 +964,10 @@ phase stops before the freeze.
   `condIndep_of_nestedMarkov`, and with `nestedMarkov_lat` a second proof of the soundness
   of m-separation for root latents (`condIndep_of_msep_lat`). Sanity: `a ⊥ c | b` on the
   Verma graph (`verma_a_c_b`). About 210 lines.
+* `v4.335`, unit 3: `Nested/KernelCalc`, as planned, about 590 lines. `PosKern W q` (positive,
+  summing to one) carries positivity and finiteness of every marginal. Both cases of
+  `KIndep` give the cross-multiplied form (`cross_of_kIndep`); W-dependence is handled by
+  `dependsOn_condK_of_kIndep`, which needs every fixed vertex in `X ∪ Y ∪ Z`. The chain rule
+  is stated for lists with `preL` (defined by recursion, not `takeWhile`), and the
+  telescoping sum `sumOut_prod_suffix` for any factors along a list, so that it serves the
+  factors of `φ_r(q)` (all factors of `q` but `r`'s) as well.
