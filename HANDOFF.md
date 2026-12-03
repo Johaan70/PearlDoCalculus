@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.325` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.326` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -470,6 +470,16 @@ root latents the projection's arrows are edges of `G` and its arcs common latent
 `Q[latClose Wᶜ]` into `Q[latClose (insert r W)ᶜ]`. Its proof sums out the strict
 descendants of `r` first (they avoid the Markov blanket), splits off the block of the
 district of `r`, and cancels the factor outside it.
+Unit 6 (v4.326, `Nested/TianSeq`) chained the steps: along a valid sequence the kernel of a
+model becomes Tian's `Q[latClose l.toFinsetᶜ]` (`fixSeqK_eq_Q`), so two valid sequences for
+the same set give the same kernel (`fixSeqK_invariant_lat`). **Order invariance is proved
+only for laws of latent-DAG models**; the general theorem is phase 3b. Holding the fixed
+vertices by intervention gives the fixed kernel (`do_eq_Q`, `fixSeqK_eq_do`). `fixSet R`
+chooses a valid sequence for `Rᶜ`; for latent-DAG laws it is `Q[latClose R]`, the product
+of the factors of the districts of `R` (`Q_districts`, `fixSet_factor_lat`), and the law
+factorizes in the nested sense (`nestedFactorizes_lat`; `NestedFactorizes` asks the
+dependence only of the districts' factors). `Examples/Nested` has the source's `two_fix`
+as a latent DAG, with the paper's two sequences giving the same kernel.
 
 The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 40 800 lines (v4.318). The largest file, `Adjustment.lean`,
@@ -1161,7 +1171,12 @@ them.
   `latClose_block`, `latClose_anc`, `latClose_inter_eq`, `latClose_inter_compl_eq`;
   `mem_latReach_of_root`, `proj_dir`, `proj_bi`; `obsEquiv`, `toObs_setOn`,
   `sumOut_toObs`; `Q_ne_zero`, `Q_toObs_setOn`, `sumOut_Q_marg`, `sumOut_Q_le_one`,
-  `Q_latClose_split`, `obsK_eq_Q`; the step `fixK_Q`).
+  `Q_latClose_split`, `obsK_eq_Q`; the step `fixK_Q`), `TianSeq` (along sequences:
+  `fixSet`, `fixSet_of_reachable`, `DependsOn`, `NestedFactorizes`; `fixSeqK_Q`,
+  `fixSeqK_eq_Q`, `fixSeqK_invariant_lat`; `mem_map_subtype`, `map_subtype_subset`,
+  `do_eq_Q_aux`, `do_eq_Q`, `fixSeqK_eq_do`; `dis_eq_of_inter`, `dis_bi_closed`,
+  `dis_subset_compl`, `Q_districts`; `fixSet_lat`, `fixSet_factor_lat`,
+  `nestedFactorizes_lat`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,

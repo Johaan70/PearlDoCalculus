@@ -5,6 +5,7 @@ Authors: Johan, Claude
 module
 
 public import PearlDoCalculus.Nested.Reach
+public import PearlDoCalculus.Nested.TianSeq
 public import PearlDoCalculus.ADMG.Projection
 public import PearlDoCalculus.Verma
 
@@ -24,6 +25,9 @@ the answer is known; they agree with `verification/nested_checks.py`.
   and `{y}` are reachable, while `{m, y}` would need `⟨x⟩` alone, which is not valid.
 * **The source's `two_fix`** (1→2, 2→3, 1→3, 3→4, 4→5, 2→5, 2↔5, 1↔4, here numbered from
   0): the valid orders of `{1, 3, 4}` are `⟨3,1,4⟩`, `⟨3,4,1⟩`, `⟨4,1,3⟩`, `⟨4,3,1⟩`.
+* **`two_fix` as a latent DAG** (`twoFixG`, latents `5` and `6`): its projection is
+  `twoFix`, and the kernels of the paper's two sequences ⟨4,3,1⟩ and ⟨3,4,1⟩ agree for every
+  positive law (`twoFix_invariant`, from `Nested.fixSeqK_invariant_lat`).
 * **A chain** with no arcs: every order is valid, and every set is reachable.
 
 With `reachCheck` (`Nested/Reach`) reachability is decidable, and so is the ID check read
@@ -143,6 +147,38 @@ theorem twoFix_valid : ∀ l ∈ ([[0, 2, 3], [0, 3, 2], [2, 0, 3], [2, 3, 0], [
       l = [2, 0, 3] ∨ l = [2, 3, 0] ∨ l = [3, 0, 2] ∨ l = [3, 2, 0] := by decide
 
 theorem twoFix_reachable : twoFix.Reachable {1, 4} := by decide
+
+/-- `two_fix` as a latent DAG: the latent `5` gives the arc `1 ↔ 4`, the latent `6` the arc
+`0 ↔ 3`. -/
+def twoFixG : DAG (Fin 7) where
+  edge u v := (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 0 ∧ v = 2) ∨ (u = 2 ∧ v = 3) ∨
+    (u = 3 ∧ v = 4) ∨ (u = 1 ∧ v = 4) ∨ (u = 5 ∧ (v = 1 ∨ v = 4)) ∨ (u = 6 ∧ (v = 0 ∨ v = 3))
+  decEdge := fun u v => inferInstanceAs (Decidable ((u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨
+    (u = 0 ∧ v = 2) ∨ (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 4) ∨ (u = 1 ∧ v = 4) ∨
+    (u = 5 ∧ (v = 1 ∨ v = 4)) ∨ (u = 6 ∧ (v = 0 ∨ v = 3))))
+  rank v := if v.val < 5 then v.val + 1 else 0
+  rank_strict_mono := by decide
+
+theorem twoFixG_root : ∀ u ∈ ({5, 6} : Finset (Fin 7)), ∀ w, ¬ twoFixG.edge w u := by decide
+
+/-- The projection has the arrows and arcs of `twoFix`. -/
+theorem twoFixG_proj : ∀ a b : {v : Fin 7 // v ∉ ({5, 6} : Finset (Fin 7))},
+    ((ADMG.proj twoFixG {5, 6}).dir a b ↔ twoFix.dir (Fin.ofNat 5 a.1.val) (Fin.ofNat 5 b.1.val)) ∧
+    ((ADMG.proj twoFixG {5, 6}).bi a b ↔ twoFix.bi (Fin.ofNat 5 a.1.val) (Fin.ofNat 5 b.1.val)) := by
+  decide
+
+/-- The observed vertices `0`, `2`, `3` of `twoFixG`. -/
+def w0 : {v : Fin 7 // v ∉ ({5, 6} : Finset (Fin 7))} := ⟨0, by decide⟩
+def w2 : {v : Fin 7 // v ∉ ({5, 6} : Finset (Fin 7))} := ⟨2, by decide⟩
+def w3 : {v : Fin 7 // v ∉ ({5, 6} : Finset (Fin 7))} := ⟨3, by decide⟩
+
+/-- **The source's remark on `two_fix`**: the kernels of ⟨4,3,1⟩ and ⟨3,4,1⟩ (numbered from
+`0`: ⟨3,2,0⟩ and ⟨2,3,0⟩) are the same, for every positive law of the latent DAG. -/
+theorem twoFix_invariant {α : Fin 7 → Type*} [∀ v, Nonempty (α v)]
+    (M : twoFixG.CausalModel α) (hpos : ∀ b, M.marginal ({5, 6} : Finset (Fin 7))ᶜ b ≠ 0) :
+    (ADMG.proj twoFixG {5, 6}).fixSeqK ∅ [w3, w2, w0] (Nested.obsK _ M) =
+      (ADMG.proj twoFixG {5, 6}).fixSeqK ∅ [w2, w3, w0] (Nested.obsK _ M) :=
+  Nested.fixSeqK_invariant_lat twoFixG_root M hpos (by decide) (by decide) (by decide)
 
 /-! ## A chain without arcs -/
 

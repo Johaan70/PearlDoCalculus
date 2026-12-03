@@ -931,3 +931,11 @@ decision; the phase stops before the freeze.
   only `proj_dir`, `proj_bi` and the closure lemmas of `latClose`. It moves to unit 7,
   where `identifyTop` uses `ccIn` and `ancIn`. Also `obsK_eq_Q` (the base of unit 6) and
   `Q_ne_zero` (positivity of every latent-closed factor).
+* `v4.326`, unit 6: `Nested/TianSeq`. As planned, with two changes. `fixSeqK_eq_do` states
+  the indicator as one `if` over the fixed vertices instead of a product of indicators; it
+  is proved like `Q_causal`, in `cutIn G X`, where `Xᶜ` is a closed block and, with root
+  latents, `Q[Xᶜ] = Q[latClose R]`. `NestedFactorizes` is defined here (not in unit 8), and
+  its dependence condition is asked of the factors of the districts only: over every `D`
+  it would fail for sets that contain fixed vertices. The `two_fix` instance is
+  `Examples.Nested.twoFix_invariant`, on `twoFixG : DAG (Fin 7)` whose projection is
+  checked to be `twoFix` by `decide`.
