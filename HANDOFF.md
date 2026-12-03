@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.293` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.294` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -305,6 +305,15 @@ and `--raw` prints the unsimplified one as before; the certificates state `formu
 `formula_derives` for the formula printed (`Formula.idFormulaS_derives`, or with `--raw`
 `Formula.idFormula_derives`). On the examples the tool prints the textbook front-door and
 back-door formulas, and all certificates check, in about 5 to 7 seconds each (v4.293).
+Unit 5 is done, and with it the phase: the IDC denominator. Step S8 pushes a sum inward
+(`sum_comm`, `sum_mul`, `mul_comm`) when that removes it everywhere, and step S9 cancels
+`(a · b) / b` (`mul_div_cancel`), with the Boolean test `Formula.isPositive` for the
+divisor; `DoCalc.Expr.beq` and the `DecidableEq` instance moved from `Formula/Print` to
+`Formula/Simplify` for it. On the front-door graph the IDC formula for `P(y | m, do(x))`
+simplifies to `Σ_x P(y | x, m) P(x)` and the one for `P(y | x, do(m))` to `P(y | m, x)`,
+both derivable from the conditional effect (T5, `Examples.FormulaExamples.fd_idc_simplified`,
+`fd_idc_x_simplified`, `fd_idc_derives`, `fd_idc_x_derives`); T1 and T2 still hold, and the
+tool prints these formulas (v4.294).
 
 The project now has 127 Lean files, 126 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 36 200 lines (v4.290). The largest file, `Adjustment.lean`,
@@ -1044,16 +1053,17 @@ them.
   formula `idFormula`, `idFormula_derives`), `Formula/Conditional` (the formula for a
   conditional effect `idcFormula`, `idcFormula_derives`), `Formula/Simplify` (the
   simplification by proved steps, `docs/design-simplify.md`: the steps at one node
-  `probNode`, `sumNode`, `divNode`, `mulNode`, `insertSum`, with their `_derives`,
-  `_doFree` and `_vars` lemmas; `simplify`, `simplify_derives`, `simplify_doFree`,
+  `probNode`, `sumNode`, `divNode`, `mulNode`, `insertSum`, `pushSum`, `sumPush`,
+  `cancelNode`, with their `_derives`, `_doFree` and `_vars` lemmas; `isPositive`,
+  `positive_of_isPositive`; `simplify`, `simplify_derives`, `simplify_doFree`,
   `simplify_vars`; `idFormulaS`, `idFormulaS_derives`, `idcFormulaS`,
-  `idcFormulaS_derives`; the derived step `DoCalc.Derives.div_one`), `Formula/Print` (display only,
+  `idcFormulaS_derives`; the derived step `DoCalc.Derives.div_one`; the Boolean equality
+  `DoCalc.Expr.beq`, `DoCalc.Expr.beq_iff_eq`, and the instance
+  `DecidableEq (DoCalc.Expr V)`), `Formula/Print` (display only,
   not verified: the text `render`, with `renderAux`, `setText`, `primes`, `parenAtom`;
   the Lean term `toLean`, with `setLit`; the equation `renderEquation`; the textbook
   style `renderTextbook`, `renderEquationTextbook`, with `textbookAux`, `setTextFirst`,
-  `sumSign`, `parenDiv`; `#guard` checks;
-  verified: the Boolean equality `DoCalc.Expr.beq`, `DoCalc.Expr.beq_iff_eq`, and the
-  instance `DecidableEq (DoCalc.Expr V)`).
+  `sumSign`, `parenDiv`; `#guard` checks).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so
   that a definition proved correct about the wrong thing is caught. `Examples/DSeparation`
   (the chain `0 → 1 → 2`; `CondIndep` can fail), `Examples/Rule2` (rule 2 needs its

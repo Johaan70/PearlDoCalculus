@@ -154,7 +154,9 @@ The answer is `yes` or `no`; for a query with `W` a second line gives the variab
 `W` that IDC moves into the intervention (for `query: y | do(x), m` on the front-door
 graph: `yes` and `moved: {m}`). After `yes` the tool prints the identifying formula with
 the names of the input file, simplified by proved steps (`Formula.idFormulaS`, or
-`Formula.idcFormulaS`). On the two examples it prints the textbook formulas:
+`Formula.idcFormulaS`). On the two examples it prints the textbook formulas, and for the
+conditional effects of the front-door graph `P(y | m, do(x)) = Σ_{x'} P(y | x', m) P(x')`
+and `P(y | x, do(m)) = P(y | m, x)`:
 
 ```
 $ lake exe idcheck examples/frontdoor.txt

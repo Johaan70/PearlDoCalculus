@@ -228,3 +228,15 @@ Each unit is one commit and one tag after `CHECK OK`.
   certificates check. The IDC formulas still have their denominator, for example
   `P(y | m, do(x)) = (Σ_{x'} P(y | x', m) P(x')) / (Σ_{y'} Σ_{x'} P(y' | x', m) P(x'))`;
   unit 5 removes it.
+* `v4.294`: unit 5, the IDC denominator. S8 (`pushSum`, `sumPush`) pushes a sum inward
+  only when that removes it everywhere; otherwise the sum stays, so T1 and T2 still hold.
+  One step was added to the plan: **S9** `(a · b) / b → a` (and `(b · a) / b → a`) for a
+  `Positive` divisor `b` (`cancelNode`). It is the existing constructor
+  `mul_div_cancel`, not the common-factor candidate of the section on constructors, and
+  it is needed for `P(y | x, do(m))`, whose formula becomes `(P(y | m, x) P(x)) / P(x)`
+  after S8. S9 compares expressions, so `DoCalc.Expr.beq` and the `DecidableEq` instance
+  moved from `Formula/Print` to `Formula/Simplify`, and `Print` imports `Simplify`. T5:
+  `P(y | m, do(x))` simplifies to `Σ_x P(y | x, m) P(x)` and `P(y | x, do(m))` to
+  `P(y | m, x)` (`fd_idc_simplified`, `fd_idc_x_simplified`), both derivable from the
+  conditional effect (`fd_idc_derives`, `fd_idc_x_derives`). The tool prints them; all
+  ten certificates of the examples check. The phase is done.

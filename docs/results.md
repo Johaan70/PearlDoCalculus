@@ -730,6 +730,15 @@ expression (`formula_derives`, from `Formula.idFormulaS_derives`, or with `--raw
 computed formula (`formula_eq`, by `decide` with the instance `DecidableEq (DoCalc.Expr V)`
 built from `DoCalc.Expr.beq`).
 
+For a conditional effect the formula is a ratio `e / Σ_Y e`. The simplification pushes the
+sum of the denominator inward when that removes it, and cancels a factor that the
+numerator shares with the denominator, both as derivations (steps S8 and S9 of
+`docs/design-simplify.md`). On the front-door graph the tool prints
+`P(y | m, do(x)) = Σ_{x'} P(y | x', m) P(x')` and `P(y | x, do(m)) = P(y | m, x)`; both
+are theorems about the expressions (`Examples.FormulaExamples.fd_idc_simplified`,
+`fd_idc_x_simplified`), and both are derivable from the conditional effect
+(`fd_idc_derives`, `fd_idc_x_derives`).
+
 On the front-door graph and a back-door graph (`Examples/Formula`), the textbook formulas
 `Σ_m P(m | x) Σ_x P(y | x, m) P(x)` and `Σ_z P(y | z, x) P(z)` are derived by hand in the
 do-calculus, and the computed expression evaluates to them in every model with a positive

@@ -29,6 +29,14 @@ node once, by the first step that applies.
   `B ∪ Z ∪ X` observed: a ratio is a conditional (`chain`, `mul_div_cancel`).
 * **S7** a factor that is a sum moves after the factors that are not, in a right-nested
   product (`mul_comm`, `mul_assoc`; `insertSum`).
+* **S8** a sum is pushed inward, past factors that do not read its variables and past
+  sums over disjoint sets, down to `prob` terms that S4 removes it from (`sum_mul`,
+  `sum_comm`, `mul_comm`; `pushSum`). It is applied only when it removes the sum
+  everywhere; otherwise nothing changes. This is what turns the denominator `Σ_Y e` of
+  `Formula.idcFormula` into `1` or into a factor of `e`.
+* **S9** `(a · b) / b → a` and `(b · a) / b → a`, for a `Positive` divisor `b`
+  (`mul_div_cancel`, `mul_comm`; `cancelNode`). Comparing `b` with a factor needs the
+  decidable equality of expressions, `DoCalc.Expr.beq`, which is in this file.
 
 The function tests each side condition itself, so `simplify_derives` holds for every
 expression, with no hypothesis. None of the steps uses the graph: the theorem holds in
@@ -38,7 +46,8 @@ the values of those variables and is not `1`.
 **Main results.** `Formula.simplify`, `Formula.simplify_derives`,
 `Formula.simplify_doFree`, `Formula.simplify_vars`, `Formula.idFormulaS`,
 `Formula.idFormulaS_derives`, `Formula.idcFormulaS`, `Formula.idcFormulaS_derives`, and the
-derived step `DoCalc.Derives.div_one`.
+derived step `DoCalc.Derives.div_one`; `DoCalc.Expr.beq`, `DoCalc.Expr.beq_iff_eq` and the
+instance `DecidableEq (DoCalc.Expr V)`, moved here from `Formula/Print`.
 -/
 
 @[expose] public section
@@ -54,6 +63,40 @@ lemma div_one (e : Expr V) : Derives G U (.div e .one) e :=
   (div (mul_one e).symm (refl _)).trans (mul_div_cancel e .one trivial)
 
 end DoCalc.Derives
+
+namespace DoCalc.Expr
+
+/-! ## Comparing expressions
+
+A derived `DecidableEq (Expr V)` gets stuck in the kernel on the casts of its `Finset`
+cases, so `beq` is a Boolean equality by structural recursion, and the instance is
+`decidable_of_iff` of `beq_iff_eq`. Step S9 and the certificates of `lake exe idcheck`
+use it. -/
+
+variable {V : Type*} [DecidableEq V]
+
+/-- Boolean equality of expressions, by structural recursion. -/
+def beq : Expr V → Expr V → Bool
+  | .prob Y Z X, .prob Y' Z' X' => decide (Y = Y') && decide (Z = Z') && decide (X = X')
+  | .one, .one => true
+  | .mul a b, .mul a' b' => beq a a' && beq b b'
+  | .div a b, .div a' b' => beq a a' && beq b b'
+  | .sum S a, .sum S' a' => decide (S = S') && beq a a'
+  | _, _ => false
+
+/-- `beq` decides equality. -/
+theorem beq_iff_eq {a b : Expr V} : a.beq b = true ↔ a = b := by
+  induction a generalizing b with
+  | prob Y Z X => cases b <;> simp [beq, and_assoc]
+  | one => cases b <;> simp [beq]
+  | mul a₁ a₂ ih₁ ih₂ => cases b <;> simp [beq, ih₁, ih₂]
+  | div a₁ a₂ ih₁ ih₂ => cases b <;> simp [beq, ih₁, ih₂]
+  | sum S a ih => cases b <;> simp [beq, ih]
+
+/-- Equality of expressions is decidable, in a form that the kernel evaluates. -/
+instance : DecidableEq (Expr V) := fun _ _ => decidable_of_iff _ beq_iff_eq
+
+end DoCalc.Expr
 
 namespace Formula
 
@@ -102,13 +145,47 @@ def mulNode : Expr V → Expr V → Expr V
   | a, .one => a
   | a, b => .mul a b
 
+/-- Whether `e` is `Positive`, as a Boolean (`positive_of_isPositive`). -/
+def isPositive (U : Finset V) : Expr V → Bool
+  | .prob Y Z X => decide (Y ∪ Z ∪ X ⊆ Uᶜ)
+  | .one => true
+  | .mul a b => isPositive U a && isPositive U b
+  | .div a b => isPositive U a && isPositive U b
+  | .sum _ e => isPositive U e
+
+/-- Step S8: push the sum over `S` into the simplified expression `e`. `some r` when the
+sum is removed everywhere by S4, `none` otherwise. -/
+def pushSum (U S : Finset V) : Expr V → Option (Expr V)
+  | .prob Y Z X => if S ⊆ Y ∧ Disjoint S (Z ∪ X) then some (probNode U (Y \ S) Z X) else none
+  | .sum T e => if Disjoint S T then (pushSum U S e).map (sumNode U T) else none
+  | .mul a b =>
+    if Disjoint S a.free then (pushSum U S b).map (mulNode a)
+    else if Disjoint S b.free then (pushSum U S a).map (fun r => mulNode r b)
+    else none
+  | .one => none
+  | .div _ _ => none
+
+/-- A sum `Σ_S e` whose body `e` is simplified: step S1, then S8 (which includes S4) when
+it removes the sum. -/
+def sumPush (U S : Finset V) (e : Expr V) : Expr V :=
+  if S = ∅ then e else (pushSum U S e).getD (.sum S e)
+
+/-- A quotient of simplified expressions: step S9, then S3 and S6. -/
+def cancelNode (U : Finset V) (a b : Expr V) : Expr V :=
+  match a with
+  | .mul a₁ a₂ =>
+    if isPositive U b = true ∧ a₂ = b then a₁
+    else if isPositive U b = true ∧ a₁ = b then a₂
+    else divNode U (.mul a₁ a₂) b
+  | a => divNode U a b
+
 /-- **The simplification**, bottom-up: the children first, then one step at the node. -/
 def simplify (U : Finset V) : Expr V → Expr V
   | .prob Y Z X => probNode U Y Z X
   | .one => .one
   | .mul a b => mulNode (simplify U a) (simplify U b)
-  | .div a b => divNode U (simplify U a) (simplify U b)
-  | .sum S e => sumNode U S (simplify U e)
+  | .div a b => cancelNode U (simplify U a) (simplify U b)
+  | .sum S e => sumPush U S (simplify U e)
 
 /-! ## Each step is a derivation -/
 
@@ -181,6 +258,69 @@ lemma mulNode_derives (a b : Expr V) : Derives G U (.mul a b) (mulNode a b) := b
   · exact Derives.mul_one _
   · exact Derives.refl _
 
+lemma positive_of_isPositive {e : Expr V} (h : isPositive U e = true) : e.Positive U := by
+  induction e with
+  | prob Y Z X => simpa [isPositive] using h
+  | one => trivial
+  | mul a b iha ihb =>
+    simp only [isPositive, Bool.and_eq_true] at h
+    exact ⟨iha h.1, ihb h.2⟩
+  | div a b iha ihb =>
+    simp only [isPositive, Bool.and_eq_true] at h
+    exact ⟨iha h.1, ihb h.2⟩
+  | sum S e ih => exact ih h
+
+lemma pushSum_derives (S : Finset V) {e r : Expr V} (h : pushSum U S e = some r) :
+    Derives G U (.sum S e) r := by
+  induction e generalizing r with
+  | prob Y Z X =>
+    simp only [pushSum] at h
+    split_ifs at h with hc
+    obtain rfl := Option.some.inj h
+    exact (sumNode_derives (G := G) (U := U) S (.prob Y Z X)).trans
+      (by simp only [sumNode, if_pos hc]; exact Derives.refl _)
+  | one => simp [pushSum] at h
+  | div => simp [pushSum] at h
+  | sum T e ih =>
+    simp only [pushSum] at h
+    split_ifs at h with hST
+    obtain ⟨r', h', rfl⟩ := Option.map_eq_some_iff.mp h
+    exact (Derives.sum_comm S T e hST).trans
+      ((Derives.sum T (ih h')).trans (sumNode_derives T r'))
+  | mul a b iha ihb =>
+    simp only [pushSum] at h
+    split_ifs at h with h1 h2
+    · obtain ⟨r', h', rfl⟩ := Option.map_eq_some_iff.mp h
+      exact (Derives.sum_mul S a b h1).trans
+        ((Derives.mul (Derives.refl a) (ihb h')).trans (mulNode_derives a r'))
+    · obtain ⟨r', h', rfl⟩ := Option.map_eq_some_iff.mp h
+      exact (Derives.sum S (Derives.mul_comm a b)).trans <|
+        (Derives.sum_mul S b a h2).trans <|
+        (Derives.mul (Derives.refl b) (iha h')).trans <|
+        (Derives.mul_comm b r').trans (mulNode_derives r' b)
+
+lemma sumPush_derives (S : Finset V) (e : Expr V) :
+    Derives G U (.sum S e) (sumPush U S e) := by
+  unfold sumPush
+  split_ifs with hS
+  · subst hS; exact Derives.sum_empty _
+  · cases h : pushSum U S e with
+    | none => exact Derives.refl _
+    | some r => exact pushSum_derives S h
+
+lemma cancelNode_derives (a b : Expr V) : Derives G U (.div a b) (cancelNode U a b) := by
+  cases a with
+  | mul a₁ a₂ =>
+    simp only [cancelNode]
+    split_ifs with h1 h2
+    · obtain ⟨hp, rfl⟩ := h1
+      exact Derives.mul_div_cancel a₁ a₂ (positive_of_isPositive hp)
+    · obtain ⟨hp, rfl⟩ := h2
+      exact (Derives.div (Derives.mul_comm a₁ a₂) (Derives.refl a₁)).trans
+        (Derives.mul_div_cancel a₂ a₁ (positive_of_isPositive hp))
+    · exact divNode_derives _ _
+  | prob | one | div | sum => exact divNode_derives _ _
+
 /-- **The simplified expression is derivable** from the original one, in every DAG. -/
 theorem simplify_derives (G : DAG V) (U : Finset V) (e : Expr V) :
     Derives G U e (simplify U e) := by
@@ -188,8 +328,8 @@ theorem simplify_derives (G : DAG V) (U : Finset V) (e : Expr V) :
   | prob Y Z X => exact probNode_derives Y Z X
   | one => exact Derives.refl _
   | mul a b iha ihb => exact (Derives.mul iha ihb).trans (mulNode_derives _ _)
-  | div a b iha ihb => exact (Derives.div iha ihb).trans (divNode_derives _ _)
-  | sum S e ih => exact (Derives.sum S ih).trans (sumNode_derives _ _)
+  | div a b iha ihb => exact (Derives.div iha ihb).trans (cancelNode_derives _ _)
+  | sum S e ih => exact (Derives.sum S ih).trans (sumPush_derives _ _)
 
 /-! ## No `do` is added, and no variable -/
 
@@ -241,14 +381,56 @@ lemma mulNode_doFree {a b : Expr V} (ha : a.DoFree) (hb : b.DoFree) : (mulNode a
   · exact ha
   · exact ⟨ha, hb⟩
 
+lemma pushSum_doFree (S : Finset V) {e r : Expr V} (he : e.DoFree)
+    (h : pushSum U S e = some r) : r.DoFree := by
+  induction e generalizing r with
+  | prob Y Z X =>
+    simp only [pushSum] at h
+    split_ifs at h
+    obtain rfl := Option.some.inj h
+    exact probNode_doFree he
+  | one => simp [pushSum] at h
+  | div => simp [pushSum] at h
+  | sum T e ih =>
+    simp only [pushSum] at h
+    split_ifs at h
+    obtain ⟨r', h', rfl⟩ := Option.map_eq_some_iff.mp h
+    exact sumNode_doFree T (ih he h')
+  | mul a b iha ihb =>
+    simp only [pushSum] at h
+    split_ifs at h
+    · obtain ⟨r', h', rfl⟩ := Option.map_eq_some_iff.mp h
+      exact mulNode_doFree he.1 (ihb he.2 h')
+    · obtain ⟨r', h', rfl⟩ := Option.map_eq_some_iff.mp h
+      exact mulNode_doFree (iha he.1 h') he.2
+
+lemma sumPush_doFree (S : Finset V) {e : Expr V} (h : e.DoFree) : (sumPush U S e).DoFree := by
+  unfold sumPush
+  split_ifs
+  · exact h
+  · cases hp : pushSum U S e with
+    | none => exact h
+    | some r => exact pushSum_doFree S h hp
+
+lemma cancelNode_doFree {a b : Expr V} (ha : a.DoFree) (hb : b.DoFree) :
+    (cancelNode U a b).DoFree := by
+  cases a with
+  | mul a₁ a₂ =>
+    simp only [cancelNode]
+    split_ifs
+    · exact ha.1
+    · exact ha.2
+    · exact divNode_doFree ha hb
+  | prob | one | div | sum => exact divNode_doFree (U := U) ha hb
+
 /-- **No `do` is added.** -/
 theorem simplify_doFree (U : Finset V) {e : Expr V} (h : e.DoFree) : (simplify U e).DoFree := by
   induction e with
   | prob Y Z X => exact probNode_doFree h
   | one => trivial
   | mul a b iha ihb => exact mulNode_doFree (iha h.1) (ihb h.2)
-  | div a b iha ihb => exact divNode_doFree (iha h.1) (ihb h.2)
-  | sum S e ih => exact sumNode_doFree S (ih h)
+  | div a b iha ihb => exact cancelNode_doFree (iha h.1) (ihb h.2)
+  | sum S e ih => exact sumPush_doFree S (ih h)
 
 lemma probNode_vars (Y Z X : Finset V) : (probNode U Y Z X).vars ⊆ Y ∪ Z ∪ X := by
   unfold probNode; split_ifs <;> simp
@@ -307,15 +489,79 @@ lemma mulNode_vars (a b : Expr V) : (mulNode a b).vars ⊆ a.vars ∪ b.vars := 
   · exact Finset.subset_union_left
   · exact Finset.Subset.refl _
 
+lemma pushSum_vars (S : Finset V) {e r : Expr V} (h : pushSum U S e = some r) :
+    r.vars ⊆ S ∪ e.vars := by
+  induction e generalizing r with
+  | prob Y Z X =>
+    simp only [pushSum] at h
+    split_ifs at h with hc
+    obtain rfl := Option.some.inj h
+    have := sumNode_vars (U := U) S (.prob Y Z X)
+    simp only [sumNode, if_pos hc] at this
+    exact this
+  | one => simp [pushSum] at h
+  | div => simp [pushSum] at h
+  | sum T e ih =>
+    simp only [pushSum] at h
+    split_ifs at h
+    obtain ⟨r', h', rfl⟩ := Option.map_eq_some_iff.mp h
+    intro v hv
+    have h1 := sumNode_vars T r' hv
+    simp only [Finset.mem_union, Expr.vars] at h1 ⊢
+    rcases h1 with h1 | h1
+    · exact Or.inr (Or.inl h1)
+    · have h2 := ih h' h1
+      simp only [Finset.mem_union] at h2
+      tauto
+  | mul a b iha ihb =>
+    simp only [pushSum] at h
+    split_ifs at h
+    · obtain ⟨r', h', rfl⟩ := Option.map_eq_some_iff.mp h
+      intro v hv
+      have h1 := mulNode_vars a r' hv
+      simp only [Finset.mem_union, Expr.vars] at h1 ⊢
+      rcases h1 with h1 | h1
+      · exact Or.inr (Or.inl h1)
+      · have h2 := ihb h' h1
+        simp only [Finset.mem_union] at h2
+        tauto
+    · obtain ⟨r', h', rfl⟩ := Option.map_eq_some_iff.mp h
+      intro v hv
+      have h1 := mulNode_vars r' b hv
+      simp only [Finset.mem_union, Expr.vars] at h1 ⊢
+      rcases h1 with h1 | h1
+      · have h2 := iha h' h1
+        simp only [Finset.mem_union] at h2
+        tauto
+      · exact Or.inr (Or.inr h1)
+
+lemma sumPush_vars (S : Finset V) (e : Expr V) : (sumPush U S e).vars ⊆ S ∪ e.vars := by
+  unfold sumPush
+  split_ifs
+  · exact Finset.subset_union_right
+  · cases hp : pushSum U S e with
+    | none => exact Finset.Subset.refl _
+    | some r => exact pushSum_vars S hp
+
+lemma cancelNode_vars (a b : Expr V) : (cancelNode U a b).vars ⊆ a.vars ∪ b.vars := by
+  cases a with
+  | mul a₁ a₂ =>
+    simp only [cancelNode]
+    split_ifs
+    · intro v hv; simp only [Finset.mem_union, Expr.vars]; tauto
+    · intro v hv; simp only [Finset.mem_union, Expr.vars]; tauto
+    · exact divNode_vars _ _
+  | prob | one | div | sum => exact divNode_vars (U := U) _ _
+
 /-- **No variable is added.** -/
 theorem simplify_vars (U : Finset V) (e : Expr V) : (simplify U e).vars ⊆ e.vars := by
   induction e with
   | prob Y Z X => exact probNode_vars Y Z X
   | one => exact Finset.Subset.refl _
   | mul a b iha ihb => exact (mulNode_vars _ _).trans (Finset.union_subset_union iha ihb)
-  | div a b iha ihb => exact (divNode_vars _ _).trans (Finset.union_subset_union iha ihb)
+  | div a b iha ihb => exact (cancelNode_vars _ _).trans (Finset.union_subset_union iha ihb)
   | sum S e ih =>
-    exact (sumNode_vars _ _).trans (Finset.union_subset_union (Finset.Subset.refl S) ih)
+    exact (sumPush_vars _ _).trans (Finset.union_subset_union (Finset.Subset.refl S) ih)
 
 /-! ## The simplified formulas -/
 

@@ -46,6 +46,13 @@ For each graph:
    with no step written by hand (`fd_derives_known'`, `bd_derives_known'`, T3), and the
    textbook formulas are left as they are by `simplify` (`fd_simplify_known`,
    `bd_simplify_known`).
+5. **The IDC denominator disappears** (`docs/design-simplify.md`, T5). The IDC formula
+   `e / Σ_Y e` for `P(y | m, do(x))` on the front-door graph simplifies to
+   `Σ_x P(y | x, m) P(x)` (`fd_idc_simplified`): steps S8 and S5 turn the denominator into
+   `1`. For `P(y | x, do(m))` it simplifies to `P(y | m, x)` (`fd_idc_x_simplified`): S8
+   turns the denominator into `P(x)`, and S9 cancels it against the factor `P(x)` of the
+   numerator. Both are derivable from the conditional effect (`fd_idc_derives`,
+   `fd_idc_x_derives`).
 -/
 
 @[expose] public section
@@ -223,5 +230,33 @@ theorem fd_simplify_known : simplify {0} fdKnown = fdKnown := by decide
 /-- `simplify` leaves the back-door formula as it is, so it is idempotent on the computed
 formula. -/
 theorem bd_simplify_known : simplify ∅ bdKnown = bdKnown := by decide
+
+/-! ## The IDC denominator -/
+
+/-- **T5: the IDC formula for `P(y | m, do(x))` has no denominator once simplified**: it is
+`Σ_x P(y | x, m) P(x)`, as an expression. -/
+theorem fd_idc_simplified : simplify {0} (idcFormula fdG {0} {1} {3} {2}) =
+    .sum {1} (.mul (.prob {3} {1, 2} ∅) (.prob {1} ∅ ∅)) := by decide
+
+/-- The IDC formula for `P(y | x, do(m))`, simplified, is `P(y | m, x)`. -/
+theorem fd_idc_x_simplified : simplify {0} (idcFormula fdG {0} {2} {3} {1}) =
+    .prob {3} {1, 2} ∅ := by decide
+
+/-- `P(y | m, do(x)) = Σ_x P(y | x, m) P(x)` in the do-calculus on the front-door graph,
+by the computed steps (`Formula.idcFormulaS_derives` and T5). -/
+theorem fd_idc_derives : Derives fdG {0} (.prob {3} {2} {1})
+    (.sum {1} (.mul (.prob {3} {1, 2} ∅) (.prob {1} ∅ ∅))) := by
+  have h : Derives fdG {0} (.prob {3} {2} {1}) (simplify {0} (idcFormula fdG {0} {1} {3} {2})) :=
+    (idcFormulaS_derives fdG {0} {1} {3} {2} (by decide) (by decide) (by decide) (by decide)
+      (by decide) (by decide) (by decide) (by decide)).1
+  rwa [fd_idc_simplified] at h
+
+/-- `P(y | x, do(m)) = P(y | m, x)` in the do-calculus on the front-door graph, by the
+computed steps (`Formula.idcFormulaS_derives`). -/
+theorem fd_idc_x_derives : Derives fdG {0} (.prob {3} {1} {2}) (.prob {3} {1, 2} ∅) := by
+  have h : Derives fdG {0} (.prob {3} {1} {2}) (simplify {0} (idcFormula fdG {0} {2} {3} {1})) :=
+    (idcFormulaS_derives fdG {0} {2} {3} {1} (by decide) (by decide) (by decide) (by decide)
+      (by decide) (by decide) (by decide) (by decide)).1
+  rwa [fd_idc_x_simplified] at h
 
 end Examples.FormulaExamples

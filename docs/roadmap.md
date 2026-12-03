@@ -35,8 +35,8 @@ DAGs with finite value types and latents that are roots. This file says what com
   statement of the classical result, that variant B is not needed, and that
   `DiscretePositive` stays unchanged.
 - Simplify the identifying formulas as proved steps, so that `lake exe idcheck` prints the
-  textbook front-door and back-door formulas (`docs/design-simplify.md`, approved; the
-  IDC denominator is its last unit).
+  textbook front-door and back-door formulas (`docs/design-simplify.md`). Done at
+  v4.290–v4.294, with the IDC denominator as the last unit.
 - A hedge witness in `idcheck`: when the answer is no, print the hedge that makes the
   effect non-identifiable.
 - A kernel replay: done at v4.287 with `leanchecker`, the toolchain's successor of

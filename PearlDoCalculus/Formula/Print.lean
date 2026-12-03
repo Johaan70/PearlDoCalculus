@@ -4,7 +4,7 @@ Authors: Johan, Claude
 -/
 module
 
-public import PearlDoCalculus.Formula.Conditional
+public import PearlDoCalculus.Formula.Simplify
 -- The `#guard` runs at the end evaluate code at compile time; in a module that needs
 -- `meta` imports of what they use.
 meta import Mathlib.Order.Fin.Basic
@@ -64,15 +64,13 @@ the vertex numbers `num v`. The certificates of `lake exe idcheck` contain this 
 the kernel checks that it is the computed formula. An error in `toLean` makes a certificate
 fail to check; it cannot make it state something false.
 
-**Comparing expressions** (verified). For the certificates, `formula_eq` states that the
-computed formula equals the printed term, and `decide` checks it. A derived
-`DecidableEq (Expr V)` gets stuck in the kernel on the casts of its `Finset` cases, so
-`DoCalc.Expr.beq` is a Boolean equality by structural recursion, with
-`DoCalc.Expr.beq_iff_eq`, and the instance is `decidable_of_iff` of it.
+**Comparing expressions.** For the certificates, `formula_eq` states that the computed
+formula equals the printed term, and `decide` checks it with the instance
+`DecidableEq (DoCalc.Expr V)` built from the Boolean equality `DoCalc.Expr.beq`. Both are
+in `Formula/Simplify` (since v4.294), whose step S9 compares expressions.
 
 **Main results.** `Formula.render`, `Formula.renderEquation`, `Formula.renderTextbook`,
-`Formula.renderEquationTextbook`, `Formula.toLean`, `DoCalc.Expr.beq`,
-`DoCalc.Expr.beq_iff_eq`, and the instance `DecidableEq (DoCalc.Expr V)`.
+`Formula.renderEquationTextbook`, `Formula.toLean`.
 -/
 
 @[expose] public section
@@ -207,38 +205,6 @@ def toLean (num : V → String) : Expr V → String
   | .div a b => "(.div " ++ toLean num a ++ " " ++ toLean num b ++ ")"
   | .sum S a => "(.sum " ++ setLit num S ++ " " ++ toLean num a ++ ")"
 
-/-! ## Comparing expressions -/
-
-end Formula
-
-namespace DoCalc.Expr
-
-variable {V : Type*} [DecidableEq V]
-
-/-- Boolean equality of expressions, by structural recursion. -/
-def beq : Expr V → Expr V → Bool
-  | .prob Y Z X, .prob Y' Z' X' => decide (Y = Y') && decide (Z = Z') && decide (X = X')
-  | .one, .one => true
-  | .mul a b, .mul a' b' => beq a a' && beq b b'
-  | .div a b, .div a' b' => beq a a' && beq b b'
-  | .sum S a, .sum S' a' => decide (S = S') && beq a a'
-  | _, _ => false
-
-/-- `beq` decides equality. -/
-theorem beq_iff_eq {a b : Expr V} : a.beq b = true ↔ a = b := by
-  induction a generalizing b with
-  | prob Y Z X => cases b <;> simp [beq, and_assoc]
-  | one => cases b <;> simp [beq]
-  | mul a₁ a₂ ih₁ ih₂ => cases b <;> simp [beq, ih₁, ih₂]
-  | div a₁ a₂ ih₁ ih₂ => cases b <;> simp [beq, ih₁, ih₂]
-  | sum S a ih => cases b <;> simp [beq, ih]
-
-/-- Equality of expressions is decidable, in a form that the kernel evaluates. -/
-instance : DecidableEq (Expr V) := fun _ _ => decidable_of_iff _ beq_iff_eq
-
-end DoCalc.Expr
-
-namespace Formula
 
 /-! ## Checks of the printer -/
 
