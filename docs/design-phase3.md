@@ -910,3 +910,15 @@ decision; the phase stops before the freeze.
   `fixable_mono` any order of them is valid). `reachCheck_iff`, `intrinsic_of_district`
   and `idCheckF` as planned; the examples decide them on the textbook graphs, and
   `idCheckF` on the Verma ADMG agrees with `IdAlgo.idCheck` on `Verma.vG`.
+* `v4.324`, unit 4: `Nested/Kernel` and `Nested/Verma`. Marginals are sums `sumOut T` over
+  the values on `T`, with `margK W S = sumOut (Wᶜ \ S)`. `fixK` is the mb form, written
+  `q · q(x_mb) / q(x_r, x_mb)` to avoid nested division. Positivity as `fixK_ne_zero` and
+  `fixK_ne_top`, with explicit finiteness of the marginals (the value types are arbitrary,
+  so sums can be infinite). `KIndep` with `W = ∅` is `funOf_empty_iff`, in the
+  cross-multiplied form of `CondIndep`; the link to `CausalModel.CondIndep` itself comes
+  with `IndepIn` in unit 8. `fix_acb` is stated, for now, for a positive law on the
+  observed vertices of `vA`, with the Verma functional written through `margK`
+  (`Σ_b P(abcd) P(ab) / (P(a) P(abc))`); the form with `toObs` and `vermaL` of item 5
+  follows in unit 8. `fix_order_matters` is proved with exact values: the weights are
+  natural numbers, `decide` computes their sums, and the two kernels are `1/4` and `3/8`
+  at the point where every value is `false`.

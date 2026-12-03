@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.323` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.324` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -450,7 +450,16 @@ reachability: a round fixes every vertex outside `R` that is fixable now, which 
 `fixable_mono` is valid in any order, and `reachCheck_iff` shows the rounds reach `Rᶜ`
 exactly when some valid sequence does. Every district of a reachable graph is intrinsic
 (`intrinsic_of_district`), and `idCheckF`, the ID check read through fixing, is defined;
-the examples now decide reachability and `idCheckF` on the textbook graphs.
+the examples now decide reachability and `idCheckF` on the textbook graphs. Unit 4
+(v4.324, `Nested/Kernel`, `Nested/Verma`) put in the kernel side: a kernel is a function
+on full assignments, `sumOut T` sums over the values on `T` (`sumOut_union` splits a sum
+along disjoint sets), `margK W S` is the marginal on `S` after fixing `W`, and `fixK`
+divides by `q(x_r | x_mb(r))`, written `q · q(x_mb) / q(x_r, x_mb)`. `KIndep` is the
+source's Def. 4 read literally, case (a) or case (b); with nothing fixed, case (a) is
+ordinary conditional independence for positive laws (`funOf_empty_iff`). On the Verma ADMG,
+fixing along ⟨a, c, b⟩ gives the Verma functional for every positive law (`fix_acb`), and
+for a law with `c = a xor b` with probability 3/4 the valid orders ⟨a, c⟩ and ⟨c, a⟩ give
+different kernels, 1/4 and 3/8 where every value is `false` (`fix_order_matters`).
 
 The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 40 800 lines (v4.318). The largest file, `Adjustment.lean`,
@@ -1128,7 +1137,14 @@ them.
   (greedy reachability: `validSeq_of_fixable`, `exists_validSeq_of_progress`, `fixRound`,
   `reachCheck`, `reachCheck_iff`, the instances deciding `Reachable` and `Intrinsic`;
   `dis_fixG_compl`, `intrinsic_of_district`; the ID check through fixing: `upOut`,
-  `ystar`, `districtsIn`, `idCheckF`, `idCheckF_iff_reachable`).
+  `ystar`, `districtsIn`, `idCheckF`, `idCheckF_iff_reachable`), `Kernel` (kernels:
+  `Kern`, `setOn`, `sumOut`, `margK`, `fixK`, `fixSeqK`, `fixSeqK_append`, `FunOf`,
+  `KIndep`; `sumOut_setOn`, `sumOut_congr`, `sumOut_empty`, `sumOut_union`,
+  `sumOut_mul_const`, `sumOut_div_const`, `sumOut_ne_zero`, `sumOut_pmf_univ`,
+  `sumOut_pmf_le_one`, `margK_of_compl_subset`, `margK_setOn`, `fixK_ne_zero`,
+  `fixK_ne_top`, `funOf_empty_iff`), `Verma` (namespace `Nested.Verma`: the Verma ADMG `vA`
+  with `va`…`vd`, `mb_a`, `mb_c`, `mb_b`, `kAC`, `fix_a`, `fix_ac`, `fix_acb`; the law
+  `xorLaw` with `xorW`, `sumOut_xorLaw`, `fix_ac_x0`, `fix_ca_x0`, `fix_order_matters`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
