@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.291` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.292` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -292,6 +292,14 @@ Unit 2 is done: the simplified front-door and back-door formulas are the textboo
 this gives Pearl's two formulas a second derivation, by the computed steps alone
 (`fd_derives_known'`, `bd_derives_known'`), and `simplify` leaves both textbook formulas
 as they are (`fd_simplify_known`, `bd_simplify_known`; `Examples/Formula`, v4.291).
+Unit 3 is done: a second printer in the textbook style, display only like the first
+(`Formula.renderTextbook`, `Formula.renderEquationTextbook`, `Formula/Print`, v4.292).
+Products are juxtaposed, a sum reaches to the end of its group (so a sum, product or ratio
+as a left factor, and a ratio as a right factor or the body of a sum, are in
+parentheses), `Σ_m` for one short name, and in every set the intervened variables of the
+query come first. `#guard` lines check that the two textbook formulas, the outputs of T1
+and T2, print as `P(y | do(x)) = Σ_m P(m | x) Σ_{x'} P(y | x', m) P(x')` and
+`P(y | do(x)) = Σ_z P(y | x, z) P(z)` (T4).
 
 The project now has 127 Lean files, 126 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 36 200 lines (v4.290). The largest file, `Adjustment.lean`,
@@ -1036,7 +1044,9 @@ them.
   `simplify_vars`; `idFormulaS`, `idFormulaS_derives`, `idcFormulaS`,
   `idcFormulaS_derives`; the derived step `DoCalc.Derives.div_one`), `Formula/Print` (display only,
   not verified: the text `render`, with `renderAux`, `setText`, `primes`, `parenAtom`;
-  the Lean term `toLean`, with `setLit`; the equation `renderEquation`; `#guard` checks;
+  the Lean term `toLean`, with `setLit`; the equation `renderEquation`; the textbook
+  style `renderTextbook`, `renderEquationTextbook`, with `textbookAux`, `setTextFirst`,
+  `sumSign`, `parenDiv`; `#guard` checks;
   verified: the Boolean equality `DoCalc.Expr.beq`, `DoCalc.Expr.beq_iff_eq`, and the
   instance `DecidableEq (DoCalc.Expr V)`).
 - Examples: `Examples/*`, sanity checks on small graphs where the answer is known, so

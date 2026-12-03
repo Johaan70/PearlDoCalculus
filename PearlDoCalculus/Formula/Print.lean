@@ -42,6 +42,23 @@ bound `x` is `x'`, and `m`, bound only once and not free, keeps its name.
 the right as well: in `P(y | m, do(x)) = Σ_{x'} …` the summed `x` is primed although the
 right side does not read `x` itself.
 
+**Textbook style** (`renderTextbook name first e`, `renderEquationTextbook`;
+`docs/design-simplify.md`, unit 3), for the simplified formulas. The same primes, and:
+
+* in every set, the variables of `first` come first, then the others, each part in the
+  order of `V`. The tool passes the intervened variables of the query, so the back-door
+  formula reads `P(y | x, z)`, as in Pearl's book;
+* a product is written by juxtaposition, `P(m | x) P(x)`;
+* a sum over one variable whose printed name is one character is `Σ_m`; otherwise
+  `Σ_{x'}`, `Σ_{m, z}`;
+* **a sum reaches to the end of the group it is in**, as in the textbook. So no
+  parentheses are needed when the sums of a product come last (step S7 of
+  `Formula.simplify`): the front-door formula reads
+  `Σ_m P(m | x) Σ_{x'} P(y | x', m) P(x')`. To keep this reading exact, the left factor of
+  a product is in parentheses unless it is a `prob` term or `1`, a ratio is in parentheses
+  as a right factor and as the body of a sum, and the operands of `/` are in parentheses
+  unless they are a `prob` term or `1`.
+
 **Lean syntax** (`toLean num e`): the expression as a term, `(.sum {2} (.mul …))`, with
 the vertex numbers `num v`. The certificates of `lake exe idcheck` contain this term, and
 the kernel checks that it is the computed formula. An error in `toLean` makes a certificate
@@ -53,7 +70,8 @@ computed formula equals the printed term, and `decide` checks it. A derived
 `DoCalc.Expr.beq` is a Boolean equality by structural recursion, with
 `DoCalc.Expr.beq_iff_eq`, and the instance is `decidable_of_iff` of it.
 
-**Main results.** `Formula.render`, `Formula.renderEquation`, `Formula.toLean`, `DoCalc.Expr.beq`,
+**Main results.** `Formula.render`, `Formula.renderEquation`, `Formula.renderTextbook`,
+`Formula.renderEquationTextbook`, `Formula.toLean`, `DoCalc.Expr.beq`,
 `DoCalc.Expr.beq_iff_eq`, and the instance `DecidableEq (DoCalc.Expr V)`.
 -/
 
@@ -116,6 +134,65 @@ it, even where `rhs` alone does not read it. -/
 def renderEquation (name : V → String) (lhs rhs : Expr V) : String :=
   render name lhs ++ " = " ++ renderAux name (fun _ => 0) (lhs.free ∪ rhs.free) rhs
 
+/-! ## Text in the textbook style -/
+
+/-- The names of the variables of `S`, those in `first` before the others, each part in
+the order of `V`, separated by commas. -/
+def setTextFirst (name : V → String) (first S : Finset V) : String :=
+  ", ".intercalate
+    (((S.filter (· ∈ first)).sort (· ≤ ·) ++ (S.filter (· ∉ first)).sort (· ≤ ·)).map name)
+
+/-- The sign of a sum over `S`: `Σ_m` for one variable whose name is one character,
+otherwise `Σ_{…}`, and `Σ_∅` for the empty set. -/
+def sumSign (name : V → String) (first S : Finset V) : String :=
+  if S = ∅ then "Σ_∅"
+  else
+    let t := setTextFirst name first S
+    if S.card = 1 ∧ t.length = 1 then "Σ_" ++ t else "Σ_{" ++ t ++ "}"
+
+/-- `s` in parentheses when `e` is a ratio. -/
+def parenDiv (e : Expr V) (s : String) : String :=
+  match e with
+  | .div _ _ => "(" ++ s ++ ")"
+  | _ => s
+
+/-- The text of `e` in the textbook style, where `p v` is the number of primes of `v`
+and `used` the variables in use outside `e`. -/
+def textbookAux (name : V → String) (first : Finset V) :
+    (V → ℕ) → Finset V → Expr V → String
+  | p, _, .prob Y Z X =>
+    let nm := fun v => name v ++ primes (p v)
+    let parts := (if Z = ∅ then [] else [setTextFirst nm first Z]) ++
+      (if X = ∅ then [] else ["do(" ++ setTextFirst nm first X ++ ")"])
+    "P(" ++ setTextFirst nm first Y ++
+      (if parts.isEmpty then "" else " | " ++ ", ".intercalate parts) ++ ")"
+  | _, _, .one => "1"
+  | p, used, .mul a b =>
+    parenAtom a (textbookAux name first p used a) ++ " " ++
+      parenDiv b (textbookAux name first p used b)
+  | p, used, .div a b =>
+    parenAtom a (textbookAux name first p used a) ++ " / " ++
+      parenAtom b (textbookAux name first p used b)
+  | p, used, .sum S a =>
+    let p' := fun v => if v ∈ S ∧ v ∈ used then p v + 1 else p v
+    let nm := fun v => name v ++ primes (p' v)
+    sumSign nm first S ++ " " ++ parenDiv a (textbookAux name first p' (used ∪ S) a)
+
+/-- **The text of an expression in the textbook style** (display only, not verified),
+with the variable names `name` and the variables `first` listed first in every set. -/
+def renderTextbook (name : V → String) (first : Finset V) (e : Expr V) : String :=
+  textbookAux name first (fun _ => 0) e.free e
+
+/-- **The text of an equation in the textbook style** (display only, not verified). The
+intervened variables of `lhs`, a `prob` term, are listed first on both sides, and the
+variables of `lhs` count as in use on the right, as in `renderEquation`. -/
+def renderEquationTextbook (name : V → String) (lhs rhs : Expr V) : String :=
+  let first := match lhs with
+    | .prob _ _ X => X
+    | _ => ∅
+  renderTextbook name first lhs ++ " = " ++
+    textbookAux name first (fun _ => 0) (lhs.free ∪ rhs.free) rhs
+
 /-! ## Lean syntax -/
 
 /-- A `Finset` literal, `∅` or `{a, b, …}`, with the numbers `num v` in the order of `V`. -/
@@ -177,6 +254,28 @@ private def fdName : Fin 4 → String := fun v => #["u", "x", "m", "y"][v.val]!
   "P(y | do(x)) / (Σ_∅ Σ_{y'} P(m, y'))"
 #guard renderEquation fdName (.prob {3} {2} {1}) (.sum {1} (.prob {3} {1, 2} ∅)) =
   "P(y | m, do(x)) = Σ_{x'} P(y | x', m)"
+
+/-- The back-door formula `Σ_z P(y | z, x) · P(z)` over `z = 0`, `x = 1`, `y = 2`. -/
+private def bdText : Expr (Fin 3) :=
+  .sum {0} (.mul (.prob {2} {0, 1} ∅) (.prob {0} ∅ ∅))
+
+private def bdName : Fin 3 → String := fun v => #["z", "x", "y"][v.val]!
+
+-- the textbook style: sums last need no parentheses, the intervened `x` comes first
+#guard renderEquationTextbook fdName (.prob {3} ∅ {1}) fdText =
+  "P(y | do(x)) = Σ_m P(m | x) Σ_{x'} P(y | x', m) P(x')"
+#guard renderEquationTextbook bdName (.prob {2} ∅ {1}) bdText =
+  "P(y | do(x)) = Σ_z P(y | x, z) P(z)"
+-- a sum as a left factor, and ratios, are in parentheses
+#guard renderTextbook fdName ∅ (.mul (.sum {1} (.prob {1} ∅ ∅)) (.prob {3} ∅ ∅)) =
+  "(Σ_x P(x)) P(y)"
+#guard renderTextbook fdName ∅
+    (.div (.sum {1} (.mul (.prob {3} {1} ∅) (.prob {1} ∅ ∅))) (.sum {1, 2} (.prob {1, 2} ∅ ∅))) =
+  "(Σ_x P(y | x) P(x)) / (Σ_{x, m} P(x, m))"
+#guard renderTextbook fdName ∅ (.mul (.prob {2} ∅ ∅) (.div (.prob {3} ∅ ∅) (.prob {1} ∅ ∅))) =
+  "P(m) (P(y) / P(x))"
+#guard renderTextbook fdName ∅ (.sum {2} (.div (.prob {3, 2} ∅ ∅) (.prob {1} ∅ ∅))) =
+  "Σ_m (P(m, y) / P(x))"
 
 /-- The kernel compares expressions with different spellings of the same sets. -/
 example : (DoCalc.Expr.sum ({2} ∪ ∅ : Finset (Fin 4)) (.prob {3, 1} ∅ ∅)) =

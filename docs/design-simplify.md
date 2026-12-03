@@ -213,4 +213,10 @@ Each unit is one commit and one tag after `CHECK OK`.
   `decide`; T3 `fd_derives_known'` and `bd_derives_known'`; `simplify` leaves `fdKnown`
   and `bdKnown` as they are (`fd_simplify_known`, `bd_simplify_known`), so it is
   idempotent on the two computed formulas. The file builds in about 7 seconds (6 before).
-  Stop for the owner's review.
+  Stop for the owner's review; reviewed, continue.
+* `v4.292`: unit 3, the textbook style in `Formula/Print` (`renderTextbook`,
+  `renderEquationTextbook`). T4 is checked by `#guard` on the two textbook expressions,
+  which T1 and T2 prove to be the simplified formulas: `Σ_m P(m | x) Σ_{x'} P(y | x', m)
+  P(x')` and `Σ_z P(y | x, z) P(z)`. Further `#guard` lines check the parentheses of a sum
+  as a left factor and of ratios. A sum reaches to the end of its group, so the left
+  factor of a product is in parentheses unless it is a `prob` term or `1`.
