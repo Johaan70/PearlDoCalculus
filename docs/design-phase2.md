@@ -569,3 +569,7 @@ owner's decision; the phase stops before the freeze, so that the owner runs the 
   vertices: `u → x`, `u → w`, `x → w`, the query `P(w | do x, w)`. The Lean comparison: 36
   instances, 30 of them overlapping, the same answers. `Examples/Overlap`: `ovG` and the
   textbook overlaps by `decide`.
+* `v4.312`: unit 2, `ADMG/Overlap`: `marginal_doModel_sdiff` (from
+  `doModel_marginal_self`: a full assignment of positive probability under `do(X = x)`
+  agrees with `x` on `X`), `identifiable_sdiff_iff`, `idCheck_sdiff` (the extra vertices
+  `X ∩ Y` of the ancestral set never enter a c-closure), and `idCheck_iff_overlap`.

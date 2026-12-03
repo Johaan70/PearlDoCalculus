@@ -119,6 +119,7 @@ public import PearlDoCalculus.ADMG.Projection
 public import PearlDoCalculus.ADMG.Embed
 public import PearlDoCalculus.ADMG.MSep
 public import PearlDoCalculus.ADMG.Complete
+public import PearlDoCalculus.ADMG.Overlap
 public import PearlDoCalculus.Examples.ADMG
 public import PearlDoCalculus.Examples.Overlap
 
