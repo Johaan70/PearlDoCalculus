@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.313` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.314` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -408,10 +408,14 @@ and `W` only through two unions (`identifiableCond_congr`); the normalized check
 isolated in the rule-2 graph and moves in the first round, after which the two runs agree
 (`idcCheck_sdiff_X`), so it is complete without `hXW` (`ADMG.idcCheck_iff_overlapXW`); and
 `Examples.Overlap.idcCheck_overlap_incomplete` shows that `hYX` must stay for it. The tool
-normalizes overlapping queries and prints `normalized: P(…)`.
+normalizes overlapping queries and prints `normalized: P(…)`. Unit 4 (v4.314,
+`ADMG/MSepComplete`) proved the completeness of m-separation: for pairwise disjoint observed
+sets, m-separation in the projection is the conditional independence of all models on `G`
+with bit-vector values (`ADMG.msepSet_proj_iff`), and for an ADMG on its own, of all models
+on its canonical DAG (`ADMG.msepSet_iff`); A3 or A2 and `Completeness.dsepSet_iff` do it.
 
-The project now has 137 Lean files, 136 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 40 100 lines (v4.313). The largest file, `Adjustment.lean`,
+The project now has 138 Lean files, 137 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 40 300 lines (v4.314). The largest file, `Adjustment.lean`,
 has 796 lines.
 
 ## 0. Start here
@@ -1058,7 +1062,10 @@ them.
   overlapping queries: `marginal_doModel_sdiff`, `identifiable_sdiff_iff`,
   `idCheck_sdiff`, `idCheck_iff_overlap`; `CondOn`, `identifiableCond_congr`,
   `movable_of_mem_X`, `moveRound_sdiff`, `movedSet_sdiff`, `idcCheck_sdiff_X`, `idcCheckN`,
-  `idcCheckN_iff`, `idcCheckN_eq`, `idcCheck_iff_overlapXW`).
+  `idcCheckN_iff`, `idcCheckN_eq`, `idcCheck_iff_overlapXW`), `ADMG/MSepComplete` (phase 2,
+  completeness of m-separation: `obsSet_singleton`, `msepSet_proj_iff_dsepSet`,
+  `msepSet_proj_iff`, `condIndep_of_msepSet_proj`, `msepSet_singleton`,
+  `msepSet_iff_dsepSet`, `msepSet_iff`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
@@ -1197,8 +1204,9 @@ them.
   `Examples/ADMG` (namespace `Examples.ADMGExamples`: the exogenous form and the
   projection of a latent chain, what its vertices carry in the embedded model of A4,
   d-separation against m-separation on three graphs (S-3), the ID check on `G` and on
-  `exo G U` (S-4) with A6 and A7 on the latent chain, and `exo G U = G` on graphs with root
-  latents), `Examples/Overlap` (the IDC check on overlapping queries on `ovG`, and the ID
+  `exo G U` (S-4) with A6 and A7 on the latent chain, `exo G U = G` on graphs with root
+  latents, and the S-3 separations as independences and dependences of models through the
+  completeness of m-separation, with the ADMGs `bowA` and `arcA`), `Examples/Overlap` (the IDC check on overlapping queries on `ovG`, and the ID
   check with `Y` and `Y \ X`, and `idcCheck_overlap_incomplete`). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.

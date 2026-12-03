@@ -8,12 +8,13 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.313. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.314. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
   that latents are roots, `ADMG.idCheck_iff_general` (`PearlDoCalculus/ADMG/`).
 - **IDC completeness without root latents:** `ADMG.idcCheck_iff_general` (`PearlDoCalculus/ADMG/`).
+- **m-separation completeness:** `ADMG.msepSet_proj_iff`, `ADMG.msepSet_iff` (`PearlDoCalculus/ADMG/MSepComplete.lean`).
 - **Do-calculus completeness:** `DoCalc.docalc_complete`, `DoCalc.docalc_triangle` (`PearlDoCalculus/DoCalc/`).
 - **IDC completeness:** `Idc.idcCheck_iff`, `Idc.idc_triangle` (`PearlDoCalculus/Idc/`).
 - **Computable checks and the `idcheck` tool:** `Computable.dsepSetB_iff`, `Computable.idcCheckC_eq` (`PearlDoCalculus/Computable/`, `Tool/IdCheck.lean`).

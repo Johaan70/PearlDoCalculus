@@ -694,6 +694,15 @@ whose interior is latent; its latents are roots (`ADMG.exo_root`).
   projection, and hence d-separation in `exo G U` (A3, `ADMG.dsep_iff_msep_proj`,
   `ADMG.dsep_obs_exo`); m-separation is d-separation in the canonical DAG (A2,
   `ADMG.msep_iff_dsep`), which decides it.
+- **Completeness of m-separation** (`ADMG/MSepComplete`, phase 2). For pairwise disjoint
+  sets of observed variables, m-separation in the latent projection holds exactly when
+  `X ⊥ Y | Z` holds in every causal model on `G` with bit vectors as values
+  (`ADMG.msepSet_proj_iff`); the soundness half holds for all value types
+  (`ADMG.condIndep_of_msepSet_proj`). For an ADMG on its own the models are those of its
+  canonical DAG (`ADMG.msepSet_iff`). The proofs go through A3 or A2 to d-separation and
+  then `Completeness.dsepSet_iff`. `Examples/ADMG` turns the S-3 separations into
+  independences and dependences of models (`colLat_condIndep`, `chainLat_dependent`,
+  `bowA_dependent`, `arcA_condIndep`).
 - **The ID check** (`ADMG/Complete`). It gives the same answer on `G` and on `exo G U`
   (A5, `ADMG.idCheck_exo`), checked first in Python on every graph with at most 5 vertices
   (`verification/exo_checks.py`). The proof characterizes `IdAlgo.identifyTop` without

@@ -582,3 +582,9 @@ owner's decision; the phase stops before the freeze, so that the owner runs the 
   `idcCheckN_eq`, `idcCheck_iff_overlapXW`; `Examples.Overlap.idcCheck_overlap_incomplete`.
   `lake exe idcheck` normalizes an overlapping query and prints `normalized: P(…)` before
   the answer; a query with `Y ⊆ X ∪ W` is reported as trivial.
+* `v4.314`: unit 4, `ADMG/MSepComplete`: `msepSet_proj_iff_dsepSet` (A3 for sets),
+  `msepSet_proj_iff`, `condIndep_of_msepSet_proj`, `msepSet_iff_dsepSet` (A2 for sets),
+  `msepSet_iff`. The sanity theorems are in `Examples/ADMG`: `colLat_condIndep`,
+  `chainLat_dependent`, and on the ADMGs `bowA` (`x → y`, `x ↔ y`) and `arcA`
+  (`a ↔ c ← b`), `bowA_dependent` and `arcA_condIndep`, whose m-separations are decided
+  by `decide` through A2.

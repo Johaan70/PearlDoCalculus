@@ -7,6 +7,7 @@ module
 public import PearlDoCalculus.ADMG.Embed
 public import PearlDoCalculus.ADMG.MSep
 public import PearlDoCalculus.ADMG.Complete
+public import PearlDoCalculus.ADMG.MSepComplete
 public import PearlDoCalculus.Examples.Computable
 
 /-!
@@ -47,6 +48,15 @@ S-1 to S-4), by `decide`.
    effect `P(y | do x, a)` (`chainLat_not_identifiableCond`), and the conditional effect
    `P(y | do x, a)` on the front-door graph with a parent of the confounder is
    identifiable (`fdPar_idcCheck`).
+6. **S-3 as statements about models** (phase 2, item 2): through the completeness of
+   m-separation (`ADMG.msepSet_proj_iff`, `ADMG.msepSet_iff`), the separations of item 4
+   become independences of all models and the open paths dependences of some model with
+   bit vectors as values: on the latent collider `a ⊥ b` holds in every model and
+   `a ⊥ b | w` fails in one (`colLat_condIndep`); on the latent chain `x` and `y` are
+   dependent, and so are `a` and `y` given `x` (`chainLat_dependent`). For an ADMG on its
+   own, the models are those of its canonical DAG: in the bow ADMG `x → y`, `x ↔ y` the two
+   vertices are dependent in some model (`bowA_dependent`), and in the ADMG `a ↔ c ← b`
+   `a ⊥ b` holds in every model and fails given `c` (`arcA_condIndep`).
 -/
 
 @[expose] public section
@@ -253,5 +263,100 @@ theorem fd_exo : ∀ a c : Fin 4,
 theorem exC_exo : ∀ a c : Fin 9,
     (exo Examples.Computable.exC {0, 1, 2}).edge a c ↔ Examples.Computable.exC.edge a c := by
   decide
+
+/-! ## S-3 as statements about models -/
+
+/-- On the latent collider, `a ⊥ b` holds in every model, with any value types, and
+`a ⊥ b | w` fails in some model with bit vectors as values (`colLat_sep` and the
+completeness of m-separation). -/
+theorem colLat_condIndep :
+    (∀ {α : Fin 4 → Type} (M : colLatG.CausalModel α), M.CondIndep {0} {1} ∅) ∧
+      ∃ (k : ℕ) (M : colLatG.CausalModel fun _ => Fin (k + 1) → Bool),
+        ¬ M.CondIndep {0} {1} {3} := by
+  refine ⟨fun M => condIndep_of_msepSet_proj colLatG colLatU ∅ {0} {1} (by decide)
+    (by decide) (by decide) (by decide) (by decide) ?_ M, ?_⟩
+  · rw [obsSet_singleton (by decide : (0 : Fin 4) ∉ colLatU),
+      obsSet_singleton (by decide : (1 : Fin 4) ∉ colLatU), msepSet_singleton]
+    exact colLat_sep.1.2
+  · have h := (msepSet_proj_iff colLatG colLatU {3} {0} {1} (by decide) (by decide)
+      (by decide) (by decide) (by decide) (by decide)).not.mp (by
+        rw [obsSet_singleton (by decide : (0 : Fin 4) ∉ colLatU),
+          obsSet_singleton (by decide : (1 : Fin 4) ∉ colLatU), msepSet_singleton]
+        exact colLat_sep.2.2)
+    push Not at h
+    exact h
+
+/-- On the latent chain, `x` and `y` are dependent in some model, and so are `a` and `y`
+given `x` (`chainLat_sep`). -/
+theorem chainLat_dependent :
+    (∃ (k : ℕ) (M : chainLatG.CausalModel fun _ => Fin (k + 1) → Bool),
+      ¬ M.CondIndep {3} {4} ∅) ∧
+    ∃ (k : ℕ) (M : chainLatG.CausalModel fun _ => Fin (k + 1) → Bool),
+      ¬ M.CondIndep {0} {4} {3} := by
+  constructor
+  · have h := (msepSet_proj_iff chainLatG chainLatU ∅ {3} {4} (by decide) (by decide)
+      (by decide) (by decide) (by decide) (by decide)).not.mp (by
+        rw [obsSet_singleton (by decide : (3 : Fin 5) ∉ chainLatU),
+          obsSet_singleton (by decide : (4 : Fin 5) ∉ chainLatU), msepSet_singleton]
+        exact chainLat_sep.1.2)
+    push Not at h
+    exact h
+  · have h := (msepSet_proj_iff chainLatG chainLatU {3} {0} {4} (by decide) (by decide)
+      (by decide) (by decide) (by decide) (by decide)).not.mp (by
+        rw [obsSet_singleton (by decide : (0 : Fin 5) ∉ chainLatU),
+          obsSet_singleton (by decide : (4 : Fin 5) ∉ chainLatU), msepSet_singleton]
+        exact chainLat_sep.2.1.2)
+    push Not at h
+    exact h
+
+/-- The bow as an ADMG: `x → y`, `x ↔ y` (`x = 0`, `y = 1`). -/
+def bowA : ADMG (Fin 2) where
+  dir a b := a = 0 ∧ b = 1
+  decDir := fun a b => inferInstanceAs (Decidable (a = 0 ∧ b = 1))
+  bi a b := a ≠ b
+  decBi := fun a b => inferInstanceAs (Decidable (a ≠ b))
+  bi_symm := fun _ _ h => Ne.symm h
+  bi_irrefl := fun _ h => h rfl
+  rank v := v.val
+  rank_strict_mono := by decide
+
+/-- In the bow ADMG, `x` and `y` are dependent in some model on its canonical DAG. -/
+theorem bowA_dependent :
+    ∃ (k : ℕ) (M : (canon bowA).CausalModel fun _ => Fin (k + 1) → Bool),
+      ¬ M.CondIndep (({0} : Finset (Fin 2)).map ⟨Sum.inl, Sum.inl_injective⟩)
+        (({1} : Finset (Fin 2)).map ⟨Sum.inl, Sum.inl_injective⟩)
+        ((∅ : Finset (Fin 2)).map ⟨Sum.inl, Sum.inl_injective⟩) := by
+  have h := (msepSet_iff bowA ∅ {0} {1} (by decide) (by decide) (by decide)).not.mp
+    (by decide)
+  push Not at h
+  exact h
+
+/-- The ADMG `a ↔ c ← b` (`a = 0`, `b = 1`, `c = 2`): `c` is a collider. -/
+def arcA : ADMG (Fin 3) where
+  dir a b := a = 1 ∧ b = 2
+  decDir := fun a b => inferInstanceAs (Decidable (a = 1 ∧ b = 2))
+  bi a b := (a = 0 ∧ b = 2) ∨ (a = 2 ∧ b = 0)
+  decBi := fun a b => inferInstanceAs (Decidable ((a = 0 ∧ b = 2) ∨ (a = 2 ∧ b = 0)))
+  bi_symm := fun _ _ h => h.symm.imp (fun h => ⟨h.2, h.1⟩) (fun h => ⟨h.2, h.1⟩)
+  bi_irrefl := by decide
+  rank v := v.val
+  rank_strict_mono := by decide
+
+/-- In the ADMG `a ↔ c ← b`, `a ⊥ b` holds in every model on its canonical DAG, and
+`a ⊥ b | c` fails in some model. -/
+theorem arcA_condIndep :
+    (∀ (k : ℕ) (M : (canon arcA).CausalModel fun _ => Fin (k + 1) → Bool),
+      M.CondIndep (({0} : Finset (Fin 3)).map ⟨Sum.inl, Sum.inl_injective⟩)
+        (({1} : Finset (Fin 3)).map ⟨Sum.inl, Sum.inl_injective⟩)
+        ((∅ : Finset (Fin 3)).map ⟨Sum.inl, Sum.inl_injective⟩)) ∧
+    ∃ (k : ℕ) (M : (canon arcA).CausalModel fun _ => Fin (k + 1) → Bool),
+      ¬ M.CondIndep (({0} : Finset (Fin 3)).map ⟨Sum.inl, Sum.inl_injective⟩)
+        (({1} : Finset (Fin 3)).map ⟨Sum.inl, Sum.inl_injective⟩)
+        (({2} : Finset (Fin 3)).map ⟨Sum.inl, Sum.inl_injective⟩) := by
+  refine ⟨(msepSet_iff arcA ∅ {0} {1} (by decide) (by decide) (by decide)).mp (by decide), ?_⟩
+  have h := (msepSet_iff arcA {2} {0} {1} (by decide) (by decide) (by decide)).not.mp
+    (by decide)
+  push Not at h
+  exact h
 
 end Examples.ADMGExamples
