@@ -24,6 +24,7 @@ rounds of the development.
 - [The checks, computed](#the-checks-computed)
 - [The identifying formula](#the-identifying-formula)
 - [Checks of the definitions](#checks-of-the-definitions)
+- [Kernel replay with leanchecker](#kernel-replay-with-leanchecker)
 - [Proof architecture of d-separation soundness](#proof-architecture-of-d-separation-soundness)
 - [Negative results](#negative-results)
 - [Other verified results](#other-verified-results)
@@ -774,6 +775,53 @@ Checked:
 - Back-door in a confounded graph `Z → X, Z → Y, X → Y`: both hypotheses hold,
   and the identity of `backdoor_stratum` has non-zero sides
   (`Examples.Backdoor.backdoor_holds_nontrivially`).
+
+## Kernel replay with leanchecker
+
+The library was checked again by `leanchecker`, the checker that ships with the Lean
+toolchain (`v4.33.0`, commit `d8b1897`). It was formerly the separate tool lean4checker:
+that repository was deprecated when the checker moved into Lean, and its last tag is
+`v4.29.0-rc8`, so no tag matches `v4.33.0` and the toolchain's binary is the matching
+version. Run at tag `v4.286` after a full `lake build`, under the machine's limits:
+
+```
+systemd-run --user --scope -p MemoryMax=2500M nice -n 19 env LEAN_NUM_THREADS=1 \
+  verification/kernel_check.sh            # per-module mode
+systemd-run --user --scope -p MemoryMax=2500M nice -n 19 env LEAN_NUM_THREADS=1 \
+  verification/kernel_check.sh --fresh    # fresh mode
+```
+
+Both pass. The full output is in `verification/kernel_check_output.txt`.
+
+* **Per-module mode** (`lake env leanchecker -v PearlDoCalculus`): **126 of 126 modules,
+  OK**, in 5 min 50 s. For each module the checker loads the module's imports from their
+  `.olean` files and builds an environment from them. It then sends every constant that
+  the module itself declares, private ones included, to the kernel again. Inductive types
+  are re-added, and their constructors and recursors must come out identical to the stored
+  ones. The imports are trusted as stored.
+* **Fresh mode** (`lake env leanchecker --fresh PearlDoCalculus`), the strongest mode, and
+  it fits under the 2500 MB cap: **OK**, in 9 min 18 s. It loads the root module with all
+  its data and replays every constant of the import closure into an empty environment:
+  404 054 constants, of which 258 357 are theorems and 4 184 come from this library. This
+  covers Lean core, the part of Mathlib that the library imports, and the library itself.
+  Nothing is taken from the `.olean` files except the declarations themselves
+  (`verification/KernelCheckCount.lean` counts them).
+
+**What this checks:** every declaration of the library and of its dependencies, as
+stored in the build output, is accepted by the kernel. A declaration added to the
+environment without the kernel, by metaprogramming or by a corrupted `.olean`, would be
+caught. **What it does not check:** it is the same kernel as the one in `lean`, so a bug
+in the kernel itself would go unnoticed. A second implementation (lean4lean, nanoda) would
+be independent in that sense; the roadmap asks for one on every tag. Axioms are replayed as
+declarations: which axioms a theorem uses is checked by `scripts/check.sh` (step 3) and
+`verification/AxiomCheck.lean`. And, as with every machine check, it says nothing about
+whether the definitions mean what the literature means.
+
+A stale `.olean` of the module `Completeness/Trek`, which was merged into
+`Completeness/Chain` in `v4.215`, was still in `.lake/build` from an older toolchain.
+`leanchecker` checks every `.olean` under the prefix, so it stopped there with
+"incompatible header". The file was moved out of the build directory. The script now
+compares the replayed modules with the source files, so a stale file shows up by name.
 
 ---
 

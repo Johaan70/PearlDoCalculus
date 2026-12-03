@@ -1,0 +1,159 @@
+Independent kernel check of PearlDoCalculus with leanchecker (verification/kernel_check.sh).
+Run on 3 December 2026 on the owner's server (2 cores, about 4 GB RAM), at tag v4.286,
+after a full lake build. Both runs as
+  systemd-run --user --scope -p MemoryMax=2500M nice -n 19 env LEAN_NUM_THREADS=1 \
+    /usr/bin/time -v verification/kernel_check.sh [--fresh]
+Only the summary lines of /usr/bin/time -v are kept. Its maximum resident set counts
+memory-mapped .olean files as well, so it can exceed the cap of the scope.
+
+== 1. Per-module mode: verification/kernel_check.sh
+leanchecker of Lean (version 4.33.0, x86_64-unknown-linux-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)
+commit 5e1edc5 (v4.286)
+replaying PearlDoCalculus
+replaying PearlDoCalculus.FrontDoorObservable
+replaying PearlDoCalculus.Blocking
+replaying PearlDoCalculus.CausalModel
+replaying PearlDoCalculus.Identification
+replaying PearlDoCalculus.Hedge.Tails
+replaying PearlDoCalculus.Hedge.Tree
+replaying PearlDoCalculus.Hedge.Roots
+replaying PearlDoCalculus.Hedge.Complete
+replaying PearlDoCalculus.Hedge.FromID
+replaying PearlDoCalculus.Hedge.ParityModels
+replaying PearlDoCalculus.Hedge.Positivity
+replaying PearlDoCalculus.Hedge.DoGapM2
+replaying PearlDoCalculus.Hedge.ProductBias
+replaying PearlDoCalculus.Hedge.DoGapM1
+replaying PearlDoCalculus.Hedge.Defs
+replaying PearlDoCalculus.Hedge.Product
+replaying PearlDoCalculus.Hedge.ObsEq
+replaying PearlDoCalculus.DAG
+replaying PearlDoCalculus.Identification.HedgeChain
+replaying PearlDoCalculus.Identification.IdSound
+replaying PearlDoCalculus.Identification.CFactorSets
+replaying PearlDoCalculus.Identification.RootPathModels
+replaying PearlDoCalculus.Identification.Basic
+replaying PearlDoCalculus.Identification.HedgeTemplate
+replaying PearlDoCalculus.Identification.Identify
+replaying PearlDoCalculus.Identification.LatentSplit
+replaying PearlDoCalculus.Identification.TianIff
+replaying PearlDoCalculus.Identification.RootTree
+replaying PearlDoCalculus.Identification.LatentTree
+replaying PearlDoCalculus.Identification.CFactor
+replaying PearlDoCalculus.Identification.Bow
+replaying PearlDoCalculus.Identification.RootPath
+replaying PearlDoCalculus.DoCalc.Components
+replaying PearlDoCalculus.DoCalc.Triangle
+replaying PearlDoCalculus.DoCalc.Sum
+replaying PearlDoCalculus.DoCalc.Factorization
+replaying PearlDoCalculus.DoCalc.Expr
+replaying PearlDoCalculus.DoCalc.Rules
+replaying PearlDoCalculus.DoCalc.Complete
+replaying PearlDoCalculus.DoCalc.Products
+replaying PearlDoCalculus.DoCalc.Soundness
+replaying PearlDoCalculus.DoCalc.Positivity
+replaying PearlDoCalculus.DoCalc.Subst
+replaying PearlDoCalculus.DoCalc.MaxVertexGraph
+replaying PearlDoCalculus.DoCalc.Identify
+replaying PearlDoCalculus.DoCalc.OuterFrame
+replaying PearlDoCalculus.DoCalc.AncStep
+replaying PearlDoCalculus.DoCalc.MaxVertex
+replaying PearlDoCalculus.DoCalc.NonAncestors
+replaying PearlDoCalculus.DoCalc.BlockStep
+replaying PearlDoCalculus.DoCalc.Derives
+replaying PearlDoCalculus.Rule3Flag
+replaying PearlDoCalculus.DoCalculus
+replaying PearlDoCalculus.DSeparation
+replaying PearlDoCalculus.Util.ZMod2
+replaying PearlDoCalculus.Util.ENNReal
+replaying PearlDoCalculus.Util.PMF
+replaying PearlDoCalculus.Util.Marginal
+replaying PearlDoCalculus.Util.Finset
+replaying PearlDoCalculus.Util.Assignment
+replaying PearlDoCalculus.Examples.Formula
+replaying PearlDoCalculus.Examples.Computable
+replaying PearlDoCalculus.Examples.Rule2
+replaying PearlDoCalculus.Examples.DSeparation
+replaying PearlDoCalculus.Examples.IdRecursion
+replaying PearlDoCalculus.Examples.Backdoor
+replaying PearlDoCalculus.Soundness
+replaying PearlDoCalculus.Soundness.WalkPath
+replaying PearlDoCalculus.Soundness.Counterexample
+replaying PearlDoCalculus.Soundness.Separator
+replaying PearlDoCalculus.Soundness.SetSound
+replaying PearlDoCalculus.Soundness.BayesBall
+replaying PearlDoCalculus.Soundness.AncestralReduction
+replaying PearlDoCalculus.Soundness.Factorizes
+replaying PearlDoCalculus.Soundness.Basic
+replaying PearlDoCalculus.Soundness.AssignmentCasts
+replaying PearlDoCalculus.Soundness.Lauritzen
+replaying PearlDoCalculus.Soundness.DSepSound
+replaying PearlDoCalculus.Adjustment
+replaying PearlDoCalculus.Rule3
+replaying PearlDoCalculus.Reachability
+replaying PearlDoCalculus.IdAlgo
+replaying PearlDoCalculus.SimpleConfounder
+replaying PearlDoCalculus.EpistemicScope
+replaying PearlDoCalculus.Completeness.Rule3SetIff
+replaying PearlDoCalculus.Completeness.SetRules
+replaying PearlDoCalculus.Completeness.Chain
+replaying PearlDoCalculus.Completeness.SingleRules
+replaying PearlDoCalculus.Completeness.Rule3ChainCopy
+replaying PearlDoCalculus.Completeness.Rule3Iff
+replaying PearlDoCalculus.SimpleConfounderObservable
+replaying PearlDoCalculus.Graphoid.DSep
+replaying PearlDoCalculus.Graphoid.Intersection
+replaying PearlDoCalculus.Graphoid.CondIndep
+replaying PearlDoCalculus.Graphoid.Axioms
+replaying PearlDoCalculus.MediatorAdjustment
+replaying PearlDoCalculus.Formula.Effect
+replaying PearlDoCalculus.Formula.Print
+replaying PearlDoCalculus.Formula.Block
+replaying PearlDoCalculus.Formula.Conditional
+replaying PearlDoCalculus.Computable.DSep
+replaying PearlDoCalculus.Computable.Idc
+replaying PearlDoCalculus.Computable.Reach
+replaying PearlDoCalculus.Idc.LemmaP
+replaying PearlDoCalculus.Idc.Complete
+replaying PearlDoCalculus.Idc.BitNet
+replaying PearlDoCalculus.Idc.Maximal
+replaying PearlDoCalculus.Idc.Switch
+replaying PearlDoCalculus.Idc.PathChannel
+replaying PearlDoCalculus.Idc.Sound
+replaying PearlDoCalculus.Idc.Derivation
+replaying PearlDoCalculus.Idc.CaseOne
+replaying PearlDoCalculus.Idc.SwitchSite
+replaying PearlDoCalculus.Idc.Brook
+replaying PearlDoCalculus.Idc.CaseTwo
+replaying PearlDoCalculus.Idc.BackdoorPath
+replaying PearlDoCalculus.Idc.Check
+replaying PearlDoCalculus.Idc.ReadUniform
+replaying PearlDoCalculus.Walks
+replaying PearlDoCalculus.FrontDoor
+replaying PearlDoCalculus.BackdoorGeneral
+replaying PearlDoCalculus.Hedge
+replaying PearlDoCalculus.Completeness
+replaying PearlDoCalculus.Idc
+replaying PearlDoCalculus.Verma
+modules replayed: 126 of 126 library files (347 s)
+KERNEL CHECK OK
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:49.92
+	Maximum resident set size (kbytes): 2591392
+	Exit status: 0
+
+== 2. Fresh mode: verification/kernel_check.sh --fresh
+leanchecker of Lean (version 4.33.0, x86_64-unknown-linux-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)
+commit 5e1edc5 (v4.286)
+FRESH OK PearlDoCalculus (555 s)
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 9:17.95
+	Maximum resident set size (kbytes): 2617140
+	Exit status: 0
+
+== 3. What the fresh run replayed: verification/KernelCheckCount.lean, which imports
+   PearlDoCalculus as leanchecker --fresh does and counts its constants.
+   The axioms are those declared in the environment (Lean core declares sorryAx,
+   ofReduceBool and the compiler's lc* constants); which axioms the theorems use is
+   checked by scripts/check.sh and verification/AxiomCheck.lean.
+constants: 404054, theorems: 258357, axioms: 15 #[Classical.choice, lcVoid, lcCast, lcErased, Quot.lcInv, Lean.trustCompiler, isScalarObj, Lean.ofReduceBool, lcProof, sorryAx, Quot.sound, propext, lcAny, Lean.ofReduceNat, lcUnreachable]
+constants from PearlDoCalculus modules: 4184
+Hedge.idCheck_iff is a theorem; its proof term is loaded (approximate depth 46)

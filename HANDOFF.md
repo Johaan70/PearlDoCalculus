@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.286` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.287` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -264,6 +264,11 @@ parts, one line each; its phase-by-phase account is in this file, and `docs/resu
 gained sections on the IDC check and the computed checks (v4.280).
 The plan for the work after this, phase by phase with the rules that every phase
 follows, is [docs/roadmap.md](docs/roadmap.md) (v4.286).
+The library passes a second replay in the kernel by `leanchecker`, the toolchain's
+successor of lean4checker: per module (126 of 126), and in the fresh mode, which replays
+all 404 054 constants of the import closure, Lean core and Mathlib included, into an empty
+environment (`verification/kernel_check.sh`, output `verification/kernel_check_output.txt`,
+`docs/results.md`, section "Kernel replay with leanchecker"; v4.287).
 
 The project now has 126 Lean files, 125 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 35 350 lines, of which about 7 750 are comments and
@@ -1043,7 +1048,8 @@ them.
   section 1 not in `AuditFinal.lean`, and of the public definitions), the audit of the
   completeness of the do-calculus `AuditDoCalc.lean` with its fresh-clone output
   `audit_docalc_output.txt`, the audit of the IDC check `AuditIdc.lean` with its
-  fresh-clone output `audit_idc_output.txt`, the outputs of all earlier audits
+  fresh-clone output `audit_idc_output.txt`, the kernel replay by `leanchecker` (`kernel_check.sh`,
+  `KernelCheckCount.lean`, output `kernel_check_output.txt`), the outputs of all earlier audits
   (`audit_v*_output.txt`), and the Python checks (`h4_checks.py` with
   `h4_checks_output.txt`, the rule 3 searches `rule3_*.py`, and the exhaustive search for
   the monotonicity of the IDC moves, `idc_monotone_check.py` with
@@ -1206,6 +1212,11 @@ before `v4.80` (`AuditV1`, `AuditV2`, `AuditV22`, `AuditV423`, `AuditV433`,
 `AuditV438`) were removed in the cleanup (v4.154) and are kept at tag `v4.152`.
 
 Checked:
+- Kernel replay of tag `v4.286` by `leanchecker` of Lean `v4.33.0`
+  (`verification/kernel_check.sh`, output `verification/kernel_check_output.txt`): every
+  module of the library replayed on top of its imports (126 of 126), and every constant of
+  the import closure of `PearlDoCalculus` replayed into an empty environment (`--fresh`,
+  404 054 constants). Both OK, under a 2500 MB memory cap (v4.287).
 - Clean build of tag `v4.262` from a fresh clone, with `verification/AuditIdc.lean` of
   `v4.263` copied in (output `verification/audit_idc_output.txt`, whose header records the
   procedure): everything of the Part A audit below, and for Part B the value types

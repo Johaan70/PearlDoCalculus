@@ -36,7 +36,10 @@ DAGs with finite value types and latents that are roots. This file says what com
 - A hedge witness in `idcheck`: when the answer is no, print the hedge that makes the
   effect non-identifiable.
 - An independent kernel check: replay every module of the library in a second checker
-  (`lean4checker`), and record the command and the result.
+  (`lean4checker`), and record the command and the result. Done at v4.287 with
+  `leanchecker`, its successor in the toolchain (`docs/results.md`, "Kernel replay with
+  leanchecker"). It uses Lean's own kernel; a second kernel implementation is the item
+  "independent kernels" under "Throughout".
 
 ## Phase 1: ADMGs and latent projection (January 2027)
 
