@@ -939,3 +939,12 @@ decision; the phase stops before the freeze.
   it would fail for sets that contain fixed vertices. The `two_fix` instance is
   `Examples.Nested.twoFix_invariant`, on `twoFixG : DAG (Fin 7)` whose projection is
   checked to be `twoFix` by `decide`.
+* `v4.327`, unit 7: `Nested/IdCheck`. `idCheck_eq_idCheckF` and `idCheckF_iff` as planned
+  (with `Disjoint X Y`). The proof does not follow IDENTIFY round by round as the analysis
+  of item 4 sketched; it goes through phase 1's `ADMG.identifyTop_iff` (IDENTIFY says yes
+  exactly when `D` is its only good set) and a fixing-side counterpart,
+  `reachable_iff_goodF`, for sets joined by arcs inside themselves. So the correspondence
+  of `ccIn`/`ancIn` with `dis`/`desc` is needed only for good sets, and for the ancestors
+  and blocks of `idCheck` (`mem_ancIn_cut_iff`, `ccIn_cut_eq`). The form for an ADMG on its
+  own, through `canon A` (`idCheckF_canon`), is not done; it was marked as a guess, and
+  nothing later depends on it.

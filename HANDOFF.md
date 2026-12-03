@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.326` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.327` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -480,6 +480,17 @@ of the factors of the districts of `R` (`Q_districts`, `fixSet_factor_lat`), and
 factorizes in the nested sense (`nestedFactorizes_lat`; `NestedFactorizes` asks the
 dependence only of the districts' factors). `Examples/Nested` has the source's `two_fix`
 as a latent DAG, with the paper's two sequences giving the same kernel.
+Unit 7 (v4.327, `Nested/IdCheck`) read the ID check through fixing: for root latents,
+`IdAlgo.idCheck` on `G` equals `ADMG.idCheckF` on the projection (`idCheck_eq_idCheckF`),
+so with `Hedge.idCheck_iff` an effect is identifiable for all value types exactly when
+every district of `Y*` is reachable (`idCheckF_iff`). The bridge is phase 1's
+`identifyTop_iff` (IDENTIFY says yes exactly when `D` is its only good set): a good set of
+`G` for `latClose D` has a good observed part and conversely (`goodF_of_good`,
+`good_of_goodF`), and for `D` joined by arcs inside itself, `D` is reachable exactly when
+it is its only good set on the fixing side (`reachable_iff_goodF`: a valid sequence
+would fix a first vertex of a larger good set, which `fixable_mono` forbids; the greedy
+rounds stop at a good set). The ancestors and blocks of `idCheck` are `Y*` and the
+`latClose` of its districts (`mem_ancIn_cut_iff`, `ccIn_cut_eq`).
 
 The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 40 800 lines (v4.318). The largest file, `Adjustment.lean`,
@@ -1176,7 +1187,11 @@ them.
   `fixSeqK_eq_Q`, `fixSeqK_invariant_lat`; `mem_map_subtype`, `map_subtype_subset`,
   `do_eq_Q_aux`, `do_eq_Q`, `fixSeqK_eq_do`; `dis_eq_of_inter`, `dis_bi_closed`,
   `dis_subset_compl`, `Q_districts`; `fixSet_lat`, `fixSet_factor_lat`,
-  `nestedFactorizes_lat`).
+  `nestedFactorizes_lat`), `IdCheck` (the ID check through fixing: `GoodF`, `BiConn`,
+  `notMem_of_mem_desc_fixG`, `first_fixable`, `reachable_iff_goodF`; `cutIn_edge`,
+  `good_of_goodF`, `obsPart`, `mem_obsPart`, `goodF_of_good`, `identifyTop_latClose`;
+  `notMem_of_mem_ystar`, `mem_ancIn_cut_iff`, `ccIn_cut_eq`, `biConn_dis`,
+  `idCheck_eq_idCheckF`, `idCheckF_iff`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
