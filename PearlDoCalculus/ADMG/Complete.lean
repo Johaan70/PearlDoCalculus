@@ -7,9 +7,10 @@ module
 public import PearlDoCalculus.ADMG.Embed
 public import PearlDoCalculus.ADMG.MSep
 public import PearlDoCalculus.Hedge.Complete
+public import PearlDoCalculus.Idc.Complete
 
 /-!
-# The ID check on the exogenous form (A5), and completeness without root latents (A6)
+# The ID check on the exogenous form (A5), and completeness without root latents (A6, A7)
 
 `docs/design-admg.md`, unit 5. The ID check gives the same answer on `G`, whose latents
 may have parents, and on its exogenous form `exo G U` (A5, `idCheck_exo`). Since the
@@ -44,8 +45,17 @@ may take one more round. Only the good sets are compared, so this does not matte
 types `α` for which the effect is not identifiable on `E`, and A4 gives the value types
 `embedTypes G U α` on `G`.
 
+**A7.** The IDC check moves the conditioning vertices that rule 2 allows, by
+d-separation of observed sets in `G_{X̄ ∪ M, w̲}`; cutting edges commutes with the
+exogenous form (`cutOut_exo`), so A3 gives the same moved set on `G` and on `exo G U`
+(`movedSet_exo`), and A5 the same check (`idcCheck_exo`). The completeness of IDC on
+`exo G U` (`Idc.idcCheck_iff`) and A4 for conditional effects
+(`identifiableCond_exo_of_embed`) then give `idcCheck_iff_general`.
+
 **Main results.** `Good`, `identifyN_iff`, `identifyTop_iff`, `LatClosed`, `ObsBelow`,
-`cutIn_exo`, `identifyTop_exo`, `idCheck_exo` (A5), `idCheck_iff_general` (A6).
+`cutIn_exo`, `identifyTop_exo`, `idCheck_exo` (A5), `idCheck_iff_general` (A6),
+`cutOut_exo`, `movedSet_exo`, `idcCheck_exo`, `identifiableCond_exo_of_embed`,
+`idcCheck_iff_general` (A7).
 -/
 
 @[expose] public section
@@ -569,5 +579,133 @@ theorem idCheck_iff_general (G : DAG V) (U X Y : Finset V) (hXO : X ⊆ Uᶜ) (h
     exact not_identifiable_of_exo hXO hY hni (@h (embedTypes G U α) hinst)
 
 end A6
+
+/-! ## A7: conditional effects -/
+
+section A7
+
+section moved
+
+variable {V : Type*} [DecidableEq V] [Fintype V] {G : DAG V} {U : Finset V}
+
+/-- A path through latents in `G_{w̲}`, for an observed `w`, is one in `G` that does not
+start at `w`. -/
+lemma latReach_cutOut {w : V} (hw : w ∉ U) {a c : V} :
+    c ∈ latReach (cutOut G {w}) U a ↔ a ≠ w ∧ c ∈ latReach G U a := by
+  constructor
+  · intro h
+    obtain ⟨b, hab, hbc⟩ := mem_latReach.mp h
+    exact ⟨fun e => hab.2 (Finset.mem_singleton.mpr e),
+      mem_latReach.mpr ⟨b, hab.1, rtg_map id (fun _ _ h => ⟨h.1, h.2.1⟩) hbc⟩⟩
+  · rintro ⟨haw, h⟩
+    obtain ⟨b, hab, hbc⟩ := mem_latReach.mp h
+    refine mem_latReach.mpr ⟨b, ⟨hab, fun e => haw (Finset.mem_singleton.mp e)⟩,
+      rtg_map id (fun u v h => ⟨h.1, h.2, fun e => ?_⟩) hbc⟩
+    exact hw ((Finset.mem_singleton.mp e) ▸ h.1)
+
+/-- **Cutting the edges out of an observed `w` commutes with the exogenous form.** -/
+theorem cutOut_exo {w : V} (hw : w ∉ U) : cutOut (exo G U) {w} = exo (cutOut G {w}) U := by
+  refine dag_ext (fun a c => ?_) (fun _ => rfl)
+  show ((c ∉ U ∧ c ∈ latReach G U a) ∧ a ∉ ({w} : Finset V)) ↔
+    (c ∉ U ∧ c ∈ latReach (cutOut G {w}) U a)
+  rw [latReach_cutOut hw, Finset.mem_singleton]
+  tauto
+
+open Classical in
+/-- **The moved set of IDC is the same on `G` and on `exo G U`**, for observed sets. -/
+theorem movedSet_exo {X Y W : Finset V} (hXO : X ⊆ Uᶜ) (hY : Y ⊆ Uᶜ) (hWO : W ⊆ Uᶜ) :
+    Idc.movedSet (exo G U) X Y W = Idc.movedSet G X Y W := by
+  have hmov : ∀ M ⊆ W, ∀ w ∈ W \ M, Idc.Movable (exo G U) X Y M (W \ M) w ↔
+      Idc.Movable G X Y M (W \ M) w := by
+    intro M hM w hw
+    have hwU : w ∉ U := Finset.mem_compl.mp (hWO (Finset.sdiff_subset hw))
+    have hXM : X ∪ M ⊆ Uᶜ := Finset.union_subset hXO (hM.trans hWO)
+    unfold Idc.Movable
+    rw [cutIn_exo hXM, cutOut_exo hwU]
+    refine and_congr Iff.rfl (dsepSet_obs_exo ?_ hY ?_)
+    · exact Finset.union_subset hXM (Finset.sdiff_subset.trans (Finset.sdiff_subset.trans hWO))
+    · exact Finset.singleton_subset_iff.mpr (Finset.mem_compl.mpr hwU)
+  have hround : ∀ M ⊆ W, Idc.moveRound (exo G U) X Y W M = Idc.moveRound G X Y W M := by
+    intro M hM
+    unfold Idc.moveRound
+    rw [Finset.filter_congr (fun w hw => hmov M hM w hw)]
+  have key : ∀ k, (Idc.moveRound (exo G U) X Y W)^[k] ∅ = (Idc.moveRound G X Y W)^[k] ∅ := by
+    intro k
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
+      exact hround _ (Finset.iterate_subset W (Idc.moveRound G X Y W)
+        (Idc.moveRound_subset G X Y W) ∅ (Finset.empty_subset W) k)
+  exact key W.card
+
+/-- **The IDC check gives the same answer on `G` and on `exo G U`**, for observed sets. -/
+theorem idcCheck_exo {X Y W : Finset V} (hXO : X ⊆ Uᶜ) (hY : Y ⊆ Uᶜ) (hWO : W ⊆ Uᶜ) :
+    Idc.idcCheck (exo G U) U X Y W = Idc.idcCheck G U X Y W := by
+  unfold Idc.idcCheck
+  rw [movedSet_exo hXO hY hWO]
+  have hM := Idc.movedSet_subset G X Y W
+  exact idCheck_exo G U _ _ (Finset.union_subset hXO (hM.trans hWO))
+    (Finset.union_subset hY (Finset.sdiff_subset.trans hWO))
+
+end moved
+
+variable {V : Type} [DecidableEq V] [Fintype V] {G : DAG V} {U : Finset V}
+
+/-- **A4 for conditional effects**: if `P(Y | do(X), Z, W)` is identifiable on `G` with the
+value types `embedTypes G U α`, it is identifiable on `exo G U` with `α`, for observed
+sets. -/
+theorem identifiableCond_exo_of_embed {α : V → Type} {X Y Z W : Finset V} (hX : X ⊆ Uᶜ)
+    (hY : Y ⊆ Uᶜ) (hZ : Z ⊆ Uᶜ) (hW : W ⊆ Uᶜ)
+    (h : Idc.IdentifiableCond G (embedTypes G U α) Uᶜ X Y Z W) :
+    Idc.IdentifiableCond (exo G U) α Uᶜ X Y Z W := by
+  intro M₁ M₂ hM hpos x t
+  have hO : (Uᶜ : Finset V) ⊆ Uᶜ := subset_rfl
+  have hS : Y ∪ Z ∪ (X ∪ W) ⊆ Uᶜ :=
+    Finset.union_subset (Finset.union_subset hY hZ) (Finset.union_subset hX hW)
+  have hS' : Z ∪ (X ∪ W) ⊆ Uᶜ := Finset.union_subset hZ (Finset.union_subset hX hW)
+  have hM' : (embed G U M₁).marginal Uᶜ = (embed G U M₂).marginal Uᶜ := by
+    rw [marginal_embed M₁ hO, marginal_embed M₂ hO, hM]
+  have hpos' : ∀ a, (embed G U M₁).marginal Uᶜ a ≠ 0 := by
+    intro a
+    obtain ⟨b, rfl⟩ := exists_wrapS hO a
+    rw [marginal_embed M₁ hO, map_wrapS_apply]
+    exact hpos b
+  have key := h (embed G U M₁) (embed G U M₂) hM' hpos' (wrapS G U hX x) (wrapS G U hS t)
+  rw [restrict_wrapS hS hS', marginal_do_embed M₁ hX hS, marginal_do_embed M₂ hX hS,
+    marginal_do_embed M₁ hX hS', marginal_do_embed M₂ hX hS', map_wrapS_apply,
+    map_wrapS_apply, map_wrapS_apply, map_wrapS_apply] at key
+  exact key
+
+/-- **A7: the completeness of the IDC check without the hypothesis that the latents are
+roots.** For observed, pairwise disjoint `X`, `Y`, `W`, the check says yes exactly when
+`P(Y | do(X), W)` is identifiable for all value types.
+
+As in A6, the vertex type lies in `Type`, so that the value types
+`ADMG.embedTypes G U α` of the counterexample, built by A4 from those of
+`Idc.idcCheck_iff` on `exo G U`, lie in `Type` like the value types the statement
+quantifies over. -/
+theorem idcCheck_iff_general (G : DAG V) (U X Y W : Finset V) (hXO : X ⊆ Uᶜ)
+    (hY : Y ⊆ Uᶜ) (hWO : W ⊆ Uᶜ) (hYX : Disjoint Y X) (hYW : Disjoint Y W)
+    (hXW : Disjoint X W) :
+    Idc.idcCheck G U X Y W = true ↔
+      ∀ (α : V → Type) [∀ v, Nonempty (α v)], Idc.IdentifiableCond G α Uᶜ X Y ∅ W := by
+  constructor
+  · intro h α _
+    exact Idc.idcCheck_sound G U X Y W hXO hY hWO hYX hYW hXW h α
+  · intro h
+    by_contra hc
+    have hE : ¬ Idc.idcCheck (exo G U) U X Y W = true := by
+      rw [idcCheck_exo hXO hY hWO]
+      exact hc
+    rw [Idc.idcCheck_iff (exo G U) U X Y W (exo_root G U) hXO hY hWO hYX hYW hXW] at hE
+    simp only [not_forall] at hE
+    obtain ⟨α, hα, hni⟩ := hE
+    have hinst : ∀ v, Nonempty (embedTypes G U α v) :=
+      fun _ => ⟨fun w => Classical.choice (hα w.1)⟩
+    exact hni (identifiableCond_exo_of_embed hXO hY (Finset.empty_subset _) hWO
+      (@h (embedTypes G U α) hinst))
+
+end A7
 
 end PearlDoCalculus.ADMG

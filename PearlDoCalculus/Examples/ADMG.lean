@@ -43,7 +43,10 @@ S-1 to S-4), by `decide`.
    `G` closes a larger c-component than `exo G U`, and its run removes the difference). By
    A6, the effect of `x` on `y` in the latent chain is not identifiable for some value
    types (`chainLat_not_identifiable`), a conclusion `Hedge.idCheck_iff` could not give,
-   since the latent `u₁` has the parent `a`.
+   since the latent `u₁` has the parent `a`. By A7, the same holds for the conditional
+   effect `P(y | do x, a)` (`chainLat_not_identifiableCond`), and the conditional effect
+   `P(y | do x, a)` on the front-door graph with a parent of the confounder is
+   identifiable (`fdPar_idcCheck`).
 -/
 
 @[expose] public section
@@ -217,6 +220,21 @@ theorem chainLat_not_identifiable :
       Identification.Identifiable chainLatG α chainLatUᶜ {3} {4} := by
   rw [← idCheck_iff_general chainLatG chainLatU {3} {4} (by decide) (by decide) (by decide),
     chainLat_idCheck.1]
+  decide
+
+/-- **A7 on the latent chain**: `P(y | do x, a)` is not identifiable for some value types.
+The IDC check moves `a` into the intervention, and then meets the bow `x ↔ y`. -/
+theorem chainLat_not_identifiableCond :
+    ¬ ∀ (α : Fin 5 → Type) [∀ v, Nonempty (α v)],
+      Idc.IdentifiableCond chainLatG α chainLatUᶜ {3} {4} ∅ {0} := by
+  rw [← idcCheck_iff_general chainLatG chainLatU {3} {4} {0} (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide), ← Computable.idcCheckC_eq]
+  decide
+
+/-- **A7 on the front-door graph with a parent `a` of the confounder**: `P(y | do x, a)`
+is identifiable. -/
+theorem fdPar_idcCheck :
+    Computable.idcCheckC fdParG fdParU {2} {4} {0} = true := by
   decide
 
 /-! ## S-2: latents that are already roots -/

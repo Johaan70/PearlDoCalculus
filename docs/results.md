@@ -700,6 +700,11 @@ whose interior is latent; its latents are roots (`ADMG.exo_root`).
   fuel (`ADMG.identifyTop_iff`) and compares the good sets of the two graphs. With A4 this
   gives the completeness of the ID check for latents with parents (A6,
   `ADMG.idCheck_iff_general`, for a vertex type in `Type`).
+- **The IDC check** (`ADMG/Complete`). It moves the same vertices on `G` and on
+  `exo G U` (`ADMG.movedSet_exo`, by A3) and gives the same answer (`ADMG.idcCheck_exo`);
+  with `Idc.idcCheck_iff` on `exo G U` and A4 for conditional effects
+  (`ADMG.identifiableCond_exo_of_embed`) this gives the completeness of IDC for latents
+  with parents (A7, `ADMG.idcCheck_iff_general`).
 
 ---
 

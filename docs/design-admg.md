@@ -356,3 +356,9 @@ unit 3 (A4) for review.
   `Examples/ADMG`): the front-door graph whose confounder has an observed parent, the
   latent chain, a bow with a dead latent child and a graph with a shared latent child;
   and A6 on the latent chain (`chainLat_not_identifiable`).
+* `v4.306`: unit 6, A7, `idcCheck_iff_general`, in `ADMG/Complete`. The rule-2 test of
+  IDC is a d-separation of observed sets in `G_{X̄ ∪ M, w̲}`; `cutIn_exo` and
+  `cutOut_exo` move the cuts inside `exo`, and A3 (`dsepSet_obs_exo`) gives the same
+  test, so the moved sets agree (`movedSet_exo`) and A5 gives `idcCheck_exo`. A4 carries
+  `IdentifiableCond` like `Identifiable` (`identifiableCond_exo_of_embed`). `V : Type`, as
+  in A6. Examples: `chainLat_not_identifiableCond` and `fdPar_idcCheck`.

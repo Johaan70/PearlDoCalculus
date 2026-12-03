@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.305` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.306` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -383,10 +383,15 @@ c-closed (`identifyTop_iff`, IDENTIFY without fuel). A good set of `G` is good i
 and a good set of `exo G U` with the latents on the paths that realize its edges is good in
 `G`. With it, A6, `ADMG.idCheck_iff_general`: the completeness of the ID check without the
 hypothesis that the latents are roots, for `V : Type`; the counterexample is that of
-`Hedge.idCheck_iff` on `exo G U`, moved to `G` by A4. S-4 in `Examples/ADMG`.
+`Hedge.idCheck_iff` on `exo G U`, moved to `G` by A4. S-4 in `Examples/ADMG`. Unit 6
+(v4.306) did the same for IDC, A7 `ADMG.idcCheck_iff_general`: cutting edges commutes with
+the exogenous form (`cutIn_exo`, `cutOut_exo`), so by A3 the IDC check moves the same
+vertices on `G` and on `exo G U` (`movedSet_exo`), and by A5 gives the same answer
+(`idcCheck_exo`); `Idc.idcCheck_iff` on `exo G U` and A4 for conditional effects
+(`identifiableCond_exo_of_embed`) finish the proof.
 
 The project now has 135 Lean files, 134 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 39 300 lines (v4.305). The largest file, `Adjustment.lean`,
+`PearlDoCalculus.lean`: about 39 500 lines (v4.306). The largest file, `Adjustment.lean`,
 has 796 lines.
 
 ## 0. Start here
@@ -1028,7 +1033,8 @@ them.
   `cutIn_exo`, IDENTIFY without fuel `Good`, `identifyN_iff`, `identifyTop_iff`; the
   comparison of `G` with `exo G U` through `LatClosed` and `ObsBelow`,
   `good_exo_of_good`, `good_of_good_exo`, `identifyTop_exo`; A5 `idCheck_exo`, A6
-  `idCheck_iff_general`).
+  `idCheck_iff_general`; for IDC `cutOut_exo`, `movedSet_exo`, `idcCheck_exo`,
+  `identifiableCond_exo_of_embed`, A7 `idcCheck_iff_general`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
@@ -1167,7 +1173,7 @@ them.
   `Examples/ADMG` (namespace `Examples.ADMGExamples`: the exogenous form and the
   projection of a latent chain, what its vertices carry in the embedded model of A4,
   d-separation against m-separation on three graphs (S-3), the ID check on `G` and on
-  `exo G U` (S-4) with A6 on the latent chain, and `exo G U = G` on graphs with root
+  `exo G U` (S-4) with A6 and A7 on the latent chain, and `exo G U = G` on graphs with root
   latents). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
