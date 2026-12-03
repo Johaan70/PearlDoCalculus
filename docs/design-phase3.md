@@ -960,3 +960,14 @@ decision; the phase stops before the freeze.
   theorem "`KIndep` with `W = ∅` is `CondIndep`" stays in the kernel form of
   `funOf_empty_iff` (unit 4); the link to `CausalModel.CondIndep` needs a marginal lemma for
   models, and it moves to 3b.
+* `v4.329`, unit 9: `Nested/MarkovLat`. `nestedMarkov_lat` as planned, for positive laws
+  and root latents. The graph lemma the analysis called the risk turned out smaller than
+  feared: no general commutation of projection and fixing is needed. In `G^{|W}` the fixed
+  vertices form a hub, and a ball argument (`hub_connect`) shows that an m-separation of
+  `X` and `Y` given `Z` also separates one of them, say `X`, from the fixed vertices
+  outside `Z` (`augW_split`); then `X` is m-separated from `Y ∪ (W ∖ Z)` in the fixed
+  projection, which is the projection of `G_{W̄}` (`fixG_proj`). The rule-3 step is not
+  used separately: the fixed vertices are made random, each with its positive observed
+  marginal (`softDo`), so one d-separation in `G_{W̄}` gives both the independence and the
+  insensitivity to the fixed values outside `Z`. Case (a) or (b) of `KIndep` is chosen by
+  the side that `augW_split` separates.

@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.328` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.329` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -501,6 +501,17 @@ to one over `d`); laws of models on the Verma graph satisfy it (`verma_nested`);
 nested Markov kernel satisfies it (`verma_of_nestedMarkov`, the m-separation by `decide`);
 and phase 2's `M'` has every ordinary independence of the Verma ADMG but is not nested
 Markov (`nested_converse`).
+Unit 9 (v4.329, `Nested/MarkovLat`) proved that laws of latent DAGs are globally nested
+Markov (`nestedMarkov_lat`, the source's `thm:dags_in_nested`), the check on the
+definition of `NestedMarkov`. The graph half: in `G^{|W}` the fixed vertices form a hub
+(no edge into them, arcs only among them, all joined), so two sets that both reach it
+given `Z` reach each other (`hub_connect`, by the ball), and an m-separation separates one
+side from the fixed vertices outside `Z` too (`augW_split`); fixing commutes with the
+projection (`fixG_proj`). The law half: with the fixed vertices made random with positive
+laws (`softDo`, `obsMarg`), the observed law is the fixed kernel times their laws
+(`softDo_marginal`, `marginal_softDo_eq`), and d-separation in `G_{W̄}` gives
+`X ⊥ Y ∪ (W ∖ Z) | Z`, which makes the conditional of `X` in the kernel a function of
+`X ∪ Z` (`funOf_lat`).
 
 The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 40 800 lines (v4.318). The largest file, `Adjustment.lean`,
@@ -1207,7 +1218,12 @@ them.
   `idCheck_eq_idCheckF`, `idCheckF_iff`), `Markov` (the global nested Markov property:
   `augW`, `augW_dir`, `augW_bi`, `KGlobalMarkov`, `NestedMarkov`; `sumOut_eq_of_dependsOn`,
   `funOf_of_dependsOn`, `kIndep_of_dependsOn`; laws read through `toObs`:
-  `map_restrict_eq_tsum`, `margK_toObs`).
+  `map_restrict_eq_tsum`, `margK_toObs`), `MarkovLat` (laws of latent DAGs are nested
+  Markov: `msep_symm`, `ballFrom`, `pass_false`, `ballFrom_of_free`, `hub_source`,
+  `hub_connect`, `augW_split`, `msep_of_augW`; `fixG_proj`, `obsSet_map`; `softDo`,
+  `kfac_softDo`, `Q_softDo_self`, `softDo_marginal_aux`, `softDo_marginal`, `obsMarg`,
+  `obsMarg_ne_zero`, `softDo_pos`, `map_restrict_eq_tsum'`, `marginal_softDo_eq`;
+  `funOf_lat`, `nestedMarkov_lat`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
