@@ -286,3 +286,15 @@ unit 3 (A4) for review.
   `a → u₁ → u₂ → y`, `u₁ → x`, `x → y` (the edges of `exo`, and `a → x`, `a → y`, `x → y`,
   `x ↔ y` in the projection), and S-2 on the bow, the front-door graph and Example C. The
   canonical DAG of an ADMG moves from `ADMG/Defs` to unit 4, where m-separation needs it.
+* `v4.302`: unit 2. `verification/exo_checks.py` transcribes `ancIn`, `ccIn`,
+  `identifyN`, `identifyTop`, `idCheck`, `cutIn`, `latReach` and `exo` on bitmasks and
+  compares `idCheck G U X Y` with `idCheck (exo G U) U X Y` for all observed `X` and
+  nonempty observed `Y` (overlap allowed). Exhaustive on every graph with at most 5
+  vertices and every latent set of at most 3 vertices in which a latent has a parent
+  (22 785 graphs, 1 387 822 queries, 30 410 with the answer no); random on 10 000 graphs
+  with 6 vertices and 1 500 with 7 (5 874 728 queries, 257 288 no). No counterexample. The
+  Lean evaluation of the same function agrees with the transcription on 40 instances, 20
+  of them no. The output is `verification/exo_checks_output.txt`. The exhaustive range is
+  5 vertices rather than the 6 of "Risks": the 32 768 graphs with 6 vertices and 41 latent
+  sets each are about 1.3 million instances, with up to 1 024 queries each: many hours in
+  Python, so 6 and 7 vertices are sampled.

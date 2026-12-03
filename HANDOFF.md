@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.301` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.302` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -347,7 +347,13 @@ graphs before any Lean. Unit 1 is done: `ADMG` (`ADMG/Defs`), and in `ADMG/Proje
 the paths through latents `ADMG.latReach`, the exogenous form `ADMG.exo` (its latents are
 roots, `exo_root`; with root latents it has the edges of `G`, `exo_edge_of_root`), the
 latent projection `ADMG.proj`, and A1, `proj_exo`; S-1 and S-2 by `decide` in
-`Examples/ADMG` (v4.301).
+`Examples/ADMG` (v4.301). Unit 2 checked A5, the invariance of the ID check under `exo`,
+before any proof (`verification/exo_checks.py`, output `exo_checks_output.txt`, v4.302):
+on every graph with at most 5 vertices and on 11 500 random graphs with 6 and 7 vertices,
+each with a latent that has a parent, the check gives the same answer on `G` and on
+`exo G U` for all 7.26 million queries (about 288 000 of them with the answer no), and
+`IdAlgo.idCheck` in Lean agrees with the Python transcription on 40 instances (20 with the
+answer no).
 
 The project now has 132 Lean files, 131 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 37 300 lines (v4.301). The largest file, `Adjustment.lean`,
@@ -1155,7 +1161,9 @@ them.
   `h4_checks_output.txt`, the rule 3 searches `rule3_*.py`, and the exhaustive search for
   the monotonicity of the IDC moves, `idc_monotone_check.py` with
   `idc_monotone_check_output.txt`, and the exact check of the construction in the proof of
-  Theorem 6 of the IDC paper, `idc_checks.py` with `idc_checks_output.txt`).
+  Theorem 6 of the IDC paper, `idc_checks.py` with `idc_checks_output.txt`, and the
+  check of A5 of `docs/design-admg.md`, that the ID check gives the same answer on `G` and
+  on `exo G U`, `exo_checks.py` with `exo_checks_output.txt`).
 - Outside `PearlDoCalculus/`: `PearlDoCalculus.lean` (imports every module; `lake build`
   builds exactly what it imports, and the tool), `Tool/IdCheck.lean` (the command-line
   tool `lake exe idcheck`: parsing, the numbering of the vertices with latents first and a

@@ -1,0 +1,15 @@
+# python3 verification/exo_checks.py (December 2026, about 7 minutes)
+== 1. every graph with at most 5 vertices
+  n = 2: 1 graphs with a latent that has a parent, 2 queries (0 with the answer no): the two checks agree on all
+  n = 3: 27 graphs with a latent that has a parent, 154 queries (0 with the answer no): the two checks agree on all
+  n = 4: 691 graphs with a latent that has a parent, 11866 queries (86 with the answer no): the two checks agree on all
+  n = 5: 22066 graphs with a latent that has a parent, 1375800 queries (30324 with the answer no): the two checks agree on all
+== 2. random graphs
+  n = 6: 10000 random graphs (seed 2026), 3569160 queries (117176 with the answer no): the two checks agree on all
+  n = 7: 1500 random graphs (seed 2026), 2305568 queries (140112 with the answer no): the two checks agree on all
+
+# python3 verification/exo_checks.py --write-lean exo_lean.lean
+# lake env lean exo_lean.lean > exo_lean_out.txt   (16 s)
+# python3 verification/exo_checks.py --lean exo_lean_out.txt
+== 3. comparison with Lean
+  40 instances (20 with the answer no): Lean and Python agree on all
