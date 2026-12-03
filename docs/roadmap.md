@@ -7,7 +7,9 @@ one before it.*
 The project has proved what it set out to prove: the completeness of the ID algorithm
 (`Hedge.idCheck_iff`), the completeness of the do-calculus for identification
 (`DoCalc.docalc_complete`), and the completeness of IDC (`Idc.idcCheck_iff`), for finite
-DAGs with finite value types and latents that are roots. This file says what comes next.
+DAGs with finite value types and latents that are roots; since phase 1, the completeness
+of ID and IDC also without the hypothesis on the latents (`ADMG.idCheck_iff_general`,
+`ADMG.idcCheck_iff_general`). This file says what comes next.
 
 ## Rules for every phase
 
@@ -52,7 +54,7 @@ DAGs with finite value types and latents that are roots. This file says what com
   free, so the export is written outside the repository, checked and deleted, and its
   size is measured on one small module first.
 
-## Phase 1: ADMGs and latent projection (January 2027)
+## Phase 1: ADMGs and latent projection (done, v4.299–v4.306; frozen at v4.309)
 
 - Acyclic directed mixed graphs (ADMGs), the latent projection of a DAG with latents onto
   its observed vertices, and m-separation.
@@ -71,8 +73,15 @@ DAGs with finite value types and latents that are roots. This file says what com
   `ADMG.exo_embed` (v4.303), m-separation with A2 and A3 (v4.304), A5 and the completeness
   of ID without root latents, `ADMG.idCheck_iff_general` (v4.305), and of IDC,
   `ADMG.idcCheck_iff_general` (v4.306).
+- **Done and frozen.** The axioms of its main results are checked in
+  `verification/AxiomCheck.lean` (v4.307). Its statements, with those of the
+  simplification and the hedge witness, are frozen as phase 1 in `verification/phases.txt`
+  and checked by the second gate `scripts/check_phases.sh` (v4.309).
 
 ## Phase 2: beyond the current hypotheses (February 2027)
+
+Design note: `docs/design-phase2.md` (v4.310), awaiting the owner's approval. It proposes
+to defer the binary-variable question after a literature note.
 
 - Effects with overlapping `X` and `Y`.
 - Completeness of m-separation.

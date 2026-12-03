@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.309` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.310` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1229,7 +1229,9 @@ them.
   phases planned after the current work, v4.286; `design-simplify.md`, the design of the
   proved simplification of the formulas, v4.288; `design-hedge-witness.md`, the design of
   the hedge witness in `idcheck`, v4.295; `design-admg.md`, the design of phase 1 (ADMGs,
-  latent projection, completeness without parentless latents), v4.299;
+  latent projection, completeness without parentless latents), v4.299; `design-phase2.md`,
+  the design of phase 2 (overlapping sets, completeness of m-separation, the Verma
+  converse, a literature note on binary variables), v4.310;
   `docs/history/CLEANUP.md`, the finished cleanup plan with its progress log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
   short overview), `EXPLAINER.md` (plain language), `CLAUDE.md` and this file.
 
