@@ -61,6 +61,10 @@ DAGs with finite value types and latents that are roots. This file says what com
   interventional laws.
 - With the projection lemma, the completeness of ID and of IDC holds without the
   hypothesis that the latents are parentless.
+- Design note: `docs/design-admg.md` (v4.299, awaiting the owner's review). It argues that
+  completeness needs the projection lemma in the backward direction (a model on a graph
+  with parentless latents is simulated by a model on `G`), and proposes the exogenous form
+  `exo G U` on the same vertices as the graph with parentless latents.
 
 ## Phase 2: beyond the current hypotheses (February 2027)
 
