@@ -114,6 +114,9 @@ public import PearlDoCalculus.Formula.Simplify
 public import PearlDoCalculus.Formula.Print
 public import PearlDoCalculus.Examples.Formula
 public import PearlDoCalculus.Examples.HedgeWitness
+public import PearlDoCalculus.ADMG.Defs
+public import PearlDoCalculus.ADMG.Projection
+public import PearlDoCalculus.Examples.ADMG
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4

@@ -278,3 +278,11 @@ to A5, the work stops there and the counterexample is reported; otherwise it sto
 unit 3 (A4) for review.
 
 ## Progress
+
+* `v4.301`: unit 1. `ADMG/Defs`: `ADMG`, `ADMG.ext`. `ADMG/Projection`: `latEdge`,
+  `latReach` (computed by `Computable.reachSet`, `mem_latReach`), `exo` with `exo_root` and
+  `exo_edge_of_root` (with root latents `exo G U` has the edges of `G`, the general form of
+  S-2), `latReach_exo`, `proj`, and A1, `proj_exo`. `Examples/ADMG`: S-1 on the latent chain
+  `a → u₁ → u₂ → y`, `u₁ → x`, `x → y` (the edges of `exo`, and `a → x`, `a → y`, `x → y`,
+  `x ↔ y` in the projection), and S-2 on the bow, the front-door graph and Example C. The
+  canonical DAG of an ADMG moves from `ADMG/Defs` to unit 4, where m-separation needs it.

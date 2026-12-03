@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.300` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.301` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -343,10 +343,14 @@ Phase 1 of the roadmap, ADMGs and completeness without parentless latents, is de
 literature added): the exogenous form `exo G U`, the
 embedding of its models into `G` (the projection lemma in the direction completeness
 needs), and the invariance of the ID check under `exo`, to be checked exhaustively on small
-graphs before any Lean.
+graphs before any Lean. Unit 1 is done: `ADMG` (`ADMG/Defs`), and in `ADMG/Projection`
+the paths through latents `ADMG.latReach`, the exogenous form `ADMG.exo` (its latents are
+roots, `exo_root`; with root latents it has the edges of `G`, `exo_edge_of_root`), the
+latent projection `ADMG.proj`, and A1, `proj_exo`; S-1 and S-2 by `decide` in
+`Examples/ADMG` (v4.301).
 
-The project now has 129 Lean files, 128 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 36 800 lines (v4.296). The largest file, `Adjustment.lean`,
+The project now has 132 Lean files, 131 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 37 300 lines (v4.301). The largest file, `Adjustment.lean`,
 has 796 lines.
 
 ## 0. Start here
@@ -976,6 +980,9 @@ them.
   (`stuckAt`, `stuckTop`, `block`, `hedgeAt`, `hedgeFrom`, with `stuckAt_stuck`,
   `stuckAt_isSome`, `hedgeFrom_spec`, `hedgeFrom_isSome`; `docs/design-hedge-witness.md`).
   `Hedge/FromID` has the lemma `hedge_of_stuck` that both use.
+- ADMGs (phase 1, `docs/design-admg.md`): `ADMG/Defs` (the structure `ADMG`, `ADMG.ext`),
+  `ADMG/Projection` (`latReach`, the exogenous form `exo`, the latent projection `proj`,
+  A1 `proj_exo`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
@@ -1110,7 +1117,9 @@ them.
   front-door graph and the back-door graph `bdG` evaluates to the textbook formula, and
   simplified it is the textbook formula, `fd_simplified`, `bd_simplified`),
   `Examples/HedgeWitness` (hedges and witnesses checked by `decide`: the bow, the chain
-  `chainG` with two latents, Example C, and none on the front-door graph). No
+  `chainG` with two latents, Example C, and none on the front-door graph),
+  `Examples/ADMG` (namespace `Examples.ADMGExamples`: the exogenous form and the
+  projection of a latent chain, and `exo G U = G` on graphs with root latents). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
