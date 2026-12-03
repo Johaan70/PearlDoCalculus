@@ -1,12 +1,11 @@
 # Design note: ADMGs, latent projection, and completeness without parentless latents
 
-*3 December 2026. Draft for the owner's review; no Lean yet. The owner's earlier message
-that specified this note ("Part 2") was not available when it was written. The note
-follows phase 1 of `docs/roadmap.md`, from the owner's own text: "ADMGs, latent
-projection, m-separation; the projection lemma (a model whose latents have parents has a
-model on the projected graph, with parentless latents, giving the same observational and
-interventional laws), so ID and IDC completeness hold without parentless latents." It
-should be checked against that message.*
+*3 December 2026. Approved by the owner on the same day, with the decisions at the end:
+the exogenous form `exo G U`; the backward embedding A4 is the main lemma and the forward
+A8 is optional, for later; m-separation by walks, with A2 as the check. The first draft
+was written from phase 1 of `docs/roadmap.md`, without the owner's message that
+specified it; the two sections that message also asked for, on Causalean and on the
+literature, were added after the review.*
 
 ## Goal
 
@@ -144,6 +143,63 @@ Main theorems:
   represented by a model on `exo G U` with the same laws, the latent `u` becoming its noise
   `ε_u` with values in the functions from `u`'s parent values to `u`'s values.
 
+## How this fits Causalean
+
+Causalean's standard graphs already have parentless latents: the invariants of
+`SWIGGraph` make latents and fixed nodes roots, and the bridge translates a graph of this
+library into one only under the hypothesis `hU : ∀ u ∈ U, ∀ w, ¬ G.edge w u`
+(`docs/design-bridge.md`, `Bridge.toSWIG`). So the phase does not change the bridge: on
+graphs whose latents are roots, `exo G U` has the same edges as `G` (S-2), and the new
+theorems say nothing new there.
+
+What the phase adds lies outside Causalean's class, in graphs whose latents have parents.
+Two of its results could later serve Causalean users, as pull requests under rule 5 of the
+roadmap, once the phase is done:
+
+* the forward lemma A8, which brings a model with such latents into Causalean's standard
+  form (latents as exogenous roots) with the same laws. That is the step a user would
+  need before applying Causalean's ID results to such a model; it is optional here and
+  left for later;
+* the latent projection and m-separation, if Causalean wants ADMGs as a graph type. Its
+  bidirected confounding (`directlyConfounded`) is already the projection's `↔` for root
+  latents.
+
+The embedding A4 and the completeness theorems A6 and A7 stay here, since Causalean has
+no completeness theorem to extend.
+
+## Literature
+
+The bibliographic details below were written from memory and are to be checked against
+the sources before the phase's statements are frozen.
+
+* **The latent projection.** T. Verma and J. Pearl, "Equivalence and synthesis of causal
+  models", *Proceedings of UAI* 6 (1990), 220–227; T. Verma, "Graphical aspects of causal
+  models", Technical Report R-191, UCLA (1993). The projection onto the observed vertices,
+  and the fact that it preserves d-separation among them (A3).
+* **Identification needs only the projection.** J. Tian and J. Pearl, "A general
+  identification condition for causal effects", *Proceedings of AAAI* (2002), and "On the
+  testable implications of causal models with hidden variables", *Proceedings of UAI*
+  (2002): with Verma's projection, a model may be assumed semi-Markovian, with each latent
+  a root. I. Shpitser and J. Pearl, "Complete identification methods for the causal
+  hierarchy", *Journal of Machine Learning Research* 9 (2008), 1941–1979, and Y. Huang and
+  M. Valtorta, "Pearl's calculus of intervention is complete", *Proceedings of UAI* (2006),
+  state completeness for semi-Markovian models. This phase proves, in Lean, the reduction
+  these papers take from the literature (A4, A5).
+* **m-separation.** T. Richardson and P. Spirtes, "Ancestral graph Markov models",
+  *Annals of Statistics* 30 (2002), 962–1030, where the name is introduced; T. Richardson,
+  "Markov properties for acyclic directed mixed graphs", *Scandinavian Journal of
+  Statistics* 30 (2003), 145–157, for ADMGs and the global Markov property.
+* **Latents as exogenous roots, and what the bidirected arcs lose.** R. J. Evans,
+  "Graphs for margins of Bayesian networks", *Scandinavian Journal of Statistics* 43
+  (2016), 625–648: a latent may be replaced by exogenous latents without changing the
+  model of the observed margin (the idea of `exo` and A8), and the margin is described by
+  hyperedges (mDAGs), not by pairwise arcs alone. T. Fritz, "Beyond Bell's theorem:
+  correlation scenarios", *New Journal of Physics* 14 (2012), 103001: the triangle, where
+  three pairwise latents give fewer laws than one common latent.
+* **Later phases.** T. S. Richardson, R. J. Evans, J. M. Robins and I. Shpitser, "Nested
+  Markov properties for acyclic directed mixed graphs", *Annals of Statistics* 51 (2023),
+  334–361 (phase 3).
+
 ## Risks
 
 * **A5 may be false in a corner case.** IDENTIFY works inside subsets `T`, and the
@@ -204,3 +260,21 @@ freezes the statements of A6 and A7 (rule 4 of the roadmap).
    with the canonical DAG (proposed), or define it through the canonical DAG?
 4. **The specification.** Does this match the earlier "Part 2" message, which I did not
    have?
+
+## Decisions
+
+The owner's answers (3 December 2026):
+
+1. **The vehicle:** the exogenous form `exo G U`, as proposed.
+2. **The direction:** the backward embedding A4 is the main lemma; the forward A8 is
+   optional, for later. The roadmap is corrected accordingly.
+3. **m-separation:** by walks, with A2 (the equivalence with d-separation in the
+   canonical DAG) as the check.
+4. **The specification** also asked for the sections on Causalean and on the
+   literature, now added.
+
+Go-ahead for units 1, 2 and 3. If the exhaustive check of unit 2 finds a counterexample
+to A5, the work stops there and the counterexample is reported; otherwise it stops after
+unit 3 (A4) for review.
+
+## Progress

@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.299` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.300` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -339,7 +339,8 @@ proves `witness`, `roots` and `hedge` by `decide`, and for a query without `W`
 `not_identifiable_of_hedge` by `Hedge.PM.hedge_not_ident_Y`; for a query with `W`, the
 hedge of the failing case of `Idc.idc_only_if`, with `hedge_case` (v4.298).
 Phase 1 of the roadmap, ADMGs and completeness without parentless latents, is designed in
-`docs/design-admg.md` (v4.299, not yet approved): the exogenous form `exo G U`, the
+`docs/design-admg.md` (v4.299, approved in v4.300 with sections on Causalean and on the
+literature added): the exogenous form `exo G U`, the
 embedding of its models into `G` (the projection lemma in the direction completeness
 needs), and the invariance of the ID check under `exo`, to be checked exhaustively on small
 graphs before any Lean.

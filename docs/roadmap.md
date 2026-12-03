@@ -56,15 +56,17 @@ DAGs with finite value types and latents that are roots. This file says what com
 
 - Acyclic directed mixed graphs (ADMGs), the latent projection of a DAG with latents onto
   its observed vertices, and m-separation.
-- **The projection lemma.** A model whose latents have parents has a model on the
-  projected graph, with parentless latents, that gives the same observational and
-  interventional laws.
-- With the projection lemma, the completeness of ID and of IDC holds without the
-  hypothesis that the latents are parentless.
-- Design note: `docs/design-admg.md` (v4.299, awaiting the owner's review). It argues that
-  completeness needs the projection lemma in the backward direction (a model on a graph
-  with parentless latents is simulated by a model on `G`), and proposes the exogenous form
-  `exo G U` on the same vertices as the graph with parentless latents.
+- **The projection lemma, backward (the main lemma).** Every model on the exogenous form
+  `exo G U`, where the latents have no parents, is simulated by a model on `G` with the
+  same observational and interventional laws. Completeness needs this direction: the
+  two models that disagree on the effect are built on a graph with parentless latents
+  and must become models on `G`.
+- With it, the completeness of ID and of IDC holds without the hypothesis that the
+  latents are parentless (soundness already holds without it).
+- Optional, for later: the forward direction, a model whose latents have parents has a
+  model on `exo G U` with the same laws. It is not needed for completeness, but it is
+  the step that brings such a model into Causalean's standard form.
+- Design note: `docs/design-admg.md` (v4.299, approved in v4.300).
 
 ## Phase 2: beyond the current hypotheses (February 2027)
 
