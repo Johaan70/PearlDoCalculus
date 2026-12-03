@@ -120,6 +120,10 @@ Design note: `docs/design-phase2.md` (v4.310, approved). Frozen as phase 2 in
 
 - Fixing, reachable sets and the nested factorization.
 - Identification of a c-factor is the same as a fixing sequence.
+- Design note: `docs/design-phase3.md` (v4.320), awaiting the owner's approval. It proposes
+  invariance and the nested factorization for laws of latent DAGs, through Tian's
+  c-factors, and the ID check read as reachability of districts. The general invariance
+  theorem for every nested Markov law, with the CADMG Markov theory, goes to a phase 3b.
 
 ## Phase 4: counterfactuals (April to August 2027)
 

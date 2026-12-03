@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.319` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.320` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -433,6 +433,11 @@ standard), the roadmap, and the proposed `verification/StatementsPhase2.lean` in
 note. v4.319 froze phase 2: `verification/StatementsPhase2.lean` (with `pp.proofs false`, as
 the owner decided) and its line in `verification/phases.txt`; the owner wrote the reference
 `statements_phase2.txt` with `scripts/check_phases.sh --baseline phase2`.
+
+Phase 3 (nested Markov models) starts with its design note, `docs/design-phase3.md`
+(v4.320), which awaits the owner's approval; no Lean has been written for it. The
+note's numerical checks were run by a scratch script; unit 1 is to commit it as
+`verification/nested_checks.py`.
 
 The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 40 800 lines (v4.318). The largest file, `Adjustment.lean`,
@@ -1305,7 +1310,10 @@ them.
   the hedge witness in `idcheck`, v4.295; `design-admg.md`, the design of phase 1 (ADMGs,
   latent projection, completeness without parentless latents), v4.299; `design-phase2.md`,
   the design of phase 2 (overlapping sets, completeness of m-separation, the Verma
-  converse, a literature note on binary variables), v4.310;
+  converse, a literature note on binary variables), v4.310; `design-phase3.md`, the
+  design of phase 3 (fixing, reachable sets, invariance, the nested Markov property, the
+  bridge to c-factors and the ID check, the Verma constraint as a nested independence),
+  v4.320;
   `docs/history/CLEANUP.md`, the finished cleanup plan with its progress log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
   short overview), `EXPLAINER.md` (plain language), `CLAUDE.md` and this file.
 
