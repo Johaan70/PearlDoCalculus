@@ -894,6 +894,12 @@ Unit 1 comes first, so that the scratch script is in the repository. Units 2 to 
 run without a stop, unless a check finds a counterexample or something needs the owner's
 decision; the phase stops before the freeze.
 
+**At the freeze** (the owner's answers, 3 December 2026): the agent writes
+`verification/StatementsPhase3.lean` and the `phase3 v4.331` line, and the owner runs the
+baseline; `fixSet` and `fixSet_factor_lat` stay out of the freeze, and the statements
+about laws are frozen in the `fixSeqK` form; the lifted proof names in `va` to `vd` are
+accepted, as in phase 2; A8 goes on the phase-3b list of the roadmap.
+
 ## Progress
 
 * `v4.320`: this note.
@@ -978,6 +984,13 @@ decision; the phase stops before the freeze.
   and the freeze proposal below. `verma_nested_iff` got
   `set_option backward.proofsInPublic true`, so that its statement prints its `by decide`
   proofs inline. The phase stops here, before the freeze.
+
+* `v4.331`: the freeze, as the owner decided: `verification/StatementsPhase3.lean` (the
+  proposal below without `fixSet` and `fixSet_factor_lat`; 299 lines of output, 18
+  `#print axioms` lines, all standard) and the line `phase3 v4.331` in
+  `verification/phases.txt`. The reference `statements_phase3.txt` is written by the
+  owner with `scripts/check_phases.sh --baseline phase3`. The roadmap's phase-3b list
+  gets A8.
 
 ## Freeze proposal (v4.330)
 

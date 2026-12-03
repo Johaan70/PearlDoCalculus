@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.330` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.331` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -515,7 +515,10 @@ laws (`softDo`, `obsMarg`), the observed law is the fixed kernel times their law
 
 Unit 10 (v4.330) closed the phase: the axioms of the phase-3 results in
 `verification/AxiomCheck.lean` (all standard), the docs, and the freeze proposal in
-`docs/design-phase3.md`. **Order invariance of the fixed kernels is proved only for laws
+`docs/design-phase3.md`. The freeze (v4.331): `verification/StatementsPhase3.lean` and the
+`phase3` line in `phases.txt`, with the statements about laws in the `fixSeqK` form
+(`fixSet`, `fixSet_factor_lat` and `NestedFactorizes` are not frozen); the owner writes
+the reference `statements_phase3.txt`. **Order invariance of the fixed kernels is proved only for laws
 of latent-DAG models** (`fixSeqK_invariant_lat`); for other laws the kernel may depend on
 the sequence (`fix_order_matters`). General invariance, and the equivalence of
 `NestedMarkov` with `NestedFactorizes`, are phase 3b. The phase stops before the freeze.

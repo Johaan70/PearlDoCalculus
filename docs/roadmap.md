@@ -126,10 +126,26 @@ Design note: `docs/design-phase2.md` (v4.310, approved). Frozen as phase 2 in
   check as reachability of districts (`Nested.idCheckF_iff`); the global nested Markov
   property, which laws of latent DAGs have (`Nested.nestedMarkov_lat`); the Verma
   constraint as a nested independence, and the nested model strictly smaller than the
-  ordinary one. Awaiting the owner's freeze (`docs/design-phase3.md`, freeze proposal).
-- Phase 3b: the general invariance theorem for every nested Markov law, with the CADMG
-  Markov theory; the global property equivalent to the nested factorization and to the
-  ordered local property; latents with parents (A8).
+  ordinary one. Frozen at v4.331 (`verification/StatementsPhase3.lean`), in the `fixSeqK`
+  form; `fixSet`, `fixSet_factor_lat` and `NestedFactorizes` are not frozen.
+- Phase 3b:
+  - the general invariance theorem for every nested Markov law, with the CADMG Markov
+    theory;
+  - the global property equivalent to the nested factorization and to the ordered local
+    property;
+  - **A8, `exo_represent`** (`docs/design-admg.md`, optional in phase 1 and not started),
+    for latents with parents in the statements about laws. The bridge of phase 3 assumes
+    latents without parents. For the graph statements and the ID check, A1
+    (`proj (exo G U) U = proj G U`) and A5 (`idCheck G U X Y = idCheck (exo G U) U X Y`)
+    already carry the results to latents with parents. The statements about laws
+    (`fixSeqK_eq_Q`, `fixSeqK_invariant_lat`, `nestedMarkov_lat`) speak of models on a
+    graph whose latents are roots, so for a general `G` they apply to models on
+    `exo G U`. A4 (`exo_embed`) goes one way: every model on `exo G U` is simulated by a
+    model on `G` with the same observed and interventional laws. So every law these
+    theorems cover is a law of some model on `G`, but not every model on `G` is reached.
+    To cover every model on `G`, the converse is needed: A8, a model on `exo G U` with the
+    same observed (and interventional) laws as a given model on `G`, which would carry
+    `nestedMarkov_lat` and invariance to every latent DAG.
 
 ## Phase 4: counterfactuals (April to August 2027)
 

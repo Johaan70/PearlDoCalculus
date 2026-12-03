@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.330. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.331. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -135,8 +135,9 @@ unchanged. [scripts/check_phases.sh](scripts/check_phases.sh) runs after it: the
 definitions, statements and axioms of each finished phase listed in
 [phases.txt](verification/phases.txt) must match their frozen reference (phase 1: the
 simplification, the hedge witness, A6 and A7; phase 2: overlapping queries, the
-completeness of m-separation, the Verma converse; phase 3, nested Markov models, is
-proposed for the freeze and not yet frozen). The output of a fresh-clone audit is in
+completeness of m-separation, the Verma converse; phase 3: fixing, the bridge to
+c-factors and the ID check, the global nested Markov property, the Verma constraint as a
+nested independence). The output of a fresh-clone audit is in
 [audit_final_output.txt](verification/audit_final_output.txt).
 
 ## Running the check on your own graph
