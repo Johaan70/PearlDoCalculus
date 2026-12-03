@@ -1026,6 +1026,22 @@ counterexample (`moral_sep_of_dsep_counterexample`). The correct statement
 restricts to the ancestral set, as in step 1 above. An auxiliary converse
 (`open_walk_of_moral`) was likewise shown false and removed.
 
+**A8 fails for infinite value types** (a finding of the phase-3b design note,
+`docs/design-phase3b.md`, item 3; an argument on paper, not in Lean). A8 says that every
+model on a DAG `G` with latents `U` has a model on `exo G U`, where the latents are roots,
+with the same observed and interventional laws. Take `a → u → b`, `u → c`, `u` latent, all
+values in `ℕ`; let `a` have full support on `ℕ ∖ {0}`, `u | a` be uniform on `{1, …, a}`,
+and `b = c = u`. A model on `exo G U` with the same observed law makes `b` and `c` equal
+given `a`, so for each value `ε` of the latents both are a point mass `g(a, ε)`, and
+`ν{ε : g(a, ε) = j} = 1/a` for every `j ≤ a`. A latent value `ε₀` with mass `w > 0` gives
+`g(a, ε₀)` mass at least `w > 1/a` once `a > 1/w`, a contradiction. The same holds for
+every DAG with root latents and the same projection. The library is not affected: a
+`CausalModel` has finite value types (`CausalModel.fin`), and for those A8 holds (to be proved
+in phase 3b, unit 9). **It matters for phase 6**, where Causalean's laws are measures: a
+response-function representation of latents with parents then needs a measurable product
+of kernels, not a discrete one, and fails for discrete laws on infinite types. Whether a
+positive variant can be represented is open.
+
 ---
 
 ## Other verified results

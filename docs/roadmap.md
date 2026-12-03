@@ -128,7 +128,7 @@ Design note: `docs/design-phase2.md` (v4.310, approved). Frozen as phase 2 in
   constraint as a nested independence, and the nested model strictly smaller than the
   ordinary one. Frozen at v4.331 (`verification/StatementsPhase3.lean`), in the `fixSeqK`
   form; `fixSet`, `fixSet_factor_lat` and `NestedFactorizes` are not frozen.
-- Phase 3b (design note: `docs/design-phase3b.md`, v4.332, awaiting approval):
+- Phase 3b (design note: `docs/design-phase3b.md`, v4.332, approved on 3 December 2026):
   - the general invariance theorem for every nested Markov law, with the CADMG Markov
     theory;
   - the global property equivalent to the nested factorization and to the ordered local

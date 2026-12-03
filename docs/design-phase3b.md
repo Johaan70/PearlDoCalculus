@@ -43,8 +43,9 @@ All Lean in this note is a sketch: it has not been compiled, and the names are p
 ### The checks behind [checked]
 
 Scratch scripts, run on 3 December 2026, reuse the ADMG and kernel code of
-`verification/nested_checks.py`. Unit 1 merges them into `verification/nested3b_checks.py`
-and commits them with their output. A CADMG is written `(A.fixG W, W)`, which is the form
+`verification/nested_checks.py`. Unit 1 (v4.333) merged them into
+`verification/nested3b_checks.py` and committed them with their output,
+`verification/nested3b_checks_output.txt` (about two minutes). A CADMG is written `(A.fixG W, W)`, which is the form
 phase 3 uses; every CADMG has this form. m-separation is decided by a ball over the
 states (vertex, entered with an arrowhead), as `ADMG.msep_iff_ball` does.
 
@@ -928,3 +929,31 @@ following.
   go-ahead, it writes the file and the manifest line in one commit.
 * The owner runs `scripts/check_phases.sh --baseline phase3b`.
 * The freezing commit is tagged, and `check_phases.sh` is run again after the tag.
+
+## Decisions
+
+The owner's answers, 3 December 2026:
+
+1. **Scope and order.** All four items, in the order of the note, A8 last.
+2. **`NestedFactorizes`** keeps phase 3's definition (top level, no normalization). The
+   literal `NestedFactorizesK`, with kernel factors, is added with
+   `nestedFactorizes_iff_K` as a check.
+3. **The separator** is proved directly, by the ball, on the pattern of `Lauritzen.lean`.
+4. **Unit 11** (the PR box as a Lean witness) is deferred, together with the Bell
+   inequality.
+5. **A8** is for finite value types. The infinite-type counterexample is recorded as a
+   finding in `docs/results.md`, with a note that it matters for phase 6 and Causalean's
+   measure-theoretic laws.
+6. **Standing hypothesis:** positive laws.
+
+Unit 1 comes first, with the scratch scripts. Units 2 to 10 and 12 then run without a
+stop, unless a check finds a counterexample or something needs the owner's decision; the
+phase stops before the freeze.
+
+## Progress
+
+* `v4.332`: this note.
+* `v4.333`, unit 1: `verification/nested3b_checks.py` and `nested3b_checks_output.txt`, the
+  checks C1 to C8 of section 0 and the mutation tests in one script (about two minutes);
+  the owner's decisions; the A8 counterexample in `docs/results.md`. All as in the note;
+  no counterexample.

@@ -1,0 +1,16 @@
+n = 2 {'C1': 20, "C1'": 15, 'C2': 1, 'C4': 6, 'C3': 16, 'C3 msep': 7}
+n = 3 {'C1': 1180, "C1'": 682, 'C2': 91, 'C4': 490, 'C3': 4624, 'C3 msep': 1506, 'C2 (G_S only)': 7}
+n = 4 {'C1': 233884, "C1'": 105076, 'C2': 20907, 'C4': 103026, 'C3': 4624, 'C3 msep': 1506, 'C2 (G_S only)': 3759}
+random 4 and 5: {'C1': 239714, "C1'": 106606, 'C2': 21992, 'C4': 105946, 'C3': 340624, 'C3 msep': 74138, 'C2 (G_S only)': 3995}
+C3 exhaustive on 4 vertices: {'C3': 3604480, 'C3 msep': 829320}
+C8 ex:chsh values: ['-2/5', '1/2', '1/2', '1/2'] violated: True
+final: {'C1': 239714, "C1'": 106606, 'C2': 21992, 'C2 (G_S only)': 3995, 'C3': 340624, 'C3 msep': 74138, 'C4': 105946, 'C5': 395, 'C6 CHSH x10': 36, 'C6 m-separations': 1334, 'C6 sequences': 65, 'C6 sum': 1, 'C7 fixings': 9737, 'C7 orders': 9990, 'C8 ex:chsh violated': 1, 'C8 m-separations': 576, 'C8 positive': 1, 'C8 sequences': 44, 'C8 sum is 1': 1}
+failures: 0
+mutation tests (each must report failures; the C3 mismatch lines are the mutant's):
+C3 mismatch {(0, 1)} set() set() {0} {1} set() False True
+C3 mismatch {(0, 1)} set() set() {0, 2} {1} set() False True
+C3 mismatch {(0, 1)} set() set() {0} {1, 2} set() False True
+mutant C3 (hyperedges without parents), failures: 1011
+mutant C1 (Markov blanket without parents), failures: 334
+mutant C2 (same-district sink pairs), m-connected: 111
+mutant C7 (generic positive laws, not Markov): {'C7 fail (depends)': 338, 'C7 fail (factors kept)': 104, 'C7 fail (order)': 170, 'C7 fail (truncation)': 104, 'C7 fixings': 247, 'C7 orders': 471}

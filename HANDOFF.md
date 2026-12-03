@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.332` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.333` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -533,8 +533,10 @@ the owner's approval. It plans four items:
   for infinite types);
 * the link from `KIndep ∅` to `CondIndep`.
 
-It has twelve units, with the numerical checks C1–C8 run in a scratch script; unit 1
-commits them.
+It has twelve units. The owner approved it on 3 December 2026 (decisions in the note):
+all four items in that order, A8 last and for finite value types, the separator proved
+directly, unit 11 deferred. Unit 1 (v4.333) committed the checks C1–C8,
+`verification/nested3b_checks.py`, and recorded the A8 counterexample in `docs/results.md`.
 
 The project now has 149 Lean files, 148 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 44 700 lines (v4.330). The largest file, `ADMG/MSep.lean`,
@@ -1449,7 +1451,8 @@ them.
   on `exo G U`, `exo_checks.py` with `exo_checks_output.txt`, and the checks of
   overlapping queries of `docs/design-phase2.md`, `overlap_checks.py` with
   `overlap_checks_output.txt`, and the checks of fixing and nested kernels of
-  `docs/design-phase3.md`, `nested_checks.py` with `nested_checks_output.txt`).
+  `docs/design-phase3.md`, `nested_checks.py` with `nested_checks_output.txt`; and of
+  `docs/design-phase3b.md`, `nested3b_checks.py` with `nested3b_checks_output.txt`).
 - Outside `PearlDoCalculus/`: `PearlDoCalculus.lean` (imports every module; `lake build`
   builds exactly what it imports, and the tool), `Tool/IdCheck.lean` (the command-line
   tool `lake exe idcheck`: parsing, the numbering of the vertices with latents first and a
