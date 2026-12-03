@@ -971,3 +971,10 @@ phase stops before the freeze.
   is stated for lists with `preL` (defined by recursion, not `takeWhile`), and the
   telescoping sum `sumOut_prod_suffix` for any factors along a list, so that it serves the
   factors of `φ_r(q)` (all factors of `q` but `r`'s) as well.
+* `v4.336`, unit 4: `Nested/LocalSep`, about 540 lines, and the crossed graph in
+  `Examples/Nested3b`. The three separations C1, C1', C2 are instances of one invariant of
+  the ball (`msep_of_district`): states in the district, members of the conditioning set
+  entered by a tail, and vertices outside the ancestral set entered by an arrowhead. The
+  Markov blanket in the graph induced on `S` is `A.mb (W ∪ Sᶜ) t`, so no new definition
+  `mbIn` was needed. Topological lists are `List.Pairwise`; `cross_no_common_order` is
+  proved from `preL` by hand, not by `decide` over permutations.

@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.335` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.336` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -547,6 +547,13 @@ Unit 3 (v4.335, `Nested/KernelCalc`) is the calculus of kernels: positive kernel
 form of either case of `KIndep` (`cross_of_kIndep`), conditionals that ignore more
 conditioning (`cross_of_cross`), the marginals that fixing keeps (`margK_fixK`), the chain
 rule along lists (`prod_chainK`) and telescoping sums (`sumOut_prod_suffix`).
+Unit 4 (v4.336, `Nested/LocalSep`) proves the local m-separations by one ball argument:
+from a random childless vertex of an ancestral set, the ball given a set that holds the
+rest of a district and its parents stays in the district (`msep_of_district`); so the
+ordered local separation (`local_msep`), the separation of a fixable vertex by its Markov
+blanket (`nd_msep`) and the adjacent swap (`swap_msep`). No augmented graph is used. It
+also has topological lists (`exists_topo`, `exists_friendly`) and the sets of
+`lem:permute`.
 
 The project now has 149 Lean files, 148 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 44 700 lines (v4.330). The largest file, `ADMG/MSep.lean`,
@@ -1276,7 +1283,13 @@ them.
   `cross_of_kIndep`, `cross_of_cross`, `dependsOn_condK_of_kIndep`; `notMem_mb_of_fixable`,
   `fixK_mul_condK`, `fixK_eq_div`, `sumOut_fixK`, `margK_fixK`, `posKern_fixK`; the chain
   rule along lists: `preL`, `chainK`, `prod_chainK`, `prod_chainK_eq`, `sumOut_chainK`,
-  `sumOut_prod_suffix`).
+  `sumOut_prod_suffix`), `LocalSep` (phase 3b, item 1, step B: `IsAncestral`, `IsTopo`,
+  `mem_of_reaches`, `dir_irrefl'`, `not_dir_of_mem_desc`; the ball in a district
+  `msepSet_of_inv`, `msep_of_district`; `local_msep`, `swap_msep`; `dis_fixG_eq`,
+  `dis_fixG_insert`, `eq_of_mem_dis_desc`, `notMem_paSet_dis`, `disjoint_mb_desc`, `ndSet`,
+  `isAncestral_ndSet`, `not_dir_ndSet`, `mb_compl_desc`, `nd_msep`, `insert_mb_erase`,
+  `mb_insert_subset`; `exists_topo`, `exists_friendly`, `preL_subset_preL`,
+  `mem_preL_of_dir`, `not_dir_preL`, `isAncestral_preL`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
@@ -1420,7 +1433,8 @@ them.
   completeness of m-separation, with the ADMGs `bowA` and `arcA`), `Examples/Overlap` (the IDC check on overlapping queries on `ovG`, and the ID
   check with `Y` and `Y \ X`, and `idcCheck_overlap_incomplete`), `Examples/Nested`
   (fixing on the Verma ADMG, the bow, the front door, the source's `two_fix` and a chain,
-  by `decide`), `Examples/Nested3b` (the sanity theorems of phase 3b: `verma_a_c_b`). No
+  by `decide`), `Examples/Nested3b` (the sanity theorems of phase 3b: `verma_a_c_b`; the crossed graph
+  `cross`, `cross_facts`, `cross_no_common_order`). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool

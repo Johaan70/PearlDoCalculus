@@ -6,6 +6,7 @@ module
 
 public import PearlDoCalculus.Nested.CondIndep
 public import PearlDoCalculus.Nested.Verma
+public import PearlDoCalculus.Nested.LocalSep
 
 /-!
 # Sanity theorems of phase 3b
@@ -17,6 +18,11 @@ public import PearlDoCalculus.Nested.Verma
   positive observed law, `a ⊥ c | b`, read off the empty sequence of the nested Markov
   property (`verma_a_c_b`). Phase 2 derives the same independence from the d-separations
   of `vG` (`VermaConverse.implied_pair_iff`).
+* **The crossed graph** `cross` (`r ↔ d`, `s ↔ e`, `s → d`, `r → e`), the reason for
+  canonical district factors in `lem:permute` (item 1). `r` and `s` are fixable and in
+  different districts, `mb(r) = {d, s}` and `mb(s) = {e, r}` (`cross_facts`), and no
+  topological list puts `mb(r)` before `r` and `mb(s)` before `s` (`cross_no_common_order`):
+  the two divisors cannot be read off one order.
 -/
 
 @[expose] public section
@@ -39,5 +45,41 @@ theorem verma_a_c_b {α : Fin 5 → Type*} (M : Verma.vG.CausalModel α)
   have e2 : ({vc} : Finset Ob).map (Function.Embedding.subtype _) = {3} := by decide
   have e3 : ({vb} : Finset Ob).map (Function.Embedding.subtype _) = {2} := by decide
   rwa [e1, e2, e3] at h
+
+/-! ## The crossed graph -/
+
+/-- **The crossed graph**: `r = 0`, `s = 1`, `d = 2`, `e = 3`; `s → d`, `r → e`, `r ↔ d`,
+`s ↔ e`. -/
+def cross : ADMG (Fin 4) where
+  dir a b := (a = 1 ∧ b = 2) ∨ (a = 0 ∧ b = 3)
+  decDir := fun a b => inferInstanceAs (Decidable ((a = 1 ∧ b = 2) ∨ (a = 0 ∧ b = 3)))
+  bi a b := (a = 0 ∧ b = 2) ∨ (a = 2 ∧ b = 0) ∨ (a = 1 ∧ b = 3) ∨ (a = 3 ∧ b = 1)
+  decBi := fun a b => inferInstanceAs (Decidable
+    ((a = 0 ∧ b = 2) ∨ (a = 2 ∧ b = 0) ∨ (a = 1 ∧ b = 3) ∨ (a = 3 ∧ b = 1)))
+  bi_symm := by decide
+  bi_irrefl := by decide
+  rank v := v.val
+  rank_strict_mono := by decide
+
+/-- `r` and `s` are fixable, in different districts, with `mb(r) = {d, s}` and
+`mb(s) = {e, r}`. -/
+theorem cross_facts : cross.Fixable ∅ 0 ∧ cross.Fixable ∅ 1 ∧ (1 : Fin 4) ∉ (cross.fixG ∅).dis 0 ∧
+    cross.mb ∅ 0 = {1, 2} ∧ cross.mb ∅ 1 = {0, 3} := by decide
+
+/-- In a list, "comes before" has no cycle of length two. -/
+theorem not_mem_preL_both {o : List (Fin 4)} {a b : Fin 4} (hab : a ∈ preL b o)
+    (hba : b ∈ preL a o) : False :=
+  notMem_preL a o (preL_subset_preL hba hab)
+
+/-- **No order serves both divisors**: in no topological list of the four vertices do both
+`mb(r)` come before `r` and `mb(s)` before `s`. -/
+theorem cross_no_common_order {o : List (Fin 4)} (ho : (cross.fixG ∅).IsTopo o)
+    (hall : ∀ v, v ∈ o) (hr : ∀ v ∈ cross.mb ∅ 0, v ∈ preL 0 o)
+    (hs : ∀ v ∈ cross.mb ∅ 1, v ∈ preL 1 o) : False := by
+  have hd : (2 : Fin 4) ∈ preL 0 o := hr 2 (by decide)
+  have hrs : (0 : Fin 4) ∈ preL 1 o := hs 0 (by decide)
+  have hsd : (1 : Fin 4) ∈ preL 2 o :=
+    mem_preL_of_dir ho (hall 2) (hall 1) (by decide)
+  exact not_mem_preL_both (preL_subset_preL hrs hd) hsd
 
 end Examples.Nested3b
