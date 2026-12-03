@@ -594,3 +594,10 @@ owner's decision; the phase stops before the freeze, so that the owner runs the 
   (`dsepB_pairs`, on the Bool check `Computable.dsepB` of `vG`), takes about 7 s with
   `decide +kernel` once `synthInstance.maxSize` is raised for the `Decidable` instance; no
   split and no fallback were needed.
+* `v4.316`: unit 6, `VermaConverse` part 2: `vermaL`, `vermaF_eq_vermaL`, `vG'_identify`
+  and `vermaL_eq_Q` (the proof of `verma_identify` replayed on `vG'`, whose extra edge
+  changes none of the ancestral sets), the model `M'`, `Q_M'`, `vermaSum_M'` (the Verma sum
+  is `q(d | a)`), the check `vermaSum_M0` on `vG`, and `verma_converse_bool`. The kernels are
+  `PMF.ofFintype` with values `2⁻¹`, `3/4`, `1/4` in `ENNReal` rather than
+  `PMF.bernoulli`: no coercions from `ℝ≥0` were needed, and `3/4 ≠ 1/4` is checked through
+  `ENNReal.toReal`. Going through `Q` avoided computing the four marginals.

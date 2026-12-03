@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.315` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.316` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -417,10 +417,15 @@ Unit 5 (v4.315, `VermaConverse`) began the converse of the Verma constraint: `Im
 is m-separation of disjoint observed sets in the Verma ADMG, and between two observed
 vertices the only one is `a ⊥ c | b` (`implied_pair_iff`, through A3 and one `decide +kernel`
 over all pairs and sets on `vG`, about 7 s); the graph `vG'` (`vG` with `a → d`) keeps it, so
-every implied independence is a d-separation of `vG'` (`implied_dsep`).
+every implied independence is a d-separation of `vG'` (`implied_dsep`). Unit 6 (v4.316) gave
+the violation: `vermaL P`, the Verma functional of an observed law (`vermaF_eq_vermaL`);
+`vG'_identify` and `vermaL_eq_Q`, the proof of `verma_identify` replayed on `vG'`; the model
+`M'` (fair coins, `d = a` with probability `3/4`) with `Q_M'` and `vermaSum_M'`, the Verma
+sum `q(d | a)`; and `verma_converse_bool`. The arithmetic stayed in `ENNReal`, with values
+`2⁻¹`, `3/4` and `1/4` read off the kernels; the fallback (cross-multiplying) was not needed.
 
 The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 40 400 lines (v4.315). The largest file, `Adjustment.lean`,
+`PearlDoCalculus.lean`: about 40 600 lines (v4.316). The largest file, `Adjustment.lean`,
 has 796 lines.
 
 ## 0. Start here
@@ -1072,7 +1077,9 @@ them.
   `msepSet_proj_iff`, `condIndep_of_msepSet_proj`, `msepSet_singleton`,
   `msepSet_iff_dsepSet`, `msepSet_iff`), `VermaConverse` (phase 2, the converse of the
   Verma constraint: `vG'`, `Implied`, `dsepB_pairs`, `implied_pair_iff`, `vG'_sep`,
-  `implied_pair`, `implied_dsep`).
+  `implied_pair`, `implied_dsep`; `vermaL`, `vermaF_eq_vermaL`, `vG'_identify`,
+  `vermaL_eq_Q`, the model `M'` with `coin`, `dKernel`, `qd`, `kfac_M'`, `M'_pos`, `Q_M'`,
+  `bSet`, `vermaSum_M'`; the check `M0`, `vermaSum_M0`; `verma_converse_bool`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,

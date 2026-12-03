@@ -530,7 +530,14 @@ distribution on `Y` (the definition of Pearl and Shpitser–Pearl, with positivi
   for every model with positive `P` and any value types,
   `Σ_b P(a,b,c,d) P(a,b) / (P(a,b,c) P(a))` does not depend on `a`
   (`verma_identify`, `vermaF_eq_Q`). That no conditional independence implies this is
-  Verma & Pearl's observation and is not proved here.
+  Verma & Pearl's observation; phase 2 proves it (`VermaConverse`): `Implied X Y Z`, the
+  m-separations of disjoint observed sets in the Verma ADMG, are exactly the independences
+  of all models on `vG` (`ADMG.msepSet_proj_iff`), and between two observed vertices the only
+  one is `a ⊥ c | b` (`implied_pair_iff`). The model `M'` on `vG` plus `a → d` (fair coins,
+  and `d = a` with probability `3/4`) keeps it (`implied_dsep`), is positive, and has the
+  Verma sum `q(d | a)`, `3/4` or `1/4` depending on `a` (`vermaSum_M'`, through
+  `vermaL_eq_Q` and `Q_M'`). So its law is the observed law of no model on the Verma graph
+  with Boolean values (`verma_converse_bool`).
 - `IdAlgo` (ID as a computable check): Tian's IDENTIFY as a function to `Bool`
   (`identifyN`, `identifyTop`), with ancestors and c-closure inside `T` computed by
   iteration (`ancIn`, `ccIn`, fixed point by `iter_fix`). Soundness:
