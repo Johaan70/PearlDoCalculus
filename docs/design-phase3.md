@@ -1,6 +1,6 @@
 # Design note: phase 3, nested Markov models
 
-*3 December 2026. A proposal for the owner's approval; no Lean is written before it.
+*3 December 2026. Approved by the owner on the same day, with the decisions at the end.
 Phase 3 of `docs/roadmap.md`: "Fixing, reachable sets and the nested factorization.
 Identification of a c-factor is the same as a fixing sequence." The note has six items, as
 the owner asked: (1) fixing; (2) order invariance; (3) nested factorization and the global
@@ -617,8 +617,8 @@ statements above come first.
 2. **Division in `ENNReal`.** `fixK_Q` is an equation between ratios. Mitigation: prove it
    cross-multiplied, as `Verma.verma_identify` is, and divide once, with positivity from
    `Q_marg_ne_zero`.
-3. **Non-root latents.** They are left out. Phase 1's `exo` could bring them in later; it
-   is not needed for any theorem of this phase.
+3. **Non-root latents.** They are left out (decision 4). How phase 1 can bring them in
+   later is recorded under the decisions at the end.
 
 ---
 
@@ -863,3 +863,42 @@ gets `set_option backward.proofsInPublic true in`, as in `Verma.lean` and
    `Verma.verma_constraint` and `Hedge.idCheck_iff`?
 5. **`NestedFactorizes`:** frozen in phase 3 with its latent-law theorem, or kept out of
    the freeze until 3b proves it equivalent to `NestedMarkov`?
+
+## Decisions
+
+The owner's answers, 3 December 2026:
+
+1. **The kernel fixing step** is the paper's Markov-blanket form (`fixK` as in item 1). The
+   non-descendant form is a lemma under the Markov property.
+2. **General invariance** (`thm:invariant` for every nested Markov law, with the CADMG
+   Markov theory) goes to phase 3b. Until then the documentation says plainly that order
+   invariance of the fixed kernels is proved **only for laws of latent-DAG models**
+   (`fixSeqK_invariant_lat`); for other laws the kernel depends on the chosen sequence as
+   far as the library knows, and `fix_order_matters` shows that without a hypothesis it
+   really does.
+3. **Unit 9** (`nestedMarkov_lat`, latent-DAG laws are globally nested Markov) is part of
+   phase 3: it is the best sanity check on the definition of `NestedMarkov`.
+4. **Standing hypotheses:** positive laws, and latents without parents in the bridge.
+   *Removing the second later.* The statements about graphs and about the ID check carry
+   over to latents with parents through phase 1's A1 (`proj (exo G U) U = proj G U`) and
+   A5 (`idCheck G U X Y = idCheck (exo G U) U X Y`). Statements about the laws of models
+   (`fixSeqK_eq_Q`, `nestedMarkov_lat`) also need the models moved: A4 (`exo_embed`)
+   moves a model on `exo G U` to one on `G` with the same observed and interventional
+   laws, so it shows that every law the theorems cover is a law of a model on `G`. To
+   cover *every* model on `G`, the forward direction is needed, A8 (`exo_represent` in
+   `docs/design-admg.md`), which phase 1 left optional and did not start.
+5. **`NestedFactorizes`** stays out of the freeze until phase 3b proves it equivalent to
+   `NestedMarkov`.
+
+Unit 1 comes first, so that the scratch script is in the repository. Units 2 to 10 then
+run without a stop, unless a check finds a counterexample or something needs the owner's
+decision; the phase stops before the freeze.
+
+## Progress
+
+* `v4.320`: this note.
+* `v4.321`, unit 1: `verification/nested_checks.py` and `nested_checks_output.txt`, the
+  checks of section 0 made reproducible (about 2 minutes), with G4 (a reachable set has
+  reachable districts; 309 sets with reachable districts are not reachable themselves, the
+  first being the front door's `{m, y}`), K2 extended to both graphs and both definitions
+  of the fixing step, and K4. All as in the note; no counterexample.

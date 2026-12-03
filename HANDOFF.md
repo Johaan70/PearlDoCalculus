@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.320` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.321` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -435,9 +435,11 @@ the owner decided) and its line in `verification/phases.txt`; the owner wrote th
 `statements_phase2.txt` with `scripts/check_phases.sh --baseline phase2`.
 
 Phase 3 (nested Markov models) starts with its design note, `docs/design-phase3.md`
-(v4.320), which awaits the owner's approval; no Lean has been written for it. The
-note's numerical checks were run by a scratch script; unit 1 is to commit it as
-`verification/nested_checks.py`.
+(v4.320), approved by the owner with the decisions at its end: the paper's Markov-blanket
+form of the fixing step, general invariance in a phase 3b (until then the fixed kernels
+are proved order-invariant only for laws of latent-DAG models), unit 9 included, positive
+laws and parentless latents, and `NestedFactorizes` kept out of the freeze. Unit 1
+(v4.321) committed the note's checks as `verification/nested_checks.py`, with its output.
 
 The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 40 800 lines (v4.318). The largest file, `Adjustment.lean`,
@@ -1297,7 +1299,8 @@ them.
   check of A5 of `docs/design-admg.md`, that the ID check gives the same answer on `G` and
   on `exo G U`, `exo_checks.py` with `exo_checks_output.txt`, and the checks of
   overlapping queries of `docs/design-phase2.md`, `overlap_checks.py` with
-  `overlap_checks_output.txt`).
+  `overlap_checks_output.txt`, and the checks of fixing and nested kernels of
+  `docs/design-phase3.md`, `nested_checks.py` with `nested_checks_output.txt`).
 - Outside `PearlDoCalculus/`: `PearlDoCalculus.lean` (imports every module; `lake build`
   builds exactly what it imports, and the tool), `Tool/IdCheck.lean` (the command-line
   tool `lake exe idcheck`: parsing, the numbering of the vertices with latents first and a

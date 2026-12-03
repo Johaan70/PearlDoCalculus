@@ -1,0 +1,25 @@
+G1-G3. {'G1': 71201, 'G1 fail': 0, 'G2': 330777, 'G2 fail': 0, 'G3': 700961, 'G3 fail': 0, 'G3 district fail': 0}
+G4. 61901 sets: reachable but a district not: 0; districts reachable but the set not: 309, first ([(0, 1), (1, 2)], [(0, 2)], [1, 2])
+K1. {'K1': 3130, 'K1 mb fail': 0, 'K1 nd fail': 0}
+K2. Verma ADMG (vertices a b c d)
+  fixable: ['a', 'c', 'd']
+  valid sequences for {a,b,c}: ['acb', 'cab', 'cba']
+  generic positive laws, ours graph, <acb>, mb: kernel = Verma functional: True
+  generic positive laws, ours graph, <acb>, nd: kernel = Verma functional: True
+  generic positive laws, ours graph, <cab>, mb: kernel = Verma functional: False
+  generic positive laws, ours graph, <cab>, nd: kernel = Verma functional: False
+  generic positive laws, paper graph, <acb>, mb: kernel = Verma functional: True
+  generic positive laws, paper graph, <acb>, nd: kernel = Verma functional: True
+  generic positive laws, paper graph, <cab>, mb: kernel = Verma functional: True
+  generic positive laws, paper graph, <cab>, nd: kernel = Verma functional: False
+  latent-DAG law, <cab>, mb: kernel = Verma functional: True
+  latent-DAG law, <cab>, nd: kernel = Verma functional: True
+  M', <acb>, mb: kernel at a=0, d=0 and a=0, d=1: 0.75 0.25
+  M', mb: <ac> == <ca>: True
+  M', <acb>, nd: kernel at a=0, d=0 and a=0, d=1: 0.75 0.25
+  M', nd: <ac> == <ca>: False
+  c = a xor b, mb: <ac> == <ca>: False
+  c = a xor b, nd: <ac> == <ca>: True
+K4. P(d | do(b)) on the Verma ADMG: fixing reading True idCheck True
+K3. two_fix: valid sequences for {1,3,4}: [[3, 1, 4], [3, 4, 1], [4, 1, 3], [4, 3, 1]]
+  on a latent-DAG model: <4,3,1> == <3,4,1>: True  == Q[{2,5}]: True
