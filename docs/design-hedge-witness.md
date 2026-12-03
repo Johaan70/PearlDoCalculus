@@ -266,3 +266,12 @@ The owner's answers to the three questions (3 December 2026):
   `F' = {u, x, y}` (`bow_hedges`). The proof of H2 builds the second, since its `F` is the
   c-closure of `y` in `G_{X̄}`, which takes in the latent. The textbook line of the tool
   shows both as `F = {y}`, which is the textbook hedge.
+* `v4.297`: unit 2. `Hedge/FromID`: `hedge_of_stuck`, and the proof of
+  `idCheck_false_hedge` through it, statement unchanged. `Hedge/Witness`: `stuckAt`,
+  `stuckTop`, `block`, `hedgeAt`, `hedgeFrom`, with `stuckAt_stuck`, `stuckAt_isSome`,
+  `stuckTop_stuck`, `stuckTop_isSome`, `hedgeAt_spec`, `hedgeAt_isSome`, `hedgeFrom_spec`,
+  `hedgeFrom_isSome_iff` and `hedgeFrom_isSome`. `Examples/HedgeWitness`: H-T1 and H-T2
+  for the witness (`bow_witness`, `chain_witness`), the bow's hedge a second time through
+  `hedgeFrom_spec` (`bow_isHedge_of_witness`), `none` on the front door (`fd_witness`), and
+  Example C: `F = {u, u4, r, r2}`, `F' = {u, u2, u4, x, r, w, r2}`, with two roots, `r`
+  and `r2` (`exC_witness`, `exC_isHedge`, `exC_roots`).

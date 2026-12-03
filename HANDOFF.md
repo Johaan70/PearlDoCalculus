@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.296` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.297` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -327,7 +327,13 @@ certificate includes `not_identifiable_of_hedge`. Unit 1 is done: `IsHedge` is d
 `Hedge/Witness`), and `decide` checks the hedges of the bow and of a chain with two
 latents, and that the front-door graph has none (`Examples/HedgeWitness`, v4.296). In set
 form the bow has two hedges, `F = {y}` and `F = {u, y}`, with `F' = {u, x, y}`
-(`bow_hedges`).
+(`bow_hedges`). Unit 2 is done: the witness `Hedge.hedgeFrom` computes the hedge that the
+proof of H2 builds (`stuckAt` runs IDENTIFY and returns the set where it stops), through
+the lemma `Hedge.hedge_of_stuck`, now also the second half of the proof of
+`idCheck_false_hedge` (statement unchanged). It is a hedge (`hedgeFrom_spec`), and with
+every vertex in the list it exists exactly when the ID check says no
+(`hedgeFrom_isSome`); `decide` evaluates it on the bow, the chain, the front door (`none`)
+and Example C (v4.297).
 
 The project now has 129 Lean files, 128 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 36 800 lines (v4.296). The largest file, `Adjustment.lean`,
@@ -956,8 +962,10 @@ them.
   `idCheck_iff`),
   and `Hedge` itself, which only imports all of these. `Hedge/Witness` is not part of the
   proof: it makes `IsHedge` decidable (`cconn_iff_ccIn`, `isHedge_iff`,
-  `instDecidableIsHedge`), for the hedge witness of `idcheck`
-  (`docs/design-hedge-witness.md`).
+  `instDecidableIsHedge`) and computes the hedge witness of `idcheck`
+  (`stuckAt`, `stuckTop`, `block`, `hedgeAt`, `hedgeFrom`, with `stuckAt_stuck`,
+  `stuckAt_isSome`, `hedgeFrom_spec`, `hedgeFrom_isSome`; `docs/design-hedge-witness.md`).
+  `Hedge/FromID` has the lemma `hedge_of_stuck` that both use.
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
@@ -1091,8 +1099,8 @@ them.
   `Examples/Formula` (namespace `Examples.FormulaExamples`: the computed formula on the
   front-door graph and the back-door graph `bdG` evaluates to the textbook formula, and
   simplified it is the textbook formula, `fd_simplified`, `bd_simplified`),
-  `Examples/HedgeWitness` (hedges checked by `decide`: the bow, the chain `chainG` with
-  two latents, and none on the front-door graph). No
+  `Examples/HedgeWitness` (hedges and witnesses checked by `decide`: the bow, the chain
+  `chainG` with two latents, Example C, and none on the front-door graph). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool

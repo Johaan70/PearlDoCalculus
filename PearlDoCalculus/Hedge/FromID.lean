@@ -34,7 +34,7 @@ and `Hedge/Tails`.
 
 **Main results.** `identifyN_false`, `idCheck_false`, `stuck_meets_X`,
 `idCheck_false_meets`, `ancIn_roots`, `stuck_rooted`, `stuck_hedge_pre`, `block_reach`,
-`stuck_reach`, `idCheck_false_hedge` (public), and the bow examples `bow_stuck`,
+`stuck_reach`, `hedge_of_stuck`, `idCheck_false_hedge` (public), and the bow examples `bow_stuck`,
 `bow_hedge`.
 -/
 
@@ -319,6 +319,8 @@ end Hedge
   inside itself in `G`: every latent path in `G_{X̄}[S]` from `y` stays in `D`.
 * `stuck_reach`: `T` is the c-closure of `D`, so every node of `T` reaches `y` by latent
   steps inside `T`.
+* `hedge_of_stuck`: the block `D` and the set `T` where IDENTIFY stops on it form a
+  hedge.
 * `idCheck_false_hedge`: **if the ID check says no, there is a hedge** (`IsHedge`, in
   `Hedge/Defs`). This finishes step H2; `bow_hedge` is the bow graph. -/
 
@@ -416,16 +418,25 @@ theorem stuck_reach (G : DAG V) (U D T : Finset V) (y : V) (hst : Stuck G U D T)
   rw [← hcc] at hb
   exact key T'.card le_rfl b hb
 
+/-- **The block and the set where IDENTIFY stops on it form a hedge.** With `X` observed,
+`y ∉ X` an ancestor of `Y` in `G_{X̄}`, `D` the block of `y` (its c-component in
+`G_{X̄}[S]`) and IDENTIFY stuck at `T` with target `D`, the pair `(D, T)` is a hedge. -/
+theorem hedge_of_stuck (G : DAG V) (U X Y : Finset V) (hXO : X ⊆ Uᶜ) (y : V)
+    (hy : y ∈ ancIn (cutIn G X) Finset.univ Y) (hyX : y ∉ X) {T : Finset V}
+    (hst : Stuck G U (ccIn (cutIn G X) U (ancIn (cutIn G X) Finset.univ Y) {y}) T) :
+    IsHedge G U X Y (ccIn (cutIn G X) U (ancIn (cutIn G X) Finset.univ Y) {y}) T := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := stuck_hedge_pre G U X Y hXO y hy hyX hst
+  have hDr := block_reach G U X (ancIn (cutIn G X) Finset.univ Y) y hy
+  exact ⟨hst.sub, hst.ne, h1, h2, h3, h4, h5, cconn_of_reach G U _ y hDr,
+    cconn_of_reach G U T y (stuck_reach G U _ T y hst hDr)⟩
+
 /-- **Step H2: if the ID check says no, there is a hedge** (public). With `X` observed,
 `F` is the block `D` of some `y ∈ An(Y)` in `G_{X̄}` and `F'` is the set `T` at which
-IDENTIFY gets stuck. -/
+IDENTIFY gets stuck (`hedge_of_stuck`). -/
 theorem idCheck_false_hedge (G : DAG V) (U X Y : Finset V) (hXO : X ⊆ Uᶜ)
     (h : idCheck G U X Y = false) : ∃ F F', IsHedge G U X Y F F' := by
   obtain ⟨y, hy, _, hyX, T, hst⟩ := idCheck_false G U X Y h
-  obtain ⟨h1, h2, h3, h4, h5⟩ := stuck_hedge_pre G U X Y hXO y hy hyX hst
-  have hDr := block_reach G U X (ancIn (cutIn G X) Finset.univ Y) y hy
-  exact ⟨_, T, ⟨hst.sub, hst.ne, h1, h2, h3, h4, h5, cconn_of_reach G U _ y hDr,
-    cconn_of_reach G U T y (stuck_reach G U _ T y hst hDr)⟩⟩
+  exact ⟨_, T, hedge_of_stuck G U X Y hXO y hy hyX hst⟩
 
 /-- The bow graph has a hedge for `P(y | do(x))`. -/
 theorem bow_hedge : ∃ F F', IsHedge Bow.bowG {0} {1} {2} F F' :=
