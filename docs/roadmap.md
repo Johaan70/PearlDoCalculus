@@ -80,16 +80,34 @@ of ID and IDC also without the hypothesis on the latents (`ADMG.idCheck_iff_gene
 
 ## Phase 2: beyond the current hypotheses (February 2027)
 
-Design note: `docs/design-phase2.md` (v4.310), awaiting the owner's approval. It proposes
-to defer the binary-variable question after a literature note.
+Design note: `docs/design-phase2.md` (v4.310, approved). Units v4.311 onwards.
 
 - Effects with overlapping `X` and `Y`.
 - Completeness of m-separation.
 - **The Verma converse.** A law that satisfies every conditional independence of the
   Verma graph but violates the Verma constraint. This shows that the constraint is not a
   consequence of the independences.
-- The binary-variable question: whether the results hold when every variable is
-  restricted to two values. A note on the literature comes first.
+- The binary-variable question: **deferred** (owner's decision, v4.311). The literature
+  note is section 4 of `docs/design-phase2.md`. What is known and what is not:
+  - Shpitser and Pearl (AAAI 2006, JMLR 2008; quotes verified in the sources) build the
+    two non-identifying models "with binary nodes", after two reductions "without loss of
+    generality": every latent has exactly two observable children, and the relevant
+    graph (`H = De(F) ∩ An(Y)` in 2006, the nodes `I` of `An(Y) \ De(R)` in 2008) is a
+    forest.
+  - The forest reduction looks sound with binary values (our analysis, not in the
+    sources): a model on a graph with fewer edges is a model on the full graph whose
+    kernels ignore some parents, with the same value types.
+  - The two-children reduction is where binary may fail in this library's setting, DAGs
+    with latents. A latent with three observed children gives three bidirected arcs; if
+    the spanning tree of a C-forest uses two of them, the parity argument counts the
+    latent an odd number of times, and splitting it needs two bits. So: for graphs whose
+    latents are roots with exactly two children (the canonical DAG of an ADMG), the
+    sources claim binary models suffice; for general latents, all-binary is open, and
+    binary observed variables with larger latent types are the likely answer.
+  - This library's countermodels are not binary (`Hedge.PM.Val2`, and `Fin (k + 1) → Bool`
+    in `dsepSet_iff`); `CFactor.tian_iff` is the one binary result.
+  - A Lean proof would redo the hedge construction with one bit per vertex and formalize
+    both reductions: a phase of its own, after phase 3.
 
 ## Phase 3: nested Markov models (March 2027)
 

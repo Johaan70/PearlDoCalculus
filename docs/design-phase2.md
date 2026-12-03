@@ -1,6 +1,7 @@
 # Design note: phase 2, beyond the current hypotheses
 
-*3 December 2026. Draft for the owner's approval; no Lean is written before it. Phase 2 of
+*3 December 2026. Approved by the owner on the same day, with the decisions at the end.
+Phase 2 of
 `docs/roadmap.md` has four items: (1) effects with overlapping `X`, `Y` (and `W`);
 (2) the completeness of m-separation; (3) the Verma converse; (4) binary variables. Each
 section gives the definitions, the target theorems as Lean statements, sanity theorems on
@@ -537,3 +538,34 @@ Who writes what, as `CLAUDE.md` now requires:
 2. Should `lake exe idcheck` normalize overlapping queries (unit 3)?
 3. Unit 7 (latent of any type in the Verma converse): in phase 2, or skip?
 4. Defer the binary question (item 4) to a later phase, as recommended?
+
+## Decisions
+
+The owner's answers, 3 December 2026:
+
+1. `idcCheckN` is the form of A7 without disjointness, and `ovG` is the reason the raw
+   check keeps `hYX` and `hYW`.
+2. `lake exe idcheck` normalizes overlapping queries, and says in its output that it did
+   and what the normalized query is.
+3. Unit 7 is part of phase 2, and the version with a latent of any type is the main
+   statement of the Verma converse, since that is what the literature means; the `Bool`
+   version stays as a lemma.
+4. The binary question is deferred; the analysis of the two reductions is recorded in
+   `docs/roadmap.md`.
+
+The units run without a stop, unless a check finds a counterexample or something needs the
+owner's decision; the phase stops before the freeze, so that the owner runs the baseline.
+
+## Progress
+
+* `v4.311`: unit 1. `verification/overlap_checks.py` (output `overlap_checks_output.txt`):
+  on every DAG with at most 4 vertices and latent sets of at most 2 vertices (latents may
+  have parents), and on 108 random DAGs with 5 and 6 vertices, every query. Claim A, the
+  ID check for `Y` and `Y \ X`: 89 000 queries, no counterexample. Claim B, the IDC check
+  for `W` and `W \ X` when `Y` misses `X ∪ W` (the conjecture of item 1): 141 000 queries,
+  no counterexample, so `idcCheck_sdiff_X` and `idcCheck_iff_overlapXW` stay in the plan.
+  When `Y` meets `X ∪ W`, the raw check differs from the normalized one on 6 292 of
+  1.7 million queries, always raw no and normalized yes. The smallest instance has three
+  vertices: `u → x`, `u → w`, `x → w`, the query `P(w | do x, w)`. The Lean comparison: 36
+  instances, 30 of them overlapping, the same answers. `Examples/Overlap`: `ovG` and the
+  textbook overlaps by `decide`.

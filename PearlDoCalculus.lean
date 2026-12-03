@@ -120,6 +120,7 @@ public import PearlDoCalculus.ADMG.Embed
 public import PearlDoCalculus.ADMG.MSep
 public import PearlDoCalculus.ADMG.Complete
 public import PearlDoCalculus.Examples.ADMG
+public import PearlDoCalculus.Examples.Overlap
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4

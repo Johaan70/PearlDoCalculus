@@ -1,0 +1,42 @@
+Output of: python3 verification/overlap_checks.py   (December 2026, v4.311; real 3m0s)
+and of the Lean comparison (section 3): python3 verification/overlap_checks.py --lean-file F;
+lake env lean F > OUT; python3 verification/overlap_checks.py --lean OUT
+--------
+ovG (u=0 latent, x=1, w=2, y=3): raw check [True, False, False, True]
+== 1. every DAG with at most 4 vertices, latent sets of at most 2 vertices
+  n = 1, 2 graphs with latent sets:
+    A  idCheck(Y) = idCheck(Y \ X): 5 queries, 0 counterexamples
+    B  idcCheck(W) = idcCheck(W \ X) when Y misses X ∪ W, X ∩ W nonempty: 1 queries, 0 counterexamples
+    C  Y meets X ∪ W: 3 queries; raw check differs from the normalized one on 0 (raw no, normalized yes: 0; raw yes, normalized no: 0)
+  n = 2, 8 graphs with latent sets:
+    A  idCheck(Y) = idCheck(Y \ X): 50 queries, 0 counterexamples
+    B  idcCheck(W) = idcCheck(W \ X) when Y misses X ∪ W, X ∩ W nonempty: 22 queries, 0 counterexamples
+    C  Y meets X ∪ W: 90 queries; raw check differs from the normalized one on 0 (raw no, normalized yes: 0; raw yes, normalized no: 0)
+  n = 3, 56 graphs with latent sets:
+    A  idCheck(Y) = idCheck(Y \ X): 992 queries, 0 counterexamples
+    B  idcCheck(W) = idcCheck(W \ X) when Y misses X ∪ W, X ∩ W nonempty: 728 queries, 0 counterexamples
+    C  Y meets X ∪ W: 4104 queries; raw check differs from the normalized one on 6 (raw no, normalized yes: 6; raw yes, normalized no: 0)
+    example of C: (3, [(0, 1), (0, 2), (1, 2)], 1, 2, 4, 4, False, True)
+    example of C: (3, [(0, 1), (0, 2), (1, 2)], 1, 2, 2, 4, False, True)
+  n = 4, 704 graphs with latent sets:
+    A  idCheck(Y) = idCheck(Y \ X): 38912 queries, 0 counterexamples
+    B  idcCheck(W) = idcCheck(W \ X) when Y misses X ∪ W, X ∩ W nonempty: 42688 queries, 0 counterexamples
+    C  Y meets X ∪ W: 336192 queries; raw check differs from the normalized one on 1660 (raw no, normalized yes: 1660; raw yes, normalized no: 0)
+    example of C: (4, [(0, 1), (0, 2), (1, 2)], 1, 2, 4, 4, False, True)
+    example of C: (4, [(0, 1), (0, 2), (1, 2)], 1, 10, 4, 4, False, True)
+== 2. random DAGs (seed 2026 )
+  n = 5, 100 random graphs:
+    A  idCheck(Y) = idCheck(Y \ X): 43840 queries, 0 counterexamples
+    B  idcCheck(W) = idcCheck(W \ X) when Y misses X ∪ W, X ∩ W nonempty: 81660 queries, 0 counterexamples
+    C  Y meets X ∪ W: 1068996 queries; raw check differs from the normalized one on 2786 (raw no, normalized yes: 2786; raw yes, normalized no: 0)
+    example of C: (5, [(0, 2), (0, 3), (1, 4), (2, 3), (2, 4), (3, 4)], 17, 4, 8, 8, False, True)
+    example of C: (5, [(0, 2), (0, 3), (1, 4), (2, 3), (2, 4), (3, 4)], 17, 4, 4, 8, False, True)
+  n = 6, 8 random graphs:
+    A  idCheck(Y) = idCheck(Y \ X): 6656 queries, 0 counterexamples
+    B  idcCheck(W) = idcCheck(W \ X) when Y misses X ∪ W, X ∩ W nonempty: 15844 queries, 0 counterexamples
+    C  Y meets X ∪ W: 296988 queries; raw check differs from the normalized one on 1846 (raw no, normalized yes: 1846; raw yes, normalized no: 0)
+    example of C: (6, [(0, 3), (0, 5), (1, 2), (1, 5), (2, 5)], 18, 4, 32, 32, False, True)
+    example of C: (6, [(0, 3), (0, 5), (1, 2), (1, 5), (2, 5)], 18, 12, 32, 32, False, True)
+RESULT: no counterexample to A or B
+== 3. comparison with Lean
+  36 instances (30 with Y meeting X ∪ W): Lean and Python agree on all

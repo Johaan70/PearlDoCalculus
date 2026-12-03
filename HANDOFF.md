@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.310` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.311` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -390,8 +390,17 @@ vertices on `G` and on `exo G U` (`movedSet_exo`), and by A5 gives the same answ
 (`idcCheck_exo`); `Idc.idcCheck_iff` on `exo G U` and A4 for conditional effects
 (`identifiableCond_exo_of_embed`) finish the proof.
 
-The project now has 135 Lean files, 134 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 39 500 lines (v4.306). The largest file, `Adjustment.lean`,
+Phase 2 (`docs/design-phase2.md`, approved in v4.310) starts with overlapping queries. Unit
+1 (v4.311) checked the claims before any proof (`verification/overlap_checks.py`,
+exhaustive on graphs with at most 4 vertices, random ones with 5 and 6, and a comparison
+with Lean): the ID check gives the same answer for `Y` and `Y \ X`, and the IDC check the
+same for `W` and `W \ X` when `Y` misses `X ∪ W`, with no counterexample; but when `Y`
+meets `X` or `W` the IDC check can say no where the normalized query `Y \ (X ∪ W)`,
+`W \ X` says yes (6 292 queries, never the other way round). `Examples/Overlap` shows it on
+`ovG` by `decide`. So the general IDC theorem of phase 2 is stated for the normalized check.
+
+The project now has 136 Lean files, 135 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 39 600 lines (v4.311). The largest file, `Adjustment.lean`,
 has 796 lines.
 
 ## 0. Start here
@@ -1174,7 +1183,8 @@ them.
   projection of a latent chain, what its vertices carry in the embedded model of A4,
   d-separation against m-separation on three graphs (S-3), the ID check on `G` and on
   `exo G U` (S-4) with A6 and A7 on the latent chain, and `exo G U = G` on graphs with root
-  latents). No
+  latents), `Examples/Overlap` (the IDC check on overlapping queries on `ovG`, and the ID
+  check with `Y` and `Y \ X`). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
@@ -1218,7 +1228,9 @@ them.
   `idc_monotone_check_output.txt`, and the exact check of the construction in the proof of
   Theorem 6 of the IDC paper, `idc_checks.py` with `idc_checks_output.txt`, and the
   check of A5 of `docs/design-admg.md`, that the ID check gives the same answer on `G` and
-  on `exo G U`, `exo_checks.py` with `exo_checks_output.txt`).
+  on `exo G U`, `exo_checks.py` with `exo_checks_output.txt`, and the checks of
+  overlapping queries of `docs/design-phase2.md`, `overlap_checks.py` with
+  `overlap_checks_output.txt`).
 - Outside `PearlDoCalculus/`: `PearlDoCalculus.lean` (imports every module; `lake build`
   builds exactly what it imports, and the tool), `Tool/IdCheck.lean` (the command-line
   tool `lake exe idcheck`: parsing, the numbering of the vertices with latents first and a
