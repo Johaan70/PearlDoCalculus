@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.295` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.296` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -319,10 +319,18 @@ The next item, a hedge witness in `idcheck`, is designed in `docs/design-hedge-w
 roots, and the certificate would prove `Hedge.IsHedge G U X Y F F'` by `decide` (with a
 `Decidable` instance through `ccIn`). The printed pair is the one the proof of
 `Hedge.idCheck_false_hedge` builds, and `Hedge.PM.hedge_not_ident_Y` applied to it gives
-non-identifiability directly.
+non-identifiability directly. Approved in v4.296 with three decisions: the tool prints a
+textbook line (observed vertices, and the arcs with both ends in the set) and a line with
+the exact sets of the certificate; for IDC the hedge of the failing case; and the ID
+certificate includes `not_identifiable_of_hedge`. Unit 1 is done: `IsHedge` is decidable
+(`Hedge.cconn_iff_ccIn`, `Hedge.isHedge_iff`, the instance `Hedge.instDecidableIsHedge`,
+`Hedge/Witness`), and `decide` checks the hedges of the bow and of a chain with two
+latents, and that the front-door graph has none (`Examples/HedgeWitness`, v4.296). In set
+form the bow has two hedges, `F = {y}` and `F = {u, y}`, with `F' = {u, x, y}`
+(`bow_hedges`).
 
-The project now has 127 Lean files, 126 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 36 200 lines (v4.290). The largest file, `Adjustment.lean`,
+The project now has 129 Lean files, 128 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 36 800 lines (v4.296). The largest file, `Adjustment.lean`,
 has 796 lines.
 
 ## 0. Start here
@@ -946,7 +954,10 @@ them.
   biased in `MP true`, `PM.Yb_biased`),
   `Hedge/Complete` (H4 at `Y`, `PM.hedge_not_ident_Y`; H5, the completeness theorem
   `idCheck_iff`),
-  and `Hedge` itself, which only imports all of these.
+  and `Hedge` itself, which only imports all of these. `Hedge/Witness` is not part of the
+  proof: it makes `IsHedge` decidable (`cconn_iff_ccIn`, `isHedge_iff`,
+  `instDecidableIsHedge`), for the hedge witness of `idcheck`
+  (`docs/design-hedge-witness.md`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
@@ -1079,7 +1090,9 @@ them.
   graph `fdG` and Example C `exC`, with the consequences for identifiability),
   `Examples/Formula` (namespace `Examples.FormulaExamples`: the computed formula on the
   front-door graph and the back-door graph `bdG` evaluates to the textbook formula, and
-  simplified it is the textbook formula, `fd_simplified`, `bd_simplified`). No
+  simplified it is the textbook formula, `fd_simplified`, `bd_simplified`),
+  `Examples/HedgeWitness` (hedges checked by `decide`: the bow, the chain `chainG` with
+  two latents, and none on the front-door graph). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool

@@ -63,6 +63,7 @@ public import PearlDoCalculus.Hedge.Tails
 public import PearlDoCalculus.Hedge.Product
 public import PearlDoCalculus.Hedge.ProductBias
 public import PearlDoCalculus.Hedge.Complete
+public import PearlDoCalculus.Hedge.Witness
 public import PearlDoCalculus.Hedge
 public import PearlDoCalculus.DoCalc.Expr
 public import PearlDoCalculus.DoCalc.Positivity
@@ -112,6 +113,7 @@ public import PearlDoCalculus.Formula.Conditional
 public import PearlDoCalculus.Formula.Simplify
 public import PearlDoCalculus.Formula.Print
 public import PearlDoCalculus.Examples.Formula
+public import PearlDoCalculus.Examples.HedgeWitness
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4

@@ -1,6 +1,8 @@
 # Design note: a hedge witness in `idcheck`
 
-*3 December 2026. Draft for the owner's review; no Lean yet.*
+*3 December 2026. Approved by the owner on the same day, with three decisions (see
+"Decisions" at the end): print both a textbook line and the exact sets; for IDC the hedge
+of the failing case; include `not_identifiable_of_hedge`.*
 
 ## Goal
 
@@ -243,3 +245,24 @@ One commit and tag per unit, each after `CHECK OK`.
 3. **`not_identifiable_of_hedge`.** Include it in the ID certificate, as proposed? It
    adds a few seconds of checking at most, and it shows the printed hedge doing the work
    of the `no` answer.
+
+## Decisions
+
+The owner's answers to the three questions (3 December 2026):
+
+1. **Print both.** A textbook line with the observed vertices of `F` and `F'` and the
+   bidirected arcs with both ends inside each set, and a second line with the exact sets
+   as the certificate uses them, latents included.
+2. **IDC:** the hedge of the failing case, as proposed.
+3. **`not_identifiable_of_hedge`:** included in the ID certificate.
+
+## Progress
+
+* `v4.296`: unit 1. `Hedge/Witness`: `cconn_iff_ccIn`, `isHedge_iff` and the instance
+  `instDecidableIsHedge`. `Examples/HedgeWitness`: H-T1 (`bow_isHedge`) and H-T2
+  (`chain_isHedge`, `chain_roots`, `chain_idCheck`) by `decide`, and that the front-door
+  graph has no hedge (`fd_no_hedge`, over all 256 pairs of sets). One finding: in set
+  form the bow has **two** hedges, `F = {y}` and `F = {u, y}`, both with
+  `F' = {u, x, y}` (`bow_hedges`). The proof of H2 builds the second, since its `F` is the
+  c-closure of `y` in `G_{X̄}`, which takes in the latent. The textbook line of the tool
+  shows both as `F = {y}`, which is the textbook hedge.
