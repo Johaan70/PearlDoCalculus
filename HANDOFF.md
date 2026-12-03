@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.331` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.332` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -522,6 +522,19 @@ the reference `statements_phase3.txt`. **Order invariance of the fixed kernels i
 of latent-DAG models** (`fixSeqK_invariant_lat`); for other laws the kernel may depend on
 the sequence (`fix_order_matters`). General invariance, and the equivalence of
 `NestedMarkov` with `NestedFactorizes`, are phase 3b. The phase stops before the freeze.
+
+Phase 3b starts with its design note, `docs/design-phase3b.md` (v4.332), which waits for
+the owner's approval. It plans four items:
+* the general invariance theorem `thm:invariant` for every nested Markov law, through
+  canonical district factors, with no augmented graph;
+* the equivalence of `NestedMarkov` and `NestedFactorizes`, with a separator as a
+  `Finset` closure, so that `NestedFactorizes` and `fixSet` can be frozen;
+* A8, `exo_represent`, for the library's finite value types (the note shows that A8 fails
+  for infinite types);
+* the link from `KIndep ∅` to `CondIndep`.
+
+It has twelve units, with the numerical checks C1–C8 run in a scratch script; unit 1
+commits them.
 
 The project now has 149 Lean files, 148 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 44 700 lines (v4.330). The largest file, `ADMG/MSep.lean`,
@@ -1453,6 +1466,8 @@ them.
   design of phase 3 (fixing, reachable sets, invariance, the nested Markov property, the
   bridge to c-factors and the ID check, the Verma constraint as a nested independence),
   v4.320;
+  `design-phase3b.md`, the design of phase 3b (general invariance, the nested
+  factorization, A8, `KIndep` as conditional independence), v4.332;
   `docs/history/CLEANUP.md`, the finished cleanup plan with its progress log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
   short overview), `EXPLAINER.md` (plain language), `CLAUDE.md` and this file.
 
