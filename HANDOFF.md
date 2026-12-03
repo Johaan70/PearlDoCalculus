@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.327` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.328` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -491,6 +491,16 @@ it is its only good set on the fixing side (`reachable_iff_goodF`: a valid seque
 would fix a first vertex of a larger good set, which `fixable_mono` forbids; the greedy
 rounds stop at a good set). The ancestors and blocks of `idCheck` are `Y*` and the
 `latClose` of its districts (`mem_ancIn_cut_iff`, `ccIn_cut_eq`).
+Unit 8 (v4.328, `Nested/Markov`, `Nested/Verma`) defined the global nested Markov
+property: `augW` (`G^{|W}`, the fixed vertices joined by arcs), `KGlobalMarkov` (every
+m-separation in `(A.fixG W)^{|W}` gives a `KIndep`) and `NestedMarkov` (the kernel of every
+valid sequence obeys it). The Verma constraint is a nested independence: for every
+positive law, `d ⊥ {a, b} | c` in the kernel of `⟨a, c, b⟩` is the constraint
+(`verma_nested_iff`, through `fix_acb_vermaL`: the kernel is `Σ_b vermaL P`, and it sums
+to one over `d`); laws of models on the Verma graph satisfy it (`verma_nested`); every
+nested Markov kernel satisfies it (`verma_of_nestedMarkov`, the m-separation by `decide`);
+and phase 2's `M'` has every ordinary independence of the Verma ADMG but is not nested
+Markov (`nested_converse`).
 
 The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 40 800 lines (v4.318). The largest file, `Adjustment.lean`,
@@ -1176,7 +1186,10 @@ them.
   `sumOut_pmf_le_one`, `margK_of_compl_subset`, `margK_setOn`, `fixK_ne_zero`,
   `fixK_ne_top`, `funOf_empty_iff`), `Verma` (namespace `Nested.Verma`: the Verma ADMG `vA`
   with `va`…`vd`, `mb_a`, `mb_c`, `mb_b`, `kAC`, `fix_a`, `fix_ac`, `fix_acb`; the law
-  `xorLaw` with `xorW`, `sumOut_xorLaw`, `fix_ac_x0`, `fix_ca_x0`, `fix_order_matters`),
+  `xorLaw` with `xorW`, `sumOut_xorLaw`, `fix_ac_x0`, `fix_ca_x0`, `fix_order_matters`;
+  `sumOut_d_fix_acb`, `valid_acb`; `obsPMF`, `obsPMF_apply`, `coe_obsPMF`, `kAC_obsPMF`,
+  `fix_acb_vermaL`, `verma_nested_iff`, `verma_nested`, `verma_of_nestedMarkov`,
+  `nested_converse`),
   `Tian` (fixing and c-factors, root latents: `obsα`, `toObs`, `obsK`, `latClose` with
   `mem_latClose_obs`, `mem_latClose_lat`, `latClose_mono`, `isLatClosed_latClose`,
   `latClose_block`, `latClose_anc`, `latClose_inter_eq`, `latClose_inter_compl_eq`;
@@ -1191,7 +1204,10 @@ them.
   `notMem_of_mem_desc_fixG`, `first_fixable`, `reachable_iff_goodF`; `cutIn_edge`,
   `good_of_goodF`, `obsPart`, `mem_obsPart`, `goodF_of_good`, `identifyTop_latClose`;
   `notMem_of_mem_ystar`, `mem_ancIn_cut_iff`, `ccIn_cut_eq`, `biConn_dis`,
-  `idCheck_eq_idCheckF`, `idCheckF_iff`).
+  `idCheck_eq_idCheckF`, `idCheckF_iff`), `Markov` (the global nested Markov property:
+  `augW`, `augW_dir`, `augW_bi`, `KGlobalMarkov`, `NestedMarkov`; `sumOut_eq_of_dependsOn`,
+  `funOf_of_dependsOn`, `kIndep_of_dependsOn`; laws read through `toObs`:
+  `map_restrict_eq_tsum`, `margK_toObs`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,

@@ -948,3 +948,15 @@ decision; the phase stops before the freeze.
   and blocks of `idCheck` (`mem_ancIn_cut_iff`, `ccIn_cut_eq`). The form for an ADMG on its
   own, through `canon A` (`idCheckF_canon`), is not done; it was marked as a guess, and
   nothing later depends on it.
+* `v4.328`, unit 8: `Nested/Markov` and `Nested/Verma`. `augW`, `KGlobalMarkov` and
+  `NestedMarkov` as planned (`NestedFactorizes` came in unit 6). `verma_nested`,
+  `verma_nested_iff`, `verma_of_nestedMarkov` as planned; `fix_acb` in the form with
+  `toObs` and `vermaL` is `fix_acb_vermaL`. `verma_nested` is proved directly, not through
+  unit 9: the kernel is `Q[{d, u}]` (`fixSeqK_eq_Q`), which depends only on `c` and `d`.
+  Two changes. `nested_converse` speaks of the phase-2 model `M'` on `vG'` and its
+  `CausalModel.CondIndep` (as `verma_converse_bool` does) instead of a new `IndepIn P` on
+  laws, which the analysis marked as a guess; the law is `M'`'s observed law, and the
+  ordinary independences are those of the Verma ADMG (`VermaConverse.Implied`). The sanity
+  theorem "`KIndep` with `W = ∅` is `CondIndep`" stays in the kernel form of
+  `funOf_empty_iff` (unit 4); the link to `CausalModel.CondIndep` needs a marginal lemma for
+  models, and it moves to 3b.

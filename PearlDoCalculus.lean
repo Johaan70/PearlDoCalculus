@@ -130,6 +130,7 @@ public import PearlDoCalculus.Nested.Kernel
 public import PearlDoCalculus.Nested.Tian
 public import PearlDoCalculus.Nested.TianSeq
 public import PearlDoCalculus.Nested.IdCheck
+public import PearlDoCalculus.Nested.Markov
 public import PearlDoCalculus.Nested.Verma
 public import PearlDoCalculus.Examples.Nested
 

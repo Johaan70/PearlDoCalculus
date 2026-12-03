@@ -4,9 +4,8 @@ Authors: Johan, Claude
 -/
 module
 
-public import PearlDoCalculus.Nested.Kernel
-public import PearlDoCalculus.ADMG.Projection
-public import PearlDoCalculus.Verma
+public import PearlDoCalculus.Nested.Markov
+public import PearlDoCalculus.VermaConverse
 
 /-!
 # The Verma constraint as a nested independence
@@ -142,7 +141,194 @@ theorem fix_acb (hpos : ∀ x, P x ≠ 0) (x : Assignment (α := β) (Finset.uni
   rw [e, mul_comm, mul_div_assoc, ENNReal.div_self (kAC_ne_zero hpos x) (kAC_ne_top hpos x),
     mul_one]
 
+/-- **The kernel of `⟨a, c, b⟩` sums to one over `d`.** -/
+theorem sumOut_d_fix_acb (hpos : ∀ x, P x ≠ 0)
+    (x : Assignment (α := β) (Finset.univ : Finset Ob)) :
+    sumOut {vd} (vA.fixSeqK ∅ [va, vc, vb] (⇑P)) x = 1 := by
+  have h1 : vA.fixSeqK ∅ [va, vc, vb] (⇑P) = sumOut {vb} (kAC P) := funext (fix_acb hpos)
+  rw [h1, ← sumOut_union (by decide : Disjoint ({vd} : Finset Ob) {vb}), Finset.union_comm,
+    sumOut_union (by decide : Disjoint ({vb} : Finset Ob) {vd})]
+  have h2 : sumOut {vd} (kAC P) = fun z => margK ∅ {va, vb} (⇑P) z / margK ∅ {va} (⇑P) z := by
+    funext z
+    have hc : ∀ (z : Assignment (α := β) (Finset.univ : Finset Ob))
+        (y : Assignment (α := β) ({vd} : Finset Ob)),
+        (fun z => margK ∅ {va, vb} (⇑P) z / (margK ∅ {va} (⇑P) z * margK ∅ {va, vb, vc} (⇑P) z))
+          (setOn z y) =
+        (fun z => margK ∅ {va, vb} (⇑P) z / (margK ∅ {va} (⇑P) z * margK ∅ {va, vb, vc} (⇑P) z))
+          z := fun z y => by
+      simp only [margK_setOn (by decide : ({vd} : Finset Ob) ⊆ (∅ : Finset Ob)ᶜ \ {va, vb}),
+        margK_setOn (by decide : ({vd} : Finset Ob) ⊆ (∅ : Finset Ob)ᶜ \ {va}),
+        margK_setOn (by decide : ({vd} : Finset Ob) ⊆ (∅ : Finset Ob)ᶜ \ {va, vb, vc})]
+    have e : kAC P = fun z => P z *
+        (margK ∅ {va, vb} (⇑P) z / (margK ∅ {va} (⇑P) z * margK ∅ {va, vb, vc} (⇑P) z)) := by
+      funext z
+      unfold kAC
+      rw [mul_div_assoc]
+    rw [e, sumOut_mul_const _ _ hc]
+    have e2 : sumOut {vd} (⇑P) z = margK ∅ {va, vb, vc} (⇑P) z := by
+      rw [margK_eq, show (∅ : Finset Ob)ᶜ \ {va, vb, vc} = {vd} by decide]
+    rw [e2]
+    have hc0 : margK ∅ {va, vb, vc} (⇑P) z ≠ 0 := sumOut_ne_zero _ (hpos z)
+    have hct : margK ∅ {va, vb, vc} (⇑P) z ≠ ⊤ := sumOut_pmf_ne_top _ P z
+    have ha0 : margK ∅ {va} (⇑P) z ≠ 0 := sumOut_ne_zero _ (hpos z)
+    have hat : margK ∅ {va} (⇑P) z ≠ ⊤ := sumOut_pmf_ne_top _ P z
+    rw [div_eq_mul_inv, div_eq_mul_inv, ENNReal.mul_inv (Or.inl ha0) (Or.inl hat)]
+    calc margK ∅ {va, vb, vc} (⇑P) z * (margK ∅ {va, vb} (⇑P) z *
+          ((margK ∅ {va} (⇑P) z)⁻¹ * (margK ∅ {va, vb, vc} (⇑P) z)⁻¹))
+        = margK ∅ {va, vb} (⇑P) z * (margK ∅ {va} (⇑P) z)⁻¹ *
+          (margK ∅ {va, vb, vc} (⇑P) z * (margK ∅ {va, vb, vc} (⇑P) z)⁻¹) := by ring
+      _ = _ := by rw [ENNReal.mul_inv_cancel hc0 hct, mul_one]
+  rw [h2, sumOut_div_const _ _ (fun z y => margK_setOn
+    (by decide : ({vb} : Finset Ob) ⊆ (∅ : Finset Ob)ᶜ \ {va}) _ z y)]
+  have e3 : sumOut {vb} (margK ∅ {va, vb} (⇑P)) x = margK ∅ {va} (⇑P) x := by
+    rw [margK_eq ∅ {va, vb}, ← sumOut_union (by decide), margK_eq,
+      show ({vb} ∪ (∅ : Finset Ob)ᶜ \ {va, vb}) = (∅ : Finset Ob)ᶜ \ {va} by decide]
+  rw [e3]
+  exact ENNReal.div_self (sumOut_ne_zero _ (hpos x)) (sumOut_pmf_ne_top _ P x)
+
 end fix
+
+/-- `⟨a, c, b⟩` is a valid fixing sequence. -/
+theorem valid_acb : vA.ValidSeq ∅ [va, vc, vb] := by decide
+
+/-! ## The Verma constraint as a nested independence
+
+For a law `P` on the observed vertices of `Verma.vG`, read as a kernel on `vA` through
+`toObs`, fixing `⟨a, c, b⟩` gives `Σ_b vermaL P` (`fix_acb_vermaL`), the functional of the
+Verma constraint. The kernel sums to one over `d`, so `d ⊥ {a, b} | c` in it says that
+the functional depends only on `c` and `d`: the constraint (`verma_nested_iff`). -/
+
+section constraint
+
+open Identification.CFactor VermaConverse PearlDoCalculus.Nested
+
+variable {α : Fin 5 → Type*} (P : PMF (Assignment (α := α) ({0} : Finset (Fin 5))ᶜ))
+
+/-- The law `P` on the observed vertices, as a law on the full assignments of `vA`. -/
+noncomputable def obsPMF : PMF (Assignment (α := obsα α {0}) (Finset.univ : Finset Ob)) :=
+  P.map (toObs {0}).symm
+
+theorem obsPMF_apply (z : Assignment (α := obsα α {0}) (Finset.univ : Finset Ob)) :
+    obsPMF P z = P (toObs {0} z) := by
+  have := map_equiv_apply P (toObs {0}).symm (toObs {0} z)
+  rwa [Equiv.symm_apply_apply] at this
+
+theorem coe_obsPMF : ⇑(obsPMF P) = fun z => P (toObs {0} z) := funext (obsPMF_apply P)
+
+/-- The kernel after fixing `a` and `c` is the Verma functional. -/
+theorem kAC_obsPMF (z : Assignment (α := obsα α {0}) (Finset.univ : Finset Ob)) :
+    kAC (obsPMF P) z = vermaL P (toObs {0} z) := by
+  have e0 : P (toObs {0} z) = (P.map (Assignment.restrict
+      (compl_inter_subset_compl {0} Finset.univ)))
+        ((toObs {0} z).restrict (compl_inter_subset_compl {0} Finset.univ)) := by
+    rw [← margK_toObs P (S := Finset.univ) (by simp) z,
+      margK_of_compl_subset (Finset.subset_univ _)]
+  unfold kAC vermaL
+  simp only [coe_obsPMF]
+  rw [margK_toObs P (S' := {0, 1, 2}) (by decide) z, margK_toObs P (S' := {1}) (by decide) z,
+    margK_toObs P (S' := {0, 1, 2, 3}) (by decide) z, e0]
+  congr 1
+  exact mul_comm _ _
+
+variable {P}
+
+/-- **Fixing along `⟨a, c, b⟩` computes the Verma functional**, in the form of
+`VermaConverse.vermaL`: `Σ_b P(a,b,c,d) P(a,b) / (P(a,b,c) P(a))`. -/
+theorem fix_acb_vermaL (hpos : ∀ b, P b ≠ 0)
+    (x : Assignment (α := obsα α {0}) (Finset.univ : Finset Ob)) :
+    vA.fixSeqK ∅ [va, vc, vb] (fun z => P (toObs {0} z)) x =
+      ∑' y : Assignment (α := α) ({2} : Finset (Fin 5)),
+        vermaL P (updX {0} {2} (toObs {0} x) y) := by
+  have hpos' : ∀ z, obsPMF P z ≠ 0 := fun z => by rw [obsPMF_apply]; exact hpos _
+  rw [← coe_obsPMF, fix_acb hpos', show kAC (obsPMF P) = fun z => vermaL P (toObs {0} z) from
+    funext (kAC_obsPMF P)]
+  exact sumOut_toObs (X' := {2}) (by decide) (by decide) (vermaL P) x
+
+/-- **The Verma constraint is a nested independence, and conversely**: for every positive
+law, `d ⊥ {a, b} | c` in the kernel of `⟨a, c, b⟩` exactly when the Verma functional
+depends only on `c` and `d`. -/
+theorem verma_nested_iff (hpos : ∀ b, P b ≠ 0) :
+    KIndep {va, vb, vc} (vA.fixSeqK ∅ [va, vc, vb] (fun z => P (toObs {0} z)))
+        {vd} {va, vb} {vc} ↔
+      ∀ x x' : Assignment (α := α) ({0} : Finset (Fin 5))ᶜ,
+        x ⟨3, by decide⟩ = x' ⟨3, by decide⟩ → x ⟨4, by decide⟩ = x' ⟨4, by decide⟩ →
+          ∑' y : Assignment (α := α) ({2} : Finset (Fin 5)), vermaL P (updX {0} {2} x y) =
+            ∑' y : Assignment (α := α) ({2} : Finset (Fin 5)), vermaL P (updX {0} {2} x' y) := by
+  set q := vA.fixSeqK ∅ [va, vc, vb] (fun z => P (toObs {0} z)) with hq
+  have hpos' : ∀ z, obsPMF P z ≠ 0 := fun z => by rw [obsPMF_apply]; exact hpos _
+  have hnum : ∀ z, margK {va, vb, vc} ({vd} ∪ {va, vb} ∪ {vc}) q z = q z := fun z => by
+    rw [margK_of_compl_subset (by decide)]
+  have hden : ∀ z, margK {va, vb, vc} ({va, vb} ∪ {vc}) q z = 1 := fun z => by
+    rw [margK_eq, show ({va, vb, vc} : Finset Ob)ᶜ \ ({va, vb} ∪ {vc}) = {vd} by decide, hq,
+      ← coe_obsPMF]
+    exact sumOut_d_fix_acb hpos' z
+  have hfun : KIndep {va, vb, vc} q {vd} {va, vb} {vc} ↔
+      ∀ z z' : Assignment (α := obsα α {0}) (Finset.univ : Finset Ob),
+        (∀ v ∈ ({vd} ∪ {vc} : Finset Ob), z ⟨v, Finset.mem_univ v⟩ = z' ⟨v, Finset.mem_univ v⟩) →
+          q z = q z' := by
+    unfold KIndep FunOf
+    have hb : ¬ Disjoint ({va, vb} : Finset Ob) {va, vb, vc} := by decide
+    simp only [hb, false_and, or_false, hnum, hden, div_one]
+    exact ⟨fun h => h.2, fun h => ⟨by decide, h⟩⟩
+  rw [hfun]
+  have hval : ∀ z, q z = ∑' y : Assignment (α := α) ({2} : Finset (Fin 5)),
+      vermaL P (updX {0} {2} (toObs {0} z) y) := fix_acb_vermaL hpos
+  simp only [hval]
+  constructor
+  · intro h x x' h3 h4
+    have := h ((toObs {0}).symm x) ((toObs {0}).symm x') (by
+      intro v hv
+      simp only [Finset.mem_union, Finset.mem_singleton] at hv
+      rcases hv with rfl | rfl
+      exacts [h4, h3])
+    simpa only [Equiv.apply_symm_apply] using this
+  · intro h z z' hzz
+    exact h _ _ (hzz vc (by decide)) (hzz vd (by decide))
+
+end constraint
+
+/-- **The Verma constraint is a nested independence** of every positive law of a model on
+the Verma graph: in the kernel of `⟨a, c, b⟩`, `d ⊥ {a, b} | c`. The kernel is
+`Q[{d, u}]`, which depends only on `c` and `d`. -/
+theorem verma_nested {α : Fin 5 → Type*} (M : Verma.vG.CausalModel α)
+    (hpos : ∀ b, M.marginal ({0} : Finset (Fin 5))ᶜ b ≠ 0) :
+    KIndep {va, vb, vc} (vA.fixSeqK ∅ [va, vc, vb] (Nested.obsK {0} M)) {vd} {va, vb} {vc} := by
+  have : ∀ v, Nonempty (α v) := DSepSound.nonempty_of_model M
+  have hroot : ∀ u ∈ ({0} : Finset (Fin 5)), ∀ w, ¬ Verma.vG.edge w u := by decide
+  refine kIndep_of_dependsOn (by decide) fun z z' hzz => ?_
+  rw [Nested.fixSeqK_eq_Q hroot M hpos _ valid_acb z, Nested.fixSeqK_eq_Q hroot M hpos _ valid_acb z']
+  refine Identification.CFactor.Q_local M _ _ _ _ fun v hv hvT => ?_
+  have key : ∀ v : Fin 5, v ∉ ({0} : Finset (Fin 5)) →
+      (v ∈ Nested.latClose Verma.vG {0} ([va, vc, vb].toFinsetᶜ) ∨
+        ∃ t ∈ Nested.latClose Verma.vG {0} ([va, vc, vb].toFinsetᶜ), Verma.vG.edge v t) →
+      v = 3 ∨ v = 4 := by decide
+  rcases key v hv hvT with rfl | rfl
+  · exact hzz vc (by decide)
+  · exact hzz vd (by decide)
+
+/-- **Every nested Markov kernel satisfies the Verma constraint**: `d` and `{a, b}` are
+m-separated by `c` in `(vA.fixG {a, b, c})^{|{a, b, c}}`, by `decide`. -/
+theorem verma_of_nestedMarkov {β : Ob → Type*} (p : Kern β) (h : vA.NestedMarkov p) :
+    KIndep {va, vb, vc} (vA.fixSeqK ∅ [va, vc, vb] p) {vd} {va, vb} {vc} := by
+  have hl := h _ valid_acb
+  rw [show [va, vc, vb].toFinset = ({va, vb, vc} : Finset Ob) by decide] at hl
+  exact hl _ _ _ (by decide) (by decide) (by decide) (by decide)
+
+/-- **The nested model of the Verma ADMG is strictly smaller than its ordinary model**
+(with phase 2's `VermaConverse`): a model on `vG'` has a positive observed law with every
+independence the Verma ADMG implies, and that law is not nested Markov for it. -/
+theorem nested_converse :
+    ∃ M : VermaConverse.vG'.CausalModel (fun _ => Bool),
+      (∀ b, M.marginal ({0} : Finset (Fin 5))ᶜ b ≠ 0) ∧
+      (∀ X Y Z, VermaConverse.Implied X Y Z → M.CondIndep X Y Z) ∧
+      ¬ vA.NestedMarkov (Nested.obsK {0} M) := by
+  refine ⟨VermaConverse.M', VermaConverse.M'_pos, VermaConverse.M'_condIndep, fun h => ?_⟩
+  have hk := (verma_nested_iff VermaConverse.M'_pos).mp (verma_of_nestedMarkov _ h)
+    VermaConverse.aF VermaConverse.aT (by decide) (by decide)
+  have hb : VermaConverse.bSet = {2} := by decide
+  have hne := VermaConverse.vermaSum_M'_ne
+  rw [hb] at hne
+  exact hne hk
 
 /-! ## The order of fixing matters, off the model
 
