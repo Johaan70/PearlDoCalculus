@@ -1,0 +1,92 @@
+# Roadmap
+
+*December 2026. A plan, not a promise. The dates assume the pace of the work so far and
+may slip. The order of the phases matters more than the dates: each phase builds on the
+one before it.*
+
+The project has proved what it set out to prove: the completeness of the ID algorithm
+(`Hedge.idCheck_iff`), the completeness of the do-calculus for identification
+(`DoCalc.docalc_complete`), and the completeness of IDC (`Idc.idcCheck_iff`), for finite
+DAGs with finite value types and latents that are roots. This file says what comes next.
+
+## Rules for every phase
+
+1. **A design note before code.** Each phase starts with a note in `docs/` with the
+   definitions, the target theorems, the files and the risks. The owner approves it
+   before any Lean is written.
+2. **Sanity theorems before main theorems.** New definitions are first tested on textbook
+   examples: small graphs where the answer is known, proved by `decide` or by hand. A
+   main theorem about a definition is only worth proving once the definition gives the
+   right answers on the examples.
+3. **Small units.** One unit is one commit and one tag, after `scripts/check.sh` says
+   `CHECK OK`. A unit that cannot be made to build is reverted, not patched around.
+4. **Statements frozen at the end of each phase.** The statements of a phase's main
+   results are frozen when the phase ends: the owner adds them to the frozen statements
+   that the gate checks. After that they change only with the owner's decision.
+5. **Causalean first, where it fits.** Anything that fits Causalean
+   ([CausalForge](https://github.com/Jiyuan-Tan/CausalForge)) goes there as a pull
+   request, and this repository keeps only what does not fit there.
+
+## Phase 0: finish the current work (December 2026)
+
+- Finish pull request #17 to Causalean, with the hypothesis-free variant B if the
+  Causalean side wants it.
+- Simplify the identifying formulas as proved steps, so that `lake exe idcheck` prints the
+  textbook front-door and back-door formulas (`docs/design-simplify.md`).
+- A hedge witness in `idcheck`: when the answer is no, print the hedge that makes the
+  effect non-identifiable.
+- An independent kernel check: replay every module of the library in a second checker
+  (`lean4checker`), and record the command and the result.
+
+## Phase 1: ADMGs and latent projection (January 2027)
+
+- Acyclic directed mixed graphs (ADMGs), the latent projection of a DAG with latents onto
+  its observed vertices, and m-separation.
+- **The projection lemma.** A model whose latents have parents has a model on the
+  projected graph, with parentless latents, that gives the same observational and
+  interventional laws.
+- With the projection lemma, the completeness of ID and of IDC holds without the
+  hypothesis that the latents are parentless.
+
+## Phase 2: beyond the current hypotheses (February 2027)
+
+- Effects with overlapping `X` and `Y`.
+- Completeness of m-separation.
+- **The Verma converse.** A law that satisfies every conditional independence of the
+  Verma graph but violates the Verma constraint. This shows that the constraint is not a
+  consequence of the independences.
+- The binary-variable question: whether the results hold when every variable is
+  restricted to two values. A note on the literature comes first.
+
+## Phase 3: nested Markov models (March 2027)
+
+- Fixing, reachable sets and the nested factorization.
+- Identification of a c-factor is the same as a fixing sequence.
+
+## Phase 4: counterfactuals (April to August 2027)
+
+- Structural causal models with response functions, and potential outcomes.
+- The Galles-Pearl axioms.
+- Twin networks and counterfactual graphs.
+- Soundness and completeness of ID* and IDC*.
+- Then nested counterfactuals.
+
+## Phase 5: transportability and selection bias (autumn 2027)
+
+- Selection diagrams, and the completeness of sID.
+- Recoverability from selection bias.
+
+## Phase 6: continuous variables (2028, with Causalean)
+
+- Continuous variables through kernels, with absolute continuity in place of positivity.
+  This is done together with Causalean, whose laws are already measures.
+
+## Throughout
+
+- **Independent kernel checks** on every tag after phase 0.
+- **Restatement in a second system.** After phase 3, the key definitions and statements
+  are restated in Coq or Agda, so that a reader can check that the definitions mean what
+  they should without trusting Lean's elaboration.
+- **Adversarial review of definitions.** Before any new finding is claimed, a model from
+  another family reviews the definitions with the aim of breaking them: a wrong
+  definition can make a true-looking theorem say nothing.

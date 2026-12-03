@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.285` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.286` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -262,6 +262,8 @@ phase is done; simplifying the formulas is the next one.
 The status paragraph of `README.md` is cut to a short status and a list of the proved
 parts, one line each; its phase-by-phase account is in this file, and `docs/results.md`
 gained sections on the IDC check and the computed checks (v4.280).
+The plan for the work after this, phase by phase with the rules that every phase
+follows, is [docs/roadmap.md](docs/roadmap.md) (v4.286).
 
 The project now has 126 Lean files, 125 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 35 350 lines, of which about 7 750 are comments and
@@ -330,7 +332,7 @@ left is listed in section 8.
 section 3 the scope limits, section 4 a map of the files, sections 5–6 how to
 work, section 7 history worth keeping, section 8 technical debt, section 9 the release
 and audit history. `docs/results.md` explains the results and their proofs topic by topic;
-`README.md` is the short overview.
+`README.md` is the short overview. `docs/roadmap.md` is the plan for what comes next.
 
 ## 1. What is proved
 
@@ -1053,7 +1055,8 @@ them.
   topological order, the generated Lean file, the certificate), `examples/` (its input
   files `frontdoor.txt` and `bow.txt`), `scripts/check.sh` (the commit gate), `docs/`
   (`results.md`, the results in detail: statements, proof ideas, checks of the definitions,
-  scope, related work; `design-bridge.md`, the plan for a bridge to Causalean, v4.283;
+  scope, related work; `design-bridge.md`, the plan for a bridge to Causalean, v4.283; `roadmap.md`, the
+  phases planned after the current work, v4.286;
   `docs/history/CLEANUP.md`, the finished cleanup plan with its progress log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
   short overview), `EXPLAINER.md` (plain language), `CLAUDE.md` and this file.
 

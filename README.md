@@ -214,6 +214,8 @@ numbering of the vertices so that it can be read against the input.
 
 - [EXPLAINER.md](EXPLAINER.md): the project in plain language, for a non-specialist reader.
 - [docs/results.md](docs/results.md): the results in detail, scope, related work.
+- [docs/roadmap.md](docs/roadmap.md): what comes next, phase by phase, with the rules every
+  phase follows.
 - [docs/design-bridge.md](docs/design-bridge.md): the plan for a bridge to Causalean
   (CausalForge): a dictionary of notions and the target theorems.
 - [notes/tails-gap.md](notes/tails-gap.md): the gap in the published hedge argument, and the
