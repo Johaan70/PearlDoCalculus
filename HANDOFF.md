@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.292` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.293` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -300,6 +300,11 @@ parentheses), `Σ_m` for one short name, and in every set the intervened variabl
 query come first. `#guard` lines check that the two textbook formulas, the outputs of T1
 and T2, print as `P(y | do(x)) = Σ_m P(m | x) Σ_{x'} P(y | x', m) P(x')` and
 `P(y | do(x)) = Σ_z P(y | x, z) P(z)` (T4).
+Unit 4 is done: `lake exe idcheck` prints the simplified formula in the textbook style,
+and `--raw` prints the unsimplified one as before; the certificates state `formula_eq` and
+`formula_derives` for the formula printed (`Formula.idFormulaS_derives`, or with `--raw`
+`Formula.idFormula_derives`). On the examples the tool prints the textbook front-door and
+back-door formulas, and all certificates check, in about 5 to 7 seconds each (v4.293).
 
 The project now has 127 Lean files, 126 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 36 200 lines (v4.290). The largest file, `Adjustment.lean`,

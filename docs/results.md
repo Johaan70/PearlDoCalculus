@@ -718,10 +718,17 @@ moved set of the computed IDC check and `e = idFormula G U (X ∪ M) (Y ∪ (W �
 bound variables that are in use outside their sum. The printer is display only: it is not
 verified, and the theorems are about the expressions, not about the text.
 
-`lake exe idcheck` prints the formula after `yes`, and its certificates state that the
-query derives the printed expression (`formula_derives`), with the kernel checking that the
-printed Lean term is the computed formula (`formula_eq`, by `decide` with the instance
-`DecidableEq (DoCalc.Expr V)` built from `DoCalc.Expr.beq`).
+`lake exe idcheck` prints the formula after `yes`, simplified by proved steps
+(`Formula.idFormulaS`, `Formula.idcFormulaS`) in a textbook style
+(`Formula.renderEquationTextbook`: products by juxtaposition, a sum reaching to the end of
+its group, the intervened variables first). On the front-door and back-door examples it
+prints `P(y | do(x)) = Σ_m P(m | x) Σ_{x'} P(y | x', m) P(x')` and
+`P(y | do(x)) = Σ_z P(y | x, z) P(z)`. With `--raw` it prints the unsimplified formula
+with `Formula.render`'s style. Its certificates state that the query derives the printed
+expression (`formula_derives`, from `Formula.idFormulaS_derives`, or with `--raw`
+`Formula.idFormula_derives`), with the kernel checking that the printed Lean term is the
+computed formula (`formula_eq`, by `decide` with the instance `DecidableEq (DoCalc.Expr V)`
+built from `DoCalc.Expr.beq`).
 
 On the front-door graph and a back-door graph (`Examples/Formula`), the textbook formulas
 `Σ_m P(m | x) Σ_x P(y | x, m) P(x)` and `Σ_z P(y | z, x) P(z)` are derived by hand in the
@@ -740,8 +747,8 @@ simplified formula is derivable from the query when the check says yes
 simplified formula **is** the textbook formula, as an expression, by `decide`
 (`Examples.FormulaExamples.fd_simplified`, `Examples.FormulaExamples.bd_simplified`). So
 the computed steps give a second derivation of Pearl's formulas with no step written by
-hand (`fd_derives_known'`, `bd_derives_known'`). The tool does not print the simplified
-formula yet.
+hand (`fd_derives_known'`, `bd_derives_known'`). The tool prints the simplified formula
+(below).
 
 ---
 

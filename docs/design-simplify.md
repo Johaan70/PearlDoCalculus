@@ -220,3 +220,11 @@ Each unit is one commit and one tag after `CHECK OK`.
   P(x')` and `Σ_z P(y | x, z) P(z)`. Further `#guard` lines check the parentheses of a sum
   as a left factor and of ratios. A sum reaches to the end of its group, so the left
   factor of a product is in parentheses unless it is a `prob` term or `1`.
+* `v4.293`: unit 4, the tool. The generated file imports `Formula/Simplify` as well, and
+  the tool prints `idFormulaS` or `idcFormulaS` with `renderEquationTextbook`; `--raw`
+  prints `idFormula` or `idcFormula` with `renderEquation`, as before. The certificates
+  are about the formula printed. Checked on the front-door, back-door and bow examples and
+  on the two IDC queries of `examples/frontdoor.txt`, with and without `--raw`: all ten
+  certificates check. The IDC formulas still have their denominator, for example
+  `P(y | m, do(x)) = (Σ_{x'} P(y | x', m) P(x')) / (Σ_{y'} Σ_{x'} P(y' | x', m) P(x'))`;
+  unit 5 removes it.
