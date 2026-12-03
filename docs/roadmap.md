@@ -78,15 +78,22 @@ of ID and IDC also without the hypothesis on the latents (`ADMG.idCheck_iff_gene
   simplification and the hedge witness, are frozen as phase 1 in `verification/phases.txt`
   and checked by the second gate `scripts/check_phases.sh` (v4.309).
 
-## Phase 2: beyond the current hypotheses (February 2027)
+## Phase 2: beyond the current hypotheses (done, v4.311–v4.317; freeze proposed in v4.318)
 
-Design note: `docs/design-phase2.md` (v4.310, approved). Units v4.311 onwards.
+Design note: `docs/design-phase2.md` (v4.310, approved). The freeze waits for the owner:
+the proposed `verification/StatementsPhase2.lean` is in the design note.
 
-- Effects with overlapping `X` and `Y`.
-- Completeness of m-separation.
-- **The Verma converse.** A law that satisfies every conditional independence of the
-  Verma graph but violates the Verma constraint. This shows that the constraint is not a
-  consequence of the independences.
+- Effects with overlapping `X` and `Y` (done): the ID check is complete for overlapping `X`
+  and `Y` (`ADMG.idCheck_iff_overlap`), the normalized IDC check for any overlap
+  (`ADMG.idcCheckN_iff`), and the raw IDC check when `Y` misses `X ∪ W`
+  (`ADMG.idcCheck_iff_overlapXW`; not otherwise, `Examples.Overlap.idcCheck_overlap_incomplete`).
+  `lake exe idcheck` normalizes overlapping queries.
+- Completeness of m-separation (done): `ADMG.msepSet_proj_iff`, `ADMG.msepSet_iff`.
+- **The Verma converse** (done): a positive law on four Boolean variables satisfies every
+  conditional independence of the Verma ADMG and violates the Verma constraint, so it is
+  the observed law of no model on the Verma graph, whatever the type of the latent
+  (`VermaConverse.verma_converse`). The constraint is not a consequence of the
+  independences.
 - The binary-variable question: **deferred** (owner's decision, v4.311). The literature
   note is section 4 of `docs/design-phase2.md`. What is known and what is not:
   - Shpitser and Pearl (AAAI 2006, JMLR 2008; quotes verified in the sources) build the

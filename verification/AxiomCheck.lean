@@ -10,8 +10,9 @@ covers every declaration named in the results table of `HANDOFF.md`, section 1, 
 three public definitions. Since v4.213 the modules themselves contain no `#print axioms`
 lines; these two files are where the axioms are checked. Since v4.307 the last section
 covers the main results since v4.285 (the simplification of the identifying formula, the
-hedge witness, and A1 to A7 of the ADMG phase); the output is recorded in
-`verification/axiom_check_output.txt`.
+hedge witness, and A1 to A7 of the ADMG phase); since v4.318 a section covers phase 2
+(overlapping queries, the completeness of m-separation, the Verma converse). The output
+is recorded in `verification/axiom_check_output.txt`.
 
 Run with: lake env lean verification/AxiomCheck.lean
 -/
@@ -157,3 +158,33 @@ The simplification of the identifying formula (v4.290–v4.294), the hedge witne
 #print axioms PearlDoCalculus.ADMG.idcCheck_exo
 #print axioms PearlDoCalculus.ADMG.identifiableCond_exo_of_embed
 #print axioms PearlDoCalculus.ADMG.idcCheck_iff_general
+
+/-! ## Phase 2 (v4.311–v4.317) -/
+
+-- overlapping queries
+#print axioms PearlDoCalculus.ADMG.marginal_doModel_sdiff
+#print axioms PearlDoCalculus.ADMG.identifiable_sdiff_iff
+#print axioms PearlDoCalculus.ADMG.idCheck_sdiff
+#print axioms PearlDoCalculus.ADMG.idCheck_iff_overlap
+#print axioms PearlDoCalculus.ADMG.identifiableCond_congr
+#print axioms PearlDoCalculus.ADMG.idcCheck_sdiff_X
+#print axioms PearlDoCalculus.ADMG.idcCheckN_iff
+#print axioms PearlDoCalculus.ADMG.idcCheckN_eq
+#print axioms PearlDoCalculus.ADMG.idcCheck_iff_overlapXW
+#print axioms Examples.Overlap.idcCheck_overlap_incomplete
+-- the completeness of m-separation
+#print axioms PearlDoCalculus.ADMG.msepSet_proj_iff_dsepSet
+#print axioms PearlDoCalculus.ADMG.msepSet_proj_iff
+#print axioms PearlDoCalculus.ADMG.condIndep_of_msepSet_proj
+#print axioms PearlDoCalculus.ADMG.msepSet_iff_dsepSet
+#print axioms PearlDoCalculus.ADMG.msepSet_iff
+-- the Verma converse
+#print axioms VermaConverse.implied_pair_iff
+#print axioms VermaConverse.implied_dsep
+#print axioms VermaConverse.vermaF_eq_vermaL
+#print axioms VermaConverse.vermaL_eq_Q
+#print axioms VermaConverse.Q_M'
+#print axioms VermaConverse.vermaSum_M'
+#print axioms VermaConverse.vermaSum_M0
+#print axioms VermaConverse.verma_converse_bool
+#print axioms VermaConverse.verma_converse

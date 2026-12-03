@@ -609,3 +609,147 @@ owner's decision; the phase stops before the freeze, so that the owner runs the 
   destructuring `verma_converse_bool` instead made Lean unfold `M'` and time out. The file
   sets `backward.proofsInPublic`, so the `by decide` proofs in the statements print
   inline, as in `Verma.lean`.
+* `v4.318`: unit 8, closing: the axioms of the phase-2 results in
+  `verification/AxiomCheck.lean` (24 lines, all standard; 136 in
+  `axiom_check_output.txt`), the roadmap, HANDOFF and README, and the freeze proposal
+  below. The phase stops here, before the freeze.
+
+## Freeze proposal (v4.318)
+
+The proposed `verification/StatementsPhase2.lean` is below. It was run with
+`lake env lean` at v4.318: 308 lines of output, no errors, and all 22 `#print axioms`
+lines standard. Compared with the plan above it adds:
+
+* the definitions `ADMG.Reaches` (used by `pass`), `ADMG.latEdge`, `ADMG.canonEdge`;
+* `Computable.moveRoundC`, `movedSetC`, `idcCheckC` and the statement `idcCheckC_eq`,
+  since `idcCheck_overlap_incomplete` is stated with `idcCheckC`;
+* `Examples.Overlap.ovG`, and `VermaConverse.vα`, `castE` and `obsLaw`, on which the
+  main statement of the Verma converse depends;
+* the statements `marginal_doModel_sdiff`, `idcCheck_sdiff_X`, `msepSet_proj_iff_dsepSet`,
+  `msepSet_iff_dsepSet` (A3 and A2 for sets), `implied_dsep`, `vermaL_eq_Q` and
+  `verma_converse_bool`.
+
+`blockedAux` is printed by its defining equation (`#check @….eq_def`), as `DoFree` and
+`vars` are in phase 1, because `#print` shows its structural recursion as `brecOn`.
+
+**Decisions for the owner.**
+
+1. **Who writes the files.** With the owner's go-ahead, the next step writes this file to
+   `verification/StatementsPhase2.lean` and appends the manifest line
+
+   ```
+   phase2   v4.319     verification/StatementsPhase2.lean   verification/statements_phase2.txt
+   ```
+
+   in one commit tagged `v4.319`. The owner then runs
+   `scripts/check_phases.sh --baseline phase2`. Or the owner writes both files.
+2. **Auxiliary proof names.** Three definition bodies print the names of their lifted
+   proofs: `Examples.Overlap.ovG._proof_1` and `VermaConverse.vG'._proof_2`
+   (`rank_strict_mono`), and `VermaConverse.vermaL._proof_1` to `_proof_4` (the subset
+   proofs of the restrictions). The names are numbered within each declaration, so they
+   change only when the declaration does. If the owner prefers a reference without them,
+   `set_option pp.proofs false` prints them as `⋯`; the phase-1 reference has none,
+   because its definitions have no such proofs.
+
+```lean
+/-
+The frozen statements of phase 2 (v4.311–v4.317): queries whose sets overlap, the
+completeness of m-separation, and the converse of the Verma constraint.
+`scripts/check_phases.sh` runs this file and compares its output with
+`verification/statements_phase2.txt` (see `verification/phases.txt`). No later step may
+change any line of that output; only the owner changes this file and the reference.
+
+The definitions printed are those the statements depend on and that
+`verification/PublicStatements.lean` and `verification/StatementsPhase1.lean` do not
+already freeze. The `#print axioms` lines freeze the axioms as well.
+-/
+import PearlDoCalculus
+
+set_option pp.fullNames true
+
+/-! ## Definitions -/
+
+-- ADMGs, m-separation, the latent projection and the canonical DAG (phase 1, used here)
+#print PearlDoCalculus.ADMG
+#print PearlDoCalculus.ADMG.Reaches
+#print PearlDoCalculus.ADMG.MWalk
+#print PearlDoCalculus.ADMG.pass
+#print PearlDoCalculus.ADMG.blocksAt
+#check @PearlDoCalculus.ADMG.blockedAux.eq_def
+#print PearlDoCalculus.ADMG.MSep
+#print PearlDoCalculus.ADMG.MSepSet
+#print PearlDoCalculus.ADMG.latEdge
+#print PearlDoCalculus.ADMG.latReach
+#print PearlDoCalculus.ADMG.proj
+#print PearlDoCalculus.ADMG.obsSet
+#print PearlDoCalculus.ADMG.canonEdge
+#print PearlDoCalculus.ADMG.canon
+-- the computed IDC check (in `idcCheck_overlap_incomplete`)
+#print Computable.moveRoundC
+#print Computable.movedSetC
+#print Computable.idcCheckC
+-- new in phase 2
+#print PearlDoCalculus.ADMG.idcCheckN
+#print Examples.Overlap.ovG
+#print VermaConverse.vG'
+#print VermaConverse.Implied
+#print VermaConverse.vermaL
+#print VermaConverse.vα
+#print VermaConverse.castE
+#print VermaConverse.obsLaw
+
+/-! ## Statements -/
+
+-- overlapping queries (v4.311–v4.313)
+#check @Computable.idcCheckC_eq
+#check @PearlDoCalculus.ADMG.marginal_doModel_sdiff
+#check @PearlDoCalculus.ADMG.identifiable_sdiff_iff
+#check @PearlDoCalculus.ADMG.idCheck_sdiff
+#check @PearlDoCalculus.ADMG.idCheck_iff_overlap
+#check @PearlDoCalculus.ADMG.identifiableCond_congr
+#check @PearlDoCalculus.ADMG.idcCheck_sdiff_X
+#check @PearlDoCalculus.ADMG.idcCheckN_iff
+#check @PearlDoCalculus.ADMG.idcCheckN_eq
+#check @PearlDoCalculus.ADMG.idcCheck_iff_overlapXW
+#check @Examples.Overlap.idcCheck_overlap_incomplete
+
+-- the completeness of m-separation (v4.314)
+#check @PearlDoCalculus.ADMG.msepSet_proj_iff_dsepSet
+#check @PearlDoCalculus.ADMG.msepSet_proj_iff
+#check @PearlDoCalculus.ADMG.condIndep_of_msepSet_proj
+#check @PearlDoCalculus.ADMG.msepSet_iff_dsepSet
+#check @PearlDoCalculus.ADMG.msepSet_iff
+
+-- the Verma converse (v4.315–v4.317)
+#check @VermaConverse.implied_pair_iff
+#check @VermaConverse.implied_dsep
+#check @VermaConverse.vermaF_eq_vermaL
+#check @VermaConverse.vermaL_eq_Q
+#check @VermaConverse.verma_converse_bool
+#check @VermaConverse.verma_converse
+
+/-! ## Axioms -/
+
+#print axioms Computable.idcCheckC_eq
+#print axioms PearlDoCalculus.ADMG.marginal_doModel_sdiff
+#print axioms PearlDoCalculus.ADMG.identifiable_sdiff_iff
+#print axioms PearlDoCalculus.ADMG.idCheck_sdiff
+#print axioms PearlDoCalculus.ADMG.idCheck_iff_overlap
+#print axioms PearlDoCalculus.ADMG.identifiableCond_congr
+#print axioms PearlDoCalculus.ADMG.idcCheck_sdiff_X
+#print axioms PearlDoCalculus.ADMG.idcCheckN_iff
+#print axioms PearlDoCalculus.ADMG.idcCheckN_eq
+#print axioms PearlDoCalculus.ADMG.idcCheck_iff_overlapXW
+#print axioms Examples.Overlap.idcCheck_overlap_incomplete
+#print axioms PearlDoCalculus.ADMG.msepSet_proj_iff_dsepSet
+#print axioms PearlDoCalculus.ADMG.msepSet_proj_iff
+#print axioms PearlDoCalculus.ADMG.condIndep_of_msepSet_proj
+#print axioms PearlDoCalculus.ADMG.msepSet_iff_dsepSet
+#print axioms PearlDoCalculus.ADMG.msepSet_iff
+#print axioms VermaConverse.implied_pair_iff
+#print axioms VermaConverse.implied_dsep
+#print axioms VermaConverse.vermaF_eq_vermaL
+#print axioms VermaConverse.vermaL_eq_Q
+#print axioms VermaConverse.verma_converse_bool
+#print axioms VermaConverse.verma_converse
+```

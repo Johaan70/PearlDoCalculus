@@ -1,5 +1,5 @@
 Output of: lake env lean verification/AxiomCheck.lean
-Tag v4.307, Lean v4.33.0, December 2026. 112 #print axioms lines; every one depends only on
+Tag v4.318, Lean v4.33.0, December 2026. 136 #print axioms lines; every one depends only on
 propext, Classical.choice and Quot.sound (one line is wrapped by the pretty printer).
 --------
 'PearlDoCalculus.backdoor_general' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -116,3 +116,27 @@ propext, Classical.choice and Quot.sound (one line is wrapped by the pretty prin
 'PearlDoCalculus.ADMG.idcCheck_exo' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PearlDoCalculus.ADMG.identifiableCond_exo_of_embed' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PearlDoCalculus.ADMG.idcCheck_iff_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.marginal_doModel_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.identifiable_sdiff_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idCheck_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idCheck_iff_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.identifiableCond_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idcCheck_sdiff_X' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idcCheckN_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idcCheckN_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idcCheck_iff_overlapXW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.Overlap.idcCheck_overlap_incomplete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.msepSet_proj_iff_dsepSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.msepSet_proj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.condIndep_of_msepSet_proj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.msepSet_iff_dsepSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.msepSet_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.implied_pair_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.implied_dsep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.vermaF_eq_vermaL' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.vermaL_eq_Q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.Q_M'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.vermaSum_M'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.vermaSum_M0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.verma_converse_bool' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.verma_converse' depends on axioms: [propext, Classical.choice, Quot.sound]
