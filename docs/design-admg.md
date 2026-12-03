@@ -314,3 +314,24 @@ unit 3 (A4) for review.
   over which `idCheck_iff` quantifies; and the latent types are tuples, as foreseen under
   "Value types". `Examples/ADMG` adds `chainLat_carry` and `chainLat_needs_y` by
   `decide`. The forward direction (A8) is not needed and was not started.
+* `v4.304`: unit 4. `ADMG/MSep`: m-separation by walks (`MWalk`, `blockedAux` through
+  `pass`, `MSep`, `MSepSet`) and its ball (`mNext`, `mStart`, `msep_iff_ball`, both
+  directions by induction, as `Computable/DSep` does for DAGs). A DAG is an ADMG without
+  arcs (`ofDAG`), where the ball is the Bayes ball (`dsep_iff_msep_ofDAG`). A3 is
+  `dsep_iff_msep_proj`, proved on balls rather than on walks: a move of the projection's
+  ball expands into a run of `G`'s ball along a path through latents
+  (`reach_of_proj_next`), and a run of `G`'s ball keeps the invariant `SimInv`, which, at
+  a latent, records the observed vertex where the stretch of latents began and whether it
+  will become an edge `o → c` or an arc `o ↔ c`; a bounce at a latent collider with a
+  descendant in `Z` becomes a bounce at the first observed vertex on a path down to `Z`
+  (`exists_obs_of_reaches`), and a stretch that returns to its start leaves the ball where
+  it was. `dsep_obs_exo` and `dsepSet_obs_exo` follow with A1. A2 is `msep_iff_dsep`: the
+  canonical DAG `canon A` on `O ⊕ (O × O)` has a latent root `(a, b)` with children `a`,
+  `b` for each arc; its projection is `A` up to `canonEquiv` (`proj_canon_dir`,
+  `proj_canon_bi`), and m-separation is invariant under such a bijection
+  (`msep_map_iff`), so A2 follows from A3. The instance `decMSep` decides m-separation
+  through A2. S-3 (`Examples/ADMG`): chosen instances on the latent chain, on a front-door
+  graph whose confounder has an observed parent, and on a latent collider `a → l ← b`,
+  `l → w` (separated by `∅`, open given `{w}`); `decide` takes about 4 seconds per
+  instance on these graphs (the m-separation side runs the Bayes ball of a canonical DAG
+  with 12 vertices), so an exhaustive check over all pairs and sets was too slow.

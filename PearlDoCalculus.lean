@@ -117,6 +117,7 @@ public import PearlDoCalculus.Examples.HedgeWitness
 public import PearlDoCalculus.ADMG.Defs
 public import PearlDoCalculus.ADMG.Projection
 public import PearlDoCalculus.ADMG.Embed
+public import PearlDoCalculus.ADMG.MSep
 public import PearlDoCalculus.Examples.ADMG
 
 /-!

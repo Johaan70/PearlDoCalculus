@@ -68,7 +68,7 @@ DAGs with finite value types and latents that are roots. This file says what com
   the step that brings such a model into Causalean's standard form.
 - Design note: `docs/design-admg.md` (v4.299, approved in v4.300). Done: the definitions
   and A1 (v4.301), the exhaustive check of A5 (v4.302), the backward lemma A4,
-  `ADMG.exo_embed` (v4.303).
+  `ADMG.exo_embed` (v4.303), m-separation with A2 and A3 (v4.304).
 
 ## Phase 2: beyond the current hypotheses (February 2027)
 

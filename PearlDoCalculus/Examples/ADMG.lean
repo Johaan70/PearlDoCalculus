@@ -5,12 +5,14 @@ Authors: Johan, Claude
 module
 
 public import PearlDoCalculus.ADMG.Embed
+public import PearlDoCalculus.ADMG.MSep
 public import PearlDoCalculus.Examples.Computable
 
 /-!
 # The latent projection on examples
 
-Sanity checks for `ADMG/Projection` (`docs/design-admg.md`, S-1 and S-2), by `decide`.
+Sanity checks for `ADMG/Projection`, `ADMG/Embed` and `ADMG/MSep` (`docs/design-admg.md`,
+S-1 to S-3), by `decide`.
 
 1. **S-1, a latent chain** `chainLatG`: `a → u₁ → u₂ → y`, `u₁ → x`, `x → y`, with `u₁`,
    `u₂` latent (`a = 0`, `u₁ = 1`, `u₂ = 2`, `x = 3`, `y = 4`). The latent `u₁` has a
@@ -25,6 +27,13 @@ Sanity checks for `ADMG/Projection` (`docs/design-admg.md`, S-1 and S-2), by `de
    `ADMG.embed` (`chainLat_carry`). The latent `u₂` carries `a`, `u₁` and itself, since
    `y` needs `a` and `u₁` and reads them from `u₂`; the observed `y` needs its four
    parents in `exo` (`chainLat_needs_y`).
+4. **S-3, separation**: d-separation in `G` (computed by the Bayes ball of `G`) and
+   m-separation in the projection (computed through the canonical DAG, A2) give the same
+   answers, separated and open, on three graphs: the latent chain (`chainLat_sep`); a
+   front-door graph whose confounder `u` has an observed parent `a` (`fdPar_sep`); and a
+   latent collider `a → l ← b`, `l → w`, where `a` and `b` are separated by `∅` and not by
+   `{w}` (`colLat_sep`). Each instance takes a few seconds of `decide`, so the instances
+   are chosen rather than all pairs and sets.
 -/
 
 @[expose] public section
@@ -75,6 +84,67 @@ theorem chainLat_carry :
 
 /-- The observed `y` needs `a`, `u₁`, `u₂` and `x`: its parents in `exo`. -/
 theorem chainLat_needs_y : needs chainLatG chainLatU 4 = {0, 1, 2, 3} := by
+  decide
+
+/-! ## S-3: d-separation in `G` is m-separation in the projection -/
+
+/-- S-3 on the latent chain: every pair of observed vertices is adjacent in the
+projection, so no observed set separates them, by the ball of `G` and through the
+canonical DAG of the projection alike. -/
+theorem chainLat_sep :
+    (¬ chainLatG.DSeparated ∅ 3 4 ∧
+      ¬ (proj chainLatG chainLatU).MSep (obsSet chainLatU ∅) ⟨3, by decide⟩ ⟨4, by decide⟩) ∧
+    (¬ chainLatG.DSeparated {3} 0 4 ∧
+      ¬ (proj chainLatG chainLatU).MSep (obsSet chainLatU {3}) ⟨0, by decide⟩ ⟨4, by decide⟩) ∧
+    (¬ chainLatG.DSeparated {4} 0 3 ∧
+      ¬ (proj chainLatG chainLatU).MSep (obsSet chainLatU {4}) ⟨0, by decide⟩
+        ⟨3, by decide⟩) := by
+  decide
+
+/-- A front-door graph whose confounder has an observed parent: `a → u`, `u → x`,
+`u → y`, `x → z → y`, with `u` latent (`a = 0`, `u = 1`, `x = 2`, `z = 3`, `y = 4`). -/
+def fdParG : DAG (Fin 5) where
+  edge u v := (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 1 ∧ v = 4) ∨ (u = 2 ∧ v = 3) ∨
+    (u = 3 ∧ v = 4)
+  decEdge := fun u v => inferInstanceAs (Decidable ((u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨
+    (u = 1 ∧ v = 4) ∨ (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 4)))
+  rank v := v.val
+  rank_strict_mono := by decide
+
+/-- The latent of `fdParG`. -/
+def fdParU : Finset (Fin 5) := {1}
+
+/-- S-3 on the front-door graph with a parent of the confounder: `a` and `z` are
+separated by `{x}` and not by `∅`, and `x` and `y` are not separated by `{z}` (the arc
+`x ↔ y`). -/
+theorem fdPar_sep :
+    (fdParG.DSeparated {2} 0 3 ∧
+      (proj fdParG fdParU).MSep (obsSet fdParU {2}) ⟨0, by decide⟩ ⟨3, by decide⟩) ∧
+    (¬ fdParG.DSeparated ∅ 0 3 ∧
+      ¬ (proj fdParG fdParU).MSep (obsSet fdParU ∅) ⟨0, by decide⟩ ⟨3, by decide⟩) ∧
+    (¬ fdParG.DSeparated {3} 2 4 ∧
+      ¬ (proj fdParG fdParU).MSep (obsSet fdParU {3}) ⟨2, by decide⟩ ⟨4, by decide⟩) := by
+  decide
+
+/-- A latent collider: `a → l ← b`, `l → w`, with `l` latent (`a = 0`, `b = 1`, `l = 2`,
+`w = 3`). The projection is `a → w ← b`. -/
+def colLatG : DAG (Fin 4) where
+  edge u v := (u = 0 ∧ v = 2) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 3)
+  decEdge := fun u v => inferInstanceAs (Decidable ((u = 0 ∧ v = 2) ∨ (u = 1 ∧ v = 2) ∨
+    (u = 2 ∧ v = 3)))
+  rank v := v.val
+  rank_strict_mono := by decide
+
+/-- The latent of `colLatG`. -/
+def colLatU : Finset (Fin 4) := {2}
+
+/-- S-3 on the latent collider: `a` and `b` are separated by `∅` and not by `{w}`, since
+the latent collider `l` has the descendant `w`; in the projection `w` is the collider. -/
+theorem colLat_sep :
+    (colLatG.DSeparated ∅ 0 1 ∧
+      (proj colLatG colLatU).MSep (obsSet colLatU ∅) ⟨0, by decide⟩ ⟨1, by decide⟩) ∧
+    (¬ colLatG.DSeparated {3} 0 1 ∧
+      ¬ (proj colLatG colLatU).MSep (obsSet colLatU {3}) ⟨0, by decide⟩ ⟨1, by decide⟩) := by
   decide
 
 /-! ## S-2: latents that are already roots -/

@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.303` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.304` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -362,10 +362,22 @@ by `expand`: on an assignment whose copies are consistent the kernel factors agr
 on an inconsistent one a latent of least rank with a wrong copy has the factor `0`. So
 identifiability on `G` with the types `embedTypes α` gives identifiability on `exo G U`
 with `α` (`identifiable_exo_of_embed`, and the contrapositive `not_identifiable_of_exo`
-that completeness will use).
+that completeness will use). Unit 4 added m-separation (`ADMG/MSep`, v4.304), defined by
+walks (`ADMG.MWalk`, `ADMG.MSep`) and decided by a ball whose state is a vertex and the
+mark it was entered by (`msep_iff_ball`); in a DAG it is d-separation
+(`dsep_iff_msep_ofDAG`). A3, `dsep_iff_msep_proj`: for observed vertices and an observed
+conditioning set, d-separation in `G` is m-separation in `proj G U`. The proof simulates
+runs of the ball: a run in the projection expands into a run in `G`, and a run in `G` is
+followed by an invariant (`SimInv`) that remembers, inside a stretch of latents, where the
+stretch began and which edge or arc of the projection it will become; a bounce at a latent
+collider becomes a bounce at the first observed vertex below it. With A1 this gives
+`dsep_obs_exo` and `dsepSet_obs_exo`. A2, `msep_iff_dsep`: m-separation in an ADMG `A`
+is d-separation in its canonical DAG `canon A` (one latent root per arc), from A3 and
+`proj (canon A) = A` up to a bijection (`msep_map_iff`); it makes m-separation decidable
+(`decMSep`). S-3 checks both computations on three graphs in `Examples/ADMG`.
 
-The project now has 133 Lean files, 132 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 37 800 lines (v4.303). The largest file, `Adjustment.lean`,
+The project now has 134 Lean files, 133 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 38 800 lines (v4.304). The largest file, `Adjustment.lean`,
 has 796 lines.
 
 ## 0. Start here
@@ -1000,7 +1012,10 @@ them.
   A1 `proj_exo`), `ADMG/Embed` (A4 `exo_embed`: the embedded model `embed` with the value
   types `embedTypes`, built from `needs` and `carry`; `fullJoint_embed`,
   `fullJoint_do_embed`, `marginal_embed`, `marginal_do_embed`,
-  `identifiable_exo_of_embed`, `not_identifiable_of_exo`).
+  `identifiable_exo_of_embed`, `not_identifiable_of_exo`), `ADMG/MSep` (m-separation
+  `MSep` by walks, its ball `msep_iff_ball`, `ofDAG` and `dsep_iff_msep_ofDAG`, A3
+  `dsep_iff_msep_proj`, `dsep_obs_exo`, `dsepSet_obs_exo`, the canonical DAG `canon`, A2
+  `msep_iff_dsep`, `msep_map_iff`, the instance `decMSep`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
@@ -1137,8 +1152,9 @@ them.
   `Examples/HedgeWitness` (hedges and witnesses checked by `decide`: the bow, the chain
   `chainG` with two latents, Example C, and none on the front-door graph),
   `Examples/ADMG` (namespace `Examples.ADMGExamples`: the exogenous form and the
-  projection of a latent chain, what its vertices carry in the embedded model of A4, and
-  `exo G U = G` on graphs with root latents). No
+  projection of a latent chain, what its vertices carry in the embedded model of A4,
+  d-separation against m-separation on three graphs (S-3), and `exo G U = G` on graphs
+  with root latents). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
