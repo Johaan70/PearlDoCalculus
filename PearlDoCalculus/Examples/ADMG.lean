@@ -6,13 +6,14 @@ module
 
 public import PearlDoCalculus.ADMG.Embed
 public import PearlDoCalculus.ADMG.MSep
+public import PearlDoCalculus.ADMG.Complete
 public import PearlDoCalculus.Examples.Computable
 
 /-!
 # The latent projection on examples
 
 Sanity checks for `ADMG/Projection`, `ADMG/Embed` and `ADMG/MSep` (`docs/design-admg.md`,
-S-1 to S-3), by `decide`.
+S-1 to S-4), by `decide`.
 
 1. **S-1, a latent chain** `chainLatG`: `a → u₁ → u₂ → y`, `u₁ → x`, `x → y`, with `u₁`,
    `u₂` latent (`a = 0`, `u₁ = 1`, `u₂ = 2`, `x = 3`, `y = 4`). The latent `u₁` has a
@@ -34,6 +35,15 @@ S-1 to S-3), by `decide`.
    latent collider `a → l ← b`, `l → w`, where `a` and `b` are separated by `∅` and not by
    `{w}` (`colLat_sep`). Each instance takes a few seconds of `decide`, so the instances
    are chosen rather than all pairs and sets.
+5. **S-4, the ID check on `G` and on `exo G U`** (A5): the same answer on the front-door
+   graph with a parent of the confounder (yes, `fdPar_idCheck`), on the latent chain (no,
+   `chainLat_idCheck`), on a bow whose latent has a latent child with no observed
+   descendant (no, `deadLat_idCheck`; there `G`'s run of IDENTIFY takes one more round),
+   and on a graph where two latents share a latent child (yes, `splitLat_idCheck`; there
+   `G` closes a larger c-component than `exo G U`, and its run removes the difference). By
+   A6, the effect of `x` on `y` in the latent chain is not identifiable for some value
+   types (`chainLat_not_identifiable`), a conclusion `Hedge.idCheck_iff` could not give,
+   since the latent `u₁` has the parent `a`.
 -/
 
 @[expose] public section
@@ -145,6 +155,68 @@ theorem colLat_sep :
       (proj colLatG colLatU).MSep (obsSet colLatU ∅) ⟨0, by decide⟩ ⟨1, by decide⟩) ∧
     (¬ colLatG.DSeparated {3} 0 1 ∧
       ¬ (proj colLatG colLatU).MSep (obsSet colLatU {3}) ⟨0, by decide⟩ ⟨1, by decide⟩) := by
+  decide
+
+/-! ## S-4: the ID check on `G` and on `exo G U` -/
+
+/-- S-4 on the front-door graph whose confounder has a parent: `P(y | do x)` is
+identifiable on both graphs. -/
+theorem fdPar_idCheck :
+    IdAlgo.idCheck fdParG fdParU {2} {4} = true ∧
+      IdAlgo.idCheck (exo fdParG fdParU) fdParU {2} {4} = true := by
+  decide
+
+/-- S-4 on the latent chain: `P(y | do x)` is not identifiable (`x ↔ y`). -/
+theorem chainLat_idCheck :
+    IdAlgo.idCheck chainLatG chainLatU {3} {4} = false ∧
+      IdAlgo.idCheck (exo chainLatG chainLatU) chainLatU {3} {4} = false := by
+  decide
+
+/-- A bow whose latent `u` has a latent child `d` with no observed descendant: `u → x`,
+`u → y`, `u → d`, `x → y` (`u = 0`, `x = 1`, `y = 2`, `d = 3`). -/
+def deadLatG : DAG (Fin 4) where
+  edge u v := (u = 0 ∧ v = 1) ∨ (u = 0 ∧ v = 2) ∨ (u = 0 ∧ v = 3) ∨ (u = 1 ∧ v = 2)
+  decEdge := fun u v => inferInstanceAs (Decidable ((u = 0 ∧ v = 1) ∨ (u = 0 ∧ v = 2) ∨
+    (u = 0 ∧ v = 3) ∨ (u = 1 ∧ v = 2)))
+  rank v := v.val
+  rank_strict_mono := by decide
+
+/-- The latents of `deadLatG`. -/
+def deadLatU : Finset (Fin 4) := {0, 3}
+
+/-- S-4 on the bow with a dead latent: no on both graphs. -/
+theorem deadLat_idCheck :
+    IdAlgo.idCheck deadLatG deadLatU {1} {2} = false ∧
+      IdAlgo.idCheck (exo deadLatG deadLatU) deadLatU {1} {2} = false := by
+  decide
+
+/-- Two latents with a shared latent child: `u → b ← w`, `u → x`, `w → y`, `x → y`
+(`u = 0`, `w = 1`, `b = 2`, `x = 3`, `y = 4`). In `G` the c-closure joins `x` and `y`
+through `b`; in `exo G U` it does not. -/
+def splitLatG : DAG (Fin 5) where
+  edge u v := (u = 0 ∧ v = 2) ∨ (u = 1 ∧ v = 2) ∨ (u = 0 ∧ v = 3) ∨ (u = 1 ∧ v = 4) ∨
+    (u = 3 ∧ v = 4)
+  decEdge := fun u v => inferInstanceAs (Decidable ((u = 0 ∧ v = 2) ∨ (u = 1 ∧ v = 2) ∨
+    (u = 0 ∧ v = 3) ∨ (u = 1 ∧ v = 4) ∨ (u = 3 ∧ v = 4)))
+  rank v := v.val
+  rank_strict_mono := by decide
+
+/-- The latents of `splitLatG`. -/
+def splitLatU : Finset (Fin 5) := {0, 1, 2}
+
+/-- S-4 on the shared latent child: yes on both graphs. -/
+theorem splitLat_idCheck :
+    IdAlgo.idCheck splitLatG splitLatU {3} {4} = true ∧
+      IdAlgo.idCheck (exo splitLatG splitLatU) splitLatU {3} {4} = true := by
+  decide
+
+/-- **A6 on the latent chain**: `P(y | do x)` is not identifiable for some value types,
+although the latent `u₁` has a parent. -/
+theorem chainLat_not_identifiable :
+    ¬ ∀ (α : Fin 5 → Type) [∀ v, Nonempty (α v)],
+      Identification.Identifiable chainLatG α chainLatUᶜ {3} {4} := by
+  rw [← idCheck_iff_general chainLatG chainLatU {3} {4} (by decide) (by decide) (by decide),
+    chainLat_idCheck.1]
   decide
 
 /-! ## S-2: latents that are already roots -/

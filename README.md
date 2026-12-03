@@ -11,7 +11,8 @@ for identification.
 **Status:** v4.285. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
-- **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`).
+- **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
+  that latents are roots, `ADMG.idCheck_iff_general` (`PearlDoCalculus/ADMG/`).
 - **Do-calculus completeness:** `DoCalc.docalc_complete`, `DoCalc.docalc_triangle` (`PearlDoCalculus/DoCalc/`).
 - **IDC completeness:** `Idc.idcCheck_iff`, `Idc.idc_triangle` (`PearlDoCalculus/Idc/`).
 - **Computable checks and the `idcheck` tool:** `Computable.dsepSetB_iff`, `Computable.idcCheckC_eq` (`PearlDoCalculus/Computable/`, `Tool/IdCheck.lean`).
@@ -217,7 +218,9 @@ numbering of the vertices so that it can be read against the input.
 - **Interventions only.** No counterfactuals, transportability or selection bias.
 - **Latents without parents.** The completeness results (`idCheck_iff`,
   `hedge_not_ident_Y`, `docalc_complete`, `docalc_triangle`, `Idc.idcCheck_iff`,
-  `Idc.idc_triangle`) and `tian_iff` assume it; the soundness results do not.
+  `Idc.idc_triangle`) and `tian_iff` assume it; the soundness results do not. The
+  completeness of the ID check holds without it (`ADMG.idCheck_iff_general`, through the
+  exogenous form of the graph, `docs/design-admg.md`).
 - **Disjoint sets.** The completeness results assume that `X` and `Y` are disjoint sets
   of observed variables, and for conditional effects that `X`, `Y` and `W` are pairwise
   disjoint.

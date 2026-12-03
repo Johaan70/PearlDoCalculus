@@ -335,3 +335,24 @@ unit 3 (A4) for review.
   `l → w` (separated by `∅`, open given `{w}`); `decide` takes about 4 seconds per
   instance on these graphs (the m-separation side runs the Bayes ball of a canonical DAG
   with 12 vertices), so an exhaustive check over all pairs and sets was too slow.
+* `v4.305`: unit 5, A5 and A6, in `ADMG/Complete`. A5 is not proved by following the two
+  runs of the check step by step: they compute different sets. `G` may close `D` over a
+  latent with no observed descendant, or over a latent child shared by two latents, and
+  then takes one more round of IDENTIFY (`verification/exo_checks.py` found 62 833 queries
+  on graphs with at most 5 vertices where the sets differ, and 4 832 where even their
+  observed parts differ, all with the same answer). The proof instead characterizes
+  `identifyTop` without fuel: call `F` good for `D` when `D ⊆ F`, `ancIn F D = F` and
+  `ccIn F D = F`; good sets are kept by every round, and the set where a run says no is
+  good, so `identifyTop` says yes exactly when `D` is the only good set
+  (`identifyN_iff`, `identifyTop_iff`). Then: with `LatClosed` (latent parents stay in the
+  set) and `ObsBelow` (latents of the set reach observed vertices of the set) the
+  ancestors and c-closures of `G` and `exo G U` compare as needed
+  (`ancIn_exo_subset`, `ancIn_subset_exo`, `ccIn_exo_subset`, `ccIn_subset_exo`); the
+  ancestral set `S` and the c-components `D` of the check are equal
+  (`cutIn (exo G U) X = exo (cutIn G X) U`, `cutIn_exo`); a good set of `G` is good in
+  `exo G U` (`good_exo_of_good`), and a good set `F` of `exo G U`, with the latents on
+  paths through latents from `F` to observed vertices of `F`, is good in `G`
+  (`good_of_good_exo`). A6 is `idCheck_iff_general`, with `V : Type` as decided. S-4 (in
+  `Examples/ADMG`): the front-door graph whose confounder has an observed parent, the
+  latent chain, a bow with a dead latent child and a graph with a shared latent child;
+  and A6 on the latent chain (`chainLat_not_identifiable`).

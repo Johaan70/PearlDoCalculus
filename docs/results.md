@@ -21,6 +21,7 @@ rounds of the development.
 - [Identification with latent variables](#identification-with-latent-variables)
 - [Completeness of the do-calculus for identification](#completeness-of-the-do-calculus-for-identification)
 - [Conditional effects: the IDC check](#conditional-effects-the-idc-check)
+- [Latents with parents: ADMGs](#latents-with-parents-admgs)
 - [The checks, computed](#the-checks-computed)
 - [The identifying formula](#the-identifying-formula)
 - [Checks of the definitions](#checks-of-the-definitions)
@@ -667,6 +668,38 @@ do-calculus (`Idc.idcCheck_derives`). It is complete: the IDC check says yes exa
 the conditional effect is identifiable for every family of value types, exactly when it
 derives an observed expression without `do` (`Idc.idcCheck_iff`, `Idc.idc_triangle`,
 `Idc/Complete`). The history of the proof is in `HANDOFF.md`.
+
+---
+
+## Latents with parents: ADMGs
+
+(Lives in `PearlDoCalculus/ADMG/*`; the plan is `docs/design-admg.md`.)
+
+The completeness theorems above assume that the latent vertices are roots. This phase
+removes the assumption for the ID check through the *exogenous form* `ADMG.exo G U`: the
+same vertices, with an edge `a → c` whenever `c` is observed and `a` reaches `c` by a path
+whose interior is latent; its latents are roots (`ADMG.exo_root`).
+
+- **ADMGs and the latent projection** (`ADMG/Defs`, `ADMG/Projection`). `ADMG.proj G U`
+  is the projection on the observed vertices, and `exo G U` has the same projection
+  (A1, `ADMG.proj_exo`).
+- **The embedding** (`ADMG/Embed`, A4 `ADMG.exo_embed`). Every model on `exo G U` is
+  simulated by a model on `G` whose latents carry copies of what reaches them through
+  latents (value types `ADMG.embedTypes`), with the same marginals on observed sets, with
+  and without interventions on observed sets. So identifiability on `G` implies
+  identifiability on `exo G U` (`ADMG.identifiable_exo_of_embed`).
+- **m-separation** (`ADMG/MSep`). Defined by walks (`ADMG.MSep`) and decided by a ball
+  (`ADMG.msep_iff_ball`); in a DAG it is d-separation (`ADMG.dsep_iff_msep_ofDAG`). For
+  observed vertices and conditioning sets, d-separation in `G` is m-separation in the
+  projection, and hence d-separation in `exo G U` (A3, `ADMG.dsep_iff_msep_proj`,
+  `ADMG.dsep_obs_exo`); m-separation is d-separation in the canonical DAG (A2,
+  `ADMG.msep_iff_dsep`), which decides it.
+- **The ID check** (`ADMG/Complete`). It gives the same answer on `G` and on `exo G U`
+  (A5, `ADMG.idCheck_exo`), checked first in Python on every graph with at most 5 vertices
+  (`verification/exo_checks.py`). The proof characterizes `IdAlgo.identifyTop` without
+  fuel (`ADMG.identifyTop_iff`) and compares the good sets of the two graphs. With A4 this
+  gives the completeness of the ID check for latents with parents (A6,
+  `ADMG.idCheck_iff_general`, for a vertex type in `Type`).
 
 ---
 

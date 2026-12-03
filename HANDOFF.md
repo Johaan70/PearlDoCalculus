@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.304` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.305` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -374,10 +374,19 @@ collider becomes a bounce at the first observed vertex below it. With A1 this gi
 `dsep_obs_exo` and `dsepSet_obs_exo`. A2, `msep_iff_dsep`: m-separation in an ADMG `A`
 is d-separation in its canonical DAG `canon A` (one latent root per arc), from A3 and
 `proj (canon A) = A` up to a bijection (`msep_map_iff`); it makes m-separation decidable
-(`decMSep`). S-3 checks both computations on three graphs in `Examples/ADMG`.
+(`decMSep`). S-3 checks both computations on three graphs in `Examples/ADMG`. Unit 5
+proved A5, `ADMG.idCheck_exo` (`ADMG/Complete`, v4.305): the ID check gives the same answer
+on `G` and on `exo G U`. The computed sets differ (`G` may close over latents that `exo`
+drops), so the proof compares *good* sets instead: `identifyTop` says yes exactly when `D`
+is the only set that contains `D`, consists of ancestors of `D` inside itself and is
+c-closed (`identifyTop_iff`, IDENTIFY without fuel). A good set of `G` is good in `exo G U`,
+and a good set of `exo G U` with the latents on the paths that realize its edges is good in
+`G`. With it, A6, `ADMG.idCheck_iff_general`: the completeness of the ID check without the
+hypothesis that the latents are roots, for `V : Type`; the counterexample is that of
+`Hedge.idCheck_iff` on `exo G U`, moved to `G` by A4. S-4 in `Examples/ADMG`.
 
-The project now has 134 Lean files, 133 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 38 800 lines (v4.304). The largest file, `Adjustment.lean`,
+The project now has 135 Lean files, 134 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 39 300 lines (v4.305). The largest file, `Adjustment.lean`,
 has 796 lines.
 
 ## 0. Start here
@@ -1015,7 +1024,11 @@ them.
   `identifiable_exo_of_embed`, `not_identifiable_of_exo`), `ADMG/MSep` (m-separation
   `MSep` by walks, its ball `msep_iff_ball`, `ofDAG` and `dsep_iff_msep_ofDAG`, A3
   `dsep_iff_msep_proj`, `dsep_obs_exo`, `dsepSet_obs_exo`, the canonical DAG `canon`, A2
-  `msep_iff_dsep`, `msep_map_iff`, the instance `decMSep`).
+  `msep_iff_dsep`, `msep_map_iff`, the instance `decMSep`), `ADMG/Complete` (`dag_ext`,
+  `cutIn_exo`, IDENTIFY without fuel `Good`, `identifyN_iff`, `identifyTop_iff`; the
+  comparison of `G` with `exo G U` through `LatClosed` and `ObsBelow`,
+  `good_exo_of_good`, `good_of_good_exo`, `identifyTop_exo`; A5 `idCheck_exo`, A6
+  `idCheck_iff_general`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
@@ -1153,8 +1166,9 @@ them.
   `chainG` with two latents, Example C, and none on the front-door graph),
   `Examples/ADMG` (namespace `Examples.ADMGExamples`: the exogenous form and the
   projection of a latent chain, what its vertices carry in the embedded model of A4,
-  d-separation against m-separation on three graphs (S-3), and `exo G U = G` on graphs
-  with root latents). No
+  d-separation against m-separation on three graphs (S-3), the ID check on `G` and on
+  `exo G U` (S-4) with A6 on the latent chain, and `exo G U = G` on graphs with root
+  latents). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
