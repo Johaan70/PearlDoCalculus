@@ -680,6 +680,26 @@ check computes as `Computable.idcCheckC`, proved equal to `Idc.idcCheck`
 and Example C (`Examples/Computable`), and the command-line tool `lake exe idcheck`
 (`Tool/IdCheck.lean`) runs them on a graph in a text file.
 
+**The hedge witness** (`Hedge/Witness`, `docs/design-hedge-witness.md`). `Hedge.IsHedge`
+is decidable: c-connectedness, stated with the non-computable c-component `ccomp`, is
+restated with the closure `ccIn` of the ID check (`Hedge.cconn_iff_ccIn`), and the
+instance `Hedge.instDecidableIsHedge` decides the resulting conjunction
+(`Hedge.isHedge_iff`). `Hedge.hedgeFrom` computes the hedge that the proof of
+`Hedge.idCheck_false_hedge` builds: `Hedge.stuckAt` runs IDENTIFY and returns the set
+where it stops, and the block of the first failing candidate with that set is a hedge by
+`Hedge.hedge_of_stuck`, the lemma that the proof of H2 now ends with. The witness is a
+hedge (`Hedge.hedgeFrom_spec`), and with every vertex in the list it exists exactly when
+the ID check says no (`Hedge.hedgeFrom_isSome`). On the bow it is `F = {u, y}`,
+`F' = {u, x, y}`; in set form the bow also has the textbook hedge `F = {y}`, and no other
+(`Examples.HedgeWitness.bow_hedges`). After `no`, `lake exe idcheck` prints the witness, in
+the textbook style (observed vertices, and the arcs with both ends in the set) and exactly
+as in the certificate, where `witness`, `roots` and `hedge` are proved by `decide` and, for
+a query without `W`, `not_identifiable_of_hedge` follows from the printed hedge by step H4
+(`Hedge.PM.hedge_not_ident_Y`). For a query with `W` the hedge is that of the failing case
+of `Idc.idc_only_if`, and the conditional non-identifiability still comes from
+`Computable.idcCheckC_iff`. On Example C the hedge adds about 13 seconds to the 13 seconds
+of the certificate; most of it is `hedge_case`, a second ID check on 9 vertices.
+
 ---
 
 ## The identifying formula

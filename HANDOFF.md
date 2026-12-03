@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.297` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.298` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -333,7 +333,11 @@ the lemma `Hedge.hedge_of_stuck`, now also the second half of the proof of
 `idCheck_false_hedge` (statement unchanged). It is a hedge (`hedgeFrom_spec`), and with
 every vertex in the list it exists exactly when the ID check says no
 (`hedgeFrom_isSome`); `decide` evaluates it on the bow, the chain, the front door (`none`)
-and Example C (v4.297).
+and Example C (v4.297). Unit 3 is done, and with it the item: after `no`, `lake exe
+idcheck` prints the witness, a textbook line and the exact sets, and the certificate
+proves `witness`, `roots` and `hedge` by `decide`, and for a query without `W`
+`not_identifiable_of_hedge` by `Hedge.PM.hedge_not_ident_Y`; for a query with `W`, the
+hedge of the failing case of `Idc.idc_only_if`, with `hedge_case` (v4.298).
 
 The project now has 129 Lean files, 128 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 36 800 lines (v4.296). The largest file, `Adjustment.lean`,

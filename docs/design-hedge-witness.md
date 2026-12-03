@@ -275,3 +275,21 @@ The owner's answers to the three questions (3 December 2026):
   `hedgeFrom_spec` (`bow_isHedge_of_witness`), `none` on the front door (`fd_witness`), and
   Example C: `F = {u, u4, r, r2}`, `F' = {u, u2, u4, x, r, w, r2}`, with two roots, `r`
   and `r2` (`exC_witness`, `exC_isHedge`, `exC_roots`).
+* `v4.298`: unit 3, the tool. After `no` it prints the witness in two lines, as decided:
+
+  ```
+  hedge for P(y | do(x)), F ⊊ F':
+    F = {y}, F' = {x, y} (x <-> y), roots {y}
+    as sets in the certificate: F = {y, [x <-> y]}, F' = {x, y, [x <-> y]}
+  ```
+
+  The certificate has `F`, `F'`, `R`, and `witness`, `roots`, `hedge` by `decide`; for ID
+  also `not_identifiable_of_hedge`; for IDC `hedge_case`, and each proof first rewrites
+  with `moved`. H-T3: on eight inputs (front door, back door, bow, chain, Example C with
+  `P(y | do(x), z)` in case 2, the bow with a child `w` of `x` and `P(y | do(x), w)` in
+  case 1, and the two conditional front-door queries), all 16 certificates, with and
+  without `--raw`, check with `lake env lean`. **Cost** (the risk named above): on the bow
+  and the chain the hedge adds at most 2 seconds. On Example C (9 vertices) the
+  certificate takes about 26 seconds instead of 13. About 8 to 10 seconds of that is
+  `hedge_case`, a second ID check on the graph; `witness`, `roots` and `hedge` together
+  take about 3 to 4 seconds.

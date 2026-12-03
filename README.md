@@ -146,7 +146,7 @@ query: y | do(x)
 lake build                                   # the tool needs the built library
 lake exe idcheck examples/frontdoor.txt      # yes, and the formula
 lake exe idcheck examples/backdoor.txt       # yes, and the formula
-lake exe idcheck examples/bow.txt            # no
+lake exe idcheck examples/bow.txt            # no, and the hedge
 lake exe idcheck --raw examples/frontdoor.txt  # the unsimplified formula
 ```
 
@@ -179,6 +179,23 @@ is not verified. The tool writes the graph as a Lean file and evaluates the
 library's `IdAlgo.idCheck` or `Computable.idcCheckC`, the functions that the completeness
 theorems are about; it takes a few seconds, mostly for loading the library.
 
+After `no` the tool prints the hedge that blocks identification: the pair `F ⊊ F'` that
+the completeness proof builds (`Hedge.hedgeFrom`, the witness of
+`Hedge.idCheck_false_hedge`), with the roots of `F`. The first line lists the observed
+vertices of each set and the bidirected arcs with both ends in it, the second the exact
+sets of the certificate, the latents written as their arcs in brackets:
+
+```
+$ lake exe idcheck examples/bow.txt
+no
+hedge for P(y | do(x)), F ⊊ F':
+  F = {y}, F' = {x, y} (x <-> y), roots {y}
+  as sets in the certificate: F = {y, [x <-> y]}, F' = {x, y, [x <-> y]}
+```
+
+For a query with `W` the hedge is that of the failing case of the IDC completeness proof:
+for `Y` with the conditioning variables that stay, or for those alone.
+
 With `--certify` (or `--certify=PATH`) the tool also writes a Lean file, by default next to
 the input with the extension `.lean`, in which the answer is a theorem proved by `decide`,
 with its consequence: `P(Y | do(X))` is identifiable, or it is not identifiable for some
@@ -186,7 +203,10 @@ value types. After `yes` it also contains the formula as a Lean term and the the
 `formula_derives`: the query derives the printed expression in the do-calculus, and the
 expression has no `do` and only observed variables (`Formula.idFormulaS_derives`, or with
 `--raw` `Formula.idFormula_derives`). The kernel checks that the printed term is the
-computed formula (`formula_eq`, by `decide`).
+computed formula (`formula_eq`, by `decide`). After `no` it contains the hedge, with the
+theorems that it is the library's witness (`witness`) and a hedge for the query (`hedge`),
+by `decide`, and for a query without `W` that it blocks identification on its own
+(`not_identifiable_of_hedge`, by `Hedge.PM.hedge_not_ident_Y`).
 `lake env lean examples/frontdoor.lean` checks it with Lean's kernel. The
 translation from the text file to the graph is not verified; the certificate lists the
 numbering of the vertices so that it can be read against the input.
