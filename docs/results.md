@@ -807,12 +807,21 @@ Both pass. The full output is in `verification/kernel_check_output.txt`.
   Nothing is taken from the `.olean` files except the declarations themselves
   (`verification/KernelCheckCount.lean` counts them).
 
-**What this checks:** every declaration of the library and of its dependencies, as
-stored in the build output, is accepted by the kernel. A declaration added to the
-environment without the kernel, by metaprogramming or by a corrupted `.olean`, would be
-caught. **What it does not check:** it is the same kernel as the one in `lean`, so a bug
-in the kernel itself would go unnoticed. A second implementation (lean4lean, nanoda) would
-be independent in that sense; the roadmap asks for one on every tag. Axioms are replayed as
+**What this checks:** `leanchecker` replays with **Lean's own kernel**. Every declaration
+of the library and of its dependencies, as stored in the build output, is accepted by
+that kernel, so the check guards against everything outside the kernel: a declaration
+added to the environment by metaprogramming without passing the kernel, or a corrupted
+`.olean`, would be caught. **What it does not check:** it is not an independent
+implementation. It is the same kernel as the one in `lean`, so a bug in the kernel itself
+would go unnoticed.
+
+**Next step: an external kernel.** nanoda or Lean4Lean, run on an export of the
+environment by `lean4export`, would check the same declarations with a second
+implementation of the type theory. The cost is disk: the export of the 404 054 constants
+of the import closure is one large text file, probably several gigabytes (not yet
+measured). With about 9 GB free on this server, it has to be written outside the
+repository, checked and deleted, after a first measurement on one small module
+(`docs/roadmap.md`). Axioms are replayed as
 declarations: which axioms a theorem uses is checked by `scripts/check.sh` (step 3) and
 `verification/AxiomCheck.lean`. And, as with every machine check, it says nothing about
 whether the definitions mean what the literature means.

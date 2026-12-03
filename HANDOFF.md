@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.288` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.289` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -268,10 +268,14 @@ The library passes a second replay in the kernel by `leanchecker`, the toolchain
 successor of lean4checker: per module (126 of 126), and in the fresh mode, which replays
 all 404 054 constants of the import closure, Lean core and Mathlib included, into an empty
 environment (`verification/kernel_check.sh`, output `verification/kernel_check_output.txt`,
-`docs/results.md`, section "Kernel replay with leanchecker"; v4.287).
+`docs/results.md`, section "Kernel replay with leanchecker"; v4.287). It replays with
+Lean's own kernel, so it is not an independent implementation; an external kernel (nanoda
+or Lean4Lean, on a `lean4export` export of several gigabytes) is the next verification
+step in `docs/roadmap.md` (v4.289).
 The simplification of the formulas, so that `lake exe idcheck` prints the textbook
-front-door and back-door formulas, is designed in `docs/design-simplify.md` (v4.288, not
-yet approved). Every step that changes the expression is a derivation from the existing
+front-door and back-door formulas, is designed in `docs/design-simplify.md` (v4.288; approved in v4.289, with the IDC
+denominator as the last unit, sum factors last, and the intervened variables printed
+first). Every step that changes the expression is a derivation from the existing
 constructors of `Derives`, and the printer only chooses notation; no new constructor is
 needed.
 

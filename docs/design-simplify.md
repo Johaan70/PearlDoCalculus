@@ -1,7 +1,8 @@
 # Design note: simplifying the identifying formula
 
-*3 December 2026. A design note only: no Lean code is written in this unit. The phase
-itself needs the owner's approval.*
+*3 December 2026. Approved by the owner on the same day, with three decisions: the IDC
+denominator (S8, T5) is the last unit, after T1 and T2; sum factors go last (S7); and the
+printer lists the intervened variables first (display only).*
 
 ## Goal
 
@@ -73,8 +74,7 @@ uses the graph: rules 1 to 3 are not used, and the theorem holds for every `G`.
   is already sorted, so S7 only inserts the left factor at its place.
 * **S8** pushes a sum inward past factors that do not read its variables. It is not needed
   for the front-door and back-door effects. It is what makes the denominator `Σ_Y e` of
-  the IDC formula disappear when it is `1` (target T5 below), so it is a separate, optional
-  unit.
+  the IDC formula disappear when it is `1` (target T5 below), so it is the last unit.
 
 **Worked check.** On the front-door graph (`x = 1`, `m = 2`, `y = 3`, `U = {0}`) the steps
 take the computed formula `fd_idFormula` to `fdKnown` exactly:
@@ -143,7 +143,7 @@ In `Examples/Formula.lean`, next to the hand derivations:
 * **T4**, display: `#guard` lines that `render` of the two simplified formulas is
   `Σ_m P(m | x) Σ_{x'} P(y | x', m) P(x')` and `Σ_z P(y | z, x) P(z)`. These are tests of
   the printer, not theorems.
-* **T5**, optional with S8: for `query: y | do(x), m` on the front-door graph (`m` moves
+* **T5**, with S8, in the last unit: for `query: y | do(x), m` on the front-door graph (`m` moves
   into the intervention), the simplified IDC formula has no denominator. The denominator
   `Σ_y Σ_{x'} P(y | x', m) P(x')` becomes `1` by S8, S4, S5 and S3.
 * Idempotence on the examples: `simplify U (simplify U e) = simplify U e`, by `decide`.
@@ -155,10 +155,10 @@ In `Examples/Formula.lean`, next to the hand derivations:
   when S7 has put the sums last. The present conservative style ("`Σ` never reaches
   further than it seems to") stays available. The tool uses the textbook style for the
   simplified formula.
-* **Order within a set.** Variables are listed in the order of `V`. The tool numbers the
-  vertices topologically, so the back-door formula prints `P(y | z, x)` where Pearl writes
-  `P(y | x, z)`. This is display only. Whether to list the intervened variables first is
-  the owner's choice.
+* **Order within a set.** The tool numbers the vertices topologically, so in the order of
+  `V` the back-door formula would print `P(y | z, x)` where Pearl writes `P(y | x, z)`.
+  The owner's decision: the printer lists the intervened variables of the query first, and
+  the rest in the order of `V`. This is display only.
 * **The tool** prints the simplified formula, and the unsimplified one with `--raw`. The
   certificate states `formula_eq : Formula.idFormulaS G U X Y = formula := by decide` and
   `formula_derives` from `idFormulaS_derives`, so the kernel checks that the printed term
@@ -189,14 +189,18 @@ In `Examples/Formula.lean`, next to the hand derivations:
   `README.md` and `docs/results.md` change with it. No frozen file and no public
   statement changes.
 
-## Units, if approved
+## Units
 
 1. `Formula/Simplify.lean`: S1–S7, `simplify`, `simplify_derives`, `simplify_doFree`,
    `simplify_vars`, `idFormulaS`, `idcFormulaS` and their `_derives` theorems.
-2. Examples: T1–T3 and idempotence.
-3. Optional: S8 and T5.
-4. The printer's textbook style and T4.
-5. The tool: the simplified formula by default, `--raw`, the certificates; then the
+2. Examples: T1–T3 and idempotence. Then stop for the owner's review.
+3. The printer's textbook style, with the intervened variables first, and T4.
+4. The tool: the simplified formula by default, `--raw`, the certificates; then the
    documentation.
+5. Last: S8 and T5, the IDC denominator.
 
 Each unit is one commit and one tag after `CHECK OK`.
+
+## Progress
+
+* `v4.288`: this note. `v4.289`: the owner's decisions.

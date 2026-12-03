@@ -29,17 +29,27 @@ DAGs with finite value types and latents that are roots. This file says what com
 
 ## Phase 0: finish the current work (December 2026)
 
-- Finish pull request #17 to Causalean, with the hypothesis-free variant B if the
-  Causalean side wants it.
+- Finish pull request #17 to Causalean
+  ([Jiyuan-Tan/CausalSmith#17](https://github.com/Jiyuan-Tan/CausalSmith/pull/17)), open
+  and awaiting Jiyuan Tan's review. He has replied that version A is the faithful
+  statement of the classical result, that variant B is not needed, and that
+  `DiscretePositive` stays unchanged.
 - Simplify the identifying formulas as proved steps, so that `lake exe idcheck` prints the
-  textbook front-door and back-door formulas (`docs/design-simplify.md`).
+  textbook front-door and back-door formulas (`docs/design-simplify.md`, approved; the
+  IDC denominator is its last unit).
 - A hedge witness in `idcheck`: when the answer is no, print the hedge that makes the
   effect non-identifiable.
-- An independent kernel check: replay every module of the library in a second checker
-  (`lean4checker`), and record the command and the result. Done at v4.287 with
-  `leanchecker`, its successor in the toolchain (`docs/results.md`, "Kernel replay with
-  leanchecker"). It uses Lean's own kernel; a second kernel implementation is the item
-  "independent kernels" under "Throughout".
+- A kernel replay: done at v4.287 with `leanchecker`, the toolchain's successor of
+  lean4checker (`docs/results.md`, "Kernel replay with leanchecker"). It replays every
+  declaration with **Lean's own kernel**, so it guards against everything outside the
+  kernel (metaprogramming that adds declarations without the kernel, corrupted `.olean`
+  files), but it is not an independent implementation: a bug in the kernel itself would
+  pass.
+- **The next verification step:** an external kernel, nanoda or Lean4Lean, fed by
+  `lean4export`. The export of the 404 054 constants of the import closure is one large
+  text file, probably several gigabytes (not yet measured). This server has about 9 GB
+  free, so the export is written outside the repository, checked and deleted, and its
+  size is measured on one small module first.
 
 ## Phase 1: ADMGs and latent projection (January 2027)
 
@@ -86,7 +96,8 @@ DAGs with finite value types and latents that are roots. This file says what com
 
 ## Throughout
 
-- **Independent kernel checks** on every tag after phase 0.
+- **Independent kernel checks** on every tag after phase 0: `leanchecker`, and, once it
+  is set up, an external kernel (nanoda or Lean4Lean) on the export of the tag.
 - **Restatement in a second system.** After phase 3, the key definitions and statements
   are restated in Coq or Agda, so that a reader can check that the definitions mean what
   they should without trusting Lean's elaboration.
