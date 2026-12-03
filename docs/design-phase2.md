@@ -649,7 +649,9 @@ lines standard. Compared with the plan above it adds:
    proofs of the restrictions). The names are numbered within each declaration, so they
    change only when the declaration does. If the owner prefers a reference without them,
    `set_option pp.proofs false` prints them as `⋯`; the phase-1 reference has none,
-   because its definitions have no such proofs.
+   because its definitions have no such proofs. (Corrected in v4.319: `pp.proofs false`
+   is Lean's default and hides only compound proofs; lifted proofs print by name whatever
+   the option, and no option turns the lifting off for definitions.)
 
 ```lean
 /-
@@ -753,3 +755,11 @@ set_option pp.fullNames true
 #print axioms VermaConverse.verma_converse_bool
 #print axioms VermaConverse.verma_converse
 ```
+* `v4.319`: the freeze, as the owner decided: `verification/StatementsPhase2.lean` (the
+  proposal with `set_option pp.proofs false`) and the line `phase2 v4.319` in
+  `verification/phases.txt`; the owner ran the baseline. `backward.proofsInPublic` in
+  `VermaConverse` is now set with `in` on `verma_converse` and `verma_converse_bool`
+  only: without it their statements print proofs lifted from earlier declarations
+  (`M'_not_vG._proof_1`, `qd._proof_1`), which `pp.proofs false` does not hide. The
+  definition bodies of `ovG`, `vG'` and `vermaL` print their own lifted proofs by name
+  (`abstractNestedProofs`, which no option turns off).

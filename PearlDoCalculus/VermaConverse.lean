@@ -53,11 +53,6 @@ values throughout.
 
 @[expose] public section
 
--- In a module, Lean lifts the `by decide` proofs of a statement into auxiliary lemmas,
--- which `#check` then prints by name (as in `Verma.lean`). This option keeps them inline,
--- so the printed statements do not depend on the order of the declarations.
-set_option backward.proofsInPublic true
-
 open PearlDoCalculus DAG DAG.CausalModel Identification Identification.CFactor
 
 open scoped ENNReal
@@ -387,6 +382,11 @@ theorem M'_not_vG {α : Fin 5 → Type*} (M : Verma.vG.CausalModel α)
   rw [vermaF_eq_vermaL M, hsum, hsum] at hc
   exact vermaSum_M'_ne hc
 
+-- In a module, Lean lifts the `by decide` proofs of a statement into auxiliary lemmas and
+-- shares them between declarations, so `#check` would print this statement with the names
+-- of proofs lifted from earlier declarations (`M'_not_vG._proof_1`, `qd._proof_1`), even
+-- with `pp.proofs false`. This option keeps them inline, as in `Verma.lean`.
+set_option backward.proofsInPublic true in
 /-- **The Verma converse, with Boolean values.** A positive law, the observed law of a model
 on `vG'`, that satisfies every independence the Verma ADMG implies, violates the Verma
 constraint, and so is the observed law of no model on the Verma graph with Boolean
@@ -493,6 +493,11 @@ noncomputable def obsLaw {β : Type} (M : Verma.vG.CausalModel (vα β)) :
     PMF (Assignment (α := fun _ : Fin 5 => Bool) ({0} : Finset (Fin 5))ᶜ) :=
   (M.marginal ({0} : Finset (Fin 5))ᶜ).map (castE (vα_obs β))
 
+-- In a module, Lean lifts the `by decide` proofs of a statement into auxiliary lemmas and
+-- shares them between declarations, so `#check` would print this statement with the names
+-- of proofs lifted from earlier declarations (`M'_not_vG._proof_1`, `qd._proof_1`), even
+-- with `pp.proofs false`. This option keeps them inline, as in `Verma.lean`.
+set_option backward.proofsInPublic true in
 /-- **The Verma converse.** A positive law on the four observed Boolean variables, the
 observed law of a model on `vG'`, satisfies every conditional independence the Verma ADMG
 implies (`Implied`, exactly the independences of all models on `vG`), and violates the Verma

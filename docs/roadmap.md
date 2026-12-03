@@ -78,10 +78,10 @@ of ID and IDC also without the hypothesis on the latents (`ADMG.idCheck_iff_gene
   simplification and the hedge witness, are frozen as phase 1 in `verification/phases.txt`
   and checked by the second gate `scripts/check_phases.sh` (v4.309).
 
-## Phase 2: beyond the current hypotheses (done, v4.311–v4.317; freeze proposed in v4.318)
+## Phase 2: beyond the current hypotheses (done, v4.311–v4.318; frozen at v4.319)
 
-Design note: `docs/design-phase2.md` (v4.310, approved). The freeze waits for the owner:
-the proposed `verification/StatementsPhase2.lean` is in the design note.
+Design note: `docs/design-phase2.md` (v4.310, approved). Frozen as phase 2 in
+`verification/phases.txt` (v4.319), with `verification/StatementsPhase2.lean`.
 
 - Effects with overlapping `X` and `Y` (done): the ID check is complete for overlapping `X`
   and `Y` (`ADMG.idCheck_iff_overlap`), the normalized IDC check for any overlap

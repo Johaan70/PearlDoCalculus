@@ -1,0 +1,308 @@
+structure PearlDoCalculus.ADMG.{u_1} (O : Type u_1) [DecidableEq O] [Fintype O] : Type u_1
+number of parameters: 3
+fields:
+  PearlDoCalculus.ADMG.dir : O → O → Prop
+  PearlDoCalculus.ADMG.decDir : DecidableRel self.dir
+  PearlDoCalculus.ADMG.bi : O → O → Prop
+  PearlDoCalculus.ADMG.decBi : DecidableRel self.bi
+  PearlDoCalculus.ADMG.bi_symm : ∀ (a b : O), self.bi a b → self.bi b a
+  PearlDoCalculus.ADMG.bi_irrefl : ∀ (a : O), ¬self.bi a a
+  PearlDoCalculus.ADMG.rank : O → ℕ
+  PearlDoCalculus.ADMG.rank_strict_mono : ∀ (a b : O), self.dir a b → self.rank a < self.rank b
+constructor:
+  PearlDoCalculus.ADMG.mk.{u_1} {O : Type u_1} [DecidableEq O] [Fintype O] (dir : O → O → Prop)
+    (decDir : DecidableRel dir) (bi : O → O → Prop) (decBi : DecidableRel bi) (bi_symm : ∀ (a b : O), bi a b → bi b a)
+    (bi_irrefl : ∀ (a : O), ¬bi a a) (rank : O → ℕ) (rank_strict_mono : ∀ (a b : O), dir a b → rank a < rank b) :
+    PearlDoCalculus.ADMG O
+def PearlDoCalculus.ADMG.Reaches.{u} : {O : Type u} →
+  [inst : DecidableEq O] → [inst_1 : Fintype O] → PearlDoCalculus.ADMG O → O → O → Prop :=
+fun {O} [DecidableEq O] [Fintype O] A => Relation.ReflTransGen A.dir
+inductive PearlDoCalculus.ADMG.MWalk.{u} : {O : Type u} →
+  [inst : DecidableEq O] → [inst_1 : Fintype O] → PearlDoCalculus.ADMG O → O → O → Type u
+number of parameters: 4
+constructors:
+PearlDoCalculus.ADMG.MWalk.nil : {O : Type u} →
+  [inst : DecidableEq O] → [inst_1 : Fintype O] → {A : PearlDoCalculus.ADMG O} → (v : O) → A.MWalk v v
+PearlDoCalculus.ADMG.MWalk.fwd : {O : Type u} →
+  [inst : DecidableEq O] →
+    [inst_1 : Fintype O] → {A : PearlDoCalculus.ADMG O} → {a b c : O} → A.dir a b → A.MWalk b c → A.MWalk a c
+PearlDoCalculus.ADMG.MWalk.bwd : {O : Type u} →
+  [inst : DecidableEq O] →
+    [inst_1 : Fintype O] → {A : PearlDoCalculus.ADMG O} → {a b c : O} → A.dir b a → A.MWalk b c → A.MWalk a c
+PearlDoCalculus.ADMG.MWalk.bi : {O : Type u} →
+  [inst : DecidableEq O] →
+    [inst_1 : Fintype O] → {A : PearlDoCalculus.ADMG O} → {a b c : O} → A.bi a b → A.MWalk b c → A.MWalk a c
+def PearlDoCalculus.ADMG.pass.{u} : {O : Type u} →
+  [inst : DecidableEq O] → [inst_1 : Fintype O] → PearlDoCalculus.ADMG O → Finset O → Bool → Bool → O → Prop :=
+fun {O} [DecidableEq O] [Fintype O] A Z x x_1 x_2 =>
+  match x, x_1, x_2 with
+  | Bool.true, Bool.true, m => ∃ z ∈ Z, A.Reaches m z
+  | x, x_3, m => m ∉ Z
+def PearlDoCalculus.ADMG.blocksAt.{u} : {O : Type u} →
+  [inst : DecidableEq O] → [inst_1 : Fintype O] → PearlDoCalculus.ADMG O → Finset O → Option Bool → Bool → O → Prop :=
+fun {O} [DecidableEq O] [Fintype O] A Z x x_1 x_2 =>
+  match x, x_1, x_2 with
+  | Option.none, x, x_3 => False
+  | Option.some h, o, m => ¬A.pass Z h o m
+@PearlDoCalculus.ADMG.blockedAux.eq_def : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O]
+  (A : PearlDoCalculus.ADMG O) (Z : Finset O) (x : Option Bool) (x_1 x_2 : O) (x_3 : A.MWalk x_1 x_2),
+  A.blockedAux Z x x_3 =
+    match x, x_1, x_2, x_3 with
+    | x, x_4, .(x_4), PearlDoCalculus.ADMG.MWalk.nil .(x_4) => False
+    | i, m, x, PearlDoCalculus.ADMG.MWalk.fwd a r =>
+      A.blocksAt Z i Bool.false m ∨ A.blockedAux Z (Option.some Bool.true) r
+    | i, m, x, PearlDoCalculus.ADMG.MWalk.bwd a r =>
+      A.blocksAt Z i Bool.true m ∨ A.blockedAux Z (Option.some Bool.false) r
+    | i, m, x, PearlDoCalculus.ADMG.MWalk.bi a r =>
+      A.blocksAt Z i Bool.true m ∨ A.blockedAux Z (Option.some Bool.true) r
+def PearlDoCalculus.ADMG.MSep.{u} : {O : Type u} →
+  [inst : DecidableEq O] → [inst_1 : Fintype O] → PearlDoCalculus.ADMG O → Finset O → O → O → Prop :=
+fun {O} [DecidableEq O] [Fintype O] A Z x y => ∀ (p : A.MWalk x y), A.blockedAux Z Option.none p
+def PearlDoCalculus.ADMG.MSepSet.{u} : {O : Type u} →
+  [inst : DecidableEq O] → [inst_1 : Fintype O] → PearlDoCalculus.ADMG O → Finset O → Finset O → Finset O → Prop :=
+fun {O} [DecidableEq O] [Fintype O] A Z X Y => ∀ x ∈ X, ∀ y ∈ Y, A.MSep Z x y
+def PearlDoCalculus.ADMG.latEdge.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → V → V → Prop :=
+fun {V} [DecidableEq V] [Fintype V] G U b c => b ∈ U ∧ G.edge b c
+def PearlDoCalculus.ADMG.latReach.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G U a =>
+  Computable.reachSet (PearlDoCalculus.ADMG.latEdge G U) (Finset.filter (G.edge a) Finset.univ)
+def PearlDoCalculus.ADMG.proj.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] → PearlDoCalculus.DAG V → (U : Finset V) → PearlDoCalculus.ADMG { v // v ∉ U } :=
+fun {V} [DecidableEq V] [Fintype V] G U =>
+  { dir := fun a b => ↑b ∈ PearlDoCalculus.ADMG.latReach G U ↑a,
+    decDir := fun x x_1 => Finset.decidableMem (↑x_1) (PearlDoCalculus.ADMG.latReach G U ↑x),
+    bi := fun a b =>
+      a ≠ b ∧ ∃ u ∈ U, ↑a ∈ PearlDoCalculus.ADMG.latReach G U u ∧ ↑b ∈ PearlDoCalculus.ADMG.latReach G U u,
+    decBi := fun x x_1 => instDecidableAnd, bi_symm := ⋯, bi_irrefl := ⋯, rank := fun a => G.rank ↑a,
+    rank_strict_mono := ⋯ }
+@[reducible] def PearlDoCalculus.ADMG.obsSet.{u} : {V : Type u} →
+  [DecidableEq V] → (U : Finset V) → Finset V → Finset { v // v ∉ U } :=
+fun {V} [DecidableEq V] U Z => Finset.subtype (fun v => v ∉ U) Z
+def PearlDoCalculus.ADMG.canonEdge.{u} : {O : Type u} →
+  [inst : DecidableEq O] → [inst_1 : Fintype O] → PearlDoCalculus.ADMG O → O ⊕ O × O → O ⊕ O × O → Prop :=
+fun {O} [DecidableEq O] [Fintype O] A x x_1 =>
+  match x, x_1 with
+  | Sum.inl a, Sum.inl b => A.dir a b
+  | Sum.inr p, Sum.inl b => A.bi p.1 p.2 ∧ (b = p.1 ∨ b = p.2)
+  | x, Sum.inr val => False
+def PearlDoCalculus.ADMG.canon.{u} : {O : Type u} →
+  [inst : DecidableEq O] → [inst_1 : Fintype O] → PearlDoCalculus.ADMG O → PearlDoCalculus.DAG (O ⊕ O × O) :=
+fun {O} [DecidableEq O] [Fintype O] A =>
+  { edge := A.canonEdge,
+    decEdge := fun u v =>
+      match u, v with
+      | Sum.inl a, Sum.inl b => PearlDoCalculus.ADMG.canon._aux_1 A a b
+      | Sum.inr p, Sum.inl b => PearlDoCalculus.ADMG.canon._aux_3 A p b
+      | Sum.inl val, Sum.inr val_1 => Decidable.isFalse ⋯
+      | Sum.inr val, Sum.inr val_1 => Decidable.isFalse ⋯,
+    rank := fun v =>
+      match v with
+      | Sum.inl a => A.rank a + 1
+      | Sum.inr val => 0,
+    rank_strict_mono := ⋯ }
+def Computable.moveRoundC.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Finset V → Finset V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G X Y W M => M ∪ {w ∈ W \ M | Idc.Movable G X Y M (W \ M) w}
+def Computable.movedSetC.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Finset V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G X Y W => (Computable.moveRoundC G X Y W)^[W.card] ∅
+def Computable.idcCheckC.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Finset V → Finset V → Bool :=
+fun {V} [DecidableEq V] [Fintype V] G U X Y W =>
+  IdAlgo.idCheck G U (X ∪ Computable.movedSetC G X Y W) (Y ∪ W \ Computable.movedSetC G X Y W)
+def PearlDoCalculus.ADMG.idcCheckN : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Finset V → Finset V → Bool :=
+fun {V} [DecidableEq V] [Fintype V] G U X Y W => Idc.idcCheck G U X (Y \ (X ∪ W)) (W \ X)
+def Examples.Overlap.ovG : PearlDoCalculus.DAG (Fin 4) :=
+{ edge := fun u v => u = 0 ∧ v = 1 ∨ u = 0 ∧ v = 2 ∨ u = 1 ∧ v = 2 ∨ u = 1 ∧ v = 3,
+  decEdge := fun u v => instDecidableOr, rank := fun v => ↑v, rank_strict_mono := Examples.Overlap.ovG._proof_1 }
+def VermaConverse.vG' : PearlDoCalculus.DAG (Fin 5) :=
+{ edge := fun u v => Verma.vG.edge u v ∨ u = 1 ∧ v = 4, decEdge := fun u v => instDecidableOr, rank := fun v => ↑v,
+  rank_strict_mono := VermaConverse.vG'._proof_1 }
+def VermaConverse.Implied : Finset (Fin 5) → Finset (Fin 5) → Finset (Fin 5) → Prop :=
+fun X Y Z =>
+  X ⊆ {0}ᶜ ∧
+    Y ⊆ {0}ᶜ ∧
+      Z ⊆ {0}ᶜ ∧
+        Disjoint X Z ∧
+          Disjoint Y Z ∧
+            Disjoint X Y ∧
+              (PearlDoCalculus.ADMG.proj Verma.vG {0}).MSepSet (PearlDoCalculus.ADMG.obsSet {0} Z)
+                (PearlDoCalculus.ADMG.obsSet {0} X) (PearlDoCalculus.ADMG.obsSet {0} Y)
+def VermaConverse.vermaL.{u_1} : {α : Fin 5 → Type u_1} →
+  PMF (PearlDoCalculus.DAG.CausalModel.Assignment {0}ᶜ) → PearlDoCalculus.DAG.CausalModel.Assignment {0}ᶜ → ENNReal :=
+fun {α} P a =>
+  (PMF.map (PearlDoCalculus.DAG.CausalModel.Assignment.restrict VermaConverse.vermaL._proof_1) P)
+        (PearlDoCalculus.DAG.CausalModel.Assignment.restrict VermaConverse.vermaL._proof_1 a) *
+      (PMF.map (PearlDoCalculus.DAG.CausalModel.Assignment.restrict VermaConverse.vermaL._proof_2) P)
+        (PearlDoCalculus.DAG.CausalModel.Assignment.restrict VermaConverse.vermaL._proof_2 a) /
+    ((PMF.map (PearlDoCalculus.DAG.CausalModel.Assignment.restrict VermaConverse.vermaL._proof_3) P)
+        (PearlDoCalculus.DAG.CausalModel.Assignment.restrict VermaConverse.vermaL._proof_3 a) *
+      (PMF.map (PearlDoCalculus.DAG.CausalModel.Assignment.restrict VermaConverse.vermaL._proof_4) P)
+        (PearlDoCalculus.DAG.CausalModel.Assignment.restrict VermaConverse.vermaL._proof_4 a))
+def VermaConverse.vα : Type → Fin 5 → Type :=
+fun β v => if v = 0 then β else Bool
+def VermaConverse.castE.{u} : {α α' : Fin 5 → Type u} →
+  {S : Finset (Fin 5)} →
+    (∀ v ∈ S, α v = α' v) →
+      PearlDoCalculus.DAG.CausalModel.Assignment S ≃ PearlDoCalculus.DAG.CausalModel.Assignment S :=
+fun {α α'} {S} h => Equiv.piCongrRight fun v => Equiv.cast ⋯
+def VermaConverse.obsLaw : {β : Type} →
+  Verma.vG.CausalModel (VermaConverse.vα β) → PMF (PearlDoCalculus.DAG.CausalModel.Assignment {0}ᶜ) :=
+fun {β} M => PMF.map (⇑(VermaConverse.castE ⋯)) (M.marginal {0}ᶜ)
+@Computable.idcCheckC_eq : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U X Y W : Finset V), Computable.idcCheckC G U X Y W = Idc.idcCheck G U X Y W
+@PearlDoCalculus.ADMG.marginal_doModel_sdiff : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {α : V → Type u_2} (M : G.CausalModel α) (X Y : Finset V)
+  (x : PearlDoCalculus.DAG.CausalModel.Assignment X) (s : PearlDoCalculus.DAG.CausalModel.Assignment Y),
+  (∀ (v : V) (hX : v ∈ X) (hY : v ∈ Y), s ⟨v, hY⟩ = x ⟨v, hX⟩) →
+    ((DoCalculus.doModel M X x).marginal Y) s =
+      ((DoCalculus.doModel M X x).marginal (Y \ X)) (PearlDoCalculus.DAG.CausalModel.Assignment.restrict ⋯ s)
+@PearlDoCalculus.ADMG.identifiable_sdiff_iff : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {α : V → Type u_2} (G : PearlDoCalculus.DAG V) (O X Y : Finset V),
+  Identification.Identifiable G α O X Y ↔ Identification.Identifiable G α O X (Y \ X)
+@PearlDoCalculus.ADMG.idCheck_sdiff : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U X Y : Finset V), X ⊆ Uᶜ → IdAlgo.idCheck G U X Y = IdAlgo.idCheck G U X (Y \ X)
+@PearlDoCalculus.ADMG.idCheck_iff_overlap : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U X Y : Finset V),
+  X ⊆ Uᶜ →
+    Y ⊆ Uᶜ →
+      (IdAlgo.idCheck G U X Y = Bool.true ↔
+        ∀ (α : V → Type) [∀ (v : V), Nonempty (α v)], Identification.Identifiable G α Uᶜ X Y)
+@PearlDoCalculus.ADMG.identifiableCond_congr : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {α : V → Type u_2} {G : PearlDoCalculus.DAG V} {O X Y Y' Z W W' : Finset V},
+  Y ∪ Z ∪ (X ∪ W) = Y' ∪ Z ∪ (X ∪ W') →
+    Z ∪ (X ∪ W) = Z ∪ (X ∪ W') → (Idc.IdentifiableCond G α O X Y Z W ↔ Idc.IdentifiableCond G α O X Y' Z W')
+@PearlDoCalculus.ADMG.idcCheck_sdiff_X : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U X Y W : Finset V), Disjoint Y X → Idc.idcCheck G U X Y W = Idc.idcCheck G U X Y (W \ X)
+@PearlDoCalculus.ADMG.idcCheckN_iff : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U X Y W : Finset V),
+  X ⊆ Uᶜ →
+    Y ⊆ Uᶜ →
+      W ⊆ Uᶜ →
+        (PearlDoCalculus.ADMG.idcCheckN G U X Y W = Bool.true ↔
+          ∀ (α : V → Type) [∀ (v : V), Nonempty (α v)], Idc.IdentifiableCond G α Uᶜ X Y ∅ W)
+@PearlDoCalculus.ADMG.idcCheckN_eq : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U X Y W : Finset V),
+  Disjoint Y X → Disjoint Y W → Disjoint X W → PearlDoCalculus.ADMG.idcCheckN G U X Y W = Idc.idcCheck G U X Y W
+@PearlDoCalculus.ADMG.idcCheck_iff_overlapXW : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U X Y W : Finset V),
+  X ⊆ Uᶜ →
+    Y ⊆ Uᶜ →
+      W ⊆ Uᶜ →
+        Disjoint Y X →
+          Disjoint Y W →
+            (Idc.idcCheck G U X Y W = Bool.true ↔
+              ∀ (α : V → Type) [∀ (v : V), Nonempty (α v)], Idc.IdentifiableCond G α Uᶜ X Y ∅ W)
+Examples.Overlap.idcCheck_overlap_incomplete : Computable.idcCheckC Examples.Overlap.ovG {0} {1} {1, 3} {2} =
+    Bool.false ∧
+  ∀ (α : Fin 4 → Type) [∀ (v : Fin 4), Nonempty (α v)],
+    Idc.IdentifiableCond Examples.Overlap.ovG α {0}ᶜ {1} {1, 3} ∅ {2}
+@PearlDoCalculus.ADMG.msepSet_proj_iff_dsepSet : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U Z X Y : Finset V),
+  Z ⊆ Uᶜ →
+    X ⊆ Uᶜ →
+      Y ⊆ Uᶜ →
+        ((PearlDoCalculus.ADMG.proj G U).MSepSet (PearlDoCalculus.ADMG.obsSet U Z) (PearlDoCalculus.ADMG.obsSet U X)
+            (PearlDoCalculus.ADMG.obsSet U Y) ↔
+          SetSound.DSeparatedSet G Z X Y)
+@PearlDoCalculus.ADMG.msepSet_proj_iff : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U Z X Y : Finset V),
+  Z ⊆ Uᶜ →
+    X ⊆ Uᶜ →
+      Y ⊆ Uᶜ →
+        Disjoint X Z →
+          Disjoint Y Z →
+            Disjoint X Y →
+              ((PearlDoCalculus.ADMG.proj G U).MSepSet (PearlDoCalculus.ADMG.obsSet U Z)
+                  (PearlDoCalculus.ADMG.obsSet U X) (PearlDoCalculus.ADMG.obsSet U Y) ↔
+                ∀ (k : ℕ) (M : G.CausalModel fun x => Fin (k + 1) → Bool), M.CondIndep X Y Z)
+@PearlDoCalculus.ADMG.condIndep_of_msepSet_proj : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {α : V → Type u_2} (G : PearlDoCalculus.DAG V) (U Z X Y : Finset V),
+  Z ⊆ Uᶜ →
+    X ⊆ Uᶜ →
+      Y ⊆ Uᶜ →
+        Disjoint X Z →
+          Disjoint Y Z →
+            (PearlDoCalculus.ADMG.proj G U).MSepSet (PearlDoCalculus.ADMG.obsSet U Z) (PearlDoCalculus.ADMG.obsSet U X)
+                (PearlDoCalculus.ADMG.obsSet U Y) →
+              ∀ (M : G.CausalModel α), M.CondIndep X Y Z
+@PearlDoCalculus.ADMG.msepSet_iff_dsepSet : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O]
+  (A : PearlDoCalculus.ADMG O) (Z X Y : Finset O),
+  A.MSepSet Z X Y ↔
+    SetSound.DSeparatedSet A.canon (Finset.map { toFun := Sum.inl, inj' := ⋯ } Z)
+      (Finset.map { toFun := Sum.inl, inj' := ⋯ } X) (Finset.map { toFun := Sum.inl, inj' := ⋯ } Y)
+@PearlDoCalculus.ADMG.msepSet_iff : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O]
+  (A : PearlDoCalculus.ADMG O) (Z X Y : Finset O),
+  Disjoint X Z →
+    Disjoint Y Z →
+      Disjoint X Y →
+        (A.MSepSet Z X Y ↔
+          ∀ (k : ℕ) (M : A.canon.CausalModel fun x => Fin (k + 1) → Bool),
+            M.CondIndep (Finset.map { toFun := Sum.inl, inj' := ⋯ } X) (Finset.map { toFun := Sum.inl, inj' := ⋯ } Y)
+              (Finset.map { toFun := Sum.inl, inj' := ⋯ } Z))
+VermaConverse.implied_pair_iff : ∀ (x y : Fin 5) (Z : Finset (Fin 5)),
+  x ≠ 0 → y ≠ 0 → Z ⊆ {0}ᶜ → x ∉ Z → y ∉ Z → (VermaConverse.Implied {x} {y} Z ↔ {x, y} = {1, 3} ∧ Z = {2})
+@VermaConverse.implied_dsep : ∀ {X Y Z : Finset (Fin 5)},
+  VermaConverse.Implied X Y Z → SetSound.DSeparatedSet VermaConverse.vG' Z X Y
+@VermaConverse.vermaF_eq_vermaL : ∀ {α : Fin 5 → Type u_1} [∀ (v : Fin 5), Nonempty (α v)] (M : Verma.vG.CausalModel α),
+  Verma.vermaF M = VermaConverse.vermaL (M.marginal {0}ᶜ)
+@VermaConverse.vermaL_eq_Q : ∀ {α : Fin 5 → Type u_1} [inst : ∀ (v : Fin 5), Nonempty (α v)]
+  (M : VermaConverse.vG'.CausalModel α),
+  (∀ (b : PearlDoCalculus.DAG.CausalModel.Assignment {0}ᶜ), (M.marginal {0}ᶜ) b ≠ 0) →
+    ∀ (a : PearlDoCalculus.DAG.CausalModel.Assignment {0}ᶜ),
+      VermaConverse.vermaL (M.marginal {0}ᶜ) a = Identification.CFactor.Q M {0} {0, 2, 4} a
+VermaConverse.verma_converse_bool : ∃ M',
+  (∀ (b : PearlDoCalculus.DAG.CausalModel.Assignment {0}ᶜ), (M'.marginal {0}ᶜ) b ≠ 0) ∧
+    (∀ (X Y Z : Finset (Fin 5)), VermaConverse.Implied X Y Z → M'.CondIndep X Y Z) ∧
+      (∃ a a',
+          a ⟨3, ⋯⟩ = a' ⟨3, ⋯⟩ ∧
+            a ⟨4, ⋯⟩ = a' ⟨4, ⋯⟩ ∧
+              ∑' (x' : PearlDoCalculus.DAG.CausalModel.Assignment (({0, 2, 4} ∩ {0, 4}ᶜ) \ {0})),
+                  VermaConverse.vermaL (M'.marginal {0}ᶜ)
+                    (Identification.CFactor.updX {0} (({0, 2, 4} ∩ {0, 4}ᶜ) \ {0}) a x') ≠
+                ∑' (x' : PearlDoCalculus.DAG.CausalModel.Assignment (({0, 2, 4} ∩ {0, 4}ᶜ) \ {0})),
+                  VermaConverse.vermaL (M'.marginal {0}ᶜ)
+                    (Identification.CFactor.updX {0} (({0, 2, 4} ∩ {0, 4}ᶜ) \ {0}) a' x')) ∧
+        ∀ (M : Verma.vG.CausalModel fun x => Bool), M.marginal {0}ᶜ ≠ M'.marginal {0}ᶜ
+VermaConverse.verma_converse : ∃ M',
+  (∀ (b : PearlDoCalculus.DAG.CausalModel.Assignment {0}ᶜ), (M'.marginal {0}ᶜ) b ≠ 0) ∧
+    (∀ (X Y Z : Finset (Fin 5)), VermaConverse.Implied X Y Z → M'.CondIndep X Y Z) ∧
+      (∃ a a',
+          a ⟨3, ⋯⟩ = a' ⟨3, ⋯⟩ ∧
+            a ⟨4, ⋯⟩ = a' ⟨4, ⋯⟩ ∧
+              ∑' (x' : PearlDoCalculus.DAG.CausalModel.Assignment (({0, 2, 4} ∩ {0, 4}ᶜ) \ {0})),
+                  VermaConverse.vermaL (M'.marginal {0}ᶜ)
+                    (Identification.CFactor.updX {0} (({0, 2, 4} ∩ {0, 4}ᶜ) \ {0}) a x') ≠
+                ∑' (x' : PearlDoCalculus.DAG.CausalModel.Assignment (({0, 2, 4} ∩ {0, 4}ᶜ) \ {0})),
+                  VermaConverse.vermaL (M'.marginal {0}ᶜ)
+                    (Identification.CFactor.updX {0} (({0, 2, 4} ∩ {0, 4}ᶜ) \ {0}) a' x')) ∧
+        ∀ (β : Type) (M : Verma.vG.CausalModel (VermaConverse.vα β)), VermaConverse.obsLaw M ≠ M'.marginal {0}ᶜ
+'Computable.idcCheckC_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.marginal_doModel_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.identifiable_sdiff_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idCheck_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idCheck_iff_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.identifiableCond_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idcCheck_sdiff_X' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idcCheckN_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idcCheckN_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idcCheck_iff_overlapXW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.Overlap.idcCheck_overlap_incomplete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.msepSet_proj_iff_dsepSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.msepSet_proj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.condIndep_of_msepSet_proj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.msepSet_iff_dsepSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.msepSet_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.implied_pair_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.implied_dsep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.vermaF_eq_vermaL' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.vermaL_eq_Q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.verma_converse_bool' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VermaConverse.verma_converse' depends on axioms: [propext, Classical.choice, Quot.sound]

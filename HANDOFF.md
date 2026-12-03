@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.318` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.319` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -430,8 +430,9 @@ carry the Verma sum across, and `M'_not_vG` is the argument for any value types 
 bijection to Boolean assignments. Unit 8 (v4.318) closed the phase: the axioms of the phase-2
 results in `verification/AxiomCheck.lean` (136 lines in `axiom_check_output.txt`, all
 standard), the roadmap, and the proposed `verification/StatementsPhase2.lean` in the design
-note. The freeze itself (the file, the line in `verification/phases.txt`, and the baseline)
-waits for the owner.
+note. v4.319 froze phase 2: `verification/StatementsPhase2.lean` (with `pp.proofs false`, as
+the owner decided) and its line in `verification/phases.txt`; the owner wrote the reference
+`statements_phase2.txt` with `scripts/check_phases.sh --baseline phase2`.
 
 The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 40 800 lines (v4.318). The largest file, `Adjustment.lean`,
@@ -467,7 +468,16 @@ file; a non-module file can import modules, so `verification/`, `Tool/` and the 
 code at compile time only through `meta import`s, so `Computable/Idc` and `Formula/Print`
 `meta import` the modules their `#guard` runs use; and `Verma.verma_constraint` sets
 `backward.proofsInPublic`, so that the `by decide` proofs in its statement stay inline and
-the printed statement is the frozen one. No statement changed; the audits print the same
+the printed statement is the frozen one. `VermaConverse.verma_converse` and
+`verma_converse_bool` set it too, with `in` (since v4.319; from v4.317 to v4.318 it was set
+for the whole file). Without it Lean lifts the proofs `3 ∈ {0}ᶜ` and `4 ∈ {0}ᶜ` of their
+statements into auxiliary lemmas and shares them with the earlier declarations that lifted
+the same proofs, so `#check` prints the statements with `M'_not_vG._proof_1` and
+`qd._proof_1`: the frozen output would depend on the order of the declarations.
+`pp.proofs false` does not help, since it hides only compound proofs, not the names of
+lifted ones. The option has no effect on definition bodies, whose closed proofs Lean always
+lifts (`abstractNestedProofs`); so `statements_phase2.txt` prints `ovG._proof_1`,
+`vG'._proof_1` and `vermaL._proof_1` to `_proof_4`, numbered within each definition. No statement changed; the audits print the same
 output as at v4.284.
 Toolchain `leanprover/lean4:v4.33.0` (`lean-toolchain`); Mathlib pinned in
 `lake-manifest.json` (db584cd6, the revision Causalean uses). All Lean files are documented in English (step 5 of
@@ -1266,7 +1276,9 @@ them.
   `axiom_check_output.txt`, 136 lines since v4.318, all standard), the frozen statements of the
   finished phases (`phases.txt`, the manifest; `StatementsPhase1.lean` with
   `statements_phase1.txt`, phase 1 frozen at v4.309: the simplification, the hedge
-  witness, A6 and A7, with the definitions they depend on and their axioms; compared by
+  witness, A6 and A7, with the definitions they depend on and their axioms;
+  `StatementsPhase2.lean` with `statements_phase2.txt`, phase 2 frozen at v4.319:
+  overlapping queries, the completeness of m-separation, the Verma converse; compared by
   the second gate `scripts/check_phases.sh`, run after `scripts/check.sh` and in CI), the audit of the
   completeness of the do-calculus `AuditDoCalc.lean` with its fresh-clone output
   `audit_docalc_output.txt`, the audit of the IDC check `AuditIdc.lean` with its
