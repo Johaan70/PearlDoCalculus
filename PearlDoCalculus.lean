@@ -124,6 +124,8 @@ public import PearlDoCalculus.ADMG.MSepComplete
 public import PearlDoCalculus.VermaConverse
 public import PearlDoCalculus.Examples.ADMG
 public import PearlDoCalculus.Examples.Overlap
+public import PearlDoCalculus.Nested.Fixing
+public import PearlDoCalculus.Examples.Nested
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4

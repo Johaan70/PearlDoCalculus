@@ -902,3 +902,6 @@ decision; the phase stops before the freeze.
   reachable districts; 309 sets with reachable districts are not reachable themselves, the
   first being the front door's `{m, y}`), K2 extended to both graphs and both definitions
   of the fixing step, and K4. All as in the note; no counterexample.
+* `v4.322`, unit 2: `Nested/Fixing` and `Examples/Nested`, as planned. `Fixable` uses
+  `Computable.reachSet` for `desc` and `dis`. The sanity theorems list the orders of a set
+  explicitly, since `List.permutations` does not reduce under `decide`.

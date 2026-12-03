@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.321` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.322` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -440,6 +440,12 @@ form of the fixing step, general invariance in a phase 3b (until then the fixed 
 are proved order-invariant only for laws of latent-DAG models), unit 9 included, positive
 laws and parentless latents, and `NestedFactorizes` kept out of the freeze. Unit 1
 (v4.321) committed the note's checks as `verification/nested_checks.py`, with its output.
+Unit 2 (v4.322, `Nested/Fixing`, `Examples/Nested`) defined fixing on graphs as a function
+of the fixed set (`fixG`), fixability, valid sequences, reachable and intrinsic sets, with
+the two facts the theory runs on: fixability is antitone in the fixed set
+(`fixable_mono`), and every district has a fixable vertex (`exists_fixable`). The textbook
+graphs are checked by `decide`; `List.permutations` does not reduce in the kernel, so the
+examples list the orders explicitly.
 
 The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 40 800 lines (v4.318). The largest file, `Adjustment.lean`,
@@ -1109,6 +1115,11 @@ them.
   `M'_condIndep`, `M'_not_vG`, `verma_converse_bool`; for a latent of any type `castE`,
   `castE_symm_apply`, `map_equiv_apply`, `map_restrict_castE`, `vermaL_castE`, `castE_updX`,
   `vermaSum_castE`, `vα`, `vα_obs`, `obsLaw`, and the main result `verma_converse`).
+  Folder `Nested/` (phase 3, nested Markov models, `docs/design-phase3.md`): `Fixing`
+  (fixing on graphs: `fixG`, `fixG_fixG`, `fixG_empty`, `fixG_self`; `desc`, `dis`,
+  `paSet`, `mb` with `mem_desc`, `mem_dis`, `dis_eq_of_mem`, `eq_of_mem_desc_rank`;
+  `Fixable`, `fixable_iff`, `fixable_mono`, `exists_fixable`, `fixable_of_noBi`;
+  `ValidSeq`, `validSeq_nodup`, `validSeq_append`, `Reachable`, `Intrinsic`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
@@ -1250,7 +1261,9 @@ them.
   `exo G U` (S-4) with A6 and A7 on the latent chain, `exo G U = G` on graphs with root
   latents, and the S-3 separations as independences and dependences of models through the
   completeness of m-separation, with the ADMGs `bowA` and `arcA`), `Examples/Overlap` (the IDC check on overlapping queries on `ovG`, and the ID
-  check with `Y` and `Y \ X`, and `idcCheck_overlap_incomplete`). No
+  check with `Y` and `Y \ X`, and `idcCheck_overlap_incomplete`), `Examples/Nested`
+  (fixing on the Verma ADMG, the bow, the front door, the source's `two_fix` and a chain,
+  by `decide`). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
