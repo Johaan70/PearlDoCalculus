@@ -132,8 +132,10 @@ public import PearlDoCalculus.Nested.TianSeq
 public import PearlDoCalculus.Nested.IdCheck
 public import PearlDoCalculus.Nested.Markov
 public import PearlDoCalculus.Nested.MarkovLat
+public import PearlDoCalculus.Nested.CondIndep
 public import PearlDoCalculus.Nested.Verma
 public import PearlDoCalculus.Examples.Nested
+public import PearlDoCalculus.Examples.Nested3b
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4

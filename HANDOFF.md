@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.333` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.334` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -537,6 +537,11 @@ It has twelve units. The owner approved it on 3 December 2026 (decisions in the 
 all four items in that order, A8 last and for finite value types, the separator proved
 directly, unit 11 deferred. Unit 1 (v4.333) committed the checks C1–C8,
 `verification/nested3b_checks.py`, and recorded the A8 counterexample in `docs/results.md`.
+Unit 2 (v4.334, `Nested/CondIndep`, `Examples/Nested3b`) proved item 4: with nothing
+fixed, `KIndep` is `Graphoid.CondIndep` for positive laws (`ADMG.kIndep_empty_iff`), and
+for the kernel of a model `CausalModel.CondIndep` (`Nested.kIndep_obsK_iff`), with no
+hypothesis on the latents; so the empty sequence of `NestedMarkov` is the ordinary global
+Markov property (`Nested.condIndep_of_nestedMarkov`).
 
 The project now has 149 Lean files, 148 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 44 700 lines (v4.330). The largest file, `ADMG/MSep.lean`,
@@ -1257,7 +1262,10 @@ them.
   `hub_connect`, `augW_split`, `msep_of_augW`; `fixG_proj`, `obsSet_map`; `softDo`,
   `kfac_softDo`, `Q_softDo_self`, `softDo_marginal_aux`, `softDo_marginal`, `obsMarg`,
   `obsMarg_ne_zero`, `softDo_pos`, `map_restrict_eq_tsum'`, `marginal_softDo_eq`;
-  `funOf_lat`, `nestedMarkov_lat`).
+  `funOf_lat`, `nestedMarkov_lat`), `CondIndep` (phase 3b, `docs/design-phase3b.md`, item
+  4: `KIndep ∅` is conditional independence: `mass_eq_margK`, `kIndep_empty_iff_cross`,
+  `kIndep_empty_iff`, `augW_empty`; `margK_obsK`, `obsK_eq_pmf`, `kIndep_obsK_iff`,
+  `condIndep_of_nestedMarkov`, `condIndep_of_msep_lat`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
@@ -1401,7 +1409,7 @@ them.
   completeness of m-separation, with the ADMGs `bowA` and `arcA`), `Examples/Overlap` (the IDC check on overlapping queries on `ovG`, and the ID
   check with `Y` and `Y \ X`, and `idcCheck_overlap_incomplete`), `Examples/Nested`
   (fixing on the Verma ADMG, the bow, the front door, the source's `two_fix` and a chain,
-  by `decide`). No
+  by `decide`), `Examples/Nested3b` (the sanity theorems of phase 3b: `verma_a_c_b`). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool

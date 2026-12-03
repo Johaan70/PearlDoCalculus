@@ -957,3 +957,10 @@ phase stops before the freeze.
   checks C1 to C8 of section 0 and the mutation tests in one script (about two minutes);
   the owner's decisions; the A8 counterexample in `docs/results.md`. All as in the note;
   no counterexample.
+* `v4.334`, unit 2: `Nested/CondIndep` and `Examples/Nested3b`, as planned:
+  `kIndep_empty_iff` through the cross-multiplied form of both cases and
+  `Graphoid.mass = margK ∅` (`mass_eq_margK`); `kIndep_obsK_iff` for the kernel of any
+  model, by comparing masses on full assignments of `G` (the latents get arbitrary values);
+  `condIndep_of_nestedMarkov`, and with `nestedMarkov_lat` a second proof of the soundness
+  of m-separation for root latents (`condIndep_of_msep_lat`). Sanity: `a ⊥ c | b` on the
+  Verma graph (`verma_a_c_b`). About 210 lines.
