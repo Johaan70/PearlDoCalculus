@@ -738,6 +738,58 @@ whose interior is latent; its latents are roots (`ADMG.exo_root`).
 
 ---
 
+## Nested Markov models: fixing (phase 3)
+
+(Lives in `PearlDoCalculus/Nested/*`; the plan is `docs/design-phase3.md`, after Richardson,
+Evans, Robins and Shpitser, *Nested Markov properties for acyclic directed mixed graphs*.)
+
+- **Fixing on graphs** (`Nested/Fixing`, `Nested/Reach`). A vertex `r` is fixable after
+  `W` when no other descendant of `r` lies in its district (`ADMG.Fixable`); fixing cuts
+  the edges into `r` and its arcs (`ADMG.fixG`). A set is reachable when a valid sequence
+  fixes exactly its complement. Fixability only grows as more is fixed
+  (`ADMG.fixable_mono`), so greedy rounds decide reachability (`ADMG.reachCheck_iff`),
+  and the districts of a reachable set are intrinsic (`ADMG.intrinsic_of_district`).
+- **Fixing on kernels** (`Nested/Kernel`). `fixK` is the Markov-blanket form of the
+  source, `q · q(x_mb) / q(x_r, x_mb)`, and `fixSeqK` fixes along a sequence. `KIndep`
+  is the source's kernel independence, case (a) or case (b), literally.
+- **Laws of latent DAGs** (`Nested/Tian`, `Nested/TianSeq`). For parentless latents and a
+  positive observed law, fixing `r` turns Tian's c-factor `Q[latClose Wᶜ]` into
+  `Q[latClose (W ∪ {r})ᶜ]` (`Nested.fixK_Q`). So every valid sequence computes the c-factor
+  of the vertices it leaves (`Nested.fixSeqK_eq_Q`), which is the effect of holding the
+  fixed vertices (`Nested.fixSeqK_eq_do`). The kernel does not depend on the order
+  (`Nested.fixSeqK_invariant_lat`), and it factors over the districts
+  (`Nested.fixSet_factor_lat`, `Nested.nestedFactorizes_lat`). **Order invariance is
+  proved only for these laws.** For a law that is not Markov for the Verma ADMG, the
+  valid sequences `⟨a, c⟩` and `⟨c, a⟩` give different kernels
+  (`Nested.Verma.fix_order_matters`).
+- **The ID check, read through fixing** (`Nested/IdCheck`). For parentless latents,
+  `IdAlgo.idCheck` equals the check that every district of `Y*` is reachable in the
+  projection (`Nested.idCheck_eq_idCheckF`), so with `Hedge.idCheck_iff` an effect is
+  identifiable for all value types exactly when every district of `Y*` is reachable
+  (`Nested.idCheckF_iff`). The proof goes through phase 1's `ADMG.identifyTop_iff`:
+  IDENTIFY says yes exactly when its set is its only good set, and a set joined by arcs
+  inside itself is reachable exactly when it is its only good set on the fixing side
+  (`ADMG.reachable_iff_goodF`).
+- **The global nested Markov property** (`Nested/Markov`, `Nested/MarkovLat`). A law is
+  globally nested Markov (`ADMG.NestedMarkov`) when, for every valid sequence, the kernel
+  obeys every m-separation of the fixed graph with the fixed vertices joined by arcs
+  (`ADMG.augW`, `ADMG.KGlobalMarkov`). Laws of latent DAGs are
+  (`Nested.nestedMarkov_lat`, the source's `thm:dags_in_nested`). In `G^{|W}` the fixed
+  vertices form a hub, so an m-separation of `X` and `Y` separates one of them from the
+  fixed vertices outside `Z` too (`ADMG.augW_split`, by the ball); with the fixed
+  vertices made random, one d-separation in `G_{W̄}` then gives the kernel independence.
+- **The Verma constraint** (`Nested/Verma`). Fixing `⟨a, c, b⟩` computes the Verma
+  functional (`Nested.Verma.fix_acb_vermaL`), and `d ⊥ {a, b} | c` in that kernel is the
+  Verma constraint, for every positive law (`Nested.Verma.verma_nested_iff`). Every nested
+  Markov law satisfies it (`Nested.Verma.verma_of_nestedMarkov`), and phase 2's model `M'`
+  has every ordinary independence of the Verma ADMG but is not nested Markov
+  (`Nested.Verma.nested_converse`). The graph checks were run first in Python
+  (`verification/nested_checks.py`).
+- **Left for phase 3b.** Invariance for every nested Markov law (`thm:invariant` in
+  full), the equivalence of the global property with the nested factorization
+  (`ADMG.NestedFactorizes`, not frozen until then), the ordered local property, and
+  latents with parents (through A4, and A8 for every model on `G`).
+
 ## The checks, computed
 
 (Lives in `PearlDoCalculus/Computable/*`; the plan is `docs/design-computable.md`.)

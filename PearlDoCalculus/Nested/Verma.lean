@@ -244,6 +244,9 @@ theorem fix_acb_vermaL (hpos : ∀ b, P b ≠ 0)
     funext (kAC_obsPMF P)]
   exact sumOut_toObs (X' := {2}) (by decide) (by decide) (vermaL P) x
 
+-- As in `VermaConverse.verma_converse_bool`: the `by decide` proofs in the statement print
+-- inline, not as lifted lemmas `verma_nested_iff._proof_1`.
+set_option backward.proofsInPublic true in
 /-- **The Verma constraint is a nested independence, and conversely**: for every positive
 law, `d ⊥ {a, b} | c` in the kernel of `⟨a, c, b⟩` exactly when the Verma functional
 depends only on `c` and `d`. -/

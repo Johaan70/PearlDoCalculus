@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.329. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.330. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -95,6 +95,10 @@ The other main results:
 | `Hedge.PM.hedge_not_ident_Y` | [Hedge/Complete](PearlDoCalculus/Hedge/Complete.lean) | a hedge makes `P(Y \| do(X))` not identifiable for the value types `Val2 U` (finite bit vectors), under the hypotheses of `idCheck_iff` |
 | `Idc.idc_sound` | [Idc](PearlDoCalculus/Idc.lean) | soundness of one IDC step for `P(Y \| do(X), Z, W)`: if rule 2 moves `Z` into the intervention and `P(Y, X, W \| do(X ∪ Z))` is identifiable, so is the conditional effect |
 | `Verma.verma_constraint` | [Verma](PearlDoCalculus/Verma.lean) | on `a → b → c → d`, `b ↔ d`, with positive observed `P`: `Σ_b P(a,b,c,d) P(a,b) / (P(a,b,c) P(a))` does not depend on `a` |
+| `Nested.fixSeqK_eq_Q` | [Nested/TianSeq](PearlDoCalculus/Nested/TianSeq.lean) | parentless latents, positive observed law: fixing along a valid sequence gives Tian's c-factor of the vertices not fixed, so the result does not depend on the order (`fixSeqK_invariant_lat`) |
+| `Nested.idCheckF_iff` | [Nested/IdCheck](PearlDoCalculus/Nested/IdCheck.lean) | parentless latents, disjoint `X`, `Y`: the effect is identifiable for all value types iff every district of `Y*` is reachable by fixing; the ID check equals this fixing check (`idCheck_eq_idCheckF`) |
+| `Nested.nestedMarkov_lat` | [Nested/MarkovLat](PearlDoCalculus/Nested/MarkovLat.lean) | parentless latents, positive observed law: the law is globally nested Markov for the latent projection |
+| `Nested.Verma.verma_nested_iff`, `nested_converse` | [Nested/Verma](PearlDoCalculus/Nested/Verma.lean) | the Verma constraint is the nested independence `d ⊥ {a, b} \| c` in the kernel of `⟨a, c, b⟩`; a law with every ordinary independence of the Verma ADMG need not be nested Markov |
 
 (\*) The models in these equivalences have value type `Fin (k + 1) → Bool` at every vertex,
 for all `k`; the direction from the graph holds for all finite value types.
@@ -131,7 +135,8 @@ unchanged. [scripts/check_phases.sh](scripts/check_phases.sh) runs after it: the
 definitions, statements and axioms of each finished phase listed in
 [phases.txt](verification/phases.txt) must match their frozen reference (phase 1: the
 simplification, the hedge witness, A6 and A7; phase 2: overlapping queries, the
-completeness of m-separation, the Verma converse). The output of a fresh-clone audit is in
+completeness of m-separation, the Verma converse; phase 3, nested Markov models, is
+proposed for the freeze and not yet frozen). The output of a fresh-clone audit is in
 [audit_final_output.txt](verification/audit_final_output.txt).
 
 ## Running the check on your own graph
@@ -239,6 +244,13 @@ numbering of the vertices so that it can be read against the input.
   is complete when `Y` misses `X ∪ W` (`ADMG.idcCheck_iff_overlapXW`), but not otherwise
   (`Examples.Overlap.idcCheck_overlap_incomplete`). `lake exe idcheck` normalizes the
   query and says so. The variables of `X`, `Y` and `W` must still be observed.
+- **Nested Markov models (phase 3).** The fixing results about laws assume parentless
+  latents and a positive observed law. Order invariance of the fixed kernels is proved
+  **only for laws of latent-DAG models** (`Nested.fixSeqK_invariant_lat`); for other laws
+  the kernel may depend on the fixing sequence, and `Nested.Verma.fix_order_matters`
+  shows a law where it does. The general invariance theorem for every nested Markov law,
+  and the equivalence of the global nested Markov property with the nested factorization
+  (`ADMG.NestedFactorizes`), are left for a phase 3b.
 - **All value types.** Completeness quantifies over the value types, and the countermodels
   are built from bits (bit vectors for `P(Y | do(X))`, product-model values with the bits
   of a path channel for `P(Y | do(X), W)`). That a no from `idCheck` excludes

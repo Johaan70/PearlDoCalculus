@@ -11,7 +11,9 @@ three public definitions. Since v4.213 the modules themselves contain no `#print
 lines; these two files are where the axioms are checked. Since v4.307 the last section
 covers the main results since v4.285 (the simplification of the identifying formula, the
 hedge witness, and A1 to A7 of the ADMG phase); since v4.318 a section covers phase 2
-(overlapping queries, the completeness of m-separation, the Verma converse). The output
+(overlapping queries, the completeness of m-separation, the Verma converse), and since
+v4.330 one covers phase 3 (fixing, the nested Markov property, the bridge to c-factors
+and the ID check, the Verma constraint as a nested independence). The output
 is recorded in `verification/axiom_check_output.txt`.
 
 Run with: lake env lean verification/AxiomCheck.lean
@@ -188,3 +190,39 @@ The simplification of the identifying formula (v4.290–v4.294), the hedge witne
 #print axioms VermaConverse.vermaSum_M0
 #print axioms VermaConverse.verma_converse_bool
 #print axioms VermaConverse.verma_converse
+
+/-! ## Phase 3 (v4.321–v4.329) -/
+
+-- fixing on graphs
+#print axioms PearlDoCalculus.ADMG.fixable_mono
+#print axioms PearlDoCalculus.ADMG.exists_fixable
+#print axioms PearlDoCalculus.ADMG.reachCheck_iff
+#print axioms PearlDoCalculus.ADMG.intrinsic_of_district
+#print axioms PearlDoCalculus.ADMG.idCheckF_iff_reachable
+-- fixing a latent-DAG law gives Tian's c-factors
+#print axioms PearlDoCalculus.Nested.fixK_Q
+#print axioms PearlDoCalculus.Nested.fixSeqK_eq_Q
+#print axioms PearlDoCalculus.Nested.fixSeqK_invariant_lat
+#print axioms PearlDoCalculus.Nested.fixSeqK_eq_do
+#print axioms PearlDoCalculus.Nested.fixSet_factor_lat
+#print axioms PearlDoCalculus.Nested.nestedFactorizes_lat
+#print axioms Examples.Nested.twoFix_invariant
+-- the ID check read through fixing
+#print axioms PearlDoCalculus.ADMG.reachable_iff_goodF
+#print axioms PearlDoCalculus.Nested.identifyTop_latClose
+#print axioms PearlDoCalculus.Nested.idCheck_eq_idCheckF
+#print axioms PearlDoCalculus.Nested.idCheckF_iff
+-- laws of latent DAGs are globally nested Markov
+#print axioms PearlDoCalculus.ADMG.hub_connect
+#print axioms PearlDoCalculus.ADMG.augW_split
+#print axioms PearlDoCalculus.Nested.fixG_proj
+#print axioms PearlDoCalculus.Nested.funOf_lat
+#print axioms PearlDoCalculus.Nested.nestedMarkov_lat
+-- the Verma constraint as a nested independence
+#print axioms Nested.Verma.fix_acb
+#print axioms Nested.Verma.fix_acb_vermaL
+#print axioms Nested.Verma.fix_order_matters
+#print axioms Nested.Verma.verma_nested
+#print axioms Nested.Verma.verma_nested_iff
+#print axioms Nested.Verma.verma_of_nestedMarkov
+#print axioms Nested.Verma.nested_converse

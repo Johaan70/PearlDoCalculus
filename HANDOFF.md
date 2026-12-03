@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.329` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.330` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -513,9 +513,16 @@ laws (`softDo`, `obsMarg`), the observed law is the fixed kernel times their law
 `X ⊥ Y ∪ (W ∖ Z) | Z`, which makes the conditional of `X` in the kernel a function of
 `X ∪ Z` (`funOf_lat`).
 
-The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 40 800 lines (v4.318). The largest file, `Adjustment.lean`,
-has 796 lines.
+Unit 10 (v4.330) closed the phase: the axioms of the phase-3 results in
+`verification/AxiomCheck.lean` (all standard), the docs, and the freeze proposal in
+`docs/design-phase3.md`. **Order invariance of the fixed kernels is proved only for laws
+of latent-DAG models** (`fixSeqK_invariant_lat`); for other laws the kernel may depend on
+the sequence (`fix_order_matters`). General invariance, and the equivalence of
+`NestedMarkov` with `NestedFactorizes`, are phase 3b. The phase stops before the freeze.
+
+The project now has 149 Lean files, 148 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 44 700 lines (v4.330). The largest file, `ADMG/MSep.lean`,
+has 869 lines.
 
 ## 0. Start here
 
@@ -633,6 +640,11 @@ the same `P(Y | do(X))`.
 | Do-calculus complete for identification; the triangle check / identifiable / derivable | `DoCalc.docalc_complete`, `DoCalc.docalc_triangle`, `DoCalc.docalc_triangle_iff`, `DoCalc.derives_sound`, `DoCalc.identifiable_of_derives` | `DoCalc/Complete`, `DoCalc/Triangle`, `DoCalc/Soundness` |
 | The identifying formula, computed: derivable from the effect when the check says yes | `Formula.idFormula`, `Formula.idFormula_derives`, `Formula.idcFormula`, `Formula.idcFormula_derives` | `Formula/*` |
 | The formula simplified by proved steps, still derivable | `Formula.simplify_derives`, `Formula.idFormulaS_derives`, `Formula.idcFormulaS_derives` | `Formula/Simplify` |
+| Fixing on ADMGs: monotone, greedy reachability, districts of reachable sets intrinsic | `ADMG.fixable_mono`, `ADMG.exists_fixable`, `ADMG.reachCheck_iff`, `ADMG.intrinsic_of_district` | `Nested/Fixing`, `Nested/Reach` |
+| Fixing a latent-DAG law gives Tian's c-factors; order invariance for such laws; factorization over districts | `Nested.fixK_Q`, `Nested.fixSeqK_eq_Q`, `Nested.fixSeqK_invariant_lat`, `Nested.fixSeqK_eq_do`, `Nested.fixSet_factor_lat`, `Nested.nestedFactorizes_lat` | `Nested/Tian`, `Nested/TianSeq` |
+| The ID check read through fixing: identifiable iff every district of `Y*` is reachable | `Nested.idCheck_eq_idCheckF`, `Nested.idCheckF_iff`, `ADMG.reachable_iff_goodF` | `Nested/IdCheck` |
+| Laws of latent DAGs are globally nested Markov | `Nested.nestedMarkov_lat`, `ADMG.hub_connect`, `ADMG.augW_split` | `Nested/MarkovLat` |
+| The Verma constraint as a nested independence; the nested model strictly smaller than the ordinary one | `Nested.Verma.fix_acb_vermaL`, `Nested.Verma.verma_nested_iff`, `Nested.Verma.verma_of_nestedMarkov`, `Nested.Verma.nested_converse`, `Nested.Verma.fix_order_matters` | `Nested/Verma` |
 
 **Completeness of the do-calculus.** `DoCalc.Derives G U e₁ e₂` is a fixed equational
 calculus on expressions `DoCalc.Expr` (terms `P(Y | Z, do(X))`, `one`, products, quotients,
@@ -1055,6 +1067,10 @@ spanning tree (step 1 of H3) and merging tails (H4).
   where stated.
 - `tian_iff` and `idCheck_iff` assume latents are roots (semi-Markovian
   models). Latents with latent parents are not covered.
+- Nested Markov models (phase 3): order invariance of the fixed kernels is proved only
+  for laws of latent-DAG models (`fixSeqK_invariant_lat`), not for every nested Markov
+  law; `NestedFactorizes` is not yet proved equivalent to `NestedMarkov`. Both are
+  phase 3b.
 - Interventional (rung 2) only. Counterfactuals, probabilities of causation,
   transportability and selection bias are not formalised.
 - No external expert has reviewed the definitions. Lean guarantees the proofs

@@ -1,5 +1,5 @@
 Output of: lake env lean verification/AxiomCheck.lean
-Tag v4.318, Lean v4.33.0, December 2026. 136 #print axioms lines; every one depends only on
+Tag v4.330, Lean v4.33.0, December 2026. 164 #print axioms lines; every one depends only on
 propext, Classical.choice and Quot.sound (one line is wrapped by the pretty printer).
 --------
 'PearlDoCalculus.backdoor_general' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -140,3 +140,31 @@ propext, Classical.choice and Quot.sound (one line is wrapped by the pretty prin
 'VermaConverse.vermaSum_M0' depends on axioms: [propext, Classical.choice, Quot.sound]
 'VermaConverse.verma_converse_bool' depends on axioms: [propext, Classical.choice, Quot.sound]
 'VermaConverse.verma_converse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.fixable_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.exists_fixable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.reachCheck_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.intrinsic_of_district' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idCheckF_iff_reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.fixK_Q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.fixSeqK_eq_Q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.fixSeqK_invariant_lat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.fixSeqK_eq_do' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.fixSet_factor_lat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.nestedFactorizes_lat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.Nested.twoFix_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.reachable_iff_goodF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.identifyTop_latClose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.idCheck_eq_idCheckF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.idCheckF_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.hub_connect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.augW_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.fixG_proj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.funOf_lat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.nestedMarkov_lat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nested.Verma.fix_acb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nested.Verma.fix_acb_vermaL' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nested.Verma.fix_order_matters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nested.Verma.verma_nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nested.Verma.verma_nested_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nested.Verma.verma_of_nestedMarkov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nested.Verma.nested_converse' depends on axioms: [propext, Classical.choice, Quot.sound]
