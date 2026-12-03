@@ -31,3 +31,6 @@ jobs:
 
       - name: Run the gate
         run: scripts/check.sh
+
+      - name: Run the phase gate (statements of the finished phases)
+        run: scripts/check_phases.sh

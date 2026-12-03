@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.308` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.309` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1203,7 +1203,11 @@ them.
   gate's reference), `AxiomCheck.lean` (the axioms of every result in the table of
   section 1 not in `AuditFinal.lean`, of the public definitions, and since v4.307 of the
   main results since v4.285: the simplification, the hedge witness, A1 to A7; output
-  `axiom_check_output.txt`, 112 lines, all standard), the audit of the
+  `axiom_check_output.txt`, 112 lines, all standard), the frozen statements of the
+  finished phases (`phases.txt`, the manifest; `StatementsPhase1.lean` with
+  `statements_phase1.txt`, phase 1 frozen at v4.309: the simplification, the hedge
+  witness, A6 and A7, with the definitions they depend on and their axioms; compared by
+  the second gate `scripts/check_phases.sh`, run after `scripts/check.sh` and in CI), the audit of the
   completeness of the do-calculus `AuditDoCalc.lean` with its fresh-clone output
   `audit_docalc_output.txt`, the audit of the IDC check `AuditIdc.lean` with its
   fresh-clone output `audit_idc_output.txt`, the kernel replay by `leanchecker` (`kernel_check.sh`,

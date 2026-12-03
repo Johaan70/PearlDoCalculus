@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.308. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.309. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -117,6 +117,7 @@ Mathlib (pinned in `lake-manifest.json`).
 lake env lean verification/AuditFinal.lean   # definitions, statements, axioms
 lake env lean verification/AxiomCheck.lean   # the axioms of the other main results
 scripts/check.sh                             # the gate; must end in "CHECK OK"
+scripts/check_phases.sh                      # frozen phase statements; "PHASES OK"
 ```
 
 [AuditFinal.lean](verification/AuditFinal.lean) prints the definitions and statements of the
@@ -125,7 +126,10 @@ value types, and prints 15 axiom lines, which must all read
 `[propext, Classical.choice, Quot.sound]`.
 [scripts/check.sh](scripts/check.sh) runs before every commit: full build, no `sorry` or
 other forbidden constructs, these axioms only, and the statements of the public results
-unchanged. The output of a fresh-clone audit is in
+unchanged. [scripts/check_phases.sh](scripts/check_phases.sh) runs after it: the
+definitions, statements and axioms of each finished phase listed in
+[phases.txt](verification/phases.txt) must match their frozen reference (phase 1: the
+simplification, the hedge witness, A6 and A7). The output of a fresh-clone audit is in
 [audit_final_output.txt](verification/audit_final_output.txt).
 
 ## Running the check on your own graph

@@ -37,3 +37,11 @@ mathematics and the history, and `docs/history/CLEANUP.md` for the current task.
   Commit only after `CHECK OK`.
 - `scripts/check.sh`, `verification/AuditV480.lean`, `verification/PublicStatements.lean`
   and `verification/public_statements.txt` are frozen. Only the owner changes them.
+- `scripts/check_phases.sh` is the second gate, run after `scripts/check.sh` for every
+  commit: it compares the printed definitions, statements and axioms of every finished
+  phase listed in `verification/phases.txt` with their frozen reference. Commit only after
+  both `CHECK OK` and `PHASES OK`.
+- `scripts/check_phases.sh`, `verification/phases.txt`, and the files it names
+  (`verification/StatementsPhaseN.lean`, `verification/statements_phaseN.txt`) are frozen
+  too. Only the owner changes them, freezes a new phase (by appending a line to
+  `phases.txt`), or writes a reference with `scripts/check_phases.sh --baseline`.

@@ -1,0 +1,3 @@
+# Frozen phase statements, checked by scripts/check_phases.sh. Append-only, by the owner.
+# phase  frozen-at  statements file                      reference output
+phase1   v4.309     verification/StatementsPhase1.lean   verification/statements_phase1.txt

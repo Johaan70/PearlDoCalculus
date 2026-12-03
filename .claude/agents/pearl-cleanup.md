@@ -34,7 +34,8 @@ writing the module docstring for one file.
    - When you move code, move it verbatim first. Improve it only in a later unit.
 3. Run `scripts/check.sh`. It runs the full build and checks four things: the build
    log, forbidden constructs, the axioms, and the exact statements of the public
-   results. Commit only if it ends with `CHECK OK`.
+   results. Then run `scripts/check_phases.sh`, which compares the frozen statements of
+   the finished phases. Commit only if they end with `CHECK OK` and `PHASES OK`.
 4. Commit with the message `Cleanup: <what> (v4.NN)`, then a blank line, then any
    attribution lines the session asks for.
 5. `git checkout main && git merge --ff-only cleanup-NN && git tag v4.NN && git push origin main --tags`.
@@ -54,7 +55,8 @@ blocked it, and move on to the next item.
   their exact statements. `verification/public_statements.txt` is the reference, and
   `scripts/check.sh` compares against it.
 - Never edit `scripts/check.sh`, `verification/AuditV480.lean`,
-  `verification/PublicStatements.lean` or `verification/public_statements.txt`. If a
+  `verification/PublicStatements.lean` or `verification/public_statements.txt`, nor
+  `scripts/check_phases.sh`, `verification/phases.txt` or the files it names. If a
   check looks wrong, stop and explain why.
 - Other names may change, but only in step 6 of the plan. Keep the old name as
   `@[deprecated] alias` until step 8.

@@ -1,0 +1,223 @@
+def Idc.IdentifiableCond.{u_1, u_3} : {V : Type u_1} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V → (V → Type u_3) → Finset V → Finset V → Finset V → Finset V → Finset V → Prop :=
+fun {V} [DecidableEq V] [Fintype V] G α O X Y Z W =>
+  ∀ (M₁ M₂ : G.CausalModel α),
+    M₁.marginal O = M₂.marginal O →
+      (∀ (a : PearlDoCalculus.DAG.CausalModel.Assignment O), (M₁.marginal O) a ≠ 0) →
+        ∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment X)
+          (t : PearlDoCalculus.DAG.CausalModel.Assignment (Y ∪ Z ∪ (X ∪ W))),
+          ((DoCalculus.doModel M₁ X x).marginal (Y ∪ Z ∪ (X ∪ W))) t *
+              ((DoCalculus.doModel M₂ X x).marginal (Z ∪ (X ∪ W)))
+                (PearlDoCalculus.DAG.CausalModel.Assignment.restrict ⋯ t) =
+            ((DoCalculus.doModel M₂ X x).marginal (Y ∪ Z ∪ (X ∪ W))) t *
+              ((DoCalculus.doModel M₁ X x).marginal (Z ∪ (X ∪ W)))
+                (PearlDoCalculus.DAG.CausalModel.Assignment.restrict ⋯ t)
+def Idc.Movable.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Finset V → Finset V → V → Prop :=
+fun {V} [DecidableEq V] [Fintype V] G X Y M W' w =>
+  w ∈ W' ∧ SetSound.DSeparatedSet (DoCalculus.cutOut (DoCalculus.cutIn G (X ∪ M)) {w}) (X ∪ M ∪ W' \ {w}) Y {w}
+def Idc.moveRound.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Finset V → Finset V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G X Y W M => M ∪ {w ∈ W \ M | Idc.Movable G X Y M (W \ M) w}
+def Idc.movedSet.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Finset V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G X Y W => (Idc.moveRound G X Y W)^[W.card] ∅
+def Idc.idcCheck.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Finset V → Finset V → Bool :=
+fun {V} [DecidableEq V] [Fintype V] G U X Y W =>
+  IdAlgo.idCheck G U (X ∪ Idc.movedSet G X Y W) (Y ∪ W \ Idc.movedSet G X Y W)
+inductive DoCalc.Expr.{u_1} : Type u_1 → Type u_1
+number of parameters: 1
+constructors:
+DoCalc.Expr.prob : {V : Type u_1} → Finset V → Finset V → Finset V → DoCalc.Expr V
+DoCalc.Expr.one : {V : Type u_1} → DoCalc.Expr V
+DoCalc.Expr.mul : {V : Type u_1} → DoCalc.Expr V → DoCalc.Expr V → DoCalc.Expr V
+DoCalc.Expr.div : {V : Type u_1} → DoCalc.Expr V → DoCalc.Expr V → DoCalc.Expr V
+DoCalc.Expr.sum : {V : Type u_1} → Finset V → DoCalc.Expr V → DoCalc.Expr V
+@DoCalc.Expr.DoFree.eq_def : ∀ {V : Type u_1} (x : DoCalc.Expr V),
+  x.DoFree =
+    match x with
+    | DoCalc.Expr.prob Y Z X => X = ∅
+    | DoCalc.Expr.one => True
+    | e₁.mul e₂ => e₁.DoFree ∧ e₂.DoFree
+    | e₁.div e₂ => e₁.DoFree ∧ e₂.DoFree
+    | DoCalc.Expr.sum S e => e.DoFree
+@DoCalc.Expr.vars.eq_def : ∀ {V : Type u_1} [inst : DecidableEq V] (x : DoCalc.Expr V),
+  x.vars =
+    match x with
+    | DoCalc.Expr.prob Y Z X => Y ∪ Z ∪ X
+    | DoCalc.Expr.one => ∅
+    | e₁.mul e₂ => e₁.vars ∪ e₂.vars
+    | e₁.div e₂ => e₁.vars ∪ e₂.vars
+    | DoCalc.Expr.sum S e => S ∪ e.vars
+inductive DoCalc.Derives.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → DoCalc.Expr V → DoCalc.Expr V → Prop
+number of parameters: 5
+constructors:
+DoCalc.Derives.refl : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (e : DoCalc.Expr V), DoCalc.Derives G U e e
+DoCalc.Derives.symm : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} {e₁ e₂ : DoCalc.Expr V}, DoCalc.Derives G U e₁ e₂ → DoCalc.Derives G U e₂ e₁
+DoCalc.Derives.trans : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} {e₁ e₂ e₃ : DoCalc.Expr V},
+  DoCalc.Derives G U e₁ e₂ → DoCalc.Derives G U e₂ e₃ → DoCalc.Derives G U e₁ e₃
+DoCalc.Derives.mul : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} {a a' b b' : DoCalc.Expr V},
+  DoCalc.Derives G U a a' → DoCalc.Derives G U b b' → DoCalc.Derives G U (a.mul b) (a'.mul b')
+DoCalc.Derives.div : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} {a a' b b' : DoCalc.Expr V},
+  DoCalc.Derives G U a a' → DoCalc.Derives G U b b' → DoCalc.Derives G U (a.div b) (a'.div b')
+DoCalc.Derives.sum : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (S : Finset V) {e e' : DoCalc.Expr V},
+  DoCalc.Derives G U e e' → DoCalc.Derives G U (DoCalc.Expr.sum S e) (DoCalc.Expr.sum S e')
+DoCalc.Derives.rule1 : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (X Y Z W : Finset V),
+  Disjoint Y (X ∪ Z) →
+    Disjoint W (X ∪ Z) →
+      Z ∪ W ∪ X ⊆ Uᶜ →
+        SetSound.DSeparatedSet (DoCalculus.cutIn G X) (X ∪ Z) Y W →
+          DoCalc.Derives G U (DoCalc.Expr.prob Y (Z ∪ W) X) (DoCalc.Expr.prob Y Z X)
+DoCalc.Derives.rule2 : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (X Y Z W : Finset V),
+  Disjoint Y Z →
+    Disjoint (X ∪ W) Z →
+      Disjoint Y (X ∪ W) →
+        Z ∪ W ∪ X ⊆ Uᶜ →
+          SetSound.DSeparatedSet (DoCalculus.cutOut (DoCalculus.cutIn G X) Z) (X ∪ W) Y Z →
+            DoCalc.Derives G U (DoCalc.Expr.prob Y (Z ∪ W) X) (DoCalc.Expr.prob Y W (X ∪ Z))
+DoCalc.Derives.rule3 : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (X Y Z W : Finset V),
+  Disjoint Y Z →
+    Disjoint (X ∪ W) Z →
+      Disjoint Y (X ∪ W) →
+        Z ∪ W ∪ X ⊆ Uᶜ →
+          SetSound.DSeparatedSet (DoCalculus.cutIn (DoCalculus.cutIn G X) (Rule3.Z2 (DoCalculus.cutIn G X) Z W)) (X ∪ W)
+              Y Z →
+            DoCalc.Derives G U (DoCalc.Expr.prob Y W (X ∪ Z)) (DoCalc.Expr.prob Y W X)
+DoCalc.Derives.marg : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (Y Z X W : Finset V),
+  Disjoint W (Y ∪ Z ∪ X) →
+    DoCalc.Derives G U (DoCalc.Expr.prob Y Z X) (DoCalc.Expr.sum W (DoCalc.Expr.prob (Y ∪ W) Z X))
+DoCalc.Derives.chain : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (Y W Z X : Finset V),
+  DoCalc.Derives G U (DoCalc.Expr.prob (Y ∪ W) Z X) ((DoCalc.Expr.prob Y (W ∪ Z) X).mul (DoCalc.Expr.prob W Z X))
+DoCalc.Derives.mul_comm : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (a b : DoCalc.Expr V), DoCalc.Derives G U (a.mul b) (b.mul a)
+DoCalc.Derives.mul_assoc : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (a b c : DoCalc.Expr V), DoCalc.Derives G U ((a.mul b).mul c) (a.mul (b.mul c))
+DoCalc.Derives.one_mul : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (a : DoCalc.Expr V), DoCalc.Derives G U (DoCalc.Expr.one.mul a) a
+DoCalc.Derives.sum_empty : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (e : DoCalc.Expr V), DoCalc.Derives G U (DoCalc.Expr.sum ∅ e) e
+DoCalc.Derives.div_self : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (e : DoCalc.Expr V), DoCalc.Expr.Positive U e → DoCalc.Derives G U (e.div e) DoCalc.Expr.one
+DoCalc.Derives.mul_div_cancel : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (a b : DoCalc.Expr V), DoCalc.Expr.Positive U b → DoCalc.Derives G U ((a.mul b).div b) a
+DoCalc.Derives.sum_mul : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (S : Finset V) (a e : DoCalc.Expr V),
+  Disjoint S a.free → DoCalc.Derives G U (DoCalc.Expr.sum S (a.mul e)) (a.mul (DoCalc.Expr.sum S e))
+DoCalc.Derives.sum_union : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (S T : Finset V) (e : DoCalc.Expr V),
+  Disjoint S T → DoCalc.Derives G U (DoCalc.Expr.sum (S ∪ T) e) (DoCalc.Expr.sum S (DoCalc.Expr.sum T e))
+DoCalc.Derives.sum_comm : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} (S T : Finset V) (e : DoCalc.Expr V),
+  Disjoint S T → DoCalc.Derives G U (DoCalc.Expr.sum S (DoCalc.Expr.sum T e)) (DoCalc.Expr.sum T (DoCalc.Expr.sum S e))
+@Formula.simplify_derives : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U : Finset V) (e : DoCalc.Expr V), DoCalc.Derives G U e (Formula.simplify U e)
+@Formula.idFormulaS_derives : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] [inst_2 : LinearOrder V]
+  (G : PearlDoCalculus.DAG V) (U X Y : Finset V),
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    X ⊆ Uᶜ →
+      Y ⊆ Uᶜ →
+        (∀ y ∈ Y, y ∉ X) →
+          IdAlgo.idCheck G U X Y = Bool.true →
+            DoCalc.Derives G U (DoCalc.Expr.query Y X) (Formula.idFormulaS G U X Y) ∧
+              (Formula.idFormulaS G U X Y).DoFree ∧ (Formula.idFormulaS G U X Y).vars ⊆ Uᶜ
+@Formula.idcFormulaS_derives : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] [inst_2 : LinearOrder V]
+  (G : PearlDoCalculus.DAG V) (U X Y W : Finset V),
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    X ⊆ Uᶜ →
+      Y ⊆ Uᶜ →
+        W ⊆ Uᶜ →
+          Disjoint Y X →
+            Disjoint Y W →
+              Disjoint X W →
+                Computable.idcCheckC G U X Y W = Bool.true →
+                  DoCalc.Derives G U (DoCalc.Expr.prob Y W X) (Formula.idcFormulaS G U X Y W) ∧
+                    (Formula.idcFormulaS G U X Y W).DoFree ∧ (Formula.idcFormulaS G U X Y W).vars ⊆ Uᶜ
+Examples.FormulaExamples.fd_simplified : Formula.simplify {0} (Formula.idFormula Examples.Computable.fdG {0} {1} {3}) =
+  Examples.FormulaExamples.fdKnown
+Examples.FormulaExamples.bd_simplified : Formula.simplify ∅ (Formula.idFormula Examples.FormulaExamples.bdG ∅ {1} {2}) =
+  Examples.FormulaExamples.bdKnown
+@Hedge.cconn_iff_ccIn : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U F : Finset V), Hedge.CConn G U F ↔ ∀ a ∈ F, F ⊆ IdAlgo.ccIn G U F {a}
+@Hedge.isHedge_iff : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U X Y F F' : Finset V),
+  Hedge.IsHedge G U X Y F F' ↔
+    F ⊆ F' ∧
+      F ≠ F' ∧
+        IdAlgo.ancIn G F (Hedge.rootsIn G F) = F ∧
+          IdAlgo.ancIn G F' (Hedge.rootsIn G F) = F' ∧
+            (∀ v ∈ F, v ∉ X) ∧
+              (∃ x ∈ X, x ∈ F') ∧
+                Hedge.rootsIn G F ⊆ IdAlgo.ancIn (DoCalculus.cutIn G X) Finset.univ Y ∧
+                  (∀ a ∈ F, F ⊆ IdAlgo.ccIn G U F {a}) ∧ ∀ a ∈ F', F' ⊆ IdAlgo.ccIn G U F' {a}
+@Hedge.hedge_of_stuck : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U X Y : Finset V),
+  X ⊆ Uᶜ →
+    ∀ y ∈ IdAlgo.ancIn (DoCalculus.cutIn G X) Finset.univ Y,
+      y ∉ X →
+        ∀ {T : Finset V},
+          Hedge.Stuck G U (IdAlgo.ccIn (DoCalculus.cutIn G X) U (IdAlgo.ancIn (DoCalculus.cutIn G X) Finset.univ Y) {y})
+              T →
+            Hedge.IsHedge G U X Y
+              (IdAlgo.ccIn (DoCalculus.cutIn G X) U (IdAlgo.ancIn (DoCalculus.cutIn G X) Finset.univ Y) {y}) T
+@Hedge.hedgeFrom_spec : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U X Y : Finset V),
+  X ⊆ Uᶜ →
+    ∀ (l : List V) {F F' : Finset V}, Hedge.hedgeFrom G U X Y l = Option.some (F, F') → Hedge.IsHedge G U X Y F F'
+@Hedge.hedgeFrom_isSome_iff : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U X Y : Finset V) (l : List V),
+  (Hedge.hedgeFrom G U X Y l).isSome = Bool.true ↔ ∃ y ∈ l, (Hedge.hedgeAt G U X Y y).isSome = Bool.true
+@Hedge.hedgeFrom_isSome : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U X Y : Finset V) (l : List V),
+  (∀ (v : V), v ∈ l) → ((Hedge.hedgeFrom G U X Y l).isSome = Bool.true ↔ IdAlgo.idCheck G U X Y = Bool.false)
+Examples.HedgeWitness.bow_hedges : ∀ (F F' : Finset (Fin 3)),
+  Hedge.IsHedge Identification.Bow.bowG {0} {1} {2} F F' ↔ (F = {2} ∨ F = {0, 2}) ∧ F' = {0, 1, 2}
+@PearlDoCalculus.ADMG.idCheck_iff_general : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U X Y : Finset V),
+  X ⊆ Uᶜ →
+    Y ⊆ Uᶜ →
+      (∀ y ∈ Y, y ∉ X) →
+        (IdAlgo.idCheck G U X Y = Bool.true ↔
+          ∀ (α : V → Type) [∀ (v : V), Nonempty (α v)], Identification.Identifiable G α Uᶜ X Y)
+@PearlDoCalculus.ADMG.idcCheck_iff_general : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U X Y W : Finset V),
+  X ⊆ Uᶜ →
+    Y ⊆ Uᶜ →
+      W ⊆ Uᶜ →
+        Disjoint Y X →
+          Disjoint Y W →
+            Disjoint X W →
+              (Idc.idcCheck G U X Y W = Bool.true ↔
+                ∀ (α : V → Type) [∀ (v : V), Nonempty (α v)], Idc.IdentifiableCond G α Uᶜ X Y ∅ W)
+'Formula.simplify_derives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Formula.idFormulaS_derives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Formula.idcFormulaS_derives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.FormulaExamples.fd_simplified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.FormulaExamples.bd_simplified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hedge.cconn_iff_ccIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hedge.isHedge_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hedge.hedge_of_stuck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hedge.hedgeFrom_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hedge.hedgeFrom_isSome_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hedge.hedgeFrom_isSome' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.HedgeWitness.bow_hedges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idCheck_iff_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idcCheck_iff_general' depends on axioms: [propext, Classical.choice, Quot.sound]
