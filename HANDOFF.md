@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.324` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.325` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -460,6 +460,16 @@ ordinary conditional independence for positive laws (`funOf_empty_iff`). On the 
 fixing along ⟨a, c, b⟩ gives the Verma functional for every positive law (`fix_acb`), and
 for a law with `c = a xor b` with probability 3/4 the valid orders ⟨a, c⟩ and ⟨c, a⟩ give
 different kernels, 1/4 and 3/8 where every value is `false` (`fix_order_matters`).
+Unit 5 (v4.325, `Nested/Tian`) connected fixing to Tian's c-factors, for models whose
+latents are roots: an observed set `R` becomes `latClose G U R` (`R` with the latents that
+point into it), full observed assignments become assignments of `Uᶜ` (`toObs`), and with
+root latents the projection's arrows are edges of `G` and its arcs common latent parents
+(`proj_dir`, `proj_bi`). Every factor of a latent-closed set is positive when the law is
+(`Q_ne_zero`), and the kernel of a model is the factor of all observed vertices
+(`obsK_eq_Q`). The step `fixK_Q`: fixing a fixable `r` after `W` turns
+`Q[latClose Wᶜ]` into `Q[latClose (insert r W)ᶜ]`. Its proof sums out the strict
+descendants of `r` first (they avoid the Markov blanket), splits off the block of the
+district of `r`, and cancels the factor outside it.
 
 The project now has 139 Lean files, 138 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 40 800 lines (v4.318). The largest file, `Adjustment.lean`,
@@ -1140,11 +1150,18 @@ them.
   `ystar`, `districtsIn`, `idCheckF`, `idCheckF_iff_reachable`), `Kernel` (kernels:
   `Kern`, `setOn`, `sumOut`, `margK`, `fixK`, `fixSeqK`, `fixSeqK_append`, `FunOf`,
   `KIndep`; `sumOut_setOn`, `sumOut_congr`, `sumOut_empty`, `sumOut_union`,
-  `sumOut_mul_const`, `sumOut_div_const`, `sumOut_ne_zero`, `sumOut_pmf_univ`,
+  `sumOut_mul_const`, `sumOut_div_const`, `sumOut_ne_zero`, `sumOut_le_of_subset`,
+  `sumOut_setOn_of_invariant`, `sumOut_pmf_univ`,
   `sumOut_pmf_le_one`, `margK_of_compl_subset`, `margK_setOn`, `fixK_ne_zero`,
   `fixK_ne_top`, `funOf_empty_iff`), `Verma` (namespace `Nested.Verma`: the Verma ADMG `vA`
   with `va`…`vd`, `mb_a`, `mb_c`, `mb_b`, `kAC`, `fix_a`, `fix_ac`, `fix_acb`; the law
-  `xorLaw` with `xorW`, `sumOut_xorLaw`, `fix_ac_x0`, `fix_ca_x0`, `fix_order_matters`).
+  `xorLaw` with `xorW`, `sumOut_xorLaw`, `fix_ac_x0`, `fix_ca_x0`, `fix_order_matters`),
+  `Tian` (fixing and c-factors, root latents: `obsα`, `toObs`, `obsK`, `latClose` with
+  `mem_latClose_obs`, `mem_latClose_lat`, `latClose_mono`, `isLatClosed_latClose`,
+  `latClose_block`, `latClose_anc`, `latClose_inter_eq`, `latClose_inter_compl_eq`;
+  `mem_latReach_of_root`, `proj_dir`, `proj_bi`; `obsEquiv`, `toObs_setOn`,
+  `sumOut_toObs`; `Q_ne_zero`, `Q_toObs_setOn`, `sumOut_Q_marg`, `sumOut_Q_le_one`,
+  `Q_latClose_split`, `obsK_eq_Q`; the step `fixK_Q`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,

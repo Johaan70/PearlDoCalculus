@@ -127,6 +127,7 @@ public import PearlDoCalculus.Examples.Overlap
 public import PearlDoCalculus.Nested.Fixing
 public import PearlDoCalculus.Nested.Reach
 public import PearlDoCalculus.Nested.Kernel
+public import PearlDoCalculus.Nested.Tian
 public import PearlDoCalculus.Nested.Verma
 public import PearlDoCalculus.Examples.Nested
 

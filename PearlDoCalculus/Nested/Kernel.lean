@@ -256,6 +256,25 @@ theorem sumOut_ne_zero (T : Finset O) {q : Kern α}
     {x : Assignment (α := α) (Finset.univ : Finset O)} (h : q x ≠ 0) : sumOut T q x ≠ 0 :=
   fun h0 => h (le_zero_iff.mp (h0 ▸ le_sumOut T q x))
 
+/-- **A sum over more coordinates is larger.** -/
+theorem sumOut_le_of_subset {T T' : Finset O} (h : T ⊆ T') (q : Kern α)
+    (x : Assignment (α := α) (Finset.univ : Finset O)) : sumOut T q x ≤ sumOut T' q x := by
+  have e : T' = T ∪ (T' \ T) := (Finset.union_sdiff_of_subset h).symm
+  rw [sumOut_eq_of_eq e q, sumOut_union Finset.disjoint_sdiff]
+  show ∑' y, q (setOn x y) ≤ ∑' y, sumOut (T' \ T) q (setOn x y)
+  exact ENNReal.tsum_le_tsum fun y => le_sumOut _ _ _
+
+/-- **A sum keeps the invariance of its terms** under overwriting coordinates it does not
+sum. -/
+theorem sumOut_setOn_of_invariant {T S : Finset O} (hTS : Disjoint T S) {f : Kern α}
+    (hf : ∀ (z : Assignment (α := α) (Finset.univ : Finset O)) (y : Assignment (α := α) S),
+      f (setOn z y) = f z)
+    (x : Assignment (α := α) (Finset.univ : Finset O)) (y : Assignment (α := α) S) :
+    sumOut T f (setOn x y) = sumOut T f x := by
+  unfold sumOut
+  refine tsum_congr fun y' => ?_
+  rw [setOn_comm hTS.symm, hf]
+
 /-- A sum of a law over all values is 1. -/
 theorem sumOut_pmf_univ (P : PMF (Assignment (α := α) (Finset.univ : Finset O)))
     (x : Assignment (α := α) (Finset.univ : Finset O)) : sumOut Finset.univ (⇑P) x = 1 := by

@@ -922,3 +922,12 @@ decision; the phase stops before the freeze.
   follows in unit 8. `fix_order_matters` is proved with exact values: the weights are
   natural numbers, `decide` computes their sums, and the two kernels are `1/4` and `3/8`
   at the point where every value is `false`.
+* `v4.325`, unit 5: `Nested/Tian`, part 1. `fixK_Q` as planned, for every `W` with `r`
+  fixable after `W` (reachability of `W` is not needed for the step). The proof sums out
+  the strict descendants `De` of `r` first: they avoid the Markov blanket, and in
+  `Q[latClose (Wᶜ ∖ De)]` the vertex `r` has no children, so the factor outside the block
+  of its district does not depend on `x_r` and cancels from the ratio. The planned
+  correspondence of `ccIn`/`ancIn` with `dis`/`desc` was not needed here; the step uses
+  only `proj_dir`, `proj_bi` and the closure lemmas of `latClose`. It moves to unit 7,
+  where `identifyTop` uses `ccIn` and `ancIn`. Also `obsK_eq_Q` (the base of unit 6) and
+  `Q_ne_zero` (positivity of every latent-closed factor).
