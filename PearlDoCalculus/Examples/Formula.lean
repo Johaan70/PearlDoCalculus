@@ -5,6 +5,7 @@ Authors: Johan, Claude
 module
 
 public import PearlDoCalculus.Formula.Print
+public import PearlDoCalculus.Formula.Simplify
 public import PearlDoCalculus.Examples.Computable
 
 /-!
@@ -38,6 +39,13 @@ For each graph:
    a positive observed marginal, `eval M (idFormula …) = eval M fdKnown` (resp.
    `bdKnown`). By soundness of derivations (`DoCalc.derives_sound`) both have the value of
    `P(y | do(x))` (`fd_formula_effect`, `bd_formula_effect`).
+4. **The simplified formula is the textbook formula**, as an expression
+   (`docs/design-simplify.md`, T1 and T2): `Formula.simplify` takes the computed formula
+   to `fdKnown` (`fd_simplified`) and to `bdKnown` (`bd_simplified`), by `decide`. With
+   `Formula.idFormulaS_derives` this gives a second derivation of each textbook formula,
+   with no step written by hand (`fd_derives_known'`, `bd_derives_known'`, T3), and the
+   textbook formulas are left as they are by `simplify` (`fd_simplify_known`,
+   `bd_simplify_known`).
 -/
 
 @[expose] public section
@@ -181,5 +189,39 @@ theorem bd_formula_effect {α : Fin 3 → Type*} (M : bdG.CausalModel α)
     (hpos : ∀ a, M.marginal (∅ : Finset (Fin 3))ᶜ a ≠ 0) (σ : ∀ v, α v) :
     eval M (idFormula bdG ∅ {1} {2}) σ = doProb M {1} {2} σ := by
   rw [← derives_sound bd_derives_formula M hpos, eval_query]
+
+/-! ## The simplified formulas -/
+
+/-- **T1: the simplified front-door formula is the textbook one**,
+`Σ_m P(m | x) · Σ_x P(y | x, m) · P(x)`, as an expression. -/
+theorem fd_simplified : simplify {0} (idFormula fdG {0} {1} {3}) = fdKnown := by decide
+
+/-- **T2: the simplified back-door formula is the textbook one**,
+`Σ_z P(y | z, x) · P(z)`, as an expression. -/
+theorem bd_simplified : simplify ∅ (idFormula bdG ∅ {1} {2}) = bdKnown := by decide
+
+/-- **T3, front door: Pearl's formula derived by the computed steps** (`idFormulaS_derives`
+and T1), with no step written by hand; compare `fd_derives_known`. -/
+theorem fd_derives_known' : Derives fdG {0} (Expr.query {3} {1}) fdKnown := by
+  have h : Derives fdG {0} (Expr.query {3} {1}) (simplify {0} (idFormula fdG {0} {1} {3})) :=
+    (idFormulaS_derives fdG {0} {1} {3} (by decide) (by decide) (by decide) (by decide)
+      fd_idCheck).1
+  rwa [fd_simplified] at h
+
+/-- **T3, back door: Pearl's formula derived by the computed steps** (`idFormulaS_derives`
+and T2), with no step written by hand; compare `bd_derives_known`. -/
+theorem bd_derives_known' : Derives bdG ∅ (Expr.query {2} {1}) bdKnown := by
+  have h : Derives bdG ∅ (Expr.query {2} {1}) (simplify ∅ (idFormula bdG ∅ {1} {2})) :=
+    (idFormulaS_derives bdG ∅ {1} {2} (by decide) (by decide) (by decide) (by decide)
+      bd_idCheck).1
+  rwa [bd_simplified] at h
+
+/-- `simplify` leaves the front-door formula as it is, so it is idempotent on the
+computed formula. -/
+theorem fd_simplify_known : simplify {0} fdKnown = fdKnown := by decide
+
+/-- `simplify` leaves the back-door formula as it is, so it is idempotent on the computed
+formula. -/
+theorem bd_simplify_known : simplify ∅ bdKnown = bdKnown := by decide
 
 end Examples.FormulaExamples

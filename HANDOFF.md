@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.290` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.291` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -286,6 +286,12 @@ condition itself, and the result is derivable from the original in every DAG, wi
 `simplify_vars`). So the simplified formulas are derivable from the query when the check
 says yes (`Formula.idFormulaS_derives`, `Formula.idcFormulaS_derives`,
 `Formula/Simplify`, v4.290).
+Unit 2 is done: the simplified front-door and back-door formulas are the textbook formulas
+`fdKnown` and `bdKnown`, as expressions, by `decide` (T1 and T2,
+`Examples.FormulaExamples.fd_simplified`, `bd_simplified`). With `idFormulaS_derives`
+this gives Pearl's two formulas a second derivation, by the computed steps alone
+(`fd_derives_known'`, `bd_derives_known'`), and `simplify` leaves both textbook formulas
+as they are (`fd_simplify_known`, `bd_simplify_known`; `Examples/Formula`, v4.291).
 
 The project now has 127 Lean files, 126 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 36 200 lines (v4.290). The largest file, `Adjustment.lean`,
@@ -1041,7 +1047,8 @@ them.
   `Examples/Computable` (the ID and IDC checks by `decide` on the bow, the front-door
   graph `fdG` and Example C `exC`, with the consequences for identifiability),
   `Examples/Formula` (namespace `Examples.FormulaExamples`: the computed formula on the
-  front-door graph and the back-door graph `bdG` evaluates to the textbook formula). No
+  front-door graph and the back-door graph `bdG` evaluates to the textbook formula, and
+  simplified it is the textbook formula, `fd_simplified`, `bd_simplified`). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool

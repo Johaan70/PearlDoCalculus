@@ -209,3 +209,8 @@ Each unit is one commit and one tag after `CHECK OK`.
   S3 is the new derived step `Derives.div_one`. A scratch evaluation confirmed that
   `simplify` takes the computed front-door and back-door formulas to `fdKnown` and
   `bdKnown`; unit 2 states it as theorems.
+* `v4.291`: unit 2, in `Examples/Formula`: T1 `fd_simplified` and T2 `bd_simplified` by
+  `decide`; T3 `fd_derives_known'` and `bd_derives_known'`; `simplify` leaves `fdKnown`
+  and `bdKnown` as they are (`fd_simplify_known`, `bd_simplify_known`), so it is
+  idempotent on the two computed formulas. The file builds in about 7 seconds (6 before).
+  Stop for the owner's review.

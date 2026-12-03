@@ -161,8 +161,10 @@ P(y | do(x)) = Σ_{z} ((Σ_∅ ((P(z, x, y) / (Σ_{y'} P(z, x, y'))) · 1)) · (
 ```
 
 that is, `Σ_z P(y | z, x) · P(z)`. A variable bound by a sum while it is in use outside
-gets a prime. The formula is not simplified yet: it is Tian's product of ratios of sums of
-`P(O)`, with empty sums and factors `1` left in place. The printed text is display only;
+gets a prime. The tool prints the formula unsimplified for now: Tian's product of ratios of
+sums of `P(O)`, with empty sums and factors `1` left in place. The library simplifies it by
+proved steps (`Formula.simplify`), which on this graph gives exactly `Σ_z P(y | z, x) P(z)`
+(`Examples.FormulaExamples.bd_simplified`); the tool will print that next. The printed text is display only;
 the printer is not verified. The tool writes the graph as a Lean file and evaluates the
 library's `IdAlgo.idCheck` or `Computable.idcCheckC`, the functions that the completeness
 theorems are about; it takes a few seconds, mostly for loading the library.
@@ -195,11 +197,13 @@ numbering of the vertices so that it can be read against the input.
   (`tian_iff`, and hedge families).
 - **Positivity.** `Identifiable` and `IdentifiableCond` compare only models with a
   positive observed distribution.
-- **Formulas, not simplified.** `docalc_complete` and `Idc.idc_triangle` prove that a
-  derivation exists; the formula itself is computed by `Formula.idFormula` and
-  `Formula.idcFormula`, proved derivable when the check says yes, and printed by the
-  tool. It is not simplified, and its printed text is not verified. The tool gives no
-  hedge for a no.
+- **Formulas.** `docalc_complete` and `Idc.idc_triangle` prove that a derivation exists;
+  the formula itself is computed by `Formula.idFormula` and `Formula.idcFormula`, proved
+  derivable when the check says yes, and printed by the tool. `Formula.simplify` simplifies
+  it by proved steps, and gives the textbook front-door and back-door formulas exactly,
+  but it is a fixed list of steps, not a search for the simplest formula, and the tool
+  does not print the simplified formula yet. The printed text is not verified. The tool
+  gives no hedge for a no.
 - **The tool's input.** `lake exe idcheck` evaluates the proved functions, and its
   certificates are checked by the kernel, but the translation from the text file to the
   graph is not verified; the certificate lists the numbering of the vertices so it can be

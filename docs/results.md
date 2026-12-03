@@ -729,8 +729,19 @@ do-calculus, and the computed expression evaluates to them in every model with a
 observed marginal (`Examples.FormulaExamples.fd_formula_eval`,
 `Examples.FormulaExamples.bd_formula_eval`), by soundness of derivations.
 
-The formula is not simplified: it is Tian's product of ratios of sums of `P(O)`, with
-empty sums and factors `1` left in place. Simplifying it is a later phase.
+The computed formula is Tian's product of ratios of sums of `P(O)`, with empty sums and
+factors `1` left in place. `Formula.simplify` (`Formula/Simplify`,
+`docs/design-simplify.md`) removes them by proved steps: empty sums, factors `1`, division
+by `1`, marginals of a `prob` term, `P(∅ | Z, do X) = 1`, ratios that are conditionals,
+and sum factors last. Each step is a derivation from the constructors of `Derives`, so the
+result is derivable from the original in every DAG (`Formula.simplify_derives`), and the
+simplified formula is derivable from the query when the check says yes
+(`Formula.idFormulaS_derives`, `Formula.idcFormulaS_derives`). On the two graphs the
+simplified formula **is** the textbook formula, as an expression, by `decide`
+(`Examples.FormulaExamples.fd_simplified`, `Examples.FormulaExamples.bd_simplified`). So
+the computed steps give a second derivation of Pearl's formulas with no step written by
+hand (`fd_derives_known'`, `bd_derives_known'`). The tool does not print the simplified
+formula yet.
 
 ---
 
