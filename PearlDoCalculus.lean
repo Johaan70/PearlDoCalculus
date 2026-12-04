@@ -148,6 +148,8 @@ public import PearlDoCalculus.Ctf.Model
 public import PearlDoCalculus.Ctf.Axioms
 public import PearlDoCalculus.Ctf.Ancestral
 public import PearlDoCalculus.Ctf.Factor
+public import PearlDoCalculus.Ctf.Query
+public import PearlDoCalculus.Ctf.Check
 public import PearlDoCalculus.Examples.Ctf
 
 /-!
@@ -273,7 +275,8 @@ themselves print no axioms).
   (`Ctf.effectiveness`, `Ctf.composition`, `Ctf.consistency`, `Ctf.reversibility`).
   Minimization and the ancestral factorization, pointwise: `Ctf/Ancestral`
   (`Ctf.eval_minimize`, `Ctf.eval_eq_parVal`). Independence and single-world factors:
-  `Ctf/Factor` (`Ctf.pr_forall_eq_prod`, `Ctf.pr_factor_eq_marginal`). The sanity theorems are in `Examples/Ctf`.
+  `Ctf/Factor` (`Ctf.pr_forall_eq_prod`, `Ctf.pr_factor_eq_marginal`). Symbolic queries and the
+  counterfactual check, with its soundness: `Ctf/Query`, `Ctf/Check` (`Ctf.ctfCheck_sound`). The sanity theorems are in `Examples/Ctf`.
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.

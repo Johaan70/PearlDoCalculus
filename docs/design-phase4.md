@@ -1434,3 +1434,29 @@ freeze.
     form removes. In no case does the symbolic check pass where the concrete one fails.
     Identifying labels keeps Def. 6 or makes the term 0, so the generic term decides
     for every interpretation.
+* `v4.350`, **M5b**: `Ctf/Query.lean` and `Ctf/Check.lean`, the symbolic check and its
+  soundness `ctfCheck_sound : ctfCheck G U q = true → ∀ α, CtfIdentifiable G U α q`, for
+  root latents and observed queries. Deviations from the plan above:
+  * The check runs on `(G, U)` with root latents (`hroot`), as `IdAlgo.idCheck` does,
+    not on an ADMG `proj G U`. General latents come through `exo` (unit M2).
+  * A symbolic intervention is a function `SInterv V := V → Option ℕ`, not a list; the
+    name `Sub` clashes with Mathlib's subtraction class.
+  * The formula is semantic: `ctfVal ι Pst`, a sum over consistent assignments `Good`,
+    which does not depend on the model, of products over the c-components of the P\*
+    terms `pstar U M C z = P_{z}(C = z)` under `do(Uᶜ ∖ C = z)`
+    (`prob_eq_ctfVal`). There is no syntactic `ctfFormula`; identifiability follows
+    from `AgreeStar` directly.
+  * The unification of labels is computed once per rank, by a key equality with fuel
+    (`keyEqN`): two variables of one vertex are key-equal when every observed parent
+    has equal labels, where a parent's labels are equal when they are equal constants,
+    key-equal variables, or a variable with a constant (an event key-equal to it).
+    Soundness holds at every fuel, so it needs no bound; completeness (M8) will need the
+    fuel `Fintype.card V` to be enough.
+  * Definition 6 is checked pairwise over the variables of one c-component (`def6`):
+    equal parent labels, and parent labels equal to the variables of the parents in the
+    component. The check also answers yes when the query is `0` (`zeroQ`, with
+    `prob_zero_of_zeroQ`).
+  * Positivity is not used by soundness.
+  * Sanity theorems by `decide` in `Examples/Ctf`: PNS fails on `X → Y`; the effect of
+    treatment on the treated passes on `X → Y` and fails on the bow; `P(Y_x)` passes on
+    the bow.

@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.349` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.350` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -663,8 +663,16 @@ as a single world with the interventional law of the kernels (`factor_iff_world`
 `pr_factor_eq_marginal`, CLB21 Theorem 3). The symbolic check of M5b was prototyped first
 (`verification/phase4_symbolic.py`); it never passes where the concrete ctfID fails.
 
-The project now has 164 Lean files, 163 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 50 300 lines (v4.349). The largest file, `ADMG/MSep.lean`,
+Unit M5b (v4.350, `Ctf/Query`, `Ctf/Check`) has symbolic queries (`SAtom`, `SQuery`,
+labels interpreted injectively at each vertex by `Interp`), identifiability from P\*
+(`AgreeStar`, `CtfIdentifiable`), the computable counterfactual check `ctfCheck` of
+CLB21 restricted to P\* (minimize, take the ancestors, unify labels by key equality,
+check Definition 6 per c-component), and its soundness `ctfCheck_sound`, for root
+latents. The probability is a sum over consistent assignments of products of P\* terms
+(`prob_eq_ctfVal`).
+
+The project now has 166 Lean files, 165 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 51 300 lines (v4.350). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1582,7 +1590,8 @@ them.
   chain `chainLat_not_root`, `chainLat_exoParents_y`, `chainLat_nestedMarkov`),
   `Examples/Ctf` (the sanity theorems of phase 4: the models `mA`, `mB` on `twoG`,
   `toCM_mA_eq_mB`, `prob_mA_pns`, `prob_mB_pns_ne_zero`, `kernels_not_determine`; G1's
-  graph `g1G` and `g1_ancCut`). No
+  graph `g1G` and `g1_ancCut`; `pns_check`, `ett_check`, `ett_identifiable`,
+  `bowG`, `bow_ett_check`, `bow_eff_check`). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Counterfactuals (phase 4, `docs/design-phase4.md`): `Ctf/Model` (unit M1: the
@@ -1602,7 +1611,15 @@ them.
   `prob_eq_sum`), `Ctf/Factor` (unit M5a: `pr`, `prob_eq_pr`, `pr_congr`, `pr_eq_sum`,
   `sum_weight`, `pr_eq_sum_fun`, `DependsOn`, `mixP`, `weight_mixP`, `pr_and_of_disjoint`,
   `pr_forall_eq_prod`, `eval_root`, `doObsPa`, `ofSet`, `eval_world_eq_factor`,
-  `factor_iff_world`, `pr_factor_eq_marginal`, `latPa`, `dependsOn_factor`).
+  `factor_iff_world`, `pr_factor_eq_marginal`, `latPa`, `dependsOn_factor`), `Ctf/Query`
+  (unit M5b: `SInterv`, `SAtom`, `SQuery`, `Interp`, `instSub`, `SQuery.inst`,
+  `SQuery.Observed`, `ObsSub`, `AgreeStar`, `CtfIdentifiable`, `holds_inst_iff`,
+  `minimize_instSub`, `eval_instSub_minimize`, `ancCut_least`, `ancCut_inter`,
+  `minimize_minimize`, `minimize_idem`, `SCM.nonempty`), `Ctf/Check` (unit M5b: `qvars`,
+  `cstW`, `veqW`, `slotW`, `keyW`, `keyEqN`, `kTop`, `vars`, `verts`, `comp`, `comps`,
+  `def6`, `zeroQ`, `ctfCheck`, `vars_closed`, `comps_disjoint`, `keyEqN_sound`, `Good`,
+  `zOf`, `pstar`, `ctfVal`, `event_iff`, `prob_eq_ctfVal`, `prob_zero_of_zeroQ`,
+  `ctfCheck_sound`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
   coding `ofBool`, `toBool`, solving and cancelling, distributions on `ZMod 2`, and the
   involution lemmas `map_ratio_of_invol`, `map_fair_of_invol`), `Util/PMF` (small

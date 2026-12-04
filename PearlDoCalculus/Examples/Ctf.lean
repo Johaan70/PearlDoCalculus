@@ -6,6 +6,7 @@ module
 
 public import PearlDoCalculus.Ctf.Model
 public import PearlDoCalculus.Ctf.Ancestral
+public import PearlDoCalculus.Ctf.Check
 
 /-!
 # Sanity theorems of phase 4
@@ -23,6 +24,12 @@ public import PearlDoCalculus.Ctf.Ancestral
   `U = 3` and `U → X`, `U → Y`. Under the intervention on `{X, Z}`, the ancestors of `Y` in
   `G_{X̄}` are `{Z, Y, U}` (`g1_ancCut`), so `Y_{x,z}` minimizes to `Y_z`: `X` is not an
   ancestor of `Y` once the edge into `Z` is cut.
+* **The counterfactual check on small graphs**, by `decide`. On `X → Y`, the probability
+  of necessity and sufficiency fails the check (`pns_check`; it is not identifiable,
+  `kernels_not_determine`), and the effect of treatment on the treated
+  `P(Y_x = y, X = x')` passes (`ett_check`, `ett_identifiable`). On the bow, `X → Y` with
+  a latent common parent, the effect of treatment on the treated fails (`bow_ett_check`)
+  and `P(Y_x = y)` passes, being itself a P\* term (`bow_eff_check`).
 -/
 
 @[expose] public section
@@ -167,5 +174,39 @@ def g1G : DAG (Fin 4) where
 /-- **Minimization on G1's graph**: under an intervention on `{X, Z}`, the ancestors of
 `Y` in `G_{X̄}` are `{Z, Y, U}`; `X` is not among them. -/
 theorem g1_ancCut : ancCut g1G {0, 1} 2 = {1, 2, 3} := by decide
+
+/-! ## The counterfactual check on small graphs -/
+
+/-- The symbolic intervention `do(X = c)`, `X = 0`. -/
+def sx {n : ℕ} (c : ℕ) : SInterv (Fin (n + 1)) := fun v => if v = 0 then some c else none
+
+/-- No intervention. -/
+def snone {n : ℕ} : SInterv (Fin n) := fun _ => none
+
+/-- `P(Y_{x₁} = y₁, Y_{x₀} = y₀)`, with distinct labels. -/
+def pnsQ : SQuery (Fin 2) := [⟨1, sx 1, 1⟩, ⟨1, sx 0, 0⟩]
+
+/-- `P(Y_{x₁} = y₁, X = x₀)`. -/
+def ettQ : SQuery (Fin 2) := [⟨1, sx 1, 1⟩, ⟨0, snone, 0⟩]
+
+theorem pns_check : ctfCheck twoG ∅ pnsQ = false := by decide
+
+theorem ett_check : ctfCheck twoG ∅ ettQ = true := by decide
+
+/-- **The effect of treatment on the treated is identifiable** without confounding. -/
+theorem ett_identifiable (β : Fin 2 → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)] :
+    CtfIdentifiable twoG ∅ β ettQ :=
+  ctfCheck_sound (by simp) (by simp [SQuery.Observed]) ett_check β
+
+/-- The bow: `X = 0 → Y = 1`, with a latent `U = 2` and `U → X`, `U → Y`. -/
+def bowG : DAG (Fin 3) where
+  edge a b := (a = 0 ∧ b = 1) ∨ (a = 2 ∧ b = 0) ∨ (a = 2 ∧ b = 1)
+  decEdge := fun a b => inferInstanceAs (Decidable ((a = 0 ∧ b = 1) ∨ (a = 2 ∧ b = 0) ∨ (a = 2 ∧ b = 1)))
+  rank := ![1, 2, 0]
+  rank_strict_mono := by decide
+
+theorem bow_ett_check : ctfCheck bowG {2} [⟨1, sx 1, 1⟩, ⟨0, snone, 0⟩] = false := by decide
+
+theorem bow_eff_check : ctfCheck bowG {2} [⟨1, sx 1, 1⟩] = true := by decide
 
 end Examples.Ctf
