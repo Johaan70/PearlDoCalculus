@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.360. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.361. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -116,6 +116,7 @@ The other main results:
 | `Examples.CtfIdStar.g1_witness`, `g2_witness` | [Examples/CtfIdStar](PearlDoCalculus/Examples/CtfIdStar.lean) | phase 4: identifiable queries on which the printed line 8 without minimization fails (G1) and the literal line-6 subscript is ill-formed (G2) |
 | `Ctf.idcStar_sound` | [Ctf/Idc](PearlDoCalculus/Ctf/Idc.lean) | phase 4: soundness of IDC\* with line 4 repaired (G4): if it succeeds, the conditional counterfactual `P(γ \| δ)` is identifiable from P\*, in every pair of models where `δ` is possible |
 | `Ctf.twin_rule2` | [Ctf/Twin](PearlDoCalculus/Ctf/Twin.lean) | phase 4: the twin model, a causal model on the copies and the response functions; the library's rule 2 in it, read back as a statement about counterfactual copies (IDC\* line 4, repaired) |
+| `Ctf.cut`, `Ctf.mediation` | [Ctf/Nested](PearlDoCalculus/Ctf/Nested.lean) | phase 4: nested counterfactuals with natural interventions; CLB21's unnesting theorem (CUT) as an equation, and the mediation formula `P(Y_{x', Z_x} = y) = Σ_z P(Y_{x' z} = y) · P(Z_x = z)` |
 | `Examples.IdcStarG4.g4_witness` | [Examples/IdcStarG4](PearlDoCalculus/Examples/IdcStarG4.lean) | phase 4: a witness for a suspected erratum in IDC\* line 4 (its test has no conditioning set): on `Z ↔ C ↔ Y` the printed test passes, but `P(y \| z, c) = 9/16` and `P(y \| c) = 1/2` in a positive model |
 | `Ctf.CtfIdentifiable`, `Ctf.minimize_minimize` | [Ctf/Query](PearlDoCalculus/Ctf/Query.lean) | phase 4: symbolic counterfactual queries, their interpretations, and identifiability from the interventional laws |
 | `Ctf.prob_world`, `Examples.Ctf.kernels_not_determine` | [Ctf/Model](PearlDoCalculus/Ctf/Model.lean) | phase 4: in a structural model with response functions, events under one intervention have the interventional law of its kernels; two models with the same kernels can differ on a counterfactual in two worlds |

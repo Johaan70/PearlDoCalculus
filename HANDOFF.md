@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.360` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.361` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -759,8 +759,19 @@ It records:
 
 M12, conditional completeness, moved to a phase 4b by the owner's decision.
 
-The project now has 180 Lean files, 179 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 56 200 lines (v4.360). The largest file, `ADMG/MSep.lean`,
+Unit M13 (v4.361, `Ctf/Nested`) is nested counterfactuals (CLB21):
+* **Natural interventions** (`NInterv`): a tree of plain interventions, constants, and
+  natural nodes `w := w_m`, which set `w` to its potential response under `m`. In a unit,
+  the tree is a plain intervention (`NInterv.world`).
+* **CUT, the equation** (`Ctf.cut`, CLB21 Thm 4): a natural node is a sum over the
+  values `b` of `w_m`, with `w := b` and the event `w_m = b`. So every nested query is a
+  finite sum of unnested ones, and agreement on every term gives agreement on the sum
+  (`Ctf.cut_agree`). CUT's "iff" is not formalized.
+* **The mediation formula** (`Ctf.mediation`): on `X → Z → Y`, `X → Y`,
+  `P(Y_{x', Z_x} = y) = Σ_z P(Y_{x' z} = y) · P(Z_x = z)`.
+
+The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 56 400 lines (v4.361). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1744,7 +1755,9 @@ them.
   `idcStar`, `CtfIdentifiableCond`, `holds_iff_copies`, `holds_move_iff`, `twinOK_vars`,
   `ratio_step`, `idcStar_sound`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
   `g4_line4_test`, `g4_line4_test_cond`, `g4M`, `marginal_eq_count`, `g4_positive`,
-  `g4_values`, `g4_witness`).
+  `g4_values`, `g4_witness`), `Ctf/Nested` (unit M13, nested counterfactuals:
+  `NInterv`, `NInterv.world`, `evalN`, `NInterv.Plain`, `world_of_plain`, `pr_split`,
+  `cut`, `cut_agree`, `eval_dependsOn_self`, `oneI`, `mediation`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
   coding `ofBool`, `toBool`, solving and cancelling, distributions on `ZMod 2`, and the
   involution lemmas `map_ratio_of_invol`, `map_fair_of_invol`), `Util/PMF` (small

@@ -1272,7 +1272,7 @@ counterfactual graphs, ID\*, IDC\*, ctf-factors, or any counterfactual identific
 | M9 | `Ctf/Twin.lean`: the twin model, `twin_joint`, d-separation and rule 2 | L | v4.355 |
 | M11 | `Ctf/Idc.lean`: `idcStar` with G4, `idcStar_sound`; G4 witness | M–L | v4.356 |
 | M12 | `Ctf/IdcComplete.lean`: CLB21 Lemmas 6 and 3, `idcStar_iff` | L | moved to phase 4b (v4.360) |
-| M13 | `Ctf/Nested.lean`: natural interventions, CUT, the mediation formula | M | v4.358 |
+| M13 | `Ctf/Nested.lean`: natural interventions, CUT, the mediation formula | M | v4.361 |
 | M14 | Docs (HANDOFF, README, `results.md`, roadmap), axioms in `verification/AxiomCheck.lean`, the freeze proposal; stop | S | v4.359 |
 
 * The checks script is already committed with this note (v4.345), so no unit is needed
@@ -1812,3 +1812,15 @@ freeze.
         `makeCg_merge`);
       * an exact decision procedure for the 83 open queries, before any completeness
         proof is attempted.
+* `v4.361`, **unit M13** (`Ctf/Nested.lean`, 187 lines): **nested counterfactuals**.
+  * `NInterv` is a tree: a plain intervention, a constant at `w`, or a natural node
+    `w := w_m`. Its world in a unit (`NInterv.world`) is a plain intervention, by
+    structural recursion; the risk the note named (termination) did not arise.
+  * `Ctf.cut`: CUT's equation (CLB21 Thm 4), for any event on the unit beside the query,
+    so it can be applied once per natural node. `Ctf.cut_agree`: if two models agree on
+    every term, they agree on the nested query. CUT's "iff" (Lemma 4 along a path) is
+    not formalized, as the note planned.
+  * `Ctf.mediation`, the sanity theorem: on `X → Z → Y`, `X → Y`, with no other parents
+    of `Z` and `Y`, `P(Y_{x', Z_x} = y) = Σ_z P(Y_{x' z} = y) · P(Z_x = z)`. The two
+    worlds read disjoint response functions (`Ctf.pr_and_of_disjoint`).
+  * Standard axioms only.
