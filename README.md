@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.358. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.359. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -114,6 +114,7 @@ The other main results:
 | `Ctf.makeCg_merge` | [Ctf/Graph](PearlDoCalculus/Ctf/Graph.lean), [Examples/CtfGraph](PearlDoCalculus/Examples/CtfGraph.lean) | phase 4: make-cg, the counterfactual graph, with minimized subscripts; merged copies agree wherever the query holds, INCONSISTENT means probability `0` |
 | `Ctf.idStar_iff` | [Ctf/IdStar](PearlDoCalculus/Ctf/IdStar.lean) | phase 4: ID\* with the repairs G1–G3 succeeds exactly when the check passes, so it is sound and complete; SP08 Thm 32's criterion (`Ctf.not_identifiable_iff_cgWitness`) |
 | `Examples.CtfIdStar.g1_witness`, `g2_witness` | [Examples/CtfIdStar](PearlDoCalculus/Examples/CtfIdStar.lean) | phase 4: identifiable queries on which the printed line 8 without minimization fails (G1) and the literal line-6 subscript is ill-formed (G2) |
+| `Ctf.idcStar_sound` | [Ctf/Idc](PearlDoCalculus/Ctf/Idc.lean) | phase 4: soundness of IDC\* with line 4 repaired (G4): if it succeeds, the conditional counterfactual `P(γ \| δ)` is identifiable from P\*, in every pair of models where `δ` is possible |
 | `Ctf.twin_rule2` | [Ctf/Twin](PearlDoCalculus/Ctf/Twin.lean) | phase 4: the twin model, a causal model on the copies and the response functions; the library's rule 2 in it, read back as a statement about counterfactual copies (IDC\* line 4, repaired) |
 | `Examples.IdcStarG4.g4_witness` | [Examples/IdcStarG4](PearlDoCalculus/Examples/IdcStarG4.lean) | phase 4: a witness for a suspected erratum in IDC\* line 4 (its test has no conditioning set): on `Z ↔ C ↔ Y` the printed test passes, but `P(y \| z, c) = 9/16` and `P(y \| c) = 1/2` in a positive model |
 | `Ctf.CtfIdentifiable`, `Ctf.minimize_minimize` | [Ctf/Query](PearlDoCalculus/Ctf/Query.lean) | phase 4: symbolic counterfactual queries, their interpretations, and identifiability from the interventional laws |

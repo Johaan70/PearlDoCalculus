@@ -95,8 +95,12 @@ def tEdge : TNode K → TNode K → Prop
       k'.1.2 = minimize G k.1.2 k'.1.1
   | _, .inr _ => False
 
-instance tEdge.decidable : DecidableRel (tEdge G U K) := fun a b => by
-  cases a <;> cases b <;> unfold tEdge <;> infer_instance
+instance tEdge.decidable : DecidableRel (tEdge G U K)
+  | .inr v, .inl k => inferInstanceAs (Decidable (v = k.1.1 ∨ (v ∈ U ∧ v ∈ G.parents k.1.1)))
+  | .inl k', .inl k => inferInstanceAs (Decidable (k'.1.1 ∈ G.parents k.1.1 ∧ k'.1.1 ∉ U ∧
+      k.1.2 k'.1.1 = none ∧ k'.1.2 = minimize G k.1.2 k'.1.1))
+  | .inl _, .inr _ => isFalse id
+  | .inr _, .inr _ => isFalse id
 
 /-- The rank of a node: `0` for response nodes. -/
 def tRank : TNode K → ℕ

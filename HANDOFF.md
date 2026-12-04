@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.358` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.359` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -738,8 +738,19 @@ queries:
 * one query succeeds only with merges, two only without;
 * neither reading gives a wrong value.
 
-The project now has 179 Lean files, 178 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 55 400 lines (v4.358). The largest file, `ADMG/MSep.lean`,
+Unit M11 (v4.359, `Ctf/Idc`) is IDC\*, SP08's algorithm for conditional queries
+`P(γ | δ)`, with line 4 repaired (G4), and its soundness (`Ctf.idcStar_sound`):
+* **The test** (`test4`): an event of δ with copy `c` moves into the subscripts when `c`
+  is not a copy of γ, and the copies of γ and `c` are d-separated by the other copies of
+  δ in the twin graph without the edges out of `c` (`Computable.dsepSetB`).
+* **The move** (`step4`): the event leaves δ, and every event of γ and δ below `c` gets
+  `c`'s value in its subscript.
+* **Line 5** asks the check for `γ ∧ δ` and for `δ`.
+* **One step keeps `P(γ | δ)`** in every model where `δ` is possible, and keeps `δ`
+  possible (`Ctf.ratio_step`). The proof is `twin_rule2` with composition.
+
+The project now has 180 Lean files, 179 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 56 200 lines (v4.359). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1718,7 +1729,10 @@ them.
   `g2_witness`; the w-graph against the printed line 8: `pns_lit8`,
   `pns_not_identifiable`), `Ctf/Twin` (unit M9, the twin model: `TwinOK`, `TNode`, `twinG`,
   `tβ`, `twinSCM`, `twinUnit`, `pr_twin`, `Desc`, `xOf`, `tInt`, `eval_twin`,
-  `marginal_twin`, `marginal_twin_copies`, `tSet`, `twin_rule2`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
+  `marginal_twin`, `marginal_twin_copies`, `tSet`, `twin_rule2`), `Ctf/Idc` (unit M11, IDC\*
+  repaired: `copyOf`, `SQuery.copies`, `moveAtom`, `dropC`, `step4`, `test4`, `idcStarN`,
+  `idcStar`, `CtfIdentifiableCond`, `holds_iff_copies`, `holds_move_iff`, `twinOK_vars`,
+  `ratio_step`, `idcStar_sound`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
   `g4_line4_test`, `g4_line4_test_cond`, `g4M`, `marginal_eq_count`, `g4_positive`,
   `g4_values`, `g4_witness`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool

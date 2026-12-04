@@ -1669,3 +1669,39 @@ freeze.
 
   So neither reading contains the other. Whether IDC\* is complete under either reading is
   M12's question.
+* `v4.359`, **unit M11** (`Ctf/Idc.lean`): **IDC\*, repaired, and its soundness.**
+  * **Line 4** (`test4`, `step4`). An event `e ∈ δ` with copy `c` (its vertex under its
+    subscript minimized) moves when:
+    * `e` does not set its own vertex;
+    * `c` is not a copy of γ;
+    * the copies of γ and `c` are d-separated by the other copies of δ, in the twin
+      graph of the check's variables without the edges out of `c`.
+
+    Moving drops the events of δ with copy `c`. Every remaining event of γ and δ whose
+    copy has `c` as its `Y`-copy (`Desc`) gets `Y := e.val` in its subscript
+    (`moveAtom`). This is item 4's repair, both parts: the conditioning set in the test,
+    and the substitution in δ as well as in γ.
+  * **Lines 3 and 5.** Line 3: if the check's `zeroQ` holds for `γ ∧ δ`, the answer is
+    `0`. Line 5: the check (`ctfCheck`) for `γ ∧ δ` and for `δ`. `idcStar` runs line 4 at
+    most `|δ|` times.
+  * **The definition of success** (`CtfIdentifiableCond`). Any two models that agree on
+    P\*, the first with a positive observed law, give `P(γ | δ)` the same value, whenever
+    both give δ a positive probability.
+  * **Soundness** (`idcStar_sound`). One step of line 4 keeps the conditional
+    probability in every model where δ is possible, and keeps δ possible (`ratio_step`).
+    The proof reads the events through their copies (`holds_iff_copies`,
+    `holds_move_iff`) and applies `twin_rule2`. Composition gives `P(c, B) ≤ P(B')`, which
+    keeps the denominator positive.
+  * **Examples, by evaluation only.** `decide` and `rfl` do not reduce `dsepSetB` on the
+    twin graph: the kernel gets stuck. So the following were checked with `#eval`, not
+    in Lean proofs:
+    * `P(y_x | x′)` on `X → Y` is identifiable (line 4 moves `x′`);
+    * on the bow graph it is not;
+    * `P(y_x | y′_{x′})` on `X → Y` is not;
+    * on G4's graph `Z ↔ C ↔ Y`, line 4 does **not** move `z` in `P(y | z, c)`. This is
+      the case where the printed line 4 errs (`Examples/IdcStarG4`). The query still
+      succeeds by line 5.
+
+    Finding why the reduction gets stuck is left as a separate item.
+  * **Also in this unit:** the edge relation's decidability instance in `Ctf/Twin` is now
+    by cases on the nodes, so that it reduces.
