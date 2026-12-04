@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.357` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.358` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -722,8 +722,24 @@ is the failure of line 8 (`Ctf.not_identifiable_iff_cgWitness`). `Examples/CtfId
 holds the Lean witnesses of G1 (`g1_witness`) and G2 (`g2_witness`). It also shows that
 line 8 as printed (`x ∈ sub(S)`, `x′ ∈ ev(S)`) passes the w-graph (`pns_lit8`).
 
-The project now has 178 Lean files, 177 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 54 800 lines (v4.357). The largest file, `ADMG/MSep.lean`,
+Unit M9 (v4.358, `Ctf/Twin`) is the twin model. It is a causal model in the library's
+sense, on a graph with:
+* one node for each copy (a vertex under a minimized subscript);
+* one response node for each vertex.
+
+Every copy evaluates to its potential response, also under `do(Y_t = y)`, where the copies
+below `Y_t` get `Y := y` in their subscripts (`Ctf.eval_twin`). So the library's rule 2
+reads back as a statement about copies in `M` (`Ctf.twin_rule2`), which is IDC\* line 4,
+repaired (G4). The model is built on the unmerged copies, not on the merged graph the
+design note proposed: merges hold only on the query's event. Check D8
+(`verification/phase4_twin_check.py`) compares the two readings of line 4 on 1 209
+queries:
+* they agree on 1 206;
+* one query succeeds only with merges, two only without;
+* neither reading gives a wrong value.
+
+The project now has 179 Lean files, 178 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 55 400 lines (v4.358). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1700,7 +1716,9 @@ them.
   `prob_of_idStar_prod`, `CgWitness`, `not_identifiable_iff_cgWitness`, `lit8Fail`,
   `lit6IllFormed`), `Examples/CtfIdStar` (the witnesses of G1 and G2: `g1_witness`,
   `g2_witness`; the w-graph against the printed line 8: `pns_lit8`,
-  `pns_not_identifiable`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
+  `pns_not_identifiable`), `Ctf/Twin` (unit M9, the twin model: `TwinOK`, `TNode`, `twinG`,
+  `tβ`, `twinSCM`, `twinUnit`, `pr_twin`, `Desc`, `xOf`, `tInt`, `eval_twin`,
+  `marginal_twin`, `marginal_twin_copies`, `tSet`, `twin_rule2`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
   `g4_line4_test`, `g4_line4_test_cond`, `g4M`, `marginal_eq_count`, `g4_positive`,
   `g4_values`, `g4_witness`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool

@@ -159,6 +159,7 @@ public import PearlDoCalculus.Ctf.Transfer
 public import PearlDoCalculus.Ctf.Exo
 public import PearlDoCalculus.Ctf.Graph
 public import PearlDoCalculus.Ctf.IdStar
+public import PearlDoCalculus.Ctf.Twin
 public import PearlDoCalculus.Examples.Ctf
 public import PearlDoCalculus.Examples.IdcStarG4
 public import PearlDoCalculus.Examples.CtfGraph
@@ -299,6 +300,7 @@ themselves print no axioms).
   (`Ctf.makeCg_merge`, `Ctf.prob_eq_zero_of_inconsistent`). ID\*, repaired, equivalent to
   the check: `Ctf/IdStar` (`Ctf.idStar_eq`, `Ctf.idStar_iff`,
   `Ctf.not_identifiable_iff_cgWitness`); the witnesses of G1 and G2: `Examples/CtfIdStar`.
+  The twin model, and rule 2 in it: `Ctf/Twin` (`Ctf.eval_twin`, `Ctf.twin_rule2`).
   The sanity theorems are in `Examples/Ctf` and `Examples/CtfGraph`.
   A witness for G4, a suspected erratum in IDC\* line 4: `Examples/IdcStarG4`
   (`Examples.IdcStarG4.g4_witness`).

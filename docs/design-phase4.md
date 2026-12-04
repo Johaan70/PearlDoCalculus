@@ -1641,3 +1641,31 @@ freeze.
 
     Per the owner's decision (question 4), G1 and G2 go into `docs/results.md` only after
     an adversarial review.
+* `v4.358`, **unit M9** (`Ctf/Twin.lean`): **the twin model.**
+  * **The graph** (`twinG`): one node for each copy in a set `K`, and one response node
+    for each vertex. `K` satisfies `TwinOK`, as the check's variables do. A copy's parents
+    are its vertex's response node, its latent parents' response nodes, and the copies of
+    its free observed parents.
+  * **The model** (`twinSCM`): the response nodes are drawn from `M`, and the copies are
+    deterministic. Its probabilities are those of `M` (`pr_twin`).
+  * **Every copy is its potential response** (`eval_twin`), also under `do(Y_t = a)`.
+    The copies whose `Y`-copy is `Y_t` (`Desc`) get `Y := a` added to their subscripts
+    (`xOf`), and the others keep theirs. This is the substitution of the repaired line 4
+    (G4), for γ and δ alike, here as a theorem about the model.
+  * **Rule 2 transferred** (`twin_rule2`): the library's `rule2_core` in the twin model,
+    read back in `M` as a product identity between probabilities of copies. With `A` the
+    copies of γ and `B` those of δ, this is IDC\* line 4.
+
+  **A change from this note: the unmerged copies.** The note proposed the twin model on
+  the merged counterfactual graph. A merge holds only on the event of the query, so that
+  graph is a causal diagram of a conditioned model; this is item 3's caveat. The copies
+  themselves form a causal model outright.
+
+  **D8** (`verification/phase4_twin_check.py`, output committed) compares the two readings
+  of line 4 on D6's random queries, 300 graphs and 1 209 queries:
+  * both succeed on 929 queries and both fail on 277;
+  * one query succeeds only with merges, and two only without;
+  * neither reading gives a wrong value.
+
+  So neither reading contains the other. Whether IDC\* is complete under either reading is
+  M12's question.
