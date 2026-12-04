@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.341` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.342` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -593,6 +593,15 @@ response functions maps the joint of the representation on `exo G U` to the join
 with and without interventions on observed sets (`fullJoint_represent`,
 `fullJoint_do_represent`). The fibre condition factors over the vertices, so the sum over it
 is a product (`map_evalAll_eq`). For infinite value types A8 is false (`docs/results.md`).
+Unit 10 (v4.342, `Nested/General`) removes the hypothesis `hroot` from phase 3's
+statements about laws: the observed law of every latent DAG is nested Markov
+(`nestedMarkov_general`), the kernels of valid sequences are interventional laws
+(`fixSeqK_eq_do_general`), and the ID check is the fixing check
+(`idCheck_eq_idCheckF_general`, by A5). The representation of A8 has root latents and the
+same projection; its observed kernel is that of `M` relabelled coordinatewise
+(`obsK_represent`), and relabelling commutes with fixing (`fixSeqK_relab`) and keeps the
+independences (`nestedMarkov_of_relab`). The hypothesis `[∀ v, Nonempty (α v)]` is not
+needed, since a model's value types are nonempty (`nonempty_of_model`).
 
 The project now has 149 Lean files, 148 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 44 700 lines (v4.330). The largest file, `ADMG/MSep.lean`,
@@ -1353,7 +1362,11 @@ them.
   `factorFrom_of_nestedFactorizes`, `FactorFrom.top`, `.fixK`, `.fixSeqK`,
   `fixable_of_childless`, `fixK_childless`, `margin_seq`; `funOf_of_msep`,
   `nestedMarkov_of_nestedFactorizes`, `nestedMarkov_iff_nestedFactorizes`,
-  `nestedFactorizes_iff_K`).
+  `nestedFactorizes_iff_K`), `General` (phase 3b, item 3: relabelling `relab`,
+  `relab_setOn`, `sumOut_relab`, `margK_relab`, `fixK_relab`, `fixSeqK_relab`,
+  `funOf_of_relab`, `kIndep_of_relab`, `nestedMarkov_of_relab`; `nonempty_of_model`,
+  `respObsEquiv`, `map_wrapR_apply`, `obsK_represent`, `marginal_represent_pos`;
+  `nestedMarkov_general`, `fixSeqK_eq_do_general`, `idCheck_eq_idCheckF_general`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
@@ -1498,7 +1511,8 @@ them.
   check with `Y` and `Y \ X`, and `idcCheck_overlap_incomplete`), `Examples/Nested`
   (fixing on the Verma ADMG, the bow, the front door, the source's `two_fix` and a chain,
   by `decide`), `Examples/Nested3b` (the sanity theorems of phase 3b: `verma_a_c_b`; the crossed graph
-  `cross`, `cross_facts`, `cross_no_common_order`; `twoFix_invariant_nested`). No
+  `cross`, `cross_facts`, `cross_no_common_order`; `twoFix_invariant_nested`; the latent
+  chain `chainLat_not_root`, `chainLat_exoParents_y`, `chainLat_nestedMarkov`). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool

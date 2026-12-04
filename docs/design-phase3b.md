@@ -1025,3 +1025,12 @@ phase stops before the freeze.
   every set), so the statement of `exo_represent` writes `wrapR G U` where the note wrote
   `wrapR G U hS`. The sanity checks on `chainLat` move to unit 10, which uses the
   representation.
+* `v4.342`, unit 10: `Nested/General`, about 230 lines, and the sanity theorems on the
+  latent chain in `Examples/Nested3b` (`chainLat_not_root`, `chainLat_exoParents_y`,
+  `chainLat_nestedMarkov`). One relabelling chain (`sumOut_relab` to
+  `nestedMarkov_of_relab`) carries the phase-3 results from the representation to `M`.
+  The value types are in `Type` (as A4 and A8) for `nestedMarkov_general` and
+  `fixSeqK_eq_do_general`; `idCheck_eq_idCheckF_general` keeps `V : Type*`. Neither law
+  statement needs `[∀ v, Nonempty (α v)]` (`nonempty_of_model`). The sanity check
+  "`exo_represent` composed with `exo_embed`" is not in Lean: the two lemmas are proved
+  for every model, so the composition adds no check of its own.

@@ -9,6 +9,8 @@ public import PearlDoCalculus.Nested.Verma
 public import PearlDoCalculus.Nested.LocalSep
 public import PearlDoCalculus.Nested.Invariance
 public import PearlDoCalculus.Examples.Nested
+public import PearlDoCalculus.Nested.General
+public import PearlDoCalculus.Examples.ADMG
 
 /-!
 # Sanity theorems of phase 3b
@@ -29,6 +31,12 @@ public import PearlDoCalculus.Examples.Nested
   kernels of ⟨4,3,1⟩ and ⟨3,4,1⟩ agree for every positive law on the ADMG that is nested
   Markov, an instance of `fixSeqK_invariant`. Phase 3 had it for latent-DAG laws only
   (`Examples.Nested.twoFix_invariant`).
+* **Item 3 on the latent chain** `chainLatG` (`a → u₁ → u₂ → y`, `u₁ → x`, `x → y`), whose
+  latent `u₂` has the latent parent `u₁`, so phase 3's results for root latents do not
+  apply (`chainLat_not_root`). The representation of A8 evaluates `y`'s parents in `G` from
+  its parents in `exo`, `a`, `u₁`, `u₂` and `x` (`chainLat_exoParents_y`), and every
+  positive law of the chain is nested Markov for its projection (`chainLat_nestedMarkov`,
+  an instance of `nestedMarkov_general`).
 -/
 
 @[expose] public section
@@ -98,5 +106,25 @@ theorem twoFix_invariant_nested {α : Fin 5 → Type*}
     Examples.Nested.twoFix.fixSeqK ∅ [3, 2, 0] ⇑P =
       Examples.Nested.twoFix.fixSeqK ∅ [2, 3, 0] ⇑P :=
   fixSeqK_invariant P hpos hP (by decide) (by decide) (by decide)
+
+/-! ## Item 3: the latent chain -/
+
+open Examples.ADMGExamples in
+/-- The latent `u₂` of the latent chain has the latent parent `u₁`. -/
+theorem chainLat_not_root : ¬ ∀ u ∈ chainLatU, ∀ w, ¬ chainLatG.edge w u := by decide
+
+open Examples.ADMGExamples in
+/-- The parents of `y` in the exogenous form, from which the representation evaluates the
+parents of `y` in `G`: `a`, `u₁`, `u₂` and `x`. -/
+theorem chainLat_exoParents_y : (exo chainLatG chainLatU).parents 4 = {0, 1, 2, 3} := by
+  decide
+
+open Examples.ADMGExamples in
+/-- **Every positive law of the latent chain is nested Markov** for its projection, though
+its latents are not roots. -/
+theorem chainLat_nestedMarkov {α : Fin 5 → Type} (M : chainLatG.CausalModel α)
+    (hpos : ∀ b, M.marginal chainLatUᶜ b ≠ 0) :
+    (proj chainLatG chainLatU).NestedMarkov (Nested.obsK chainLatU M) :=
+  Nested.nestedMarkov_general M hpos
 
 end Examples.Nested3b
