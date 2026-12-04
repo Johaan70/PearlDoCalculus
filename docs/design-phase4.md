@@ -1605,3 +1605,39 @@ freeze.
     reports for `g1` and `g2`.
 
   Two smaller examples: the w-graph has two `Y` nodes, and `P(y_x, y'_x)` is INCONSISTENT.
+* `v4.357`, **unit M10** (`Ctf/IdStar.lean`, `Examples/CtfIdStar.lean`): **ID\*, repaired,
+  is the check.** ID\* runs on the graph of `Ctf/Graph`, which applies G1. With G2,
+  line 6 subscripts each node by its own parents' values in the graph (`pval`). With G3,
+  line 6 sums over the nodes without a known value and splits the graph into its
+  c-components, and each component then goes to lines 7–9. A value in the graph is a label
+  or a summed node, and two values are equal when they are the same label, the same node,
+  or a node and its known label (`cgEq`).
+  * **The equivalence.** Line 8 (`line8`) equals Definition 6 value by value
+    (`line8_eq_def6`):
+    * equality of nodes is the check's key equality (`cgClass_eq_iff`);
+    * a known label is a constant (`cgKnown_eq_some_iff`).
+
+    So ID\* succeeds exactly when the check passes (`idStar_eq`). Its decision on every
+    latent DAG (`idStar_iff_exo`) and its value (`prob_of_idStar_prod`, the check's
+    `ctfVal`) follow. SP08 Thm 32's criterion is the failure of line 8 (`CgWitness`,
+    `not_identifiable_iff_cgWitness`).
+  * **This is ID\* unrolled one level.** The recursive call of line 6 is not re-run
+    through make-cg. It is evaluated as lines 7–9 on the component, whose nodes all have
+    values and which is one c-component [analysis, in the module docstring]. A recursive
+    run on symbolic labels would be wrong: distinct labels mean distinct values, but the
+    sum in line 6 includes the terms where two summed nodes are equal.
+  * **The reading of line 8.** The printed line is "x ∈ sub(S), x′ ∈ ev(S)". It does not
+    see a conflict between two subscript values. On the w-graph `P(y_x, y'_{x'})` on
+    `X → Y` it passes (`pns_lit8`), although the query is not identifiable
+    (`pns_not_identifiable`). The formalization reads line 8 as SP08 Thm 32 states the
+    criterion ("X is also a parent of another node in S and is set to another value x′"),
+    as `verification/phase4_checks.py` did all along. This is a reading, like G3, not a
+    new problem: Thm 32 in the same paper has both conflicts.
+  * **The witnesses**, by `decide` together with the repaired ID\*:
+    * G1 (`g1_witness`): on `X → Z → Y`, `X ↔ Y`, the printed line 8 on the unminimized
+      events fails on `P(y_{x,z}, x')`, which is identifiable.
+    * G2 (`g2_witness`): on `X → W → Y`, `X ↔ Y`, the literal line-6 subscript of `W_x`
+      sets `X` to both `x'` and `x` in `P(x', y_x)`, which is identifiable.
+
+    Per the owner's decision (question 4), G1 and G2 go into `docs/results.md` only after
+    an adversarial review.

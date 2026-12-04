@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.356` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.357` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -713,8 +713,17 @@ the query with minimized subscripts (the repair G1), merged by the check's key e
 `Ctf.prob_eq_zero_of_inconsistent`). `Examples/CtfGraph` runs it on T22's form of SP08's
 running example, with T22's merges and answers.
 
-The project now has 176 Lean files, 175 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 54 350 lines (v4.356). The largest file, `ADMG/MSep.lean`,
+Unit M10 (v4.357, `Ctf/IdStar`) is SP08's ID\* on that graph, with the repairs G1–G3.
+Line 8 is read as SP08 Thm 32 states the criterion, so a conflict between two subscript
+values counts too. Line 8 is then CLB21's Definition 6 value by value
+(`Ctf.line8_eq_def6`), so ID\* succeeds exactly when the check passes (`Ctf.idStar_eq`).
+It is sound and complete (`Ctf.idStar_iff`, `Ctf.idStar_iff_exo`), and Thm 32's criterion
+is the failure of line 8 (`Ctf.not_identifiable_iff_cgWitness`). `Examples/CtfIdStar`
+holds the Lean witnesses of G1 (`g1_witness`) and G2 (`g2_witness`). It also shows that
+line 8 as printed (`x ∈ sub(S)`, `x′ ∈ ev(S)`) passes the w-graph (`pns_lit8`).
+
+The project now has 178 Lean files, 177 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 54 800 lines (v4.357). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1685,7 +1694,13 @@ them.
   (unit M6, the counterfactual graph: `cgClass`, `cgNodes`, `cgKnown`, `cgPar`, `Cg`,
   `makeCg`, `makeCg_eq_none_iff`, `cgClass_eq_iff`, `makeCg_merge`, `makeCg_known`,
   `prob_eq_zero_of_inconsistent`), `Examples/CtfGraph` (make-cg on T22's running example,
-  the w-graph and an INCONSISTENT query, by `decide`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
+  the w-graph and an INCONSISTENT query, by `decide`), `Ctf/IdStar` (unit M10, ID\*
+  repaired: `CgVal`, `pval`, `cgEq`, `line8`, `IdStarOut`, `idStar`, `cgKnown_eq_some_iff`,
+  `line8_eq_def6`, `idStar_eq`, `idStar_iff`, `idStar_iff_exo`, `prob_of_idStar_zero`,
+  `prob_of_idStar_prod`, `CgWitness`, `not_identifiable_iff_cgWitness`, `lit8Fail`,
+  `lit6IllFormed`), `Examples/CtfIdStar` (the witnesses of G1 and G2: `g1_witness`,
+  `g2_witness`; the w-graph against the printed line 8: `pns_lit8`,
+  `pns_not_identifiable`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
   `g4_line4_test`, `g4_line4_test_cond`, `g4M`, `marginal_eq_count`, `g4_positive`,
   `g4_values`, `g4_witness`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
