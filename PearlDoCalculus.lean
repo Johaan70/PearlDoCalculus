@@ -155,6 +155,8 @@ public import PearlDoCalculus.Ctf.SeedModel
 public import PearlDoCalculus.Ctf.Inconsistent
 public import PearlDoCalculus.Ctf.ChainOf
 public import PearlDoCalculus.Ctf.Complete
+public import PearlDoCalculus.Ctf.Transfer
+public import PearlDoCalculus.Ctf.Exo
 public import PearlDoCalculus.Examples.Ctf
 public import PearlDoCalculus.Examples.IdcStarG4
 
@@ -287,7 +289,9 @@ themselves print no axioms).
   `Ctf/Names` (`Ctf.keyEqN_trans`, `Ctf.slotW_of_slotName`). The countermodels, from an
   inconsistent chain, agree on P\*: `Ctf/SeedModel`, `Ctf/Inconsistent` (`Ctf.Chain.agree`).
   Completeness, and the check decides identifiability from P\* for root latents:
-  `Ctf/ChainOf`, `Ctf/Complete` (`Ctf.ctfCheck_complete`, `Ctf.ctfCheck_iff`).
+  `Ctf/ChainOf`, `Ctf/Complete` (`Ctf.ctfCheck_complete`, `Ctf.ctfCheck_iff`). On every
+  latent DAG, through `exo G U` (A8\* and A4\* pointwise): `Ctf/Transfer`, `Ctf/Exo`
+  (`Ctf.ctfCheck_iff_exo`).
   The sanity theorems are in `Examples/Ctf`.
   A witness for G4, a suspected erratum in IDC\* line 4: `Examples/IdcStarG4`
   (`Examples.IdcStarG4.g4_witness`).

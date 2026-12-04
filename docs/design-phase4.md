@@ -1562,3 +1562,17 @@ freeze.
   at least the weight of the seeds of ones with `c = true`; `exists_delta` (continuity in
   `ℝ≥0∞`) picks the noise. The question about CLB21 Lemma 4 recorded under `v4.351` does
   not arise: the route does not use Lemma 4. Unit M2 (every latent DAG) is next.
+* `v4.355`, **unit M2** (`Ctf/Transfer.lean`, `Ctf/Exo.lean`): **every latent DAG**,
+  `ctfCheck_iff_exo`: the check run on `exo G U` passes exactly when the query is
+  identifiable from P\* on `G` for every finite set of values. `Ctf/Transfer` proves once
+  that identifiability transfers back along a *pointwise simulation* (`Sim`: lifted
+  response functions, bijections of the observed values, and the same observed potential
+  responses under every observed intervention): the lifted models (`liftM`, seed models)
+  have the same probabilities of observed queries and worlds, agree on P\* and keep a
+  positive observed law (`ctfIdentifiable_of_sim`). A8\* (`simA8`) lifts a unit on `G` to
+  `exo G U` with response functions as latent values (`respTypes`, `evalL`); A4\*
+  (`simA4`) lifts a unit on `exo G U` to `G` with carried values (`embedTypes`,
+  `outVal`, `readPa`; every carried value is the potential response, `eval_liftA4`).
+  Both are proved by induction on the rank, pointwise, with no coupling to preserve, as
+  the design note expected; the queries need no relabelling, since they mention only
+  observed vertices, whose value types are mapped by bijections.

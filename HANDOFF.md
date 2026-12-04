@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.354` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.355` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -700,8 +700,14 @@ soundness, `Ctf.ctfCheck_iff`: for root latents and an observed query, the check
 exactly when the query is identifiable from P\* for every finite set of values. The
 collapse and the all-success evaluation are `Ctf.named_of_holds` and `Ctf.named_of_sg`.
 
-The project now has 172 Lean files, 171 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 53 700 lines (v4.354). The largest file, `ADMG/MSep.lean`,
+Unit M2 (v4.355, `Ctf/Transfer`, `Ctf/Exo`) lifts the decision theorem to every latent
+DAG (`Ctf.ctfCheck_iff_exo`): the check run on `exo G U` decides identifiability from P\*
+on `G`. Identifiability transfers back along any pointwise simulation
+(`Ctf.ctfIdentifiable_of_sim`); A8\* (`Ctf.simA8`) and A4\* (`Ctf.simA4`) are two such
+simulations, between `G` and `exo G U` in each direction.
+
+The project now has 174 Lean files, 173 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 54 100 lines (v4.355). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1664,7 +1670,12 @@ them.
   `bad_of_def6`, `exists_chain`), `Ctf/Complete` (unit M8: `nameVal`, `iota`, `Named`,
   `named_or_junk`, `parents_named`, `sg_of_named`, `named_of_holds`, `sg_of_holds`,
   `named_of_sg`, `holds_of_sg`, `prob_model0_false`, `prob_model0_true_ge`,
-  `exists_delta`, `ctfCheck_complete`, `ctfCheck_iff`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
+  `exists_delta`, `ctfCheck_complete`, `ctfCheck_iff`), `Ctf/Transfer` (unit M2: `mapI`,
+  `Sim`, `liftM`, `pr_liftM`, `holds_lift_inst`, `holds_lift_world`, `agree_liftM`,
+  `marginal_liftM_ne_zero`, `ctfIdentifiable_of_sim`), `Ctf/Exo` (unit M2: `eA8`,
+  `liftA8`, `evalL_eq_eval`, `simA8`, `eA4`, `liftA4`, `eval_liftA4`, `simA4`,
+  `ctfIdentifiable_of_exo`, `ctfIdentifiable_exo_of`, `ctfCheck_iff_exo`),
+  `Examples/IdcStarG4` (the witness of G4: `g4G`,
   `g4_line4_test`, `g4_line4_test_cond`, `g4M`, `marginal_eq_count`, `g4_positive`,
   `g4_values`, `g4_witness`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
