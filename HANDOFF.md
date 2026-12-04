@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.363` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.364` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -754,8 +754,8 @@ identifiability against a reference built on CLB21 Lemma 3 (design note, Progres
 It records:
 * **G6**, a suspected incompleteness of the repaired IDC\*, and an amendment that closes
   every certain gap D9 found;
-* **a suspected gap in CLB21 Lemma 3**: its "if and only if" fails in one direction under
-  each reading of "the factor is identifiable".
+* **a suspected gap in CLB21 Lemma 3, G7** (named by the owner after v4.363): its "if and
+  only if" fails in one direction under each reading of "the factor is identifiable".
 
 M12, conditional completeness, moved to a phase 4b by the owner's decision.
 
@@ -787,8 +787,17 @@ The freeze (v4.363), as the owner decided:
 * IDC\*'s examples are checked by `#eval` only, so no frozen statement is about a run
   of `idcStar`.
 
+v4.364 adds `docs/review-phase4.md`, the material for an adversarial review of the
+suspected errata G1, G2 and G4 and the suspected findings G6 and G7. It is documents
+only and is meant to be checkable without the repository. For each item it gives:
+* the published text with pages, our reading, and the smallest example;
+* what Lean proves and what is only computed;
+* the strongest argument against the claim.
+
+It ends with 16 questions for the reviewer.
+
 The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 56 400 lines (v4.363). The largest file, `ADMG/MSep.lean`,
+`PearlDoCalculus.lean`: about 56 400 lines (v4.364). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1848,6 +1857,8 @@ them.
   `design-phase4.md`, the design of phase 4 (structural models, the Galles–Pearl axioms,
   counterfactual graphs, ID\* and IDC\* with their repairs, nested counterfactuals),
   v4.345;
+  `review-phase4.md`, the material for the adversarial review of G1, G2, G4, G6 and G7,
+  v4.364;
   `docs/history/CLEANUP.md`, the finished cleanup plan with its progress log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
   short overview), `EXPLAINER.md` (plain language), `CLAUDE.md` and this file.
 

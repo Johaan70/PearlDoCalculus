@@ -857,12 +857,27 @@ steps:
     merged counterfactual graph) solves this query, because merging puts γ's copies on
     δ's. But in D9 that reading fails on 22 other queries that are certainly identifiable
     (Progress, v4.360).
+    * 20 of the 22 come from its line 5, the sum of `P′` over γ's values (SP08 p. 1963),
+      not from line 4 (v4.364).
+    * The other 2 remain. On one of them, (198, 2), the failure comes from G4's
+      conditioning set (`docs/review-phase4.md`).
   * **The amendment** (D9's algorithm `a`): before line 4, at every step, drop the events
     of γ that are in a make-cg node with an event of δ. They are implied (SP08 Lemma 24,
     `Ctf.makeCg_merge`). In D9 it fails on no query that is certainly identifiable. Its
     completeness is not shown: 83 of its failures are open.
   * I found no statement of this problem. It may follow from G4's repair rather than
     from the printed algorithm, so it is called a *suspected* finding.
+* **G7. CLB21 Lemma 3's "if and only if" appears to fail in one direction under each
+  reading of "the factor is identifiable": a suspected finding**, until an adversarial
+  review has been done. The name is the owner's (after v4.363). [checked: D9, hand
+  argument]
+  * Read as identifiable at every value, including γ's values, the "only if" half fails
+    (E1, with `|X| ≥ 3`).
+  * Read as identifiable at the given values, the "if" half fails (E3).
+  * Under a distribution-level reading of both the query and the factor, no
+    counterexample is known.
+
+  Details, examples and questions: `docs/review-phase4.md`, and Progress v4.360.
 
 ### Where the completeness proofs are long, and where they are terse [analysis]
 
@@ -2099,7 +2114,9 @@ freeze.
         `P(X = x | Y_x = y)`.
         * It is identifiable, as `P(x, y) / P_x(y)`. IDC\* returns that value: 48/91
           in the test model.
-        * But Lemma 3's factor `P(X = x′, Y_x = y)` is not identifiable at `x′ ≠ x`.
+        * But Lemma 3's factor `P(X = x′, Y_x = y)` is not identifiable at `x′ ≠ x`, when
+          `X` has at least three values. *Corrected at v4.364:* with binary `X` the factor
+          is identifiable, as `P_x(y) − P(x, y)`.
         * The proof's step "ρ(y, x) = P(y | x) ρ(x)" (R-79, Eq. 64) uses only the given
           y. In D9, 19 queries are of this kind: `mrg` says non-identifiable, and the
           twin IDC\* identifies them.
@@ -2111,9 +2128,9 @@ freeze.
         * A coupling witness shows the query is not identifiable. D9 has 5 such queries.
       * The correct criterion seems to be in between: it needs the numerator and the
         denominator of Eq. (25), or their ratio. It is not decidable term by term.
-    * This is reported as a **suspected gap in CLB21 Lemma 3**. It is not given a name
-      here: that is the owner's decision, and it needs an adversarial review. Nothing
-      goes into `docs/results.md`.
+    * This is reported as a **suspected gap in CLB21 Lemma 3**. The owner named it
+      **G7** after v4.363. It needs an adversarial review, and nothing goes into
+      `docs/results.md`.
   * **(c) Witnesses of non-identifiability.** Three couplings of one model's response
     functions share all kernels, so they agree on P\*. Positivity of the observed law
     and the possibility of δ are checked. 174 queries have a witness.
@@ -2156,7 +2173,7 @@ freeze.
     standard (output regenerated, 266 `#print axioms` lines).
   * **Documents.**
     * `docs/results.md` gets a section on phase 4. It states the proved results only;
-      the repairs, G4, G6 and D9's suspected gap in CLB21 Lemma 3 stay in this note
+      the repairs, G4, G6 and D9's suspected gap in CLB21 Lemma 3 (G7) stay in this note
       until the adversarial review.
     * `HANDOFF.md`, `README.md` and the roadmap are updated.
   * **Freeze proposal.** The proposed `StatementsPhase4.lean` is in the section *Freeze
@@ -2174,3 +2191,38 @@ freeze.
     `statements_phase4.txt` with `scripts/check_phases.sh --baseline phase4`.
   * `CLAUDE.md` gets the owner's rule on writing files: the Write tool, or a heredoc with a
     quoted delimiter, never unquoted shell strings.
+* `v4.364`, **the review document** `docs/review-phase4.md`: material for the
+  adversarial review of G1, G2, G4, G6 and G7 (owner's decision after v4.363; documents
+  only, no Lean). It is meant to be checkable without the repository.
+  * **Contents.** For each item it gives:
+    * the published text with page numbers (SP08, SP07, CLB21 R-79 and arXiv v2, T22),
+      read again from the PDFs, and from page images where the extracted text lost a
+      decoration;
+    * our reading, and the claimed problem;
+    * the smallest example, with values;
+    * what Lean proves, and what is only computed;
+    * the strongest argument that we are wrong.
+
+    It ends with 16 questions for the reviewer. G4's section records that Shpitser has
+    confirmed by email that line 4 has a glitch, and has been told about the
+    conditioning-set part.
+  * The Lemma 3 gap is named **G7**, by the owner.
+  * **Found while preparing the review**, and recorded there:
+    * **G1** is already in T22 ("This operation was not formally included in the
+      algorithm by shpitser2007"). SP08 p. 1958 minimizes the subscripts of merged nodes,
+      and p. 1963 removes redundant subscripts.
+    * **G2**: a convention that a node's own subscript takes precedence over the outer
+      intervention would make the literal line 6 well-formed on D5b. SP08's own example
+      (p. 1963) uses the parents reading.
+    * **G6, part 1.** 20 of reading `m`'s 22 certain failures succeed, with the right
+      value, when line 5 is `ID*(γ′ ∧ δ′)/ID*(δ′)` instead of the sum of `P′` over γ's
+      values. That sum is SP08's own reading, p. 1963 and IDC line 2. [scratch, with D9's
+      code; not committed]
+    * **G6, part 2.** The clearest remaining failure, (198, 2), is a latent-free chain
+      with `P(γ | δ) = P(V0 = 0)`. Reading `m` fails on it only because of G4's
+      conditioning set; reading `t` succeeds (Lean `#eval`, and `idcStar_sound`).
+    * **G7, E1.** E1 needs `|X| ≥ 3`. With binary `X` the factor is identifiable. A
+      ternary witness is given by hand.
+    * **G7, E3.** E3's mechanism already appears on `X → Y`, `X ↔ Y`, with an explicit
+      binary witness (`1/2` against `2/3`).
+  * `.gitignore` gets `verification/__pycache__/`.

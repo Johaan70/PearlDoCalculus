@@ -1,3 +1,5 @@
 /.lake/
 # certificates written by `lake exe idcheck --certify`
 /examples/*.lean
+# Python bytecode of the check scripts
+verification/__pycache__/

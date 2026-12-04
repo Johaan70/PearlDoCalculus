@@ -182,7 +182,7 @@ v4.360).
 - The amendment: drop the events of γ that are in a make-cg node with an event of δ,
   before line 4. In D9 it fails on no query that is certainly identifiable; 83 failures
   are open.
-- CLB21 Lemma 3, the planned route to completeness, appears to have a gap: its "if and
+- CLB21 Lemma 3, the planned route to completeness, appears to have a gap (G7): its "if and
   only if" fails in one direction under each reading of "the factor is identifiable"
   (D9's E1 and E3).
 - Steps:
@@ -190,8 +190,8 @@ v4.360).
      on the 83 open queries.
   2. The amended IDC\* in Lean, and its soundness.
   3. Its completeness against that criterion (`idcStar_iff`).
-- Adversarial review of G6 and of the Lemma 3 gap before either is stated in
-  `docs/results.md`.
+- Adversarial review of G6 and G7 (material: `docs/review-phase4.md`) before either is
+  stated in `docs/results.md`.
 
 ## Phase 5: transportability and selection bias (autumn 2027)
 
