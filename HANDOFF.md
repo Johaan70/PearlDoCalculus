@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.351` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.352` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -677,8 +677,14 @@ success bits (`docs/design-phase4.md`, Progress, v4.351), prototyped in
 query is not `0`, and its classes get names, so that a failed Definition 6 pair has
 different names.
 
-The project now has 167 Lean files, 166 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 51 900 lines (v4.351). The largest file, `ADMG/MSep.lean`,
+Before M7b, `Examples/IdcStarG4` (v4.352) is the Lean witness of G4, the suspected
+erratum in IDC\* line 4: on `Z ↔ C ↔ Y` the printed test for the evidence `z` holds
+(`Y`, `Z` d-separated given `∅`), but in a positive model `P(y | z, c) = 9/16` and
+`P(y | c) = 1/2` (`g4_witness`). It stays a suspected erratum until the adversarial
+review.
+
+The project now has 168 Lean files, 167 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 52 100 lines (v4.352). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1630,7 +1636,9 @@ them.
   `KSymm`, `keyEqN_symm`, `KTrans`, `cstW_transfer`, `cstW_unique`, `keyEqN_trans`, `labs`,
   `Name`, `nameOf`, `slotName`, `nameOf_congr`, `nameOf_eq_inl`, `nameOf_ne_none`,
   `slotW_of_slotName`, `slotVarW_of_slotName`, `nameOf_eq_of_slots`, `nameOf_qvars`,
-  `slotName_ne_none`).
+  `slotName_ne_none`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
+  `g4_line4_test`, `g4_line4_test_cond`, `g4M`, `marginal_eq_count`, `g4_positive`,
+  `g4_values`, `g4_witness`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
   coding `ofBool`, `toBool`, solving and cancelling, distributions on `ZMod 2`, and the
   involution lemmas `map_ratio_of_invol`, `map_fair_of_invol`), `Util/PMF` (small

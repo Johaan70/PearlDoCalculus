@@ -1512,3 +1512,20 @@ freeze.
   `cstW_unique`). Names (`Name`, `nameOf`, `slotName`): equal names give a true slot test
   (`slotW_of_slotName`, `slotVarW_of_slotName`), equal parent names give equal names
   (`nameOf_eq_of_slots`), an event is named by its value (`nameOf_qvars`).
+* `v4.352`, **the Lean witness of G4** (`Examples/IdcStarG4.lean`), done before M7b at the
+  owner's request. On `Z ↔ C ↔ Y` (two latent roots, no directed edges between observed
+  vertices) and the query `P(y | z, c)`, line 4's test for the evidence `z`, as printed
+  (no conditioning set; `Z` has no outgoing edges), holds: `Y` and `Z` are d-separated
+  given `∅` (`g4_line4_test`, by `decide`). Given `C` they are not
+  (`g4_line4_test_cond`). So line 4 moves `z` into the subscript, and its answer
+  `P(y_z | c)` is `P(y | c)` in every model of this graph. In a model with a positive
+  observed law (`g4M`, `g4_positive`: fair latent coins, `Z`, `C`, `Y` equal to `U₁`,
+  `U₁ xor U₂`, `U₂` with probability `3/4`), `P(Y = 0 | Z = 0, C = 0) = 9/16` and
+  `P(Y = 0 | C = 0) = 1/2` (`g4_values`, `g4_witness`). The values are not D6a's `1/9`
+  and `1/12`: that model is random, and this one has kernels in quarters, so every
+  marginal is a count over 1 024, checked by `decide`. G4 remains a *suspected* erratum
+  until the adversarial review the owner asked for (question 4); nothing goes into
+  `docs/results.md` before that. The witness shows the printed test passing and the two
+  conditionals differing; that the step from `P(y | z, c)` to `P(y_z | c)` is line 4's
+  action is read from the published pseudocode, not formalized (there is no `idcStar` in
+  Lean yet; unit M11).

@@ -152,6 +152,7 @@ public import PearlDoCalculus.Ctf.Query
 public import PearlDoCalculus.Ctf.Check
 public import PearlDoCalculus.Ctf.Names
 public import PearlDoCalculus.Examples.Ctf
+public import PearlDoCalculus.Examples.IdcStarG4
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -280,6 +281,8 @@ themselves print no axioms).
   counterfactual check, with its soundness: `Ctf/Query`, `Ctf/Check` (`Ctf.ctfCheck_sound`).
   Toward completeness, the check's unification is an equivalence with named classes:
   `Ctf/Names` (`Ctf.keyEqN_trans`, `Ctf.slotW_of_slotName`). The sanity theorems are in `Examples/Ctf`.
+  A witness for G4, a suspected erratum in IDC\* line 4: `Examples/IdcStarG4`
+  (`Examples.IdcStarG4.g4_witness`).
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.
