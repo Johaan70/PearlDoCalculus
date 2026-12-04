@@ -151,6 +151,8 @@ public import PearlDoCalculus.Ctf.Factor
 public import PearlDoCalculus.Ctf.Query
 public import PearlDoCalculus.Ctf.Check
 public import PearlDoCalculus.Ctf.Names
+public import PearlDoCalculus.Ctf.SeedModel
+public import PearlDoCalculus.Ctf.Inconsistent
 public import PearlDoCalculus.Examples.Ctf
 public import PearlDoCalculus.Examples.IdcStarG4
 
@@ -280,7 +282,9 @@ themselves print no axioms).
   `Ctf/Factor` (`Ctf.pr_forall_eq_prod`, `Ctf.pr_factor_eq_marginal`). Symbolic queries and the
   counterfactual check, with its soundness: `Ctf/Query`, `Ctf/Check` (`Ctf.ctfCheck_sound`).
   Toward completeness, the check's unification is an equivalence with named classes:
-  `Ctf/Names` (`Ctf.keyEqN_trans`, `Ctf.slotW_of_slotName`). The sanity theorems are in `Examples/Ctf`.
+  `Ctf/Names` (`Ctf.keyEqN_trans`, `Ctf.slotW_of_slotName`). The countermodels, from an
+  inconsistent chain, agree on P\*: `Ctf/SeedModel`, `Ctf/Inconsistent` (`Ctf.Chain.agree`).
+  The sanity theorems are in `Examples/Ctf`.
   A witness for G4, a suspected erratum in IDC\* line 4: `Examples/IdcStarG4`
   (`Examples.IdcStarG4.g4_witness`).
 

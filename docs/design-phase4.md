@@ -1529,3 +1529,19 @@ freeze.
   conditionals differing; that the step from `P(y | z, c)` to `P(y_z | c)` is line 4's
   action is read from the published pseudocode, not formalized (there is no `idcStar` in
   Lean yet; unit M11).
+* `v4.353`, **unit M7b** (`Ctf/SeedModel.lean`, `Ctf/Inconsistent.lean`): the
+  countermodels, built from an abstract chain (`Chain`) rather than from the query, so
+  that M8 only has to produce a chain and the table of names. Values are
+  `Option N × (Fin m → Bool)`: a name or junk, and the bits of a latent. Each vertex
+  draws a seed (bits, a noise flag with probability `δ`, a uniform noise value);
+  `pr_seedSCM` writes every probability as a sum over seeds. The edge bit `yⱼ` is
+  coordinate `j` of the seed of the source `z j` (the coordinate trick, so a latent shared
+  by two links needs no special case), `yₘ = c`, and the success bits are `s₀ = y₀`,
+  `sᵢ = (yᵢ₋₁ == yᵢ)`; they are all `1` only when `c = true`. P\* agreement
+  (`Chain.agree`) is proved world by world through `holds_world_iff_resp`: if the world
+  does not read the first element, the flip of every edge bit is a weight-preserving
+  bijection of the seeds; if it does, D1 makes reading the last element impossible, and
+  D2 makes the last vertex's condition false in both models unless its noise flag is
+  set. Positivity (`Chain.marginal_ne_zero`) uses the noise flags; `Chain.pr_ge` and
+  `Chain.pr_le` bound the effect of noise by `1 - (1 - δ)ⁿ`. The query side (the collapse,
+  the all-success evaluation, and the chain from a failed Definition 6 pair) is unit M8.

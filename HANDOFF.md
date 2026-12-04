@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.352` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.353` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -683,8 +683,17 @@ erratum in IDC\* line 4: on `Z ↔ C ↔ Y` the printed test for the evidence `z
 `P(y | c) = 1/2` (`g4_witness`). It stays a suspected erratum until the adversarial
 review.
 
-The project now has 168 Lean files, 167 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 52 100 lines (v4.352). The largest file, `ADMG/MSep.lean`,
+Unit M7b (v4.353, `Ctf/SeedModel`, `Ctf/Inconsistent`) builds the countermodels from an
+abstract chain (`Ctf.Chain`): elements `(W i, τ i)` linked by sources of randomness, whose
+ends cannot both be read in one world (D1 or D2). The models with last edge bit
+`c = true` and `c = false` agree on P\* for every noise level (`Chain.agree`, by flipping
+every edge bit, or by the identity), their observed law is positive with noise
+(`Chain.marginal_ne_zero`), and noise moves probabilities by at most `1 - (1 - δ)ⁿ`
+(`Chain.pr_ge`, `Chain.pr_le`). All success bits are `1` only when `c = true`
+(`Chain.c_eq_true_of_sg`).
+
+The project now has 170 Lean files, 169 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 52 900 lines (v4.353). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1636,7 +1645,13 @@ them.
   `KSymm`, `keyEqN_symm`, `KTrans`, `cstW_transfer`, `cstW_unique`, `keyEqN_trans`, `labs`,
   `Name`, `nameOf`, `slotName`, `nameOf_congr`, `nameOf_eq_inl`, `nameOf_ne_none`,
   `slotW_of_slotName`, `slotVarW_of_slotName`, `nameOf_eq_of_slots`, `nameOf_qvars`,
-  `slotName_ne_none`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
+  `slotName_ne_none`), `Ctf/SeedModel` (unit M7b: `seedSCM`, `unitOf`, `pr_seedSCM`,
+  `le_pr_seedSCM`, `pr_ge_of_resp_ge`, `pr_le_of_resp_ge`, `argY`,
+  `holds_world_iff_resp`, `marginal_eq_prob_world`, `marginal_eq_doModel_empty`),
+  `Ctf/Inconsistent` (unit M7b: `Val`, `Chain`, `Chain.base`, `Chain.resp`, `Chain.mu`,
+  `Chain.model`, `Chain.flipE`, `Chain.cond_flipS`, `Chain.cond_of_first`, `Chain.agree`,
+  `Chain.marginal_ne_zero`, `Chain.pr_ge`, `Chain.pr_le`, `Chain.sg`, `Chain.sbit_eq_sg`,
+  `Chain.c_eq_true_of_sg`, `Chain.sg_ones`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
   `g4_line4_test`, `g4_line4_test_cond`, `g4M`, `marginal_eq_count`, `g4_positive`,
   `g4_values`, `g4_witness`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
