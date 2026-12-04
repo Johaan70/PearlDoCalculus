@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.355` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.356` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -706,8 +706,15 @@ on `G`. Identifiability transfers back along any pointwise simulation
 (`Ctf.ctfIdentifiable_of_sim`); A8\* (`Ctf.simA8`) and A4\* (`Ctf.simA4`) are two such
 simulations, between `G` and `exo G U` in each direction.
 
-The project now has 174 Lean files, 173 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 54 100 lines (v4.355). The largest file, `ADMG/MSep.lean`,
+Unit M6 (v4.356, `Ctf/Graph`) is SP08's make-cg on the check's copies: the variables of
+the query with minimized subscripts (the repair G1), merged by the check's key equality
+(SP08 Lemma 24), with known values and parents; INCONSISTENT exactly when the query is
+`0`. Its soundness is pointwise (`Ctf.makeCg_merge`, `Ctf.makeCg_known`,
+`Ctf.prob_eq_zero_of_inconsistent`). `Examples/CtfGraph` runs it on T22's form of SP08's
+running example, with T22's merges and answers.
+
+The project now has 176 Lean files, 175 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 54 350 lines (v4.356). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1674,8 +1681,11 @@ them.
   `Sim`, `liftM`, `pr_liftM`, `holds_lift_inst`, `holds_lift_world`, `agree_liftM`,
   `marginal_liftM_ne_zero`, `ctfIdentifiable_of_sim`), `Ctf/Exo` (unit M2: `eA8`,
   `liftA8`, `evalL_eq_eval`, `simA8`, `eA4`, `liftA4`, `eval_liftA4`, `simA4`,
-  `ctfIdentifiable_of_exo`, `ctfIdentifiable_exo_of`, `ctfCheck_iff_exo`),
-  `Examples/IdcStarG4` (the witness of G4: `g4G`,
+  `ctfIdentifiable_of_exo`, `ctfIdentifiable_exo_of`, `ctfCheck_iff_exo`), `Ctf/Graph`
+  (unit M6, the counterfactual graph: `cgClass`, `cgNodes`, `cgKnown`, `cgPar`, `Cg`,
+  `makeCg`, `makeCg_eq_none_iff`, `cgClass_eq_iff`, `makeCg_merge`, `makeCg_known`,
+  `prob_eq_zero_of_inconsistent`), `Examples/CtfGraph` (make-cg on T22's running example,
+  the w-graph and an INCONSISTENT query, by `decide`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
   `g4_line4_test`, `g4_line4_test_cond`, `g4M`, `marginal_eq_count`, `g4_positive`,
   `g4_values`, `g4_witness`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool

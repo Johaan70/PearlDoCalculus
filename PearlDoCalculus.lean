@@ -157,8 +157,10 @@ public import PearlDoCalculus.Ctf.ChainOf
 public import PearlDoCalculus.Ctf.Complete
 public import PearlDoCalculus.Ctf.Transfer
 public import PearlDoCalculus.Ctf.Exo
+public import PearlDoCalculus.Ctf.Graph
 public import PearlDoCalculus.Examples.Ctf
 public import PearlDoCalculus.Examples.IdcStarG4
+public import PearlDoCalculus.Examples.CtfGraph
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -291,8 +293,9 @@ themselves print no axioms).
   Completeness, and the check decides identifiability from P\* for root latents:
   `Ctf/ChainOf`, `Ctf/Complete` (`Ctf.ctfCheck_complete`, `Ctf.ctfCheck_iff`). On every
   latent DAG, through `exo G U` (A8\* and A4\* pointwise): `Ctf/Transfer`, `Ctf/Exo`
-  (`Ctf.ctfCheck_iff_exo`).
-  The sanity theorems are in `Examples/Ctf`.
+  (`Ctf.ctfCheck_iff_exo`). The counterfactual graph (make-cg): `Ctf/Graph`
+  (`Ctf.makeCg_merge`, `Ctf.prob_eq_zero_of_inconsistent`).
+  The sanity theorems are in `Examples/Ctf` and `Examples/CtfGraph`.
   A witness for G4, a suspected erratum in IDC\* line 4: `Examples/IdcStarG4`
   (`Examples.IdcStarG4.g4_witness`).
 

@@ -1576,3 +1576,32 @@ freeze.
   Both are proved by induction on the rank, pointwise, with no coupling to preserve, as
   the design note expected; the queries need no relabelling, since they mention only
   observed vertices, whose value types are mapped by bijections.
+* `v4.356`, **unit M6** (`Ctf/Graph.lean`, `Examples/CtfGraph.lean`): **make-cg**. The
+  copies are the check's variables, each with its subscript minimized, which is the
+  repair G1. Two copies of one vertex are merged by the check's key equality, SP08
+  Lemma 24 iterated from the top. That equality is an equivalence when the query is not
+  `0` (`Ctf/Names`), so the nodes are its classes (`cgClass`, `cgNodes`). A node has a
+  known value when it is merged with an event (`cgKnown`). Parents fixed by the subscript
+  are not nodes (T22's "omit the fixed version"), and the other parents are copies
+  (`cgPar`). make-cg returns `none`, INCONSISTENT, exactly when the query is `0`.
+  Soundness is pointwise:
+  * merged copies are equal wherever the query holds (`makeCg_merge`);
+  * a known value is taken (`makeCg_known`);
+  * INCONSISTENT has probability `0` (`prob_eq_zero_of_inconsistent`).
+
+  The design note's `twin_joint` and `twin_condIndep` are unit M9.
+
+  **The sanity example is T22's, not SP08 Fig. 9.** The source copies read for this note
+  do not give Fig. 9's graph in a form I could check. So the running example is T22's:
+  * the graph `Y ↔ X → W → Y ← Z ← D`;
+  * the query `P(y_x, x', z_d, d)`, which is the conjunction γ ∧ δ of SP08's
+    `P(y_x | x', z_d, d)`.
+
+  By `decide`, the result matches T22's text:
+  * `Z` and `Z_d` merge (T22's `Z_x` is `Z` after minimization);
+  * `W_x` and `Y_x` stay separate;
+  * the graph has five nodes;
+  * the query passes the check, and fails with `X → Y` added, as T22's `identifiable`
+    reports for `g1` and `g2`.
+
+  Two smaller examples: the w-graph has two `Y` nodes, and `P(y_x, y'_x)` is INCONSISTENT.
