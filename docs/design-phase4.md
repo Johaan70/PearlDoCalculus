@@ -1545,3 +1545,20 @@ freeze.
   set. Positivity (`Chain.marginal_ne_zero`) uses the noise flags; `Chain.pr_ge` and
   `Chain.pr_le` bound the effect of noise by `1 - (1 - δ)ⁿ`. The query side (the collapse,
   the all-success evaluation, and the chain from a failed Definition 6 pair) is unit M8.
+* `v4.354`, **unit M8** (`Ctf/ChainOf.lean`, `Ctf/Complete.lean`): **completeness**,
+  `ctfCheck_complete`, and the decision theorem `ctfCheck_iff`: for root latents and an
+  observed query, `ctfCheck G U q = true` exactly when the query is identifiable from P\*
+  for every finite set of values. The chain comes from a failed Definition 6 pair
+  (`bad_of_def6`, `exists_chain`): a shortest path in the c-component (`reach_of_comp`,
+  through `ccIn`, and `exists_inj_path`, by minimal length, so its vertices are distinct),
+  or `W`'s own randomness when both variables are of `W`. The table of names `tab` names
+  a variable by its name (`tab_eq`, from `nameOf_eq_of_slots`) and answers junk to junk
+  (`tab_none`). The labels are interpreted as their own names (`iota`). Without noise and
+  with the flags off: every variable takes its name or junk (`named_or_junk`); if the
+  query holds, every variable takes its name, by `ancCut_least` from each event
+  (`named_of_holds`), so every chain element is read with success bit `1`
+  (`sg_of_holds`); conversely, all success bits `1` give all names and the query
+  (`named_of_sg`, `holds_of_sg`). So the query has probability `0` with `c = false` and
+  at least the weight of the seeds of ones with `c = true`; `exists_delta` (continuity in
+  `ℝ≥0∞`) picks the noise. The question about CLB21 Lemma 4 recorded under `v4.351` does
+  not arise: the route does not use Lemma 4. Unit M2 (every latent DAG) is next.

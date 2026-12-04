@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.353` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.354` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -692,8 +692,16 @@ every edge bit, or by the identity), their observed law is positive with noise
 (`Chain.pr_ge`, `Chain.pr_le`). All success bits are `1` only when `c = true`
 (`Chain.c_eq_true_of_sg`).
 
-The project now has 170 Lean files, 169 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 52 900 lines (v4.353). The largest file, `ADMG/MSep.lean`,
+Unit M8 (v4.354, `Ctf/ChainOf`, `Ctf/Complete`) proves **completeness**: if the check
+fails, the chain of a failed Definition 6 pair (a shortest path in the c-component, or
+the vertex's own randomness) gives two models that agree on P\*, the first with a positive
+observed law, with different probabilities of the query (`Ctf.ctfCheck_complete`). With
+soundness, `Ctf.ctfCheck_iff`: for root latents and an observed query, the check passes
+exactly when the query is identifiable from P\* for every finite set of values. The
+collapse and the all-success evaluation are `Ctf.named_of_holds` and `Ctf.named_of_sg`.
+
+The project now has 172 Lean files, 171 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 53 700 lines (v4.354). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1651,7 +1659,12 @@ them.
   `Ctf/Inconsistent` (unit M7b: `Val`, `Chain`, `Chain.base`, `Chain.resp`, `Chain.mu`,
   `Chain.model`, `Chain.flipE`, `Chain.cond_flipS`, `Chain.cond_of_first`, `Chain.agree`,
   `Chain.marginal_ne_zero`, `Chain.pr_ge`, `Chain.pr_le`, `Chain.sg`, `Chain.sbit_eq_sg`,
-  `Chain.c_eq_true_of_sg`, `Chain.sg_ones`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
+  `Chain.c_eq_true_of_sg`, `Chain.sg_ones`), `Ctf/ChainOf` (unit M8: `PathN`,
+  `exists_inj_path`, `LatAdj`, `reach_of_comp`, `sN`, `tab`, `tab_eq`, `tab_none`,
+  `bad_of_def6`, `exists_chain`), `Ctf/Complete` (unit M8: `nameVal`, `iota`, `Named`,
+  `named_or_junk`, `parents_named`, `sg_of_named`, `named_of_holds`, `sg_of_holds`,
+  `named_of_sg`, `holds_of_sg`, `prob_model0_false`, `prob_model0_true_ge`,
+  `exists_delta`, `ctfCheck_complete`, `ctfCheck_iff`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
   `g4_line4_test`, `g4_line4_test_cond`, `g4M`, `marginal_eq_count`, `g4_positive`,
   `g4_values`, `g4_witness`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
