@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.347` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.348` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -650,8 +650,14 @@ split on the ranks. In probability: effectiveness drops or falsifies events
 (`prob_cons_of_eq`, `prob_cons_of_ne`), `prob_consistency`, and the bound of a
 counterfactual by each of its worlds (`prob_two_worlds_le`).
 
-The project now has 162 Lean files, 161 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 49 800 lines (v4.347). The largest file, `ADMG/MSep.lean`,
+Unit M4 (v4.348, `Ctf/Ancestral`) has the first steps of the counterfactual check,
+pointwise: interventional minimization (`minimize`, `eval_minimize`, CLB21 Lemma 2), with
+the ancestors in `G_{X̄}` computed by `IdAlgo.ancIn` (`ancCut`); one event of the
+ancestral factorization (`eval_eq_parVal`, `eval_doPa`: a ctf-factor event is a response
+event); marginalization (`prob_eq_sum`).
+
+The project now has 163 Lean files, 162 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 50 000 lines (v4.348). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1568,7 +1574,8 @@ them.
   `cross`, `cross_facts`, `cross_no_common_order`; `twoFix_invariant_nested`; the latent
   chain `chainLat_not_root`, `chainLat_exoParents_y`, `chainLat_nestedMarkov`),
   `Examples/Ctf` (the sanity theorems of phase 4: the models `mA`, `mB` on `twoG`,
-  `toCM_mA_eq_mB`, `prob_mA_pns`, `prob_mB_pns_ne_zero`, `kernels_not_determine`). No
+  `toCM_mA_eq_mB`, `prob_mA_pns`, `prob_mB_pns_ne_zero`, `kernels_not_determine`; G1's
+  graph `g1G` and `g1_ancCut`). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Counterfactuals (phase 4, `docs/design-phase4.md`): `Ctf/Model` (unit M1: the
@@ -1582,7 +1589,10 @@ them.
   `composition`, `consistency`, `eval_local`, `exclusion`, `below_closed`,
   `reversibility`; `prob_congr`, `prob_cons_of_eq`, `prob_cons_of_ne`, `obs`,
   `holds_obs_iff`, `prob_consistency`, `prob_append_le`, `prob_append_comm`,
-  `prob_two_worlds_le`).
+  `prob_two_worlds_le`), `Ctf/Ancestral` (unit M4: `eval_local_cut`, `Interv.dom`,
+  `ancCut`, `mem_ancCut_self`, `ancCut_closed`, `minimize`, `eval_minimize`,
+  `minimize_self`, `parVal`, `eval_eq_parVal`, `doPa`, `eval_doPa`, `eval_eq_doPa`,
+  `prob_eq_sum`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
   coding `ofBool`, `toBool`, solving and cancelling, distributions on `ZMod 2`, and the
   involution lemmas `map_ratio_of_invol`, `map_fair_of_invol`), `Util/PMF` (small

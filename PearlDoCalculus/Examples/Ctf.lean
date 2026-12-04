@@ -5,6 +5,7 @@ Authors: Johan, Claude
 module
 
 public import PearlDoCalculus.Ctf.Model
+public import PearlDoCalculus.Ctf.Ancestral
 
 /-!
 # Sanity theorems of phase 4
@@ -18,6 +19,10 @@ public import PearlDoCalculus.Ctf.Model
   intervention. The probability of necessity and sufficiency `P(y_x, y'_{x'})`, here
   `P(Y_{X=1} = 1, Y_{X=0} = 0)`, is `0` in `mA` (`prob_mA_pns`) and positive in `mB`
   (`prob_mB_pns_ne_zero`): `kernels_not_determine`.
+* **Minimization on G1's graph** (check D5a): `X = 0 → Z = 1 → Y = 2`, with a latent
+  `U = 3` and `U → X`, `U → Y`. Under the intervention on `{X, Z}`, the ancestors of `Y` in
+  `G_{X̄}` are `{Z, Y, U}` (`g1_ancCut`), so `Y_{x,z}` minimizes to `Y_z`: `X` is not an
+  ancestor of `Y` once the edge into `Z` is cut.
 -/
 
 @[expose] public section
@@ -148,5 +153,19 @@ theorem prob_mB_pns_ne_zero : prob mB pns ≠ 0 := by
 theorem kernels_not_determine :
     ∃ M₁ M₂ : SCM twoG B2, M₁.toCM = M₂.toCM ∧ prob M₁ pns ≠ prob M₂ pns :=
   ⟨mA, mB, toCM_mA_eq_mB, by rw [prob_mA_pns]; exact (prob_mB_pns_ne_zero).symm⟩
+
+/-! ## Minimization on G1's graph (D5a) -/
+
+/-- `X = 0 → Z = 1 → Y = 2`, `U = 3 → X`, `U → Y`. -/
+def g1G : DAG (Fin 4) where
+  edge a b := (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) ∨ (a = 3 ∧ b = 0) ∨ (a = 3 ∧ b = 2)
+  decEdge := fun a b => inferInstanceAs
+    (Decidable ((a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) ∨ (a = 3 ∧ b = 0) ∨ (a = 3 ∧ b = 2)))
+  rank := ![1, 2, 3, 0]
+  rank_strict_mono := by decide
+
+/-- **Minimization on G1's graph**: under an intervention on `{X, Z}`, the ancestors of
+`Y` in `G_{X̄}` are `{Z, Y, U}`; `X` is not among them. -/
+theorem g1_ancCut : ancCut g1G {0, 1} 2 = {1, 2, 3} := by decide
 
 end Examples.Ctf

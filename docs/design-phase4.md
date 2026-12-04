@@ -1402,3 +1402,12 @@ freeze.
     does, exclusion with the vertices below `w`, then composition.
   * Composition for sets needs no disjointness: where both interventions set a vertex,
     the first wins, and the hypothesis makes the second agree.
+* `v4.348`, **M4**: `Ctf/Ancestral.lean`. `eval_local_cut` (locality with closure only
+  at vertices not intervened); `Interv.dom`; `ancCut G X v`, the ancestors of `v` in
+  `G_{X̄}`, computed by the library's `IdAlgo.ancIn` on `cutIn G X`, with `ancCut_closed`;
+  `minimize` and `eval_minimize` (CLB21 Lemma 2); `parVal` and `eval_eq_parVal`, and
+  `doPa` with `eval_doPa` and `eval_eq_doPa` (CLB21 Theorem 1, one event at a time: a
+  ctf-factor event `W_{pa} = w` is the response event `r_W(pa) = w`); `prob_eq_sum`
+  (marginalization). In `Examples/Ctf`: G1's graph `g1G` and `g1_ancCut`, by `decide`.
+  Theorem 1 for a whole ancestral set needs the ancestral closure, which is part of the
+  check, so it moves to M5.
