@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.339` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.340` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -576,6 +576,16 @@ at every step of the other, so `fixK_comm` moves it to the front (`bubble_fix`).
 a reachable set is the product of the kernels of its districts (`fixSet_factor`, the
 source's `thm:global-reachable-factorization`; phase 3 had it for latent-DAG laws): fixing
 the vertices outside a district in decreasing rank keeps its factor (`fixRest`).
+Unit 8 (v4.340, `Nested/Separator`) proves the converse, so the source's
+`prop:nested_global_factorization` for positive laws (`nestedMarkov_iff_nestedFactorizes`),
+and the literal definition with kernel factors is equivalent (`nestedFactorizes_iff_K`).
+Given an m-separation in `G^{|W}`, `augW_split` separates one side `X` from the fixed
+vertices outside `Z` too. The margin on the ancestors `S` is the kernel of a valid sequence,
+since fixing a childless vertex of a kernel that factorizes at the top sums it out
+(`fixK_childless`, `margin_seq`); so it factorizes over the districts of the induced graph.
+The closure of `X` under their hyperedges through vertices outside `Z` misses the other
+side (`famClosure_disjoint`, the check C3, by a ball argument), so the margin splits and
+gives case (a) of `KIndep` (`funOf_of_split`).
 
 The project now has 149 Lean files, 148 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 44 700 lines (v4.330). The largest file, `ADMG/MSep.lean`,
@@ -1323,7 +1333,15 @@ them.
   `div_div_of_ne`, `fixK_comm`), `Invariance` (phase 3b, item 1, step F:
   `NestedMarkovFrom`, `nestedMarkovFrom_empty`, `NestedMarkovFrom.markov`, `.fixK`,
   `.fixSeqK`; `swap_fix`, `bubble_fix`, `fixSeqK_invariant_from`, `fixSeqK_invariant`,
-  `fixSet_eq`; `distK_fixK`, `fixRest`, `fixSet_factor`).
+  `fixSet_eq`; `distK_fixK`, `fixRest`, `fixSet_factor`), `Separator` (phase 3b, item 2,
+  second direction: `ballArr`, `MAdj`, `famClosure`, `mem_famClosure`, `ballFrom_desc`,
+  `ballFrom_anc`, `no_ball`, `ballArr_anc`, `leave_any`, `leave_arrow`, `ballArr_hyper`,
+  `famClosure_disjoint`, `famClosure_closed`, `subset_famClosure`; `dependsOn_sumOut`,
+  `sumOut_const_mul`, `funOf_of_split`; `TopFactor`, `FactorFrom`,
+  `factorFrom_of_nestedFactorizes`, `FactorFrom.top`, `.fixK`, `.fixSeqK`,
+  `fixable_of_childless`, `fixK_childless`, `margin_seq`; `funOf_of_msep`,
+  `nestedMarkov_of_nestedFactorizes`, `nestedMarkov_iff_nestedFactorizes`,
+  `nestedFactorizes_iff_K`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,

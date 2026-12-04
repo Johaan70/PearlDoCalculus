@@ -138,6 +138,7 @@ public import PearlDoCalculus.Nested.LocalSep
 public import PearlDoCalculus.Nested.DistFactor
 public import PearlDoCalculus.Nested.Permute
 public import PearlDoCalculus.Nested.Invariance
+public import PearlDoCalculus.Nested.Separator
 public import PearlDoCalculus.Nested.Verma
 public import PearlDoCalculus.Examples.Nested
 public import PearlDoCalculus.Examples.Nested3b

@@ -1002,3 +1002,14 @@ phase stops before the freeze.
   invariance for the sequence that `fixSet` chose; no extension lemma from
   `intrinsic_of_district` was needed. `Examples/Nested3b` has `two_fix` for every nested
   Markov law.
+* `v4.340`, unit 8: `Nested/Separator`, about 680 lines. The separator is proved for any
+  graph `C` whose edges are edges of `B`, with the hyperedges inside the ancestors; the
+  ball invariant is "the ball from some vertex of `X` reaches the vertex"
+  (`ballArr_hyper`): a reached vertex with no descendant in `Z` is an ancestor of `X` (so
+  the ball restarts there with a tail) or of `Y` (a contradiction). The induced graph is
+  `A.fixG (W ∪ Sᶜ)`, so no new graph is defined. The factorization hypothesis is carried
+  as `FactorFrom W q`, as `NestedMarkovFrom` in unit 7. **Deviation from the note:**
+  `famClosure` is defined by `Relation.ReflTransGen` through a classical filter, not by
+  iteration, so it is not decidable, and the sanity check "C3 both ways on the Verma ADMG
+  by `decide`" is not in Lean. The direction used is proved for every ADMG; the other
+  direction was checked by the scripts (C3 in `verification/nested3b_checks.py`).
