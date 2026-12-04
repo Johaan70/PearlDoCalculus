@@ -7,6 +7,8 @@ module
 public import PearlDoCalculus.Nested.CondIndep
 public import PearlDoCalculus.Nested.Verma
 public import PearlDoCalculus.Nested.LocalSep
+public import PearlDoCalculus.Nested.Invariance
+public import PearlDoCalculus.Examples.Nested
 
 /-!
 # Sanity theorems of phase 3b
@@ -23,6 +25,10 @@ public import PearlDoCalculus.Nested.LocalSep
   different districts, `mb(r) = {d, s}` and `mb(s) = {e, r}` (`cross_facts`), and no
   topological list puts `mb(r)` before `r` and `mb(s)` before `s` (`cross_no_common_order`):
   the two divisors cannot be read off one order.
+* **The source's `two_fix` for every nested Markov law** (`twoFix_invariant_nested`): the
+  kernels of ⟨4,3,1⟩ and ⟨3,4,1⟩ agree for every positive law on the ADMG that is nested
+  Markov, an instance of `fixSeqK_invariant`. Phase 3 had it for latent-DAG laws only
+  (`Examples.Nested.twoFix_invariant`).
 -/
 
 @[expose] public section
@@ -81,5 +87,16 @@ theorem cross_no_common_order {o : List (Fin 4)} (ho : (cross.fixG ∅).IsTopo o
   have hsd : (1 : Fin 4) ∈ preL 2 o :=
     mem_preL_of_dir ho (hall 2) (hall 1) (by decide)
   exact not_mem_preL_both (preL_subset_preL hrs hd) hsd
+
+/-! ## The source's `two_fix` -/
+
+/-- **The source's remark on `two_fix`, for every nested Markov law**: the kernels of
+⟨4,3,1⟩ and ⟨3,4,1⟩ (numbered from `0`: ⟨3,2,0⟩ and ⟨2,3,0⟩) are the same. -/
+theorem twoFix_invariant_nested {α : Fin 5 → Type*}
+    (P : PMF (Assignment (α := α) (Finset.univ : Finset (Fin 5)))) (hpos : ∀ x, P x ≠ 0)
+    (hP : Examples.Nested.twoFix.NestedMarkov ⇑P) :
+    Examples.Nested.twoFix.fixSeqK ∅ [3, 2, 0] ⇑P =
+      Examples.Nested.twoFix.fixSeqK ∅ [2, 3, 0] ⇑P :=
+  fixSeqK_invariant P hpos hP (by decide) (by decide) (by decide)
 
 end Examples.Nested3b

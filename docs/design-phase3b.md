@@ -993,3 +993,12 @@ phase stops before the freeze.
   sum over a set no outside factor reads (`sumOut_prod_chainK_sub`). `fixK_comm` takes the
   three kernels to be globally Markov, as planned; it needs no hypothesis that `s` stays
   fixable after `r`, since `fixable_mono` gives it.
+* `v4.339`, unit 7: `Nested/Invariance`, about 290 lines. The hypothesis is carried as
+  `NestedMarkovFrom W q` (every kernel reached after `W` is globally Markov), which passes
+  to the kernels reached; `fixSeqK_invariant` is its case `W = ∅`. The bubble moves the
+  first vertex of one sequence to the front of the other, so the induction is on the first
+  sequence and no position argument is needed. `fixSet_factor` fixes the vertices outside
+  a district in decreasing rank (`fixRest`), which is fixable at each step, and uses
+  invariance for the sequence that `fixSet` chose; no extension lemma from
+  `intrinsic_of_district` was needed. `Examples/Nested3b` has `two_fix` for every nested
+  Markov law.

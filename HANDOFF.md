@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.338` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.339` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -569,6 +569,13 @@ the two divisors multiply to a symmetric joint conditional (`divisor_same`, `con
 in different districts each divisor is unchanged (`divisor_other`), since fixing keeps the
 other chain-rule factors (`chainK_fixK`) and a divisor is its district factor over its sum
 (`divisor_eq_distK`).
+Unit 7 (v4.339, `Nested/Invariance`) proves the source's `thm:invariant` for every positive
+nested Markov law (`fixSeqK_invariant`): the first vertex of one valid sequence is fixable
+at every step of the other, so `fixK_comm` moves it to the front (`bubble_fix`). So
+`fixSet R p` is the kernel of every valid sequence for `Rᶜ` (`fixSet_eq`), and the kernel of
+a reachable set is the product of the kernels of its districts (`fixSet_factor`, the
+source's `thm:global-reachable-factorization`; phase 3 had it for latent-DAG laws): fixing
+the vertices outside a district in decreasing rank keeps its factor (`fixRest`).
 
 The project now has 149 Lean files, 148 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 44 700 lines (v4.330). The largest file, `ADMG/MSep.lean`,
@@ -1313,7 +1320,10 @@ them.
   (phase 3b, item 1, steps D and E: `condK_eq_of_kIndep`, `notMem_of_mem_desc_fixG`,
   `chainK_friendly`, `divisor_eq_distK`, `sumOut_prod_chainK_sub`, `preL_mid`,
   `friendly_erase`, `chainK_fixK`, `divisor_other`, `divisor_same`, `condK_pair`,
-  `div_div_of_ne`, `fixK_comm`).
+  `div_div_of_ne`, `fixK_comm`), `Invariance` (phase 3b, item 1, step F:
+  `NestedMarkovFrom`, `nestedMarkovFrom_empty`, `NestedMarkovFrom.markov`, `.fixK`,
+  `.fixSeqK`; `swap_fix`, `bubble_fix`, `fixSeqK_invariant_from`, `fixSeqK_invariant`,
+  `fixSet_eq`; `distK_fixK`, `fixRest`, `fixSet_factor`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,
@@ -1458,7 +1468,7 @@ them.
   check with `Y` and `Y \ X`, and `idcCheck_overlap_incomplete`), `Examples/Nested`
   (fixing on the Verma ADMG, the bow, the front door, the source's `two_fix` and a chain,
   by `decide`), `Examples/Nested3b` (the sanity theorems of phase 3b: `verma_a_c_b`; the crossed graph
-  `cross`, `cross_facts`, `cross_no_common_order`). No
+  `cross`, `cross_facts`, `cross_no_common_order`; `twoFix_invariant_nested`). No
   other module imports them, except that `Examples/Rule2` uses the graph
   `Examples.DSeparation.edgeG`.
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
