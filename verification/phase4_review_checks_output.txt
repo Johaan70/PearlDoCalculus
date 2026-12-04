@@ -1,0 +1,36 @@
+(a) G7, E1 with ternary X: X -> Y, X <-> Y, query P(X=0 | Y_{x=0}=0)
+  model A: P(X,Y) = {(0, 0): 4/15, (0, 1): 1/15, (1, 0): 4/15, (1, 1): 1/15, (2, 0): 4/15, (2, 1): 1/15}
+  model A: P_x(Y) = {(0, 0): 3/5, (0, 1): 2/5, (1, 0): 3/5, (1, 1): 2/5, (2, 0): 4/5, (2, 1): 1/5}
+  model A: observed law positive: True; P(X=0 | Y_{x=0}=0) = 4/9; factor P(X=1, Y_{x=0}=0) = 4/15
+  model B: P(X,Y) = {(0, 0): 4/15, (0, 1): 1/15, (1, 0): 4/15, (1, 1): 1/15, (2, 0): 4/15, (2, 1): 1/15}
+  model B: P_x(Y) = {(0, 0): 3/5, (0, 1): 2/5, (1, 0): 3/5, (1, 1): 2/5, (2, 0): 4/5, (2, 1): 1/5}
+  model B: observed law positive: True; P(X=0 | Y_{x=0}=0) = 4/9; factor P(X=1, Y_{x=0}=0) = 1/15
+  A and B agree on P*: True
+(b) G7, E3 on two vertices: X -> Y, X <-> Y, query P(X=0 | Y=1, Y_{x=0}=1)
+  model A: observed law positive: True; query = 1/2; factor at x'=0: 1/4, at x'=1: 1/4
+  model B: observed law positive: True; query = 2/3; factor at x'=0: 1/4, at x'=1: 1/8
+  A and B agree on P*: True
+(c) G7, E3 on four vertices (D9): 1->2, 1->3, 2->3, 0<->1, 1<->3; P(V1=0 | V2=0, V3=1, V3_{v1=0,v2=0}=1)
+  model 4 (positive): conditionals under the couplings {orig: 23/29, indep: 46/67, como: 23/38}
+  factor at V1=0: {orig: 23/150, indep: 23/150, como: 23/150}
+  factor at V1=1: {orig: 1/25, indep: 7/100, como: 1/10}
+(d) G6, E2: 0->1->2, 0<->1, 1<->2; gamma = (V1_{v2=1}=1, V2=0), delta = (V1=1, V2_{v0=1}=1, V2_{v1=1}=0)
+  truth 1; couplings {orig: 1, indep: 1, como: 1}
+  t = FAIL, a = 1, m = 1
+  check(gamma+delta) = FAIL, check(delta) = FAIL
+(e) G6, reading m: its failures on certainly identifiable queries
+    (certainly identifiable: t succeeds, or Lemma 3 under reading (A) does not say NONID, as in D9)
+  m as in D9 (line 5 summed over gamma): 22 certain failures
+  of these, with Lean's line 5: 20 succeed with the right value; still failing: [(143, 2), (198, 2)]
+  closest printed reading (merged line 4, minimized subscripts, Lean's line 5): fail, certainly identifiable 2, fail, other 257, succeeds 950
+    certain failures: [(143, 2), (198, 2)]; wrong values: []
+(f) G6, query (198, 2): chain 0->1->2, no latents; gamma = (V0_{v2=0}=0), delta = (V2_{v0=0}=1, V2_{v1=0}=1)
+  graph: parents [(), (0,), (1,)], bidirected []; gamma [(0, ((2, 0),), 0)]; delta [(2, ((0, 0),), 1), (2, ((1, 0),), 1)]
+  reading m, conditioning set True, substitution in delta True: FAIL, moves []
+  reading m, conditioning set True, substitution in delta False: FAIL, moves []
+  reading m, conditioning set False, substitution in delta True: 1, moves [(2, ((1, 0),), 1)]
+  reading m, conditioning set False, substitution in delta False: 1, moves [(2, ((1, 0),), 1)]
+  t = 1; D9's model: truth 1, P(V0=0) = 1 (not positive)
+  positive model 1: P(gamma | delta) = 3/8, P(V0=0) = 3/8
+  positive model 2: P(gamma | delta) = 1/2, P(V0=0) = 1/2
+  positive model 3: P(gamma | delta) = 5/9, P(V0=0) = 5/9

@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.364` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.365` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -796,8 +796,12 @@ only and is meant to be checkable without the repository. For each item it gives
 
 It ends with 16 questions for the reviewer.
 
+Check D10 (v4.365, `verification/phase4_review_checks.py`) prints every number in the
+review that no earlier check or Lean prints, so each number there comes from a committed
+script.
+
 The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 56 400 lines (v4.364). The largest file, `ADMG/MSep.lean`,
+`PearlDoCalculus.lean`: about 56 400 lines (v4.365). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1835,7 +1839,11 @@ them.
   overlapping queries of `docs/design-phase2.md`, `overlap_checks.py` with
   `overlap_checks_output.txt`, and the checks of fixing and nested kernels of
   `docs/design-phase3.md`, `nested_checks.py` with `nested_checks_output.txt`; and of
-  `docs/design-phase3b.md`, `nested3b_checks.py` with `nested3b_checks_output.txt`).
+  `docs/design-phase3b.md`, `nested3b_checks.py` with `nested3b_checks_output.txt`; and
+  of phase 4: `phase4_checks.py` (D1–D7), `phase4_symbolic.py`, `phase4_complete.py`,
+  `phase4_twin_check.py` (D8), `phase4_idc_reference.py` (D9, with the Lean cache
+  `phase4_idc_reference_lean.txt`) and `phase4_review_checks.py` (D10, the numbers of
+  `docs/review-phase4.md`), each with its `_output.txt`).
 - Outside `PearlDoCalculus/`: `PearlDoCalculus.lean` (imports every module; `lake build`
   builds exactly what it imports, and the tool), `Tool/IdCheck.lean` (the command-line
   tool `lake exe idcheck`: parsing, the numbering of the vertices with latents first and a

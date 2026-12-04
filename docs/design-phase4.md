@@ -2216,8 +2216,8 @@ freeze.
       (p. 1963) uses the parents reading.
     * **G6, part 1.** 20 of reading `m`'s 22 certain failures succeed, with the right
       value, when line 5 is `ID*(γ′ ∧ δ′)/ID*(δ′)` instead of the sum of `P′` over γ's
-      values. That sum is SP08's own reading, p. 1963 and IDC line 2. [scratch, with D9's
-      code; not committed]
+      values. That sum is SP08's own reading, p. 1963 and IDC line 2. [then a scratch
+      computation; committed as D10 at v4.365]
     * **G6, part 2.** The clearest remaining failure, (198, 2), is a latent-free chain
       with `P(γ | δ) = P(V0 = 0)`. Reading `m` fails on it only because of G4's
       conditioning set; reading `t` succeeds (Lean `#eval`, and `idcStar_sound`).
@@ -2226,3 +2226,27 @@ freeze.
     * **G7, E3.** E3's mechanism already appears on `X → Y`, `X ↔ Y`, with an explicit
       binary witness (`1/2` against `2/3`).
   * `.gitignore` gets `verification/__pycache__/`.
+* `v4.365`, **check D10** (`verification/phase4_review_checks.py`, output committed). It
+  prints every number in `docs/review-phase4.md` that D5, D6, D9 and Lean do not, so each
+  number there now comes from a committed script (owner's decision after v4.364). It
+  uses D6's and D9's code unchanged, on D9's 1 209 queries, with exact arithmetic. In
+  about 15 seconds it prints:
+  * **(a)** E1 with ternary `X`. The two explicit models agree on P\*, both have a
+    positive observed law, and both give the query `4/9`; the factor is `4/15` against
+    `1/15`.
+  * **(b)** E3 on two vertices. The explicit binary models agree on P\*, and the query is
+    `1/2` against `2/3`.
+  * **(c)** E3 on D9's four vertices. The conditionals under the three couplings are
+    `23/29`, `46/67` and `23/38`. The factor is `23/150` at `V1 = 0`, and `1/25`, `7/100`,
+    `1/10` at `V1 = 1`.
+  * **(d)** E2. The truth is 1; `t` fails, `a = 1`, `m = 1`; the check fails both on
+    γ ∧ δ and on δ.
+  * **(e)** Reading `m`'s 22 certain failures. With Lean's line 5, 20 succeed with the
+    right value, and (143, 2) and (198, 2) remain. The reading closest to the printed
+    text succeeds on 950 queries, fails on those 2 certainly identifiable queries and on
+    257 others, and gives no wrong value.
+  * **(f)** (198, 2). Reading `m` fails with G4's conditioning set and succeeds without
+    it. In three positive models, `P(γ | δ) = P(V0 = 0)`: `3/8`, `1/2` and `5/9`.
+
+  All of these agree with the numbers in the review, which now cites D10 by part, and
+  drops the mark [scratch].

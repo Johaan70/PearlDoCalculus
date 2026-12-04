@@ -75,9 +75,14 @@ definition.
 * **[Lean]**: proved in Lean 4 with Mathlib, standard axioms only (`propext`,
   `Classical.choice`, `Quot.sound`). The statements are frozen at tag v4.363.
 * **[Lean #eval]**: computed by evaluating a Lean definition. This is not a theorem.
-* **[Python]**: exact rational arithmetic in the project's check scripts, on random
-  binary models, committed with their output.
-* **[scratch]**: computed for this document with the same code, not committed.
+* **[Python]**: exact rational arithmetic in the project's check scripts, committed with
+  their output in `verification/`:
+  * D5 and D6 in `phase4_checks.py`;
+  * D9 in `phase4_idc_reference.py`;
+  * D10 in `phase4_review_checks.py`, which prints every number in this document that the
+    others do not, by part (a) to (f).
+
+  The random models are binary.
 * **[hand]**: an argument given here in full.
 
 The numerical checks use binary variables. A Lean statement "identifiable" quantifies
@@ -425,7 +430,7 @@ not in one reading.
 * **Reading m [Python]:** IDC\* returns 1. make-cg merges `V1_{v2=1}` with `V1`, and
   `V2` with `V2_{v1=1}` (by Lemma 24, since `V1 = 1` is observed and `v1 = 1` is set).
   So `γ`'s events become nodes of `δ`.
-* **The amendment** (our proposal, not published) returns 1 [Python]. It drops, before
+* **The amendment** (our proposal, not published) returns 1 [Python, D9 and D10 (d)]. It drops, before
   line 4, the events of `γ` that make-cg merges with an event of `δ`, which `δ` implies.
 
 ### Example (198, 2): merged reading fails, reading t succeeds
@@ -439,7 +444,7 @@ The name is D9's: query 2 on random graph 198.
 * **Identifiable [hand].** `δ` depends only on the response functions of `V1` and `V2`,
   since `V2_{v0=0} = f2(f1(0))` and `V2_{v1=0} = f2(0)`. These are independent of `V0`.
   So `P(γ | δ) = P(V0 = 0)`.
-* **Values [scratch].** In three positive random models, `P(γ | δ)` equals `P(V0=0)`:
+* **Values [Python, D10 (f)].** In three positive random models, `P(γ | δ)` equals `P(V0=0)`:
   `3/8`, `1/2` and `5/9`.
 * **Reading t [Lean #eval, and Lean].**
   * `idcStar` returns true. This is recorded in the cache of check D9.
@@ -452,7 +457,7 @@ The name is D9's: query 2 on random graph 198.
     `V2_{v1=0} ↔ V2 ← V1 ← V0`. The repaired test conditions on `V2`, which opens this
     collider, so the test fails.
   * Line 5 then fails, because `P(γ ∧ δ)` contains `V2` under two values of `V1`.
-* **Without the conditioning set [scratch]**, reading m moves `V2_{v1=0}` and returns
+* **Without the conditioning set [Python, D10 (f)]**, reading m moves `V2_{v1=0}` and returns
   the right value. On this query, the failure comes from G4's repair.
 
 ### Counts [Python: D9, 1 209 random queries on 3 or 4 vertices, binary values]
@@ -471,10 +476,14 @@ The name is D9's: query 2 on random graph 198.
   * A witness is two models that share every kernel, and so agree on P\*, but give
     different conditionals.
   * No algorithm returned a wrong value.
-* **Reading m's 22 failures [scratch].**
+* **Reading m's 22 failures [Python, D10 (e)].**
   * With Lean's line 5 in place of the summed `P′`, 20 of them succeed with the right
     value. So the p. 1963 reading of `P′(δ)` causes most of them.
   * The other 2 remain with minimized subscripts. (198, 2) above is one of them.
+  * The reading closest to the printed text gives no wrong value. It runs merged line 4,
+    minimizes subscripts at every step, returns 0 at line 3, and uses Lean's line 5. It
+    succeeds on 950 queries; it fails on these 2 certainly identifiable queries and on
+    257 others.
 
 ### What is checked
 
@@ -569,7 +578,7 @@ The "if" half sums over every `y`, which is what (A) needs.
 * **The query is identifiable [hand].**
   * The numerator is `P(X=0, Y=0)`, by consistency.
   * The denominator is `P(Y_{x=0} = 0) = P_{x=0}(Y = 0)`, an element of P\*.
-* **The factor is not identifiable at `x′ = 1` [hand, scratch].** Two models:
+* **The factor is not identifiable at `x′ = 1` [hand; Python, D10 (a)].** Two models:
   * `U` is uniform on `{0, 1, 2}`, `X = U`, and `N` is a `Bernoulli(1/5)` noise
     independent of `U`.
   * `Y_x = f(x, U) xor N`, with `f(1, u) = [u = 0]` and `f(2, u) = 0` in both models.
@@ -599,7 +608,7 @@ The "if" half sums over every `y`, which is what (A) needs.
   `X ↔ Y`. The factor is `P(X = x′, Y_{x′} = 1, Y_{x=0} = 1)`.
   * At the given `x′ = 0` it is `P(X = 0, Y = 1)`, which is identifiable.
   * At `x′ = 1` it is `P(X = 1, Y_{x=1} = 1, Y_{x=0} = 1)`, which is not.
-* **The query is not identifiable [hand].** It equals
+* **The query is not identifiable [hand; Python, D10 (b)].** It equals
   `P(X=0, Y=1) / [P(X=0, Y=1) + P(X=1, Y=1, Y_{x=0}=1)]`. Two models with `X` a fair
   coin and no confounding:
   * Model A has `Y_0 = Y_1 = e`, for one fair coin `e`.
@@ -608,7 +617,7 @@ The "if" half sums over every `y`, which is what (A) needs.
   Both have independent fair `X` and `Y`, so they agree on P\* and the observed law is
   positive. But the query is `(1/4) / (1/4 + 1/4) = 1/2` in A and
   `(1/4) / (1/4 + 1/8) = 2/3` in B.
-* **D9's four-vertex instance [Python].** Three couplings of one random positive model
+* **D9's four-vertex instance [Python, D10 (c)].** Three couplings of one random positive model
   give `23/29`, `46/67` and `23/38`. The factor at `V1 = 0` is `23/150` in all three; at
   `V1 = 1` it is `1/25`, `7/100` and `1/10`. D9 has 5 such queries.
 
