@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.359` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.360` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -749,8 +749,18 @@ Unit M11 (v4.359, `Ctf/Idc`) is IDC\*, SP08's algorithm for conditional queries
 * **One step keeps `P(γ | δ)`** in every model where `δ` is possible, and keeps `δ`
   possible (`Ctf.ratio_step`). The proof is `twin_rule2` with composition.
 
+Check D9 (v4.360, `verification/phase4_idc_reference.py`) tests conditional
+identifiability against a reference built on CLB21 Lemma 3 (design note, Progress v4.360).
+It records:
+* **G6**, a suspected incompleteness of the repaired IDC\*, and an amendment that closes
+  every certain gap D9 found;
+* **a suspected gap in CLB21 Lemma 3**: its "if and only if" fails in one direction under
+  each reading of "the factor is identifiable".
+
+M12, conditional completeness, moved to a phase 4b by the owner's decision.
+
 The project now has 180 Lean files, 179 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 56 200 lines (v4.359). The largest file, `ADMG/MSep.lean`,
+`PearlDoCalculus.lean`: about 56 200 lines (v4.360). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here

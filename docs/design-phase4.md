@@ -839,6 +839,30 @@ steps:
 
   SP08's versions are the right ones: the sum must range over the nodes of G′ without a
   value, which are named in γ′, not γ. This note follows SP08 throughout.
+* **G6. IDC\*, with G4 repaired, appears to be incomplete: a suspected finding**, until a
+  Lean witness exists and an adversarial review has been done (owner's decision of
+  4 December 2026, after M11). [checked: D9, hand argument]
+  * The instance is D8's `m_only` query, E2 in D9. The graph is `0 → 1 → 2` with
+    `0 ↔ 1` and `1 ↔ 2`; the query is `P(γ | δ)` with
+    `γ = (V1_{v2=1} = 1, V2 = 0)` and `δ = (V1 = 1, V2_{v0=1} = 1, V2_{v1=1} = 0)`.
+  * It is identifiable for every set of values: γ follows from δ, so `P(γ | δ) = 1`
+    whenever δ is possible.
+    * Vertex 2 is not an ancestor of vertex 1, so `V1_{v2=1} = V1`, which is 1 by δ.
+    * By composition, `V2 = V2_{v1=V1} = V2_{v1=1} = 0`.
+  * The Lean `idcStar` (`Ctf/Idc`, proved sound) returns `false` on it (`#eval`):
+    * line 4 moves no event of δ;
+    * line 5's check fails for `γ ∧ δ` and for `δ`.
+  * The cause: line 5 asks for the joint and the marginal separately, and here neither is
+    identifiable, although their ratio is. The merged reading of line 4 (D6's, on the
+    merged counterfactual graph) solves this query, because merging puts γ's copies on
+    δ's. But in D9 that reading fails on 22 other queries that are certainly identifiable
+    (Progress, v4.360).
+  * **The amendment** (D9's algorithm `a`): before line 4, at every step, drop the events
+    of γ that are in a make-cg node with an event of δ. They are implied (SP08 Lemma 24,
+    `Ctf.makeCg_merge`). In D9 it fails on no query that is certainly identifiable. Its
+    completeness is not shown: 83 of its failures are open.
+  * I found no statement of this problem. It may follow from G4's repair rather than
+    from the printed algorithm, so it is called a *suspected* finding.
 
 ### Where the completeness proofs are long, and where they are terse [analysis]
 
@@ -1247,7 +1271,7 @@ counterfactual graphs, ID\*, IDC\*, ctf-factors, or any counterfactual identific
 | M10 | `Ctf/IdStar.lean`: `idStar` with G1–G3, `idStar_eq`, `idStar_iff`, SP08 Thm 32; G1, G2 witnesses | L | v4.354 |
 | M9 | `Ctf/Twin.lean`: the twin model, `twin_joint`, d-separation and rule 2 | L | v4.355 |
 | M11 | `Ctf/Idc.lean`: `idcStar` with G4, `idcStar_sound`; G4 witness | M–L | v4.356 |
-| M12 | `Ctf/IdcComplete.lean`: CLB21 Lemmas 6 and 3, `idcStar_iff` | L | v4.357 |
+| M12 | `Ctf/IdcComplete.lean`: CLB21 Lemmas 6 and 3, `idcStar_iff` | L | moved to phase 4b (v4.360) |
 | M13 | `Ctf/Nested.lean`: natural interventions, CUT, the mediation formula | M | v4.358 |
 | M14 | Docs (HANDOFF, README, `results.md`, roadmap), axioms in `verification/AxiomCheck.lean`, the freeze proposal; stop | S | v4.359 |
 
@@ -1357,7 +1381,8 @@ The owner's answers, 4 December 2026:
    been done. G4 may be unpublished, so it is called a *suspected erratum* everywhere
    until then.
 5. **M12** (conditional completeness) is in phase 4. The work stops for the owner's
-   decision if it passes about 3 000 lines.
+   decision if it passes about 3 000 lines. *Superseded on 4 December 2026, after M11:*
+   D9 first, then M12 moves to a phase 4b (Progress, v4.360; G6).
 6. **Nested counterfactuals**: natural interventions and CUT over P\* as the last unit
    (M13); identification from arbitrary experiments in a later phase.
 7. **GP98 Theorem 4** is left out.
@@ -1705,3 +1730,85 @@ freeze.
     Finding why the reduction gets stuck is left as a separate item.
   * **Also in this unit:** the edge relation's decidability instance in `Ctf/Twin` is now
     by cases on the nodes, so that it reduces.
+* `v4.360`, **check D9** (`verification/phase4_idc_reference.py`, output and Lean cache
+  committed): **a reference for conditional identifiability, by CLB21 Lemma 3**, against
+  IDC\*. This is the owner's decision on M12 of 4 December 2026: D9 first, M12 to a
+  phase 4b, then M13 and M14.
+  * **The queries** are D8's: 1 209 queries on 300 random graphs.
+  * **(a) Lean against D8's Python.**
+    * Lean's `#eval` is slow:
+      * subscripts are closures, and `minimize` recomputes ancestor sets each time one is
+        applied, so `vars` takes 8–20 s on six vertices;
+      * the check's key equality recurses with fuel `|V|` without memoization, about
+        80 s for one check.
+
+      So Lean runs on a fixed sample of 37 queries on at most six Lean vertices,
+      including every small query where D8's readings or line-5 variants differ. It runs
+      lines 3 and 4 with its own definitions (`zeroQ`, `test4`, `step4`), and the pair
+      that line 5 gets is compared with Python's.
+    * **36 of 36 pairs agree** (one query timed out). With line 5 applied by Python's
+      check, the decision agrees with the Python reading `t` on all 36.
+    * D8's own line 5 is not Lean's: its denominator is a sum over the values of γ.
+      They differ on 20 of the 1 209 queries (14 in the sample).
+    * The full `idcStar` was run on 9 small queries: 7 agree, 1 timed out, and 1
+      differs. The difference is in the values, not the algorithm: Python decides with
+      binary values, Lean for every set of values. On that query the binary case split
+      over `V1` makes the probability 0, but a third value of `V1` frees `V2_{v1}`.
+      **So D9's counts are for binary values.** E1–E3 below are argued for every set of
+      values.
+  * **(b) The reference, and a suspected gap in CLB21 Lemma 3.** The reference
+    implements Def. 7 (ancestral components), D\* and the ctf-factor of Lemma 3, and
+    decides the factor with Python's check. Eq. (25) itself is also computed in each
+    model and compared with the true conditional.
+    * **Def. 7 must merge copies of one vertex.** With merges only on a shared
+      counterfactual variable or a bidirected edge (`lit`), Eq. (25) is wrong on 45
+      queries. With merges also on a shared vertex (`litv`, `mrg`), it is right on every
+      query checked. The two copies share `ε_V`, and Lemma 6's proof needs them in one
+      component.
+    * **"The factor is identifiable" has two readings, and Lemma 3's "if and only if"
+      fails under each.**
+      * Read as *a function of every value of d\* ∖ x\**, including γ's values (`mrg`),
+        the "only if" half fails. **E1**: on `X → Y`, `X ↔ Y`, the query is
+        `P(X = x | Y_x = y)`.
+        * It is identifiable, as `P(x, y) / P_x(y)`. IDC\* returns that value: 48/91
+          in the test model.
+        * But Lemma 3's factor `P(X = x′, Y_x = y)` is not identifiable at `x′ ≠ x`.
+        * The proof's step "ρ(y, x) = P(y | x) ρ(x)" (R-79, Eq. 64) uses only the given
+          y. In D9, 19 queries are of this kind: `mrg` says non-identifiable, and the
+          twin IDC\* identifies them.
+      * Read as *identifiable at the given y\** (`mrgg`), the "if" half fails. **E3**:
+        `1 → 2`, `1 → 3`, `2 → 3`, `0 ↔ 1`, `1 ↔ 3`, and the query
+        `P(V1 = 0 | V2 = 0, V3 = 1, V3_{v1=0, v2=0} = 1)`.
+        * At `V1 = 0` the factor merges `V3` with `V3_{v1=0,v2=0}` and is identifiable.
+        * At `V1 = 1`, which the denominator needs, it is not.
+        * A coupling witness shows the query is not identifiable. D9 has 5 such queries.
+      * The correct criterion seems to be in between: it needs the numerator and the
+        denominator of Eq. (25), or their ratio. It is not decidable term by term.
+    * This is reported as a **suspected gap in CLB21 Lemma 3**. It is not given a name
+      here: that is the owner's decision, and it needs an adversarial review. Nothing
+      goes into `docs/results.md`.
+  * **(c) Witnesses of non-identifiability.** Three couplings of one model's response
+    functions share all kernels, so they agree on P\*. Positivity of the observed law
+    and the possibility of δ are checked. 174 queries have a witness.
+  * **(d) The algorithms.** "Certainly identifiable" means one of:
+    * `mrg` says so (the "if" half under `mrg` is a ratio of sums of identifiable terms);
+    * `t` succeeds (`idcStar_sound`).
+
+    | | succeeds | fails, with a witness | fails, certainly identifiable | fails, open | wrong values |
+    |---|---|---|---|---|---|
+    | `m`, merged line 4 (D6) | 930 | 174 | 22 | 83 | 0 |
+    | `t`, as in Lean | 951 | 174 | 1 (E2, G6) | 83 | 0 |
+    | `a`, amended | 952 | 174 | 0 | 83 | 0 |
+
+    No algorithm succeeds on a query with a witness.
+  * **Consequences.**
+    * G6 (above) is a suspected finding.
+    * The amendment closes every certain gap D9 found. The 83 open failures are queries
+      where the reference says "not identifiable", but under the reading shown wrong by
+      E1. So D9 cannot decide them.
+    * **M12 moves to a phase 4b** (`docs/roadmap.md`). It needs:
+      * a correct conditional criterion (Lemma 3 repaired);
+      * the amended IDC\* in Lean, with its soundness (`idcStar_sound` plus
+        `makeCg_merge`);
+      * an exact decision procedure for the 83 open queries, before any completeness
+        proof is attempted.

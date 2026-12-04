@@ -166,13 +166,54 @@ at v4.346; progress is in the note's Progress section.
 - Structural causal models with response functions, and potential outcomes.
 - The Galles-Pearl axioms.
 - Twin networks and counterfactual graphs.
-- Soundness and completeness of ID* and IDC*.
+- Soundness and completeness of ID*; soundness of IDC* (with G4 repaired).
 - Then nested counterfactuals.
+- Conditional completeness (M12) moved to phase 4b (owner's decision, 4 December 2026).
+
+## Phase 4b: conditional counterfactual completeness
+
+Background: check D9 (`verification/phase4_idc_reference.py`, design note Progress
+v4.360).
+- IDC\* with G4 repaired is sound (`Ctf.idcStar_sound`) but appears incomplete. This is
+  the suspected finding G6: D8's `m_only` query, where `P(γ | δ) = 1` because γ follows
+  from δ.
+- The amendment: drop the events of γ that are in a make-cg node with an event of δ,
+  before line 4. In D9 it fails on no query that is certainly identifiable; 83 failures
+  are open.
+- CLB21 Lemma 3, the planned route to completeness, appears to have a gap: its "if and
+  only if" fails in one direction under each reading of "the factor is identifiable"
+  (D9's E1 and E3).
+- Steps:
+  1. A correct criterion for conditional queries, with a proof on paper, checked by D9
+     on the 83 open queries.
+  2. The amended IDC\* in Lean, and its soundness.
+  3. Its completeness against that criterion (`idcStar_iff`).
+- Adversarial review of G6 and of the Lemma 3 gap before either is stated in
+  `docs/results.md`.
 
 ## Phase 5: transportability and selection bias (autumn 2027)
 
 - Selection diagrams, and the completeness of sID.
 - Recoverability from selection bias.
+
+## Phase 5b: laws with zeros (positivity)
+
+The frozen theorems assume, in places, a positive observed law (as in
+`Identification.Identifiable`, and phase 4's `CtfIdentifiable`). This phase asks what
+holds without it.
+- **An inventory:**
+  - which frozen public theorems (the phase statement files under `verification/`)
+    have a positivity hypothesis;
+  - which use it only to divide;
+  - which need it for completeness (countermodels that must be positive).
+- **Identifiability on the support.** Define identifiability for laws with zeros:
+  - two models must agree where the observed law is positive;
+  - queries are defined where their conditioning events have positive probability.
+
+  Then decide which completeness theorems still hold, with which algorithms (for example
+  ID with a positivity check per conditional), and which fail, with Lean witnesses.
+- **Statements stay frozen.** New results are added beside the frozen ones, under new
+  names.
 
 ## Phase 6: continuous variables (2028, with Causalean)
 
