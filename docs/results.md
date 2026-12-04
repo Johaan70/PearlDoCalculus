@@ -788,7 +788,77 @@ Evans, Robins and Shpitser, *Nested Markov properties for acyclic directed mixed
 - **Left for phase 3b.** Invariance for every nested Markov law (`thm:invariant` in
   full), the equivalence of the global property with the nested factorization
   (`ADMG.NestedFactorizes`, not frozen until then), the ordered local property, and
-  latents with parents (through A4, and A8 for every model on `G`).
+  latents with parents (through A4, and A8 for every model on `G`). Phase 3b (next
+  section) proved all but the ordered local property.
+
+## Nested Markov models: invariance and factorization (phase 3b)
+
+(Lives in `PearlDoCalculus/Nested/*` and `ADMG/Represent`; the plan is
+`docs/design-phase3b.md`, whose checks C1 to C8 were run first in Python,
+`verification/nested3b_checks.py`.)
+
+- **With nothing fixed** (`Nested/CondIndep`). A kernel independence after the empty
+  sequence is an ordinary conditional independence of the law (`ADMG.kIndep_empty_iff`,
+  `Nested.kIndep_obsK_iff`), so a nested Markov law has every independence that
+  m-separation in the projection gives (`Nested.condIndep_of_nestedMarkov`).
+- **District factors** (`Nested/KernelCalc`, `Nested/LocalSep`, `Nested/DistFactor`). A
+  positive kernel that sums to one (`ADMG.PosKern`) is the product of its chain-rule
+  factors `q(x_v | x_pre(v))` along any list of the random vertices. In a topological list
+  a vertex is separated from the earlier vertices outside its Markov blanket in the
+  ancestral graph (`ADMG.local_msep`), so in a globally Markov kernel its factor reads
+  only its blanket. Grouping the factors by districts (`ADMG.distK`, `ADMG.prod_distK`)
+  gives factors that do not depend on the topological list (`ADMG.distK_order`): two
+  adjacent vertices in different districts can be swapped (`ADMG.swap_msep`). Hence a
+  nested Markov law nested-factorizes, with factors that are kernels
+  (`ADMG.nestedFactorizes_of_nestedMarkov`, `ADMG.nestedFactorizesK_of_nestedMarkov`).
+- **Fixing in either order** (`Nested/Permute`). The divisor of a fixable vertex is its
+  chain-rule factor along a list that puts its blanket first (`ADMG.chainK_friendly`), and
+  also its district factor over the sum of that factor (`ADMG.divisor_eq_distK`). Fixing
+  one vertex keeps the other chain-rule factors (`ADMG.chainK_fixK`), so two fixable
+  vertices can be fixed in either order (`ADMG.fixK_comm`). The crossed graph
+  (`Examples.Nested3b.cross_no_common_order`) shows why the district factors are needed:
+  no single list serves both divisors.
+- **The general invariance theorem** (`Nested/Invariance`). For every positive law that
+  is globally nested Markov, two valid sequences that fix the same set give the same
+  kernel (`ADMG.fixSeqK_invariant`, the source's `thm:invariant`), so `ADMG.fixSet` is
+  the kernel of every valid sequence for the set (`ADMG.fixSet_eq`), and the kernel of a
+  reachable set is the product of the kernels of its districts (`ADMG.fixSet_factor`,
+  `thm:global-reachable-factorization`). The source's `two_fix` example holds for every
+  nested Markov law (`Examples.Nested3b.twoFix_invariant_nested`). Phase 3 had both for
+  laws of latent DAGs only.
+- **Factorization implies the Markov property** (`Nested/Separator`). Given an
+  m-separation of `X` and `Y` by `Z` in `G^{|W}`, the margin on the ancestors is the
+  kernel of a valid sequence, since fixing a childless vertex of a factorized kernel sums
+  it out (`ADMG.fixK_childless`, `ADMG.margin_seq`). The closure of `X` under the districts
+  and parents of the induced graph, through vertices outside `Z`, misses `Y`
+  (`ADMG.famClosure_disjoint`, by the ball of m-separation), so the margin splits into a
+  factor on that closure and `Z` and a factor off it, which is the independence
+  (`ADMG.funOf_of_split`). So a positive law is globally nested Markov iff it
+  nested-factorizes (`ADMG.nestedMarkov_iff_nestedFactorizes`,
+  `prop:nested_global_factorization`), and the definition with kernel factors is the same
+  (`ADMG.nestedFactorizes_iff_K`).
+- **A8, latents with parents** (`ADMG/Represent`). Every model on `G` is represented on
+  `exo G U`, whose latents are roots: a latent's value becomes a response function from
+  its parents' values, drawn independently for each parent configuration
+  (`ADMG.respLaw`). Evaluating the response functions maps the joint of the
+  representation to the joint of the model, with and without interventions on observed
+  sets (`ADMG.fullJoint_represent`, `ADMG.fullJoint_do_represent`), so the observed laws
+  agree (`ADMG.exo_represent`). This needs finite value types, which every `CausalModel`
+  has; for countably infinite types A8 is false (negative results, below).
+- **The law statements for every latent DAG** (`Nested/General`). Relabelling the values
+  of a kernel coordinatewise commutes with fixing (`ADMG.fixSeqK_relab`) and keeps the
+  nested Markov property (`ADMG.nestedMarkov_of_relab`). With A8 and A1, phase 3's
+  statements hold without parentless latents: the observed law is nested Markov
+  (`Nested.nestedMarkov_general`), the kernel of a valid sequence is an interventional law
+  (`Nested.fixSeqK_eq_do_general`), and, by A5, the ID check is the fixing check
+  (`Nested.idCheck_eq_idCheckF_general`). The latent chain, whose latent `u₂` has a latent
+  parent, is an instance (`Examples.Nested3b.chainLat_nestedMarkov`).
+- **Not in Lean.** The PR box of check C8, a positive law on the Verma ADMG that is
+  nested Markov (checked in Python) but violates the inequality of the source's
+  `ex:chsh`, so that it is the law of no latent-DAG model (deferred with the Bell
+  inequality, the owner's decision 4); the ordered local nested Markov property; and
+  Tian's c-factors for latents with parents (`Nested.fixSeqK_eq_Q` keeps its
+  hypothesis).
 
 ## The checks, computed
 

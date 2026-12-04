@@ -1034,3 +1034,183 @@ phase stops before the freeze.
   statement needs `[∀ v, Nonempty (α v)]` (`nonempty_of_model`). The sanity check
   "`exo_represent` composed with `exo_embed`" is not in Lean: the two lemmas are proved
   for every model, so the composition adds no check of its own.
+* `v4.343`, unit 12: axioms recorded (`verification/AxiomCheck.lean` gets a phase-3b
+  section of 39 lines, all standard; output regenerated, 203 lines), the docs (HANDOFF,
+  README, `results.md`, roadmap), and the freeze proposal below. Unit 11 stays deferred.
+  The phase stops here, before the freeze.
+
+## Freeze proposal (v4.343)
+
+The proposed `verification/StatementsPhase3b.lean` is below. It was run with
+`lake env lean` at v4.343: 370 lines of output, no errors, and all 26 `#print axioms`
+lines standard. Compared with the freeze plan above:
+
+* **Renamed or replaced**, as the units found:
+  * `IsKern` is `ADMG.PosKern` (positive and summing to one, unit 3).
+  * `mbIn` was not needed: the Markov blanket in the graph induced on `S` is
+    `A.mb (W ∪ Sᶜ) t`, frozen in phase 3 (unit 4).
+  * `fixK_eq_nd` became three lemmas (`chainK_friendly`, `divisor_eq_distK`,
+    `chainK_fixK`, unit 6). They are internal steps of `fixK_comm`, so the proposal
+    freezes `fixK_comm` and leaves them out.
+* **Added definitions**, on which the printed ones depend and which no earlier phase
+  prints:
+  * `ADMG.preL` (by its defining equation), used by `chainK`;
+  * `ADMG.MAdj`, used by `famClosure`;
+  * `Graphoid.marg` and `Graphoid.CondIndep`, used by `kIndep_empty_iff`;
+  * `ADMG.exo`, which phase 1 did not print;
+  * `ADMG.RIn`, `ADMG.wrapV`, `ADMG.PaClosed`, `ADMG.evalL` (by its defining equation)
+    and `ADMG.toPa`, used by `respTypes`, `wrapR`, `respLaw` and `represent`;
+  * the example graphs `Examples.Nested3b.cross`, `Examples.Nested.twoFix`, `Verma.vG`,
+    `Examples.ADMGExamples.chainLatG` and `chainLatU`.
+* **Added statements:** the sanity theorems `verma_a_c_b` (item 4) and
+  `chainLat_not_root`, `chainLat_exoParents_y`, `chainLat_nestedMarkov` (item 3, unit 10).
+* `wrapR G U` takes no hypothesis `S ⊆ Uᶜ` (unit 9), so `exo_represent` is stated with
+  `wrapR G U` where the plan wrote `wrapR G U hS`.
+* The bodies of `cross`, `twoFix`, `vG` and `chainLatG` print their lifted proofs by name
+  (`Examples.Nested3b.cross._proof_1`, …), as `Nested.Verma.va` does in phase 3; no
+  statement prints one.
+
+**Decisions for the owner.**
+
+1. **Who writes the files.** With the owner's go-ahead, the next step writes this file to
+   `verification/StatementsPhase3b.lean` and appends the line
+   `phase3b  v4.344  verification/StatementsPhase3b.lean  verification/statements_phase3b.txt`
+   to `verification/phases.txt`, in one commit tagged `v4.344` (or the owner does it). The
+   owner then runs `scripts/check_phases.sh --baseline phase3b`, and `check_phases.sh`
+   again after the tag.
+2. **The helpers of fixing in either order** (`chainK_friendly`, `divisor_eq_distK`,
+   `chainK_fixK`) and of the separator (`funOf_of_split`, `fixK_childless`,
+   `margin_seq`) are left out, as internal steps; their axioms are in `AxiomCheck.lean`.
+   The owner may want some frozen.
+3. **`famClosure` is classical** (unit 8): it is defined through
+   `Relation.ReflTransGen`, not by iteration, so it is not decidable, and the plan's check
+   "C3 both ways on the Verma ADMG by `decide`" is not in Lean. Freezing it as it is
+   records that choice.
+4. **Unit 11** (the PR box of C8 in Lean) stays deferred with the Bell inequality (the
+   owner's decision 4). The freeze does not depend on it.
+
+```lean
+/-
+The frozen statements of phase 3b (v4.332–v4.343): the general invariance theorem for every
+positive nested Markov law, the equivalence of the global nested Markov property with the
+nested factorization, the representation of latents with parents (A8), and the law
+statements of phase 3 for every latent DAG. `scripts/check_phases.sh` runs this file and
+compares its output with `verification/statements_phase3b.txt` (see
+`verification/phases.txt`). No later step may change any line of that output; only the
+owner changes this file and the reference.
+
+The definitions printed are those the statements depend on and that
+`verification/PublicStatements.lean` and `StatementsPhase1.lean` to `StatementsPhase3.lean`
+do not already freeze (`preL` and `evalL` by their defining equations, since `#print`
+shows their recursion as `brecOn` and `WellFounded.fix`). `NestedFactorizes` and `fixSet`,
+defined in phase 3 but not frozen there, are frozen now with the theorems that test them.
+The `#print axioms` lines freeze the axioms as well.
+-/
+import PearlDoCalculus
+
+set_option pp.fullNames true
+set_option pp.proofs false
+
+/-! ## Definitions -/
+
+-- the nested factorization
+#print PearlDoCalculus.ADMG.DependsOn
+#print PearlDoCalculus.ADMG.NestedFactorizes
+#print PearlDoCalculus.ADMG.NestedFactorizesK
+-- fixing by sets
+#print PearlDoCalculus.ADMG.fixSet
+-- the factor calculus
+#print PearlDoCalculus.ADMG.PosKern
+#print PearlDoCalculus.ADMG.condK
+#check @PearlDoCalculus.ADMG.preL.eq_def
+#print PearlDoCalculus.ADMG.chainK
+#print PearlDoCalculus.ADMG.distK
+#print PearlDoCalculus.ADMG.IsAncestral
+#print PearlDoCalculus.ADMG.IsTopo
+-- the separator
+#print PearlDoCalculus.ADMG.MAdj
+#print PearlDoCalculus.ADMG.famClosure
+-- conditional independence of a joint law
+#print Graphoid.marg
+#print Graphoid.CondIndep
+-- A8: response functions on the exogenous form
+#print PearlDoCalculus.ADMG.exo
+#print PearlDoCalculus.ADMG.RIn
+#print PearlDoCalculus.ADMG.respTypes
+#print PearlDoCalculus.ADMG.wrapV
+#print PearlDoCalculus.ADMG.wrapR
+#print PearlDoCalculus.ADMG.PaClosed
+#check @PearlDoCalculus.ADMG.evalL.eq_def
+#print PearlDoCalculus.ADMG.toPa
+#print PearlDoCalculus.ADMG.respLaw
+#print PearlDoCalculus.ADMG.represent
+-- the example graphs
+#print Examples.Nested3b.cross
+#print Examples.Nested.twoFix
+#print Verma.vG
+#print Examples.ADMGExamples.chainLatG
+#print Examples.ADMGExamples.chainLatU
+
+/-! ## Statements -/
+
+-- item 4: with nothing fixed, a nested independence is an ordinary one
+#check @PearlDoCalculus.ADMG.kIndep_empty_iff
+#check @PearlDoCalculus.Nested.kIndep_obsK_iff
+#check @PearlDoCalculus.Nested.condIndep_of_nestedMarkov
+-- item 1: the general invariance theorem
+#check @PearlDoCalculus.ADMG.local_msep
+#check @PearlDoCalculus.ADMG.prod_distK
+#check @PearlDoCalculus.ADMG.distK_order
+#check @PearlDoCalculus.ADMG.fixK_comm
+#check @PearlDoCalculus.ADMG.fixSeqK_invariant
+#check @PearlDoCalculus.ADMG.fixSet_eq
+#check @PearlDoCalculus.ADMG.fixSet_factor
+-- item 2: nested Markov iff nested factorization
+#check @PearlDoCalculus.ADMG.nestedFactorizes_of_nestedMarkov
+#check @PearlDoCalculus.ADMG.famClosure_disjoint
+#check @PearlDoCalculus.ADMG.nestedMarkov_of_nestedFactorizes
+#check @PearlDoCalculus.ADMG.nestedMarkov_iff_nestedFactorizes
+#check @PearlDoCalculus.ADMG.nestedFactorizes_iff_K
+-- item 3: A8 and the law statements for every latent DAG
+#check @PearlDoCalculus.ADMG.exo_represent
+#check @PearlDoCalculus.Nested.nestedMarkov_general
+#check @PearlDoCalculus.Nested.fixSeqK_eq_do_general
+#check @PearlDoCalculus.Nested.idCheck_eq_idCheckF_general
+-- sanity
+#check @Examples.Nested3b.verma_a_c_b
+#check @Examples.Nested3b.cross_facts
+#check @Examples.Nested3b.cross_no_common_order
+#check @Examples.Nested3b.twoFix_invariant_nested
+#check @Examples.Nested3b.chainLat_not_root
+#check @Examples.Nested3b.chainLat_exoParents_y
+#check @Examples.Nested3b.chainLat_nestedMarkov
+
+/-! ## Axioms -/
+
+#print axioms PearlDoCalculus.ADMG.kIndep_empty_iff
+#print axioms PearlDoCalculus.Nested.kIndep_obsK_iff
+#print axioms PearlDoCalculus.Nested.condIndep_of_nestedMarkov
+#print axioms PearlDoCalculus.ADMG.local_msep
+#print axioms PearlDoCalculus.ADMG.prod_distK
+#print axioms PearlDoCalculus.ADMG.distK_order
+#print axioms PearlDoCalculus.ADMG.fixK_comm
+#print axioms PearlDoCalculus.ADMG.fixSeqK_invariant
+#print axioms PearlDoCalculus.ADMG.fixSet_eq
+#print axioms PearlDoCalculus.ADMG.fixSet_factor
+#print axioms PearlDoCalculus.ADMG.nestedFactorizes_of_nestedMarkov
+#print axioms PearlDoCalculus.ADMG.famClosure_disjoint
+#print axioms PearlDoCalculus.ADMG.nestedMarkov_of_nestedFactorizes
+#print axioms PearlDoCalculus.ADMG.nestedMarkov_iff_nestedFactorizes
+#print axioms PearlDoCalculus.ADMG.nestedFactorizes_iff_K
+#print axioms PearlDoCalculus.ADMG.exo_represent
+#print axioms PearlDoCalculus.Nested.nestedMarkov_general
+#print axioms PearlDoCalculus.Nested.fixSeqK_eq_do_general
+#print axioms PearlDoCalculus.Nested.idCheck_eq_idCheckF_general
+#print axioms Examples.Nested3b.verma_a_c_b
+#print axioms Examples.Nested3b.cross_facts
+#print axioms Examples.Nested3b.cross_no_common_order
+#print axioms Examples.Nested3b.twoFix_invariant_nested
+#print axioms Examples.Nested3b.chainLat_not_root
+#print axioms Examples.Nested3b.chainLat_exoParents_y
+#print axioms Examples.Nested3b.chainLat_nestedMarkov
+```

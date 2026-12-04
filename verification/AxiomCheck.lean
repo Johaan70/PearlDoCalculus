@@ -13,7 +13,9 @@ covers the main results since v4.285 (the simplification of the identifying form
 hedge witness, and A1 to A7 of the ADMG phase); since v4.318 a section covers phase 2
 (overlapping queries, the completeness of m-separation, the Verma converse), and since
 v4.330 one covers phase 3 (fixing, the nested Markov property, the bridge to c-factors
-and the ID check, the Verma constraint as a nested independence). The output
+and the ID check, the Verma constraint as a nested independence), and since v4.343 one
+covers phase 3b (the general invariance theorem, the nested factorization, A8 and the law
+statements for every latent DAG). The output
 is recorded in `verification/axiom_check_output.txt`.
 
 Run with: lake env lean verification/AxiomCheck.lean
@@ -226,3 +228,54 @@ The simplification of the identifying formula (v4.290–v4.294), the hedge witne
 #print axioms Nested.Verma.verma_nested_iff
 #print axioms Nested.Verma.verma_of_nestedMarkov
 #print axioms Nested.Verma.nested_converse
+
+/-! ## Phase 3b (v4.334–v4.342) -/
+
+-- with nothing fixed, a nested independence is an ordinary one
+#print axioms PearlDoCalculus.ADMG.kIndep_empty_iff
+#print axioms PearlDoCalculus.Nested.kIndep_obsK_iff
+#print axioms PearlDoCalculus.Nested.condIndep_of_nestedMarkov
+#print axioms PearlDoCalculus.Nested.condIndep_of_msep_lat
+-- the kernel calculus and local separations
+#print axioms PearlDoCalculus.ADMG.posKern_fixK
+#print axioms PearlDoCalculus.ADMG.cross_of_kIndep
+#print axioms PearlDoCalculus.ADMG.local_msep
+#print axioms PearlDoCalculus.ADMG.swap_msep
+-- district factors and their order independence
+#print axioms PearlDoCalculus.ADMG.prod_distK
+#print axioms PearlDoCalculus.ADMG.distK_order
+#print axioms PearlDoCalculus.ADMG.nestedFactorizesK_of_nestedMarkov
+#print axioms PearlDoCalculus.ADMG.nestedFactorizes_of_nestedMarkov
+-- fixing two vertices in either order
+#print axioms PearlDoCalculus.ADMG.chainK_friendly
+#print axioms PearlDoCalculus.ADMG.chainK_fixK
+#print axioms PearlDoCalculus.ADMG.divisor_eq_distK
+#print axioms PearlDoCalculus.ADMG.fixK_comm
+-- the general invariance theorem
+#print axioms PearlDoCalculus.ADMG.fixSeqK_invariant
+#print axioms PearlDoCalculus.ADMG.fixSet_eq
+#print axioms PearlDoCalculus.ADMG.fixSet_factor
+#print axioms Examples.Nested3b.twoFix_invariant_nested
+-- a nested factorization is nested Markov
+#print axioms PearlDoCalculus.ADMG.famClosure_disjoint
+#print axioms PearlDoCalculus.ADMG.funOf_of_split
+#print axioms PearlDoCalculus.ADMG.fixK_childless
+#print axioms PearlDoCalculus.ADMG.margin_seq
+#print axioms PearlDoCalculus.ADMG.nestedMarkov_of_nestedFactorizes
+#print axioms PearlDoCalculus.ADMG.nestedMarkov_iff_nestedFactorizes
+#print axioms PearlDoCalculus.ADMG.nestedFactorizes_iff_K
+-- A8, the representation on the exogenous form
+#print axioms PearlDoCalculus.ADMG.sum_respLaw
+#print axioms PearlDoCalculus.ADMG.fullJoint_represent
+#print axioms PearlDoCalculus.ADMG.fullJoint_do_represent
+#print axioms PearlDoCalculus.ADMG.exo_represent
+-- the law statements for every latent DAG
+#print axioms PearlDoCalculus.ADMG.nestedMarkov_of_relab
+#print axioms PearlDoCalculus.Nested.obsK_represent
+#print axioms PearlDoCalculus.Nested.nestedMarkov_general
+#print axioms PearlDoCalculus.Nested.fixSeqK_eq_do_general
+#print axioms PearlDoCalculus.Nested.idCheck_eq_idCheckF_general
+-- sanity
+#print axioms Examples.Nested3b.verma_a_c_b
+#print axioms Examples.Nested3b.cross_no_common_order
+#print axioms Examples.Nested3b.chainLat_nestedMarkov

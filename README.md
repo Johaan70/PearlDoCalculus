@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.342. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.343. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -99,6 +99,11 @@ The other main results:
 | `Nested.idCheckF_iff` | [Nested/IdCheck](PearlDoCalculus/Nested/IdCheck.lean) | parentless latents, disjoint `X`, `Y`: the effect is identifiable for all value types iff every district of `Y*` is reachable by fixing; the ID check equals this fixing check (`idCheck_eq_idCheckF`) |
 | `Nested.nestedMarkov_lat` | [Nested/MarkovLat](PearlDoCalculus/Nested/MarkovLat.lean) | parentless latents, positive observed law: the law is globally nested Markov for the latent projection |
 | `Nested.Verma.verma_nested_iff`, `nested_converse` | [Nested/Verma](PearlDoCalculus/Nested/Verma.lean) | the Verma constraint is the nested independence `d ⊥ {a, b} \| c` in the kernel of `⟨a, c, b⟩`; a law with every ordinary independence of the Verma ADMG need not be nested Markov |
+| `ADMG.fixSeqK_invariant` | [Nested/Invariance](PearlDoCalculus/Nested/Invariance.lean) | every positive law that is globally nested Markov for an ADMG: two valid fixing sequences of the same set give the same kernel, so `fixSet` is well defined (`fixSet_eq`) and factorizes over the districts (`fixSet_factor`) |
+| `ADMG.nestedMarkov_iff_nestedFactorizes` | [Nested/Separator](PearlDoCalculus/Nested/Separator.lean) | a positive law is globally nested Markov iff it nested-factorizes; the factors can be taken as kernels (`nestedFactorizes_iff_K`) |
+| `ADMG.exo_represent` | [ADMG/Represent](PearlDoCalculus/ADMG/Represent.lean) | A8: every model on `G`, whose latents may have parents, is represented on `exo G U` with response functions as latent values, with the same observed laws with and without interventions on observed sets (finite value types; false for infinite ones) |
+| `Nested.nestedMarkov_general`, `fixSeqK_eq_do_general` | [Nested/General](PearlDoCalculus/Nested/General.lean) | latents with parents allowed, positive observed law: the law is globally nested Markov for the latent projection, and the kernel of a valid sequence is an interventional law; the ID check is the fixing check (`idCheck_eq_idCheckF_general`) |
+| `Nested.condIndep_of_nestedMarkov` | [Nested/CondIndep](PearlDoCalculus/Nested/CondIndep.lean) | with nothing fixed, a nested independence is an ordinary conditional independence (`kIndep_obsK_iff`), so a nested Markov law has every independence of m-separation in the projection |
 
 (\*) The models in these equivalences have value type `Fin (k + 1) → Bool` at every vertex,
 for all `k`; the direction from the graph holds for all finite value types.
@@ -137,7 +142,8 @@ definitions, statements and axioms of each finished phase listed in
 simplification, the hedge witness, A6 and A7; phase 2: overlapping queries, the
 completeness of m-separation, the Verma converse; phase 3: fixing, the bridge to
 c-factors and the ID check, the global nested Markov property, the Verma constraint as a
-nested independence). The output of a fresh-clone audit is in
+nested independence; phase 3b, the general invariance theorem, the nested factorization
+and A8, is proposed for the freeze and not yet frozen). The output of a fresh-clone audit is in
 [audit_final_output.txt](verification/audit_final_output.txt).
 
 ## Running the check on your own graph
@@ -245,13 +251,15 @@ numbering of the vertices so that it can be read against the input.
   is complete when `Y` misses `X ∪ W` (`ADMG.idcCheck_iff_overlapXW`), but not otherwise
   (`Examples.Overlap.idcCheck_overlap_incomplete`). `lake exe idcheck` normalizes the
   query and says so. The variables of `X`, `Y` and `W` must still be observed.
-- **Nested Markov models (phase 3).** The fixing results about laws assume parentless
-  latents and a positive observed law. Order invariance of the fixed kernels is proved
-  **only for laws of latent-DAG models** (`Nested.fixSeqK_invariant_lat`); for other laws
-  the kernel may depend on the fixing sequence, and `Nested.Verma.fix_order_matters`
-  shows a law where it does. The general invariance theorem for every nested Markov law,
-  and the equivalence of the global nested Markov property with the nested factorization
-  (`ADMG.NestedFactorizes`), are left for a phase 3b.
+- **Nested Markov models (phases 3 and 3b).** The results about laws assume a positive
+  law. Order invariance of the fixed kernels holds for every law that is globally nested
+  Markov (`ADMG.fixSeqK_invariant`), not for every law: `Nested.Verma.fix_order_matters`
+  shows a law where the kernel depends on the fixing sequence. Latents may have parents
+  (`Nested.nestedMarkov_general`), through A8, which needs finite value types; for countably
+  infinite ones A8 is false (`docs/results.md`, negative results). Tian's c-factors are
+  related to fixing only for parentless latents (`Nested.fixSeqK_eq_Q`). The PR box of
+  the design note's check C8, a nested Markov law that no latent DAG with finite latents
+  produces, is not in Lean.
 - **All value types.** Completeness quantifies over the value types, and the countermodels
   are built from bits (bit vectors for `P(Y | do(X))`, product-model values with the bits
   of a path channel for `P(Y | do(X), W)`). That a no from `idCheck` excludes

@@ -146,6 +146,16 @@ Design note: `docs/design-phase2.md` (v4.310, approved). Frozen as phase 2 in
     To cover every model on `G`, the converse is needed: A8, a model on `exo G U` with the
     same observed (and interventional) laws as a given model on `G`, which would carry
     `nestedMarkov_lat` and invariance to every latent DAG.
+  - Done (v4.333–v4.342): the general invariance theorem for every positive nested
+    Markov law (`ADMG.fixSeqK_invariant`, with `fixSet_eq` and `fixSet_factor`); the
+    global property equivalent to the nested factorization
+    (`ADMG.nestedMarkov_iff_nestedFactorizes`, `nestedFactorizes_iff_K`); A8 for finite
+    value types (`ADMG.exo_represent`; false for infinite ones, `docs/results.md`); and
+    phase 3's law statements for every latent DAG (`Nested.nestedMarkov_general`,
+    `fixSeqK_eq_do_general`, `idCheck_eq_idCheckF_general`). Not done: the ordered local
+    property (it could wait, as the note said) and the PR box of C8 in Lean (unit 11,
+    deferred with the Bell inequality). The freeze is proposed in the note (v4.343) and
+    waits for the owner.
 
 ## Phase 4: counterfactuals (April to August 2027)
 

@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.342` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.343` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -602,9 +602,14 @@ same projection; its observed kernel is that of `M` relabelled coordinatewise
 (`obsK_represent`), and relabelling commutes with fixing (`fixSeqK_relab`) and keeps the
 independences (`nestedMarkov_of_relab`). The hypothesis `[∀ v, Nonempty (α v)]` is not
 needed, since a model's value types are nonempty (`nonempty_of_model`).
+Unit 12 (v4.343) recorded the axioms of phase 3b in `verification/AxiomCheck.lean` (all
+standard), updated the docs, and proposed the freeze in `docs/design-phase3b.md` (section
+"Freeze proposal"): a `verification/StatementsPhase3b.lean` with 370 lines of output. Unit
+11 (the PR box of C8 in Lean) is deferred. **The phase stops before the freeze**, which
+waits for the owner's decisions listed there.
 
-The project now has 149 Lean files, 148 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 44 700 lines (v4.330). The largest file, `ADMG/MSep.lean`,
+The project now has 159 Lean files, 158 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 49 000 lines (v4.343). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -728,6 +733,11 @@ the same `P(Y | do(X))`.
 | The ID check read through fixing: identifiable iff every district of `Y*` is reachable | `Nested.idCheck_eq_idCheckF`, `Nested.idCheckF_iff`, `ADMG.reachable_iff_goodF` | `Nested/IdCheck` |
 | Laws of latent DAGs are globally nested Markov | `Nested.nestedMarkov_lat`, `ADMG.hub_connect`, `ADMG.augW_split` | `Nested/MarkovLat` |
 | The Verma constraint as a nested independence; the nested model strictly smaller than the ordinary one | `Nested.Verma.fix_acb_vermaL`, `Nested.Verma.verma_nested_iff`, `Nested.Verma.verma_of_nestedMarkov`, `Nested.Verma.nested_converse`, `Nested.Verma.fix_order_matters` | `Nested/Verma` |
+| With nothing fixed, a nested independence is an ordinary one; nested Markov laws have the independences of m-separation | `ADMG.kIndep_empty_iff`, `Nested.kIndep_obsK_iff`, `Nested.condIndep_of_nestedMarkov` | `Nested/CondIndep` |
+| General invariance: for every positive nested Markov law the kernel of a valid sequence depends only on the set fixed; `fixSet` factorizes over districts | `ADMG.fixSeqK_invariant`, `ADMG.fixK_comm`, `ADMG.fixSet_eq`, `ADMG.fixSet_factor`, `ADMG.distK_order`, `ADMG.local_msep` | `Nested/Invariance`, `Nested/Permute`, `Nested/DistFactor`, `Nested/LocalSep` |
+| Global nested Markov iff nested factorization (positive laws), with kernel factors | `ADMG.nestedMarkov_iff_nestedFactorizes`, `ADMG.nestedFactorizes_of_nestedMarkov`, `ADMG.nestedMarkov_of_nestedFactorizes`, `ADMG.nestedFactorizes_iff_K`, `ADMG.famClosure_disjoint` | `Nested/DistFactor`, `Nested/Separator` |
+| A8: every model on `G` is represented on `exo G U` (finite value types) | `ADMG.exo_represent`, `ADMG.fullJoint_represent`, `ADMG.fullJoint_do_represent` | `ADMG/Represent` |
+| Phase 3's law statements for every latent DAG | `Nested.nestedMarkov_general`, `Nested.fixSeqK_eq_do_general`, `Nested.idCheck_eq_idCheckF_general` | `Nested/General` |
 
 **Completeness of the do-calculus.** `DoCalc.Derives G U e₁ e₂` is a fixed equational
 calculus on expressions `DoCalc.Expr` (terms `P(Y | Z, do(X))`, `one`, products, quotients,
