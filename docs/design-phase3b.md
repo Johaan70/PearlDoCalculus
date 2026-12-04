@@ -1013,3 +1013,15 @@ phase stops before the freeze.
   iteration, so it is not decidable, and the sanity check "C3 both ways on the Verma ADMG
   by `decide`" is not in Lean. The direction used is proved for every ADMG; the other
   direction was checked by the scripts (C3 in `verification/nested3b_checks.py`).
+* `v4.341`, unit 9: `ADMG/Represent`, about 450 lines, A8 `exo_represent` for the finite
+  value types of every `CausalModel`. `respTypes` is the uniform choice of the note,
+  `(∀ w : {w // w ∈ G.parents v ∧ v ∈ U}, α w) → α v`, so no casts are needed: one
+  recursion (`evalL`) evaluates latents and observed vertices alike, and an observed value
+  is a function from a one-point type (`emptyArg`, `wrapV`). Instead of a pushforward of the
+  joint of `M` (as in A4), the evaluation `evalAll` pushes the joint of the representation
+  to the joint of `M` (`fullJoint_represent`); its fibre factors over the vertices, and
+  `Fintype.prod_sum` turns the sum into a product (`map_evalAll_eq`, `sum_respLaw`).
+  **Deviation from the note:** `wrapR G U` takes no hypothesis `S ⊆ Uᶜ` (it is defined for
+  every set), so the statement of `exo_represent` writes `wrapR G U` where the note wrote
+  `wrapR G U hS`. The sanity checks on `chainLat` move to unit 10, which uses the
+  representation.

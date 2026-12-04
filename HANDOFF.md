@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.340` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.341` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -586,6 +586,13 @@ since fixing a childless vertex of a kernel that factorizes at the top sums it o
 The closure of `X` under their hyperedges through vertices outside `Z` misses the other
 side (`famClosure_disjoint`, the check C3, by a ball argument), so the margin splits and
 gives case (a) of `KIndep` (`funOf_of_split`).
+Unit 9 (v4.341, `ADMG/Represent`) proves A8 for the finite value types of the library
+(`exo_represent`): a latent becomes the noise of a response function from its parents'
+values, drawn independently for each parent configuration (`respLaw`), and evaluating the
+response functions maps the joint of the representation on `exo G U` to the joint of `M`,
+with and without interventions on observed sets (`fullJoint_represent`,
+`fullJoint_do_represent`). The fibre condition factors over the vertices, so the sum over it
+is a product (`map_evalAll_eq`). For infinite value types A8 is false (`docs/results.md`).
 
 The project now has 149 Lean files, 148 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 44 700 lines (v4.330). The largest file, `ADMG/MSep.lean`,
@@ -1241,7 +1248,12 @@ them.
   A1 `proj_exo`), `ADMG/Embed` (A4 `exo_embed`: the embedded model `embed` with the value
   types `embedTypes`, built from `needs` and `carry`; `fullJoint_embed`,
   `fullJoint_do_embed`, `marginal_embed`, `marginal_do_embed`,
-  `identifiable_exo_of_embed`, `not_identifiable_of_exo`), `ADMG/MSep` (m-separation
+  `identifiable_exo_of_embed`, `not_identifiable_of_exo`), `ADMG/Represent` (phase 3b,
+  item 3, A8 `exo_represent`: response functions `RIn`, `respTypes`, `wrapV`, `wrapR`,
+  `emptyArg`, their evaluation `PaClosed`, `evalL`, `evalAll`, `evalAll_eq_iff`, the law
+  `respLaw`, `sum_respLaw`, the model `represent`, `kfac_represent_lat`,
+  `kfac_represent_obs`, `map_evalAll_eq`, `fullJoint_represent`, `fullJoint_do_represent`,
+  `marginal_represent`, `marginal_do_represent`), `ADMG/MSep` (m-separation
   `MSep` by walks, its ball `msep_iff_ball`, `ofDAG` and `dsep_iff_msep_ofDAG`, A3
   `dsep_iff_msep_proj`, `dsep_obs_exo`, `dsepSet_obs_exo`, the canonical DAG `canon`, A2
   `msep_iff_dsep`, `msep_map_iff`, the instance `decMSep`), `ADMG/Complete` (`dag_ext`,

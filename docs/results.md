@@ -1036,8 +1036,8 @@ given `a`, so for each value `ε` of the latents both are a point mass `g(a, ε)
 `ν{ε : g(a, ε) = j} = 1/a` for every `j ≤ a`. A latent value `ε₀` with mass `w > 0` gives
 `g(a, ε₀)` mass at least `w > 1/a` once `a > 1/w`, a contradiction. The same holds for
 every DAG with root latents and the same projection. The library is not affected: a
-`CausalModel` has finite value types (`CausalModel.fin`), and for those A8 holds (to be proved
-in phase 3b, unit 9). **It matters for phase 6**, where Causalean's laws are measures: a
+`CausalModel` has finite value types (`CausalModel.fin`), and for those A8 holds
+(`ADMG.exo_represent`, phase 3b, unit 9). **It matters for phase 6**, where Causalean's laws are measures: a
 response-function representation of latents with parents then needs a measurable product
 of kernels, not a discrete one, and fails for discrete laws on infinite types. Whether a
 positive variant can be represented is open.
