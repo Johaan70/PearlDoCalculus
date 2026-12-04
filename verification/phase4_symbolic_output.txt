@@ -1,0 +1,4 @@
+agree 17998 disagree 2 {('ok', 'fail'): 2}
+  example: parents [(), (0,), (1,), ()] bidirected [(1, 2)] query [(1, ((0, 0),), 0), (1, ((0, 1),), 0), (1, ((2, 1),), 1)]
+  example: parents [(), (0,), (0, 1)] bidirected [(0, 2)] query [(1, (), 0), (1, ((0, 0),), 1), (1, ((0, 1), (2, 0)), 1)]
+OK

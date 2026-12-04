@@ -160,7 +160,8 @@ Design note: `docs/design-phase2.md` (v4.310, approved). Frozen as phase 2 in
 
 ## Phase 4: counterfactuals (April to August 2027)
 
-Design note: `docs/design-phase4.md` (v4.345), awaiting approval.
+Design note: `docs/design-phase4.md` (v4.345), approved on 4 December 2026. Work started
+at v4.346; progress is in the note's Progress section.
 
 - Structural causal models with response functions, and potential outcomes.
 - The Galles-Pearl axioms.

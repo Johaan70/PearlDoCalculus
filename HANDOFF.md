@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.348` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.349` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -656,8 +656,15 @@ the ancestors in `G_{X̄}` computed by `IdAlgo.ancIn` (`ancCut`); one event of t
 ancestral factorization (`eval_eq_parVal`, `eval_doPa`: a ctf-factor event is a response
 event); marginalization (`prob_eq_sum`).
 
-The project now has 163 Lean files, 162 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 50 000 lines (v4.348). The largest file, `ADMG/MSep.lean`,
+Unit M5a (v4.349, `Ctf/Factor`) has the probability facts the check needs: independence
+of events on disjoint sets of response functions (`pr_and_of_disjoint`,
+`pr_forall_eq_prod`, CLB21 Theorem 2), and, with root latents, a consistent ctf-factor
+as a single world with the interventional law of the kernels (`factor_iff_world`,
+`pr_factor_eq_marginal`, CLB21 Theorem 3). The symbolic check of M5b was prototyped first
+(`verification/phase4_symbolic.py`); it never passes where the concrete ctfID fails.
+
+The project now has 164 Lean files, 163 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 50 300 lines (v4.349). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1592,7 +1599,10 @@ them.
   `prob_two_worlds_le`), `Ctf/Ancestral` (unit M4: `eval_local_cut`, `Interv.dom`,
   `ancCut`, `mem_ancCut_self`, `ancCut_closed`, `minimize`, `eval_minimize`,
   `minimize_self`, `parVal`, `eval_eq_parVal`, `doPa`, `eval_doPa`, `eval_eq_doPa`,
-  `prob_eq_sum`).
+  `prob_eq_sum`), `Ctf/Factor` (unit M5a: `pr`, `prob_eq_pr`, `pr_congr`, `pr_eq_sum`,
+  `sum_weight`, `pr_eq_sum_fun`, `DependsOn`, `mixP`, `weight_mixP`, `pr_and_of_disjoint`,
+  `pr_forall_eq_prod`, `eval_root`, `doObsPa`, `ofSet`, `eval_world_eq_factor`,
+  `factor_iff_world`, `pr_factor_eq_marginal`, `latPa`, `dependsOn_factor`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
   coding `ofBool`, `toBool`, solving and cancelling, distributions on `ZMod 2`, and the
   involution lemmas `map_ratio_of_invol`, `map_fair_of_invol`), `Util/PMF` (small

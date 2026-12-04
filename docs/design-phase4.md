@@ -1411,3 +1411,26 @@ freeze.
   (marginalization). In `Examples/Ctf`: G1's graph `g1G` and `g1_ancCut`, by `decide`.
   Theorem 1 for a whole ancestral set needs the ancestral closure, which is part of the
   check, so it moves to M5.
+* `v4.349`, **M5a**: `Ctf/Factor.lean`, the semantic half of M5. M5 is split in two:
+  M5a has the probability facts, M5b the symbolic check and its soundness.
+  * `pr M E`, the probability of an event given as a predicate (`prob_eq_pr`);
+    `sum_weight`; marginalization over a finite family (`pr_eq_sum_fun`).
+  * CLB21 Theorem 2: events that depend on disjoint sets of response functions are
+    independent (`DependsOn`, `pr_and_of_disjoint`, `pr_forall_eq_prod`), by the
+    involution on pairs of units that swaps their response functions on one set.
+  * CLB21 Theorem 3, the "if" half: with root latents, the ctf-factor events of an
+    observed set `C`, with the observed parents set to `z` (`doObsPa`), hold exactly when
+    `C = z` under `do(Uᶜ ∖ C = z)` (`factor_iff_world`), so their probability is that
+    marginal of the kernels (`pr_factor_eq_marginal`). A factor of `C` depends only on
+    the response functions of `C` and of its latent parents (`dependsOn_factor`).
+  * The symbolic check, prototyped before the Lean version in
+    `verification/phase4_symbolic.py`. The check: forced unification of labels (a fresh
+    label takes the label of an atom with the same vertex and parent labels; two
+    constants give 0), then Def. 6 on the generic term. On 18 000 random queries it
+    agrees with the concrete ctfID of `phase4_checks.py` except in 2 cases. In both, the
+    symbolic check fails and the binary concrete check passes, because two values
+    exhaust a fresh label: with a third value the summand is a joint of one response
+    function at three inputs. That is the dependence on the value sets that the `∀ α`
+    form removes. In no case does the symbolic check pass where the concrete one fails.
+    Identifying labels keeps Def. 6 or makes the term 0, so the generic term decides
+    for every interpretation.
