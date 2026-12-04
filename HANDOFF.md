@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.350` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.351` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -671,8 +671,14 @@ check Definition 6 per c-component), and its soundness `ctfCheck_sound`, for roo
 latents. The probability is a sum over consistent assignments of products of P\* terms
 (`prob_eq_ctfVal`).
 
-The project now has 166 Lean files, 165 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 51 300 lines (v4.350). The largest file, `ADMG/MSep.lean`,
+Unit M7a (v4.351, `Ctf/Names`) starts completeness on a new route, completeness by
+success bits (`docs/design-phase4.md`, Progress, v4.351), prototyped in
+`verification/phase4_complete.py`: the check's key equality is an equivalence when the
+query is not `0`, and its classes get names, so that a failed Definition 6 pair has
+different names.
+
+The project now has 167 Lean files, 166 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 51 900 lines (v4.351). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1619,7 +1625,12 @@ them.
   `cstW`, `veqW`, `slotW`, `keyW`, `keyEqN`, `kTop`, `vars`, `verts`, `comp`, `comps`,
   `def6`, `zeroQ`, `ctfCheck`, `vars_closed`, `comps_disjoint`, `keyEqN_sound`, `Good`,
   `zOf`, `pstar`, `ctfVal`, `event_iff`, `prob_eq_ctfVal`, `prob_zero_of_zeroQ`,
-  `ctfCheck_sound`).
+  `ctfCheck_sound`), `Ctf/Names` (unit M7a: `KeyFn`, `KLe`, `cstW_iff`, `veqW_iff`,
+  `keyW_congr`, `keyEqN_mono`, `ht`, `keyEqN_stable`, `keyW_kTop`, `le_kTop`, `kTop_refl`,
+  `KSymm`, `keyEqN_symm`, `KTrans`, `cstW_transfer`, `cstW_unique`, `keyEqN_trans`, `labs`,
+  `Name`, `nameOf`, `slotName`, `nameOf_congr`, `nameOf_eq_inl`, `nameOf_ne_none`,
+  `slotW_of_slotName`, `slotVarW_of_slotName`, `nameOf_eq_of_slots`, `nameOf_qvars`,
+  `slotName_ne_none`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
   coding `ofBool`, `toBool`, solving and cancelling, distributions on `ZMod 2`, and the
   involution lemmas `map_ratio_of_invol`, `map_fair_of_invol`), `Util/PMF` (small

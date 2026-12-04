@@ -1,0 +1,4 @@
+queries 150 density 0.35 witnesses {'D1': 528, 'D2': 172} chain lengths {1: 624, 2: 68, 3: 8} own-randomness chains 418
+OK
+queries 100 density 0.8 witnesses {'D2': 167, 'D1': 372} chain lengths {1: 471, 2: 68} own-randomness chains 214
+OK

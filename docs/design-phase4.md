@@ -1460,3 +1460,55 @@ freeze.
   * Sanity theorems by `decide` in `Examples/Ctf`: PNS fails on `X → Y`; the effect of
     treatment on the treated passes on `X → Y` and fails on the bow; `P(Y_x)` passes on
     the bow.
+* `v4.351`, **M7a**, and a change of route for completeness. CLB21's chain Lemma 5,
+  Lemma 4, Lemma 1, Cor. 1 transforms models four times. Lemma 4's domain enlargement
+  also leaves open which bit the *other* variables of the enlarged vertex take: with
+  several worlds of one vertex, a summed variable can take a value that another variable
+  of that vertex is set to, and the weights `(α−β)/4` need not dominate that term
+  [analysis, not checked numerically; it is not needed below, so it stays a question].
+  The route used instead is one direct construction, **completeness by success bits**:
+  * The value of an observed vertex is a *name* or junk. Names are the classes of the
+    check's unification: a variable's constant, or a representative of its key class
+    (`nameOf`), and a parent slot is named by its constant or variable (`slotName`).
+  * At an argument whose observed parents carry the names of a key class of the vertex,
+    the response is that class's name if its *success bit* is 1 and junk if it is 0. At
+    every other argument it is junk. Junk spreads to every descendant that reads it, so
+    an event holds only if every variable below it succeeds: the sum over the summed
+    variables collapses to one term, and the query holds exactly when every success bit
+    of the check's variables is 1. Label sharing between variables of different key
+    classes needs no special case: they have different success bits and one name.
+  * Every success bit is 1 except along a chain `(W_0, τ_0), …, (W_m, τ_m)` of key
+    classes: the two ends are a failed Definition 6 pair, consecutive vertices share a
+    latent parent (or `m = 1` and `W_0 = W_1`, through the vertex's own randomness), and
+    the vertices are distinct. With independent uniform edge bits `y_j`, `s_0 = y_0`,
+    `s_i = y_{i-1} ⊕ y_i`, `s_m = y_{m-1} ⊕ c`. One choice of `c` gives the query
+    probability `2^{-m}`, the other `0`.
+  * P\* is the same for both `c`: one world puts each vertex at one argument, and the
+    failed Definition 6 pair cannot be at its two arguments in one world (D1: a common
+    parent with two names; D2: a parent whose name is not the other end's). So a world
+    reads a proper subset of the chain bits, and flipping every edge bit (or none) maps
+    one model's units to the other's.
+  * Positivity: every observed vertex answers, with probability `δ`, a uniform constant.
+    The observed law is then positive; P\* agreement survives (the flip does not touch the
+    noise), and for small `δ` the query probabilities stay apart
+    (`≥ (1-δ)^n 2^{-m}` against `≤ 1 - (1-δ)^n`).
+  * Prototype: `verification/phase4_complete.py` ports the check from the Lean text and
+    tests the construction on every failed Definition 6 pair of 250 random failing
+    queries (1 239 countermodel pairs, chains of length 1 to 3): names well defined,
+    all-success evaluation equal to the names, P\* equal under every intervention at
+    every value including junk, query `2^{-m}` against `0`. Output in
+    `phase4_complete_output.txt`.
+
+  The units become M7a (`Ctf/Names.lean`: the unification is an equivalence, and its
+  names), M7b (`Ctf/Inconsistent.lean`: the success-bit models, the collapse, P\*
+  agreement) and M8 (`Ctf/Complete.lean`: the chain from a failed pair, positivity,
+  `ctfCheck_complete`, `ctfCheck_iff`). No ternary variables and no case analysis (i)/(ii)
+  are needed.
+
+  M7a itself: key equality reads its fuel only at the parents, so it is constant once the
+  fuel reaches the number of ancestors (`keyEqN_stable`, `keyW_kTop`); it is reflexive
+  with enough fuel, symmetric at every fuel and, when the query is not `0`, transitive
+  (`keyEqN_trans`; two constants of one variable would be a `zeroQ` pair,
+  `cstW_unique`). Names (`Name`, `nameOf`, `slotName`): equal names give a true slot test
+  (`slotW_of_slotName`, `slotVarW_of_slotName`), equal parent names give equal names
+  (`nameOf_eq_of_slots`), an event is named by its value (`nameOf_qvars`).

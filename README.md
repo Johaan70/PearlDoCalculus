@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.350. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.351. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -107,6 +107,7 @@ The other main results:
 | `Ctf.ctfCheck_sound`, `Examples.Ctf.ett_identifiable` | [Ctf/Check](PearlDoCalculus/Ctf/Check.lean) | phase 4: the counterfactual check of Correa, Lee and Bareinboim (2021) from the interventional laws, on symbolic queries; if it passes, the query is identifiable for every set of values |
 | `Ctf.eval_minimize`, `Ctf.eval_eq_parVal`, `Ctf.eval_doPa` | [Ctf/Ancestral](PearlDoCalculus/Ctf/Ancestral.lean) | phase 4: interventional minimization (Correa, Lee and Bareinboim 2021, Lemma 2), and one event of the ancestral factorization: a ctf-factor event is an event on one response function |
 | `Ctf.pr_forall_eq_prod`, `Ctf.pr_factor_eq_marginal` | [Ctf/Factor](PearlDoCalculus/Ctf/Factor.lean) | phase 4: events on disjoint sets of response functions are independent; with root latents a consistent ctf-factor has the interventional law of the kernels |
+| `Ctf.keyEqN_trans`, `Ctf.slotW_of_slotName` | [Ctf/Names](PearlDoCalculus/Ctf/Names.lean) | phase 4: the unification of the counterfactual check is an equivalence, and its classes have names; a failed consistency test has different names (the start of completeness) |
 | `Ctf.CtfIdentifiable`, `Ctf.minimize_minimize` | [Ctf/Query](PearlDoCalculus/Ctf/Query.lean) | phase 4: symbolic counterfactual queries, their interpretations, and identifiability from the interventional laws |
 | `Ctf.prob_world`, `Examples.Ctf.kernels_not_determine` | [Ctf/Model](PearlDoCalculus/Ctf/Model.lean) | phase 4: in a structural model with response functions, events under one intervention have the interventional law of its kernels; two models with the same kernels can differ on a counterfactual in two worlds |
 | `Nested.condIndep_of_nestedMarkov` | [Nested/CondIndep](PearlDoCalculus/Nested/CondIndep.lean) | with nothing fixed, a nested independence is an ordinary conditional independence (`kIndep_obsK_iff`), so a nested Markov law has every independence of m-separation in the projection |
