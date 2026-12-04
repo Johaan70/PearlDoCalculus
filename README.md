@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.346. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.347. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -103,6 +103,7 @@ The other main results:
 | `ADMG.nestedMarkov_iff_nestedFactorizes` | [Nested/Separator](PearlDoCalculus/Nested/Separator.lean) | a positive law is globally nested Markov iff it nested-factorizes; the factors can be taken as kernels (`nestedFactorizes_iff_K`) |
 | `ADMG.exo_represent` | [ADMG/Represent](PearlDoCalculus/ADMG/Represent.lean) | A8: every model on `G`, whose latents may have parents, is represented on `exo G U` with response functions as latent values, with the same observed laws with and without interventions on observed sets (finite value types; false for infinite ones) |
 | `Nested.nestedMarkov_general`, `fixSeqK_eq_do_general` | [Nested/General](PearlDoCalculus/Nested/General.lean) | latents with parents allowed, positive observed law: the law is globally nested Markov for the latent projection, and the kernel of a valid sequence is an interventional law; the ID check is the fixing check (`idCheck_eq_idCheckF_general`) |
+| `Ctf.reversibility`, `Ctf.composition`, `Ctf.consistency` | [Ctf/Axioms](PearlDoCalculus/Ctf/Axioms.lean) | phase 4: the Galles–Pearl properties of counterfactuals (effectiveness, composition, reversibility) and consistency, proved from the semantics of structural models |
 | `Ctf.prob_world`, `Examples.Ctf.kernels_not_determine` | [Ctf/Model](PearlDoCalculus/Ctf/Model.lean) | phase 4: in a structural model with response functions, events under one intervention have the interventional law of its kernels; two models with the same kernels can differ on a counterfactual in two worlds |
 | `Nested.condIndep_of_nestedMarkov` | [Nested/CondIndep](PearlDoCalculus/Nested/CondIndep.lean) | with nothing fixed, a nested independence is an ordinary conditional independence (`kIndep_obsK_iff`), so a nested Markov law has every independence of m-separation in the projection |
 

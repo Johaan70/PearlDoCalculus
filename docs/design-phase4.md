@@ -1384,3 +1384,21 @@ freeze.
   * `prob_world` needs no disjointness of `X` and `Y`: on `X ∩ Y` both sides are point
     masses at `x`.
   * `cm_ext`: two causal models with the same kernels are equal.
+* `v4.347`, **M3**: `Ctf/Axioms.lean`. `effectiveness`; composition in its general form
+  `eval_eq_of_agrees` (at every vertex the second intervention agrees with the first or
+  sets the value it produces), with `composition_single` (GP98 Property 1) and
+  `composition` for sets through `Interv.union`; `consistency` (Corollary 1, with the
+  factual world `noInt`); `eval_local` and `exclusion`; `reversibility` (Property 3).
+  In probability: `prob_congr`, `prob_cons_of_eq` and `prob_cons_of_ne` (effectiveness:
+  ID\* lines 2 and 3), `obs` with `holds_obs_iff`, `prob_consistency`
+  (`P(Y_x = y, X = x) = P(Y = y, X = x)`), `prob_append_le`, `prob_append_comm` and
+  `prob_two_worlds_le` (`P(y_x, y'_{x'}) ≤ min(P_x(y), P_{x'}(y'))`). Changes from the
+  sketch:
+  * `exclusion` takes a set `S` closed under parents and a `w ∉ S`, rather than
+    reachability in a cut graph. It is the form the proofs need, and it needs no new graph
+    notion.
+  * `reversibility` needs only `y ≠ w`, no hypothesis on `x`. It splits on the ranks: if
+    `w` does not have smaller rank than `y`, exclusion with the vertices below `y`; if it
+    does, exclusion with the vertices below `w`, then composition.
+  * Composition for sets needs no disjointness: where both interventions set a vertex,
+    the first wins, and the hypothesis makes the second agree.

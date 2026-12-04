@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.346` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.347` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -642,8 +642,16 @@ Unit M1 (v4.346, `Ctf/Model`, `Examples/Ctf`) defines the models and the semanti
 * `Examples.Ctf.kernels_not_determine` (check D1): two models on `X → Y` with the same
   kernels and different probabilities of necessity and sufficiency.
 
-The project now has 161 Lean files, 160 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 49 500 lines (v4.346). The largest file, `ADMG/MSep.lean`,
+Unit M3 (v4.347, `Ctf/Axioms`) proves the Galles–Pearl properties from the semantics,
+pointwise in the unit: `effectiveness`, `composition_single` and `composition` (from the
+general `eval_eq_of_agrees`), `consistency`, `exclusion` (from `eval_local`) and
+`reversibility`, which needs only `y ≠ w` and follows from exclusion and composition by a
+split on the ranks. In probability: effectiveness drops or falsifies events
+(`prob_cons_of_eq`, `prob_cons_of_ne`), `prob_consistency`, and the bound of a
+counterfactual by each of its worlds (`prob_two_worlds_le`).
+
+The project now has 162 Lean files, 161 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 49 800 lines (v4.347). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -772,6 +780,7 @@ the same `P(Y | do(X))`.
 | Global nested Markov iff nested factorization (positive laws), with kernel factors | `ADMG.nestedMarkov_iff_nestedFactorizes`, `ADMG.nestedFactorizes_of_nestedMarkov`, `ADMG.nestedMarkov_of_nestedFactorizes`, `ADMG.nestedFactorizes_iff_K`, `ADMG.famClosure_disjoint` | `Nested/DistFactor`, `Nested/Separator` |
 | A8: every model on `G` is represented on `exo G U` (finite value types) | `ADMG.exo_represent`, `ADMG.fullJoint_represent`, `ADMG.fullJoint_do_represent` | `ADMG/Represent` |
 | Phase 3's law statements for every latent DAG | `Nested.nestedMarkov_general`, `Nested.fixSeqK_eq_do_general`, `Nested.idCheck_eq_idCheckF_general` | `Nested/General` |
+| The Galles–Pearl properties: effectiveness, composition, consistency, exclusion, reversibility | `Ctf.effectiveness`, `Ctf.composition`, `Ctf.consistency`, `Ctf.exclusion`, `Ctf.reversibility`, `Ctf.prob_consistency` | `Ctf/Axioms` |
 | Structural models and counterfactual probabilities; events in one world are interventional laws; every causal model is the kernel of a structural one; kernels do not determine counterfactuals | `Ctf.prob`, `Ctf.prob_world`, `Ctf.toCM_ofCM`, `Examples.Ctf.kernels_not_determine` | `Ctf/Model`, `Examples/Ctf` |
 
 **Completeness of the do-calculus.** `DoCalc.Derives G U e₁ e₂` is a fixed equational
@@ -1568,7 +1577,12 @@ them.
   `eval_of_none`, events `Atom`, `weight`, `Holds`, `prob`; the kernels `SCM.toCM` and
   `toCM_kernel`, the independent coupling `indepLaw`, `sum_indepLaw`, `ofCM`, `cm_ext`,
   `toCM_ofCM`; one world: `ofAssign`, `world`, `evalAll`, `argOf`, `evalAll_eq_iff`,
-  `sum_evalAll`, `holds_world_iff`, `prob_world`).
+  `sum_evalAll`, `holds_world_iff`, `prob_world`), `Ctf/Axioms` (unit M3: `noInt`,
+  `Interv.union`, `effectiveness`, `eval_eq_of_agrees`, `composition_single`,
+  `composition`, `consistency`, `eval_local`, `exclusion`, `below_closed`,
+  `reversibility`; `prob_congr`, `prob_cons_of_eq`, `prob_cons_of_ne`, `obs`,
+  `holds_obs_iff`, `prob_consistency`, `prob_append_le`, `prob_append_comm`,
+  `prob_two_worlds_le`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
   coding `ofBool`, `toBool`, solving and cancelling, distributions on `ZMod 2`, and the
   involution lemmas `map_ratio_of_invol`, `map_fair_of_invol`), `Util/PMF` (small

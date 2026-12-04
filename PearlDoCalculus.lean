@@ -145,6 +145,7 @@ public import PearlDoCalculus.Nested.Verma
 public import PearlDoCalculus.Examples.Nested
 public import PearlDoCalculus.Examples.Nested3b
 public import PearlDoCalculus.Ctf.Model
+public import PearlDoCalculus.Ctf.Axioms
 public import PearlDoCalculus.Examples.Ctf
 
 /-!
@@ -266,7 +267,9 @@ themselves print no axioms).
   response functions (`Ctf.SCM`), potential responses (`Ctf.eval`) and the probability of
   events in several worlds (`Ctf.prob`); events in one world are interventional laws
   (`Ctf.prob_world`), and every causal model is the kernel of a structural one
-  (`Ctf.toCM_ofCM`). The sanity theorems are in `Examples/Ctf`.
+  (`Ctf.toCM_ofCM`). The Galles–Pearl properties, from the semantics: `Ctf/Axioms`
+  (`Ctf.effectiveness`, `Ctf.composition`, `Ctf.consistency`, `Ctf.reversibility`). The
+  sanity theorems are in `Examples/Ctf`.
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.
