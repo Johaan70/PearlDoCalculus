@@ -1685,6 +1685,15 @@ set_option pp.proofs false
 #print axioms Examples.IdcStarG4.g4_witness
 ```
 
+**The owner's decisions on the proposal** (4 December 2026, after v4.362):
+1. Write `verification/StatementsPhase4.lean` and the `phase4` line in `phases.txt` at
+   v4.363. The owner runs the baseline.
+2. Option A: `idcStar` is frozen as it is, with G4 repaired, and `idcStar_sound`. Phase 4b
+   adds the amended algorithm under a new name.
+3. The witnesses of G1, G2 and G4 are frozen now, still worded as suspected errata.
+4. The internal helpers are left out.
+5. The docs say that IDC\*'s examples are checked by `#eval` only.
+
 ## Decisions
 
 The owner's answers, 4 December 2026:
@@ -2153,3 +2162,15 @@ freeze.
   * **Freeze proposal.** The proposed `StatementsPhase4.lean` is in the section *Freeze
     proposal* above, with five decisions for the owner.
   * The phase stops before the freeze.
+* `v4.363`, **the freeze** of phase 4, as the owner decided after v4.362.
+  * `verification/StatementsPhase4.lean` is the proposal above, with two changes, both in
+    comments only:
+    * G1, G2 and G4 are named as witnesses of suspected errata;
+    * the header says that `idcStar` is frozen as it is and that its examples are
+      checked by `#eval` only.
+
+    The output is unchanged: 1 220 lines.
+  * `phases.txt` gets the `phase4` line, and the owner writes the reference
+    `statements_phase4.txt` with `scripts/check_phases.sh --baseline phase4`.
+  * `CLAUDE.md` gets the owner's rule on writing files: the Write tool, or a heredoc with a
+    quoted delimiter, never unquoted shell strings.

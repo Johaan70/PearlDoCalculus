@@ -914,6 +914,9 @@ unit are in `docs/design-phase4.md`. The checks were run first in Python:
   - It is sound (`Ctf.idcStar_sound`): when it succeeds, any two models that agree on
     P\*, with a positive observed law, give the same conditional probability wherever
     `δ` is possible (`Ctf.CtfIdentifiableCond`).
+  - Its examples are checked by `#eval` only: `decide` and `rfl` do not reduce the
+    computed d-separation (`Computable.dsepSetB`) on the twin graph, so no theorem states
+    the result of a run of `idcStar`.
 - **Nested counterfactuals** (`Ctf/Nested`).
   - Natural interventions are trees (`Ctf.NInterv`), evaluated by structural recursion.
   - CLB21's unnesting theorem holds as an equation (`Ctf.cut`), with its easy direction
@@ -930,6 +933,9 @@ unit are in `docs/design-phase4.md`. The checks were run first in Python:
   differences, their Lean witnesses (`Examples/CtfIdStar`, `Examples/IdcStarG4`) and
   check D9's results are documented in `docs/design-phase4.md`. They are not claimed as
   findings here, pending an adversarial review.
+
+  The statements of phase 4 are frozen at v4.363 (`verification/StatementsPhase4.lean`,
+  checked by `scripts/check_phases.sh`).
 
 ## The checks, computed
 

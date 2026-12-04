@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.362` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.363` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -777,10 +777,18 @@ Unit M14 (v4.362) closes phase 4 without M12:
 * the proposed `verification/StatementsPhase4.lean` in the design note (section *Freeze
   proposal*), with the decisions left to the owner.
 
-The phase stops before the freeze.
+The freeze (v4.363), as the owner decided:
+* `verification/StatementsPhase4.lean` and the `phase4` line in `phases.txt`; the owner
+  writes the reference `statements_phase4.txt`;
+* `idcStar` is frozen as it is, with G4 repaired, and `idcStar_sound`; phase 4b adds the
+  amended algorithm under a new name;
+* the witnesses of G1, G2 and G4 are frozen, still worded as suspected errata;
+* the internal helpers are left out;
+* IDC\*'s examples are checked by `#eval` only, so no frozen statement is about a run
+  of `idcStar`.
 
 The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 56 400 lines (v4.362). The largest file, `ADMG/MSep.lean`,
+`PearlDoCalculus.lean`: about 56 400 lines (v4.363). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1799,7 +1807,10 @@ them.
   `statements_phase1.txt`, phase 1 frozen at v4.309: the simplification, the hedge
   witness, A6 and A7, with the definitions they depend on and their axioms;
   `StatementsPhase2.lean` with `statements_phase2.txt`, phase 2 frozen at v4.319:
-  overlapping queries, the completeness of m-separation, the Verma converse; compared by
+  overlapping queries, the completeness of m-separation, the Verma converse; likewise
+  phases 3 and 3b (v4.331, v4.344), and `StatementsPhase4.lean` with
+  `statements_phase4.txt`, phase 4 frozen at v4.363: counterfactuals, the check, ID\*,
+  IDC\* with G4 repaired, and CUT; compared by
   the second gate `scripts/check_phases.sh`, run after `scripts/check.sh` and in CI), the audit of the
   completeness of the do-calculus `AuditDoCalc.lean` with its fresh-clone output
   `audit_docalc_output.txt`, the audit of the IDC check `AuditIdc.lean` with its
