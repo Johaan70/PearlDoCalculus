@@ -22,6 +22,9 @@ rounds of the development.
 - [Completeness of the do-calculus for identification](#completeness-of-the-do-calculus-for-identification)
 - [Conditional effects: the IDC check](#conditional-effects-the-idc-check)
 - [Latents with parents: ADMGs](#latents-with-parents-admgs)
+- [Nested Markov models: fixing (phase 3)](#nested-markov-models-fixing-phase-3)
+- [Nested Markov models: invariance and factorization (phase 3b)](#nested-markov-models-invariance-and-factorization-phase-3b)
+- [Counterfactuals (phase 4)](#counterfactuals-phase-4)
 - [The checks, computed](#the-checks-computed)
 - [The identifying formula](#the-identifying-formula)
 - [Checks of the definitions](#checks-of-the-definitions)
@@ -859,6 +862,74 @@ Evans, Robins and Shpitser, *Nested Markov properties for acyclic directed mixed
   inequality, the owner's decision 4); the ordered local nested Markov property; and
   Tian's c-factors for latents with parents (`Nested.fixSeqK_eq_Q` keeps its
   hypothesis).
+
+## Counterfactuals (phase 4)
+
+(Lives in `PearlDoCalculus/Ctf/*`; the plan, the checks D1 to D9 and the progress of each
+unit are in `docs/design-phase4.md`. The checks were run first in Python:
+`verification/phase4_*.py`.)
+
+- **The models** (`Ctf/Model`). A structural causal model in response-function form
+  (`Ctf.SCM`) gives each vertex of a `DAG V`, latents included, an independent law on its
+  response functions, the maps from its parents' values to its own. A unit is one
+  response function per vertex. The potential response `Ctf.eval r x v` is defined by
+  recursion on the rank, and `Ctf.prob M γ` is the weight of the units on which every
+  event of `γ` holds, possibly in several worlds.
+  - Every `CausalModel` is the kernel of such a model (`Ctf.toCM_ofCM`).
+  - Events in one world are the interventional laws of phases 0 to 3 (`Ctf.prob_world`).
+  - Kernels do not determine counterfactuals: two models with the same kernels differ on
+    the probability of necessity and sufficiency (`Examples.Ctf.kernels_not_determine`).
+- **The Galles-Pearl axioms** (`Ctf/Axioms`), unit by unit: `Ctf.effectiveness`,
+  `Ctf.composition`, `Ctf.consistency`, `Ctf.exclusion` and `Ctf.reversibility`.
+- **Symbolic queries** (`Ctf/Query`). A query's values and subscript values are labels,
+  read through an injective interpretation into the value types. A query is identifiable
+  (`Ctf.CtfIdentifiable`) when any two models that agree on P\*, every interventional law
+  of the observed vertices (`Ctf.AgreeStar`), with a positive observed law, give it the
+  same probability.
+- **The counterfactual check** (`Ctf/Check`, `Ctf/Complete`). It is CLB21's criterion on
+  the ancestral sets of the query (`Ctf.ctfCheck`). Its components are those of the
+  latent graph, read through the key equality of counterfactual variables (`Ctf.keyEqN`).
+  - **Sound:** when the check passes, the probability is a sum of products of P\* factors
+    (`Ctf.prob_eq_ctfVal`, `Ctf.ctfCheck_sound`).
+  - **Complete:** when it fails, a pair of positive models built on a chain of latents
+    differs (`Ctf.ctfCheck_complete`).
+  - So the check decides identifiability from P\* for every finite set of values, on DAGs
+    whose latents are roots (`Ctf.ctfCheck_iff`). Through A8 and A4 it does so on every
+    latent DAG, run on the exogenous form (`Ctf.ctfCheck_iff_exo`).
+- **The counterfactual graph and ID\*** (`Ctf/Graph`, `Ctf/IdStar`).
+  - Make-cg (`Ctf.makeCg`) merges copies of a vertex that must agree wherever the query
+    holds (`Ctf.makeCg_merge`). When it reports an inconsistency, the probability is 0
+    (`Ctf.prob_eq_zero_of_inconsistent`).
+  - ID\*, as formalized (`Ctf.idStar`), returns the check's value
+    (`Ctf.idStar_eq`). So it is sound and complete (`Ctf.idStar_iff`,
+    `Ctf.idStar_iff_exo`).
+  - SP08's criterion of non-identifiability, a conflict in a counterfactual component,
+    holds exactly when the query is not identifiable (`Ctf.not_identifiable_iff_cgWitness`).
+- **The twin model and IDC\*** (`Ctf/Twin`, `Ctf/Idc`).
+  - The twin model is a causal model on the counterfactual copies and the response
+    functions, with the joint law of the copies (`Ctf.marginal_twin`). In it, rule 2 of
+    the do-calculus reads as a statement about copies (`Ctf.twin_rule2`).
+  - IDC\* for `P(γ | δ)`, as formalized (`Ctf.idcStar`), moves events of `δ` into the
+    subscripts by that rule, then asks the check for `γ ∧ δ` and for `δ`.
+  - It is sound (`Ctf.idcStar_sound`): when it succeeds, any two models that agree on
+    P\*, with a positive observed law, give the same conditional probability wherever
+    `δ` is possible (`Ctf.CtfIdentifiableCond`).
+- **Nested counterfactuals** (`Ctf/Nested`).
+  - Natural interventions are trees (`Ctf.NInterv`), evaluated by structural recursion.
+  - CLB21's unnesting theorem holds as an equation (`Ctf.cut`), with its easy direction
+    for identifiability (`Ctf.cut_agree`).
+  - The mediation formula `P(Y_{x', Z_x} = y) = Σ_z P(Y_{x' z} = y) · P(Z_x = z)` holds
+    on `X → Z → Y`, `X → Y` (`Ctf.mediation`).
+- **Not in Lean.**
+  - The completeness of IDC\* (planned as unit M12; moved to a phase 4b by the owner's
+    decision, see `docs/roadmap.md`).
+  - CUT's "iff".
+  - GP98's completeness of the axioms.
+
+  The formalized ID\* and IDC\* differ from the printed algorithms in places. The
+  differences, their Lean witnesses (`Examples/CtfIdStar`, `Examples/IdcStarG4`) and
+  check D9's results are documented in `docs/design-phase4.md`. They are not claimed as
+  findings here, pending an adversarial review.
 
 ## The checks, computed
 

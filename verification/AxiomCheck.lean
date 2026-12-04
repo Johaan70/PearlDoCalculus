@@ -15,7 +15,9 @@ hedge witness, and A1 to A7 of the ADMG phase); since v4.318 a section covers ph
 v4.330 one covers phase 3 (fixing, the nested Markov property, the bridge to c-factors
 and the ID check, the Verma constraint as a nested independence), and since v4.343 one
 covers phase 3b (the general invariance theorem, the nested factorization, A8 and the law
-statements for every latent DAG). The output
+statements for every latent DAG), and since v4.362 one covers phase 4 (counterfactuals:
+the models, the Galles-Pearl axioms, the counterfactual check, make-cg, ID*, the twin
+model, IDC* and nested counterfactuals). The output
 is recorded in `verification/axiom_check_output.txt`.
 
 Run with: lake env lean verification/AxiomCheck.lean
@@ -279,3 +281,79 @@ The simplification of the identifying formula (v4.290–v4.294), the hedge witne
 #print axioms Examples.Nested3b.verma_a_c_b
 #print axioms Examples.Nested3b.cross_no_common_order
 #print axioms Examples.Nested3b.chainLat_nestedMarkov
+
+/-! ## Phase 4 (v4.346–v4.361) -/
+
+-- the model and the link with kernels
+#print axioms PearlDoCalculus.Ctf.toCM_ofCM
+#print axioms PearlDoCalculus.Ctf.evalAll_eq_iff
+#print axioms PearlDoCalculus.Ctf.sum_evalAll
+#print axioms PearlDoCalculus.Ctf.prob_world
+-- the Galles-Pearl axioms
+#print axioms PearlDoCalculus.Ctf.effectiveness
+#print axioms PearlDoCalculus.Ctf.eval_eq_of_agrees
+#print axioms PearlDoCalculus.Ctf.composition
+#print axioms PearlDoCalculus.Ctf.consistency
+#print axioms PearlDoCalculus.Ctf.exclusion
+#print axioms PearlDoCalculus.Ctf.reversibility
+#print axioms PearlDoCalculus.Ctf.prob_consistency
+-- subscripts and symbolic queries
+#print axioms PearlDoCalculus.Ctf.eval_local_cut
+#print axioms PearlDoCalculus.Ctf.ancCut_closed
+#print axioms PearlDoCalculus.Ctf.eval_minimize
+#print axioms PearlDoCalculus.Ctf.prob_eq_sum
+#print axioms PearlDoCalculus.Ctf.minimize_minimize
+#print axioms PearlDoCalculus.Ctf.eval_instSub_minimize
+-- the counterfactual check, sound
+#print axioms PearlDoCalculus.Ctf.keyEqN_sound
+#print axioms PearlDoCalculus.Ctf.prob_zero_of_zeroQ
+#print axioms PearlDoCalculus.Ctf.prob_eq_ctfVal
+#print axioms PearlDoCalculus.Ctf.ctfCheck_sound
+#print axioms PearlDoCalculus.Ctf.pr_and_of_disjoint
+#print axioms PearlDoCalculus.Ctf.pr_forall_eq_prod
+#print axioms PearlDoCalculus.Ctf.pr_factor_eq_marginal
+-- the counterfactual check, complete
+#print axioms PearlDoCalculus.Ctf.nameOf_eq_of_slots
+#print axioms PearlDoCalculus.Ctf.exists_chain
+#print axioms PearlDoCalculus.Ctf.Chain.agree
+#print axioms PearlDoCalculus.Ctf.Chain.marginal_ne_zero
+#print axioms PearlDoCalculus.Ctf.Chain.pr_ge
+#print axioms PearlDoCalculus.Ctf.Chain.pr_le
+#print axioms PearlDoCalculus.Ctf.ctfCheck_complete
+#print axioms PearlDoCalculus.Ctf.ctfCheck_iff
+-- latents with parents
+#print axioms PearlDoCalculus.Ctf.ctfIdentifiable_of_sim
+#print axioms PearlDoCalculus.Ctf.ctfIdentifiable_of_exo
+#print axioms PearlDoCalculus.Ctf.ctfIdentifiable_exo_of
+#print axioms PearlDoCalculus.Ctf.ctfCheck_iff_exo
+-- make-cg and ID*
+#print axioms PearlDoCalculus.Ctf.makeCg_merge
+#print axioms PearlDoCalculus.Ctf.prob_eq_zero_of_inconsistent
+#print axioms PearlDoCalculus.Ctf.line8_eq_def6
+#print axioms PearlDoCalculus.Ctf.idStar_eq
+#print axioms PearlDoCalculus.Ctf.idStar_iff
+#print axioms PearlDoCalculus.Ctf.idStar_iff_exo
+#print axioms PearlDoCalculus.Ctf.not_identifiable_iff_cgWitness
+-- the twin model and IDC*
+#print axioms PearlDoCalculus.Ctf.pr_twin
+#print axioms PearlDoCalculus.Ctf.eval_twin
+#print axioms PearlDoCalculus.Ctf.marginal_twin
+#print axioms PearlDoCalculus.Ctf.marginal_twin_copies
+#print axioms PearlDoCalculus.Ctf.twin_rule2
+#print axioms PearlDoCalculus.Ctf.holds_iff_copies
+#print axioms PearlDoCalculus.Ctf.holds_move_iff
+#print axioms PearlDoCalculus.Ctf.ratio_step
+#print axioms PearlDoCalculus.Ctf.idcStar_sound
+-- nested counterfactuals
+#print axioms PearlDoCalculus.Ctf.world_of_plain
+#print axioms PearlDoCalculus.Ctf.pr_split
+#print axioms PearlDoCalculus.Ctf.cut
+#print axioms PearlDoCalculus.Ctf.cut_agree
+#print axioms PearlDoCalculus.Ctf.mediation
+-- sanity, and the witnesses G1, G2 and G4 (G4: a suspected erratum)
+#print axioms Examples.Ctf.kernels_not_determine
+#print axioms Examples.Ctf.ett_identifiable
+#print axioms Examples.CtfIdStar.g1_witness
+#print axioms Examples.CtfIdStar.g2_witness
+#print axioms Examples.CtfIdStar.pns_not_identifiable
+#print axioms Examples.IdcStarG4.g4_witness

@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.361. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.362. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -19,6 +19,7 @@ and a clean build prints no warnings; no external expert has reviewed the defini
 - **IDC completeness:** `Idc.idcCheck_iff`, `Idc.idc_triangle` (`PearlDoCalculus/Idc/`).
 - **Computable checks and the `idcheck` tool:** `Computable.dsepSetB_iff`, `Computable.idcCheckC_eq` (`PearlDoCalculus/Computable/`, `Tool/IdCheck.lean`).
 - **Graphoid axioms:** `Graphoid.condIndep_intersection`, `Graphoid.dsep_intersection` (`PearlDoCalculus/Graphoid/`).
+- **Counterfactual identification (phase 4):** the counterfactual check decides identifiability from all interventional laws, `Ctf.ctfCheck_iff`, `Ctf.ctfCheck_iff_exo`; ID\* as formalized is equivalent to it, `Ctf.idStar_iff`; IDC\* as formalized is sound, `Ctf.idcStar_sound` (`PearlDoCalculus/Ctf/`).
 - **Identifying formulas:** `Formula.idFormula_derives`, `Formula.idcFormula_derives`, and simplified by proved steps, `Formula.idFormulaS_derives`, `Formula.idcFormulaS_derives` (`PearlDoCalculus/Formula/`).
 
 ## What is proved

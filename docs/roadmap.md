@@ -158,10 +158,11 @@ Design note: `docs/design-phase2.md` (v4.310, approved). Frozen as phase 2 in
     (`verification/StatementsPhase3b.lean`), with `NestedFactorizes`,
     `NestedFactorizesK` and `fixSet`.
 
-## Phase 4: counterfactuals (April to August 2027)
+## Phase 4: counterfactuals (done without M12, v4.346–v4.362; freeze proposed)
 
 Design note: `docs/design-phase4.md` (v4.345), approved on 4 December 2026. Work started
-at v4.346; progress is in the note's Progress section.
+at v4.346; progress is in the note's Progress section. The freeze proposal
+(`StatementsPhase4.lean`) is in the note, with the decisions left to the owner.
 
 - Structural causal models with response functions, and potential outcomes.
 - The Galles-Pearl axioms.

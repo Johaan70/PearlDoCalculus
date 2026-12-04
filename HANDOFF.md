@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.361` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.362` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -770,8 +770,17 @@ Unit M13 (v4.361, `Ctf/Nested`) is nested counterfactuals (CLB21):
 * **The mediation formula** (`Ctf.mediation`): on `X → Z → Y`, `X → Y`,
   `P(Y_{x', Z_x} = y) = Σ_z P(Y_{x' z} = y) · P(Z_x = z)`.
 
+Unit M14 (v4.362) closes phase 4 without M12:
+* the axioms of the phase in `verification/AxiomCheck.lean`, all standard;
+* a phase 4 section in `docs/results.md`, with the proved results only (no findings
+  before the adversarial review);
+* the proposed `verification/StatementsPhase4.lean` in the design note (section *Freeze
+  proposal*), with the decisions left to the owner.
+
+The phase stops before the freeze.
+
 The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 56 400 lines (v4.361). The largest file, `ADMG/MSep.lean`,
+`PearlDoCalculus.lean`: about 56 400 lines (v4.362). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1783,9 +1792,9 @@ them.
   `audit_final_output.txt`, `PublicStatements.lean` with `public_statements.txt` (the
   gate's reference), `AxiomCheck.lean` (the axioms of every result in the table of
   section 1 not in `AuditFinal.lean`, of the public definitions, and since v4.307 of the
-  main results since v4.285: the simplification, the hedge witness, A1 to A7, and since
-  v4.318 of phase 2; output
-  `axiom_check_output.txt`, 136 lines since v4.318, all standard), the frozen statements of the
+  main results since v4.285: the simplification, the hedge witness, A1 to A7, since
+  v4.318 of phase 2, and since v4.330, v4.343 and v4.362 of phases 3, 3b and 4; output
+  `axiom_check_output.txt`, 266 `#print axioms` lines since v4.362, all standard), the frozen statements of the
   finished phases (`phases.txt`, the manifest; `StatementsPhase1.lean` with
   `statements_phase1.txt`, phase 1 frozen at v4.309: the simplification, the hedge
   witness, A6 and A7, with the definitions they depend on and their axioms;
