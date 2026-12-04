@@ -1,0 +1,370 @@
+def PearlDoCalculus.ADMG.DependsOn.{u_1, u_2} : {O : Type u_1} →
+  [inst : Fintype O] → {α : O → Type u_2} → PearlDoCalculus.ADMG.Kern α → Finset O → Prop :=
+fun {O} [Fintype O] {α} q S =>
+  ∀ (x x' : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ), (∀ v ∈ S, x ⟨v, ⋯⟩ = x' ⟨v, ⋯⟩) → q x = q x'
+def PearlDoCalculus.ADMG.NestedFactorizes.{u_1, u_2} : {O : Type u_1} →
+  [inst : DecidableEq O] →
+    [inst_1 : Fintype O] → {α : O → Type u_2} → PearlDoCalculus.ADMG O → PearlDoCalculus.ADMG.Kern α → Prop :=
+fun {O} [DecidableEq O] [Fintype O] {α} A p =>
+  ∀ (l : List O),
+    A.ValidSeq ∅ l →
+      ∃ f,
+        (∀ D ∈ A.districtsIn l.toFinsetᶜ, PearlDoCalculus.ADMG.DependsOn (f D) (D ∪ (A.fixG l.toFinset).paSet D)) ∧
+          ∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ),
+            A.fixSeqK ∅ l p x = ∏ D ∈ A.districtsIn l.toFinsetᶜ, f D x
+def PearlDoCalculus.ADMG.NestedFactorizesK.{u_1, u_2} : {O : Type u_1} →
+  [inst : DecidableEq O] →
+    [inst_1 : Fintype O] → {α : O → Type u_2} → PearlDoCalculus.ADMG O → PearlDoCalculus.ADMG.Kern α → Prop :=
+fun {O} [DecidableEq O] [Fintype O] {α} A p =>
+  ∀ (l : List O),
+    A.ValidSeq ∅ l →
+      ∃ f,
+        (∀ D ∈ A.districtsIn l.toFinsetᶜ,
+            PearlDoCalculus.ADMG.DependsOn (f D) (D ∪ (A.fixG l.toFinset).paSet D) ∧
+              ∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ),
+                PearlDoCalculus.ADMG.sumOut D (f D) x = 1) ∧
+          ∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ),
+            A.fixSeqK ∅ l p x = ∏ D ∈ A.districtsIn l.toFinsetᶜ, f D x
+def PearlDoCalculus.ADMG.fixSet.{u_1, u_2} : {O : Type u_1} →
+  [inst : DecidableEq O] →
+    [inst_1 : Fintype O] →
+      {α : O → Type u_2} →
+        PearlDoCalculus.ADMG O → Finset O → PearlDoCalculus.ADMG.Kern α → PearlDoCalculus.ADMG.Kern α :=
+fun {O} [DecidableEq O] [Fintype O] {α} A R q => if h : A.Reachable R then A.fixSeqK ∅ (Classical.choose h) q else 0
+def PearlDoCalculus.ADMG.PosKern.{u_1, u_2} : {O : Type u_1} →
+  [DecidableEq O] → [inst : Fintype O] → {α : O → Type u_2} → Finset O → PearlDoCalculus.ADMG.Kern α → Prop :=
+fun {O} [DecidableEq O] [Fintype O] {α} W q =>
+  (∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ), q x ≠ 0) ∧
+    ∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ), PearlDoCalculus.ADMG.margK W ∅ q x = 1
+def PearlDoCalculus.ADMG.condK.{u_1, u_2} : {O : Type u_1} →
+  [DecidableEq O] →
+    [inst : Fintype O] →
+      {α : O → Type u_2} → Finset O → Finset O → Finset O → PearlDoCalculus.ADMG.Kern α → PearlDoCalculus.ADMG.Kern α :=
+fun {O} [DecidableEq O] [Fintype O] {α} W X Z q x =>
+  PearlDoCalculus.ADMG.margK W (X ∪ Z) q x / PearlDoCalculus.ADMG.margK W Z q x
+@PearlDoCalculus.ADMG.preL.eq_def : ∀ {O : Type u_1} [inst : DecidableEq O] (v : O) (x : List O),
+  PearlDoCalculus.ADMG.preL v x =
+    match x with
+    | [] => ∅
+    | a :: l => if a = v then ∅ else Insert.insert a (PearlDoCalculus.ADMG.preL v l)
+def PearlDoCalculus.ADMG.chainK.{u_1, u_2} : {O : Type u_1} →
+  [DecidableEq O] →
+    [inst : Fintype O] →
+      {α : O → Type u_2} → Finset O → PearlDoCalculus.ADMG.Kern α → List O → O → PearlDoCalculus.ADMG.Kern α :=
+fun {O} [DecidableEq O] [Fintype O] {α} W q o v => PearlDoCalculus.ADMG.condK W {v} (PearlDoCalculus.ADMG.preL v o) q
+def PearlDoCalculus.ADMG.distK.{u_1, u_2} : {O : Type u_1} →
+  [DecidableEq O] →
+    [inst : Fintype O] →
+      {α : O → Type u_2} → Finset O → PearlDoCalculus.ADMG.Kern α → List O → Finset O → PearlDoCalculus.ADMG.Kern α :=
+fun {O} [DecidableEq O] [Fintype O] {α} W q o D x => ∏ v ∈ D, PearlDoCalculus.ADMG.chainK W q o v x
+def PearlDoCalculus.ADMG.IsAncestral.{u_1} : {O : Type u_1} →
+  [inst : DecidableEq O] → [inst_1 : Fintype O] → PearlDoCalculus.ADMG O → Finset O → Prop :=
+fun {O} [DecidableEq O] [Fintype O] G S => ∀ (a b : O), G.dir a b → b ∈ S → a ∈ S
+def PearlDoCalculus.ADMG.IsTopo.{u_1} : {O : Type u_1} →
+  [inst : DecidableEq O] → [inst_1 : Fintype O] → PearlDoCalculus.ADMG O → List O → Prop :=
+fun {O} [DecidableEq O] [Fintype O] G o => List.Pairwise (fun a b => ¬G.dir b a) o
+def PearlDoCalculus.ADMG.MAdj.{u_1} : {O : Type u_1} →
+  [inst : DecidableEq O] → [inst_1 : Fintype O] → PearlDoCalculus.ADMG O → Finset O → O → O → Prop :=
+fun {O} [DecidableEq O] [Fintype O] C N u v =>
+  ∃ d ∈ N, u ∈ C.dis d ∪ C.paSet (C.dis d) ∧ v ∈ C.dis d ∪ C.paSet (C.dis d)
+def PearlDoCalculus.ADMG.famClosure.{u_1} : {O : Type u_1} →
+  [inst : DecidableEq O] → [inst_1 : Fintype O] → PearlDoCalculus.ADMG O → Finset O → Finset O → Finset O → Finset O :=
+fun {O} [DecidableEq O] [Fintype O] C N Z X =>
+  {v | v ∉ Z ∧ ∃ x ∈ X, Relation.ReflTransGen (fun a b => C.MAdj N a b ∧ b ∉ Z) x v}
+def Graphoid.marg.{u_1, u_2} : {V : Type u_1} →
+  [inst : Fintype V] →
+    {α : V → Type u_2} →
+      PMF (PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ) →
+        (S : Finset V) → PMF (PearlDoCalculus.DAG.CausalModel.Assignment S) :=
+fun {V} [Fintype V] {α} P S => PMF.map (PearlDoCalculus.DAG.CausalModel.Assignment.restrict ⋯) P
+def Graphoid.CondIndep.{u_1, u_2} : {V : Type u_1} →
+  [inst : Fintype V] →
+    {α : V → Type u_2} →
+      [DecidableEq V] →
+        PMF (PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ) → Finset V → Finset V → Finset V → Prop :=
+fun {V} [Fintype V] {α} [DecidableEq V] P X Y Z =>
+  ∀ (w : PearlDoCalculus.DAG.CausalModel.Assignment (X ∪ Y ∪ Z)),
+    (Graphoid.marg P (X ∪ Y ∪ Z)) w * (Graphoid.marg P Z) (PearlDoCalculus.DAG.CausalModel.Assignment.restrict ⋯ w) =
+      (Graphoid.marg P (X ∪ Z)) (PearlDoCalculus.DAG.CausalModel.Assignment.restrict ⋯ w) *
+        (Graphoid.marg P (Y ∪ Z)) (PearlDoCalculus.DAG.CausalModel.Assignment.restrict ⋯ w)
+def PearlDoCalculus.ADMG.exo.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → PearlDoCalculus.DAG V :=
+fun {V} [DecidableEq V] [Fintype V] G U =>
+  { edge := fun a c => c ∉ U ∧ c ∈ PearlDoCalculus.ADMG.latReach G U a, decEdge := fun x x_1 => instDecidableAnd,
+    rank := G.rank, rank_strict_mono := ⋯ }
+@[reducible] def PearlDoCalculus.ADMG.RIn : {V : Type} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → (V → Type) → V → Type :=
+fun {V} [DecidableEq V] [Fintype V] G U α v => (w : { w // w ∈ G.parents v ∧ v ∈ U }) → α ↑w
+@[reducible] def PearlDoCalculus.ADMG.respTypes : {V : Type} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → (V → Type) → V → Type :=
+fun {V} [DecidableEq V] [Fintype V] G U α v => PearlDoCalculus.ADMG.RIn G U α v → α v
+def PearlDoCalculus.ADMG.wrapV : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      (G : PearlDoCalculus.DAG V) →
+        (U : Finset V) → {α : V → Type} → {v : V} → α v → PearlDoCalculus.ADMG.respTypes G U α v :=
+fun {V} [DecidableEq V] [Fintype V] G U {α} {v} a x => a
+def PearlDoCalculus.ADMG.wrapR : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      (G : PearlDoCalculus.DAG V) →
+        (U : Finset V) →
+          {α : V → Type} →
+            {S : Finset V} →
+              PearlDoCalculus.DAG.CausalModel.Assignment S → PearlDoCalculus.DAG.CausalModel.Assignment S :=
+fun {V} [DecidableEq V] [Fintype V] G U {α} {S} a v => PearlDoCalculus.ADMG.wrapV G U (a v)
+def PearlDoCalculus.ADMG.PaClosed : {V : Type} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Prop :=
+fun {V} [DecidableEq V] [Fintype V] G U T => ∀ v ∈ T, v ∈ U → ∀ w ∈ G.parents v, w ∈ T
+@PearlDoCalculus.ADMG.evalL.eq_def : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V} {α : V → Type} {T : Finset V} (hT : PearlDoCalculus.ADMG.PaClosed G U T)
+  (s : PearlDoCalculus.DAG.CausalModel.Assignment T) (v : V) (hv : v ∈ T),
+  PearlDoCalculus.ADMG.evalL hT s v hv = s ⟨v, hv⟩ fun w => PearlDoCalculus.ADMG.evalL hT s ↑w ⋯
+def PearlDoCalculus.ADMG.toPa : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      (G : PearlDoCalculus.DAG V) →
+        (U : Finset V) →
+          {α : V → Type} → {u : V} → u ∈ U → PearlDoCalculus.ADMG.RIn G U α u → (w : ↥(G.parents u)) → α ↑w :=
+fun {V} [DecidableEq V] [Fintype V] G U {α} {u} hu π w => π ⟨↑w, ⋯⟩
+def PearlDoCalculus.ADMG.respLaw : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} →
+        {U : Finset V} →
+          {α : V → Type} →
+            [(v : V) → Fintype (α v)] →
+              [(v : V) → DecidableEq (α v)] →
+                G.CausalModel α → {u : V} → u ∈ U → PMF (PearlDoCalculus.ADMG.respTypes G U α u) :=
+fun {V} [DecidableEq V] [Fintype V] {G} {U} {α} [(v : V) → Fintype (α v)] [(v : V) → DecidableEq (α v)] M {u} hu =>
+  PMF.ofFintype (fun ε => ∏ π, (M.kernel u (PearlDoCalculus.ADMG.toPa G U hu π)) (ε π)) ⋯
+def PearlDoCalculus.ADMG.represent : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} →
+        (U : Finset V) →
+          {α : V → Type} →
+            [(v : V) → Fintype (α v)] →
+              [(v : V) → DecidableEq (α v)] →
+                G.CausalModel α → (PearlDoCalculus.ADMG.exo G U).CausalModel (PearlDoCalculus.ADMG.respTypes G U α) :=
+fun {V} [DecidableEq V] [Fintype V] {G} U {α} [(v : V) → Fintype (α v)] [(v : V) → DecidableEq (α v)] M =>
+  { fin := fun x => inferInstance, deq := fun x => inferInstance,
+    kernel := fun c pa =>
+      if hc : c ∈ U then PearlDoCalculus.ADMG.respLaw M hc
+      else PMF.map (PearlDoCalculus.ADMG.wrapV G U) (M.kernel c fun p => PearlDoCalculus.ADMG.evalL ⋯ pa ↑p ⋯) }
+def Examples.Nested3b.cross : PearlDoCalculus.ADMG (Fin 4) :=
+{ dir := fun a b => a = 1 ∧ b = 2 ∨ a = 0 ∧ b = 3, decDir := fun a b => instDecidableOr,
+  bi := fun a b => a = 0 ∧ b = 2 ∨ a = 2 ∧ b = 0 ∨ a = 1 ∧ b = 3 ∨ a = 3 ∧ b = 1, decBi := fun a b => instDecidableOr,
+  bi_symm := Examples.Nested3b.cross._proof_1, bi_irrefl := Examples.Nested3b.cross._proof_2, rank := fun v => ↑v,
+  rank_strict_mono := Examples.Nested3b.cross._proof_3 }
+def Examples.Nested.twoFix : PearlDoCalculus.ADMG (Fin 5) :=
+{ dir := fun a b => a = 0 ∧ b = 1 ∨ a = 1 ∧ b = 2 ∨ a = 0 ∧ b = 2 ∨ a = 2 ∧ b = 3 ∨ a = 3 ∧ b = 4 ∨ a = 1 ∧ b = 4,
+  decDir := fun a b => instDecidableOr, bi := fun a b => a = 1 ∧ b = 4 ∨ a = 4 ∧ b = 1 ∨ a = 0 ∧ b = 3 ∨ a = 3 ∧ b = 0,
+  decBi := fun a b => instDecidableOr, bi_symm := Examples.Nested.twoFix._proof_1,
+  bi_irrefl := Examples.Nested.twoFix._proof_2, rank := fun v => ↑v,
+  rank_strict_mono := Examples.Nested.twoFix._proof_3 }
+def Verma.vG : PearlDoCalculus.DAG (Fin 5) :=
+{ edge := fun u v => u = 1 ∧ v = 2 ∨ u = 2 ∧ v = 3 ∨ u = 3 ∧ v = 4 ∨ u = 0 ∧ (v = 2 ∨ v = 4),
+  decEdge := fun u v => instDecidableOr, rank := fun v => ↑v, rank_strict_mono := Verma.vG._proof_1 }
+def Examples.ADMGExamples.chainLatG : PearlDoCalculus.DAG (Fin 5) :=
+{ edge := fun u v => u = 0 ∧ v = 1 ∨ u = 1 ∧ v = 2 ∨ u = 2 ∧ v = 4 ∨ u = 1 ∧ v = 3 ∨ u = 3 ∧ v = 4,
+  decEdge := fun u v => instDecidableOr, rank := fun v => ↑v,
+  rank_strict_mono := Examples.ADMGExamples.chainLatG._proof_1 }
+def Examples.ADMGExamples.chainLatU : Finset (Fin 5) :=
+{1, 2}
+@PearlDoCalculus.ADMG.kIndep_empty_iff : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O] {α : O → Type u_2}
+  {P : PMF (PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ)},
+  (∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ), P x ≠ 0) →
+    ∀ {X Y Z : Finset O},
+      Disjoint X Y →
+        Disjoint X Z → Disjoint Y Z → (PearlDoCalculus.ADMG.KIndep ∅ (⇑P) X Y Z ↔ Graphoid.CondIndep P X Y Z)
+@PearlDoCalculus.Nested.kIndep_obsK_iff : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {α : V → Type u_2} {G : PearlDoCalculus.DAG V} {U : Finset V} (M : G.CausalModel α),
+  (∀ (b : PearlDoCalculus.DAG.CausalModel.Assignment Uᶜ), (M.marginal Uᶜ) b ≠ 0) →
+    ∀ {X Y Z : Finset { v // v ∉ U }},
+      Disjoint X Y →
+        Disjoint X Z →
+          Disjoint Y Z →
+            (PearlDoCalculus.ADMG.KIndep ∅ (PearlDoCalculus.Nested.obsK U M) X Y Z ↔
+              M.CondIndep (Finset.map (Function.Embedding.subtype fun v => v ∉ U) X)
+                (Finset.map (Function.Embedding.subtype fun v => v ∉ U) Y)
+                (Finset.map (Function.Embedding.subtype fun v => v ∉ U) Z))
+@PearlDoCalculus.Nested.condIndep_of_nestedMarkov : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {α : V → Type u_2} {G : PearlDoCalculus.DAG V} {U : Finset V} (M : G.CausalModel α),
+  (∀ (b : PearlDoCalculus.DAG.CausalModel.Assignment Uᶜ), (M.marginal Uᶜ) b ≠ 0) →
+    (PearlDoCalculus.ADMG.proj G U).NestedMarkov (PearlDoCalculus.Nested.obsK U M) →
+      ∀ {X Y Z : Finset { v // v ∉ U }},
+        Disjoint X Y →
+          Disjoint X Z →
+            Disjoint Y Z →
+              (PearlDoCalculus.ADMG.proj G U).MSepSet Z X Y →
+                M.CondIndep (Finset.map (Function.Embedding.subtype fun v => v ∉ U) X)
+                  (Finset.map (Function.Embedding.subtype fun v => v ∉ U) Y)
+                  (Finset.map (Function.Embedding.subtype fun v => v ∉ U) Z)
+@PearlDoCalculus.ADMG.local_msep : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O]
+  (A : PearlDoCalculus.ADMG O) {W S : Finset O} {t : O},
+  (A.fixG W).IsAncestral S →
+    t ∈ S →
+      t ∉ W →
+        (∀ c ∈ S, ¬(A.fixG W).dir t c) →
+          ((A.fixG W).augW W).MSepSet (A.mb (W ∪ Sᶜ) t) {t} (S \ Insert.insert t (A.mb (W ∪ Sᶜ) t))
+@PearlDoCalculus.ADMG.prod_distK : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O] {α : O → Type u_2}
+  (A : PearlDoCalculus.ADMG O) {W : Finset O} {q : PearlDoCalculus.ADMG.Kern α},
+  PearlDoCalculus.ADMG.PosKern W q →
+    ∀ {o : List O},
+      o.Nodup →
+        o.toFinset = Wᶜ →
+          ∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ),
+            q x = ∏ D ∈ A.districtsIn Wᶜ, PearlDoCalculus.ADMG.distK W q o D x
+@PearlDoCalculus.ADMG.distK_order : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O] {α : O → Type u_2}
+  {A : PearlDoCalculus.ADMG O} {W : Finset O} {q : PearlDoCalculus.ADMG.Kern α},
+  PearlDoCalculus.ADMG.PosKern W q →
+    A.KGlobalMarkov W q →
+      ∀ {o o' : List O},
+        o.Nodup →
+          o'.Nodup →
+            o.toFinset = Wᶜ →
+              o'.toFinset = Wᶜ →
+                (A.fixG W).IsTopo o →
+                  (A.fixG W).IsTopo o' →
+                    ∀ {d : O},
+                      d ∉ W →
+                        PearlDoCalculus.ADMG.distK W q o ((A.fixG W).dis d) =
+                          PearlDoCalculus.ADMG.distK W q o' ((A.fixG W).dis d)
+@PearlDoCalculus.ADMG.fixK_comm : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O] {α : O → Type u_2}
+  {A : PearlDoCalculus.ADMG O} {W : Finset O} {q : PearlDoCalculus.ADMG.Kern α},
+  PearlDoCalculus.ADMG.PosKern W q →
+    A.KGlobalMarkov W q →
+      ∀ {r s : O},
+        A.Fixable W r →
+          A.Fixable W s →
+            r ≠ s →
+              A.KGlobalMarkov (Insert.insert r W) (A.fixK W r q) →
+                A.KGlobalMarkov (Insert.insert s W) (A.fixK W s q) → A.fixSeqK W [r, s] q = A.fixSeqK W [s, r] q
+@PearlDoCalculus.ADMG.fixSeqK_invariant : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O]
+  {α : O → Type u_2} {A : PearlDoCalculus.ADMG O} (P : PMF (PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ)),
+  (∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ), P x ≠ 0) →
+    A.NestedMarkov ⇑P →
+      ∀ {l l' : List O},
+        A.ValidSeq ∅ l → A.ValidSeq ∅ l' → l.toFinset = l'.toFinset → A.fixSeqK ∅ l ⇑P = A.fixSeqK ∅ l' ⇑P
+@PearlDoCalculus.ADMG.fixSet_eq : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O] {α : O → Type u_2}
+  {A : PearlDoCalculus.ADMG O} (P : PMF (PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ)),
+  (∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ), P x ≠ 0) →
+    A.NestedMarkov ⇑P →
+      ∀ {R : Finset O} {l : List O}, A.ValidSeq ∅ l → l.toFinset = Rᶜ → A.fixSet R ⇑P = A.fixSeqK ∅ l ⇑P
+@PearlDoCalculus.ADMG.fixSet_factor : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O] {α : O → Type u_2}
+  {A : PearlDoCalculus.ADMG O} (P : PMF (PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ)),
+  (∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ), P x ≠ 0) →
+    A.NestedMarkov ⇑P →
+      ∀ {R : Finset O}, A.Reachable R → A.fixSet R ⇑P = fun x => ∏ D ∈ A.districtsIn R, A.fixSet D (⇑P) x
+@PearlDoCalculus.ADMG.nestedFactorizes_of_nestedMarkov : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O]
+  {α : O → Type u_2} (A : PearlDoCalculus.ADMG O) (P : PMF (PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ)),
+  (∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ), P x ≠ 0) → A.NestedMarkov ⇑P → A.NestedFactorizes ⇑P
+@PearlDoCalculus.ADMG.famClosure_disjoint : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O]
+  {B C : PearlDoCalculus.ADMG O} {Z X Y : Finset O},
+  (∀ (a b : O), C.dir a b → B.dir a b) →
+    (∀ (a b : O), C.bi a b → B.bi a b) →
+      B.MSepSet Z X Y →
+        Disjoint X Z →
+          ∀ {N : Finset O},
+            (∀ d ∈ N, ∀ v ∈ C.dis d ∪ C.paSet (C.dis d), ∃ w ∈ X ∪ Y ∪ Z, B.Reaches v w) →
+              Disjoint (C.famClosure N Z X) Y
+@PearlDoCalculus.ADMG.nestedMarkov_of_nestedFactorizes : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O]
+  {α : O → Type u_2} {A : PearlDoCalculus.ADMG O} (P : PMF (PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ)),
+  (∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ), P x ≠ 0) → A.NestedFactorizes ⇑P → A.NestedMarkov ⇑P
+@PearlDoCalculus.ADMG.nestedMarkov_iff_nestedFactorizes : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O]
+  {α : O → Type u_2} {A : PearlDoCalculus.ADMG O} (P : PMF (PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ)),
+  (∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ), P x ≠ 0) →
+    (A.NestedMarkov ⇑P ↔ A.NestedFactorizes ⇑P)
+@PearlDoCalculus.ADMG.nestedFactorizes_iff_K : ∀ {O : Type u_1} [inst : DecidableEq O] [inst_1 : Fintype O]
+  {α : O → Type u_2} {A : PearlDoCalculus.ADMG O} (P : PMF (PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ)),
+  (∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ), P x ≠ 0) →
+    (A.NestedFactorizes ⇑P ↔ A.NestedFactorizesK ⇑P)
+@PearlDoCalculus.ADMG.exo_represent : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V} {α : V → Type} (M : G.CausalModel α),
+  ∃ M',
+    (∀ S ⊆ Uᶜ, M'.marginal S = PMF.map (PearlDoCalculus.ADMG.wrapR G U) (M.marginal S)) ∧
+      ∀ X ⊆ Uᶜ,
+        ∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment X),
+          ∀ S ⊆ Uᶜ,
+            (DoCalculus.doModel M' X (PearlDoCalculus.ADMG.wrapR G U x)).marginal S =
+              PMF.map (PearlDoCalculus.ADMG.wrapR G U) ((DoCalculus.doModel M X x).marginal S)
+@PearlDoCalculus.Nested.nestedMarkov_general : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V] {α : V → Type}
+  {G : PearlDoCalculus.DAG V} {U : Finset V} (M : G.CausalModel α),
+  (∀ (b : PearlDoCalculus.DAG.CausalModel.Assignment Uᶜ), (M.marginal Uᶜ) b ≠ 0) →
+    (PearlDoCalculus.ADMG.proj G U).NestedMarkov (PearlDoCalculus.Nested.obsK U M)
+@PearlDoCalculus.Nested.fixSeqK_eq_do_general : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V] {α : V → Type}
+  {G : PearlDoCalculus.DAG V} {U : Finset V} (M : G.CausalModel α),
+  (∀ (b : PearlDoCalculus.DAG.CausalModel.Assignment Uᶜ), (M.marginal Uᶜ) b ≠ 0) →
+    ∀ (l : List { v // v ∉ U }),
+      (PearlDoCalculus.ADMG.proj G U).ValidSeq ∅ l →
+        ∀
+          (xv :
+            PearlDoCalculus.DAG.CausalModel.Assignment
+              (Finset.map (Function.Embedding.subtype fun v => v ∉ U) l.toFinset))
+          (a : PearlDoCalculus.DAG.CausalModel.Assignment Uᶜ),
+          ((DoCalculus.doModel M (Finset.map (Function.Embedding.subtype fun v => v ∉ U) l.toFinset) xv).marginal Uᶜ)
+              a =
+            if ∀ (v : ↥(Finset.map (Function.Embedding.subtype fun v => v ∉ U) l.toFinset)), a ⟨↑v, ⋯⟩ = xv v then
+              (PearlDoCalculus.ADMG.proj G U).fixSeqK ∅ l (PearlDoCalculus.Nested.obsK U M)
+                ((PearlDoCalculus.Nested.toObs U).symm a)
+            else 0
+@PearlDoCalculus.Nested.idCheck_eq_idCheckF_general : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V} {X Y : Finset { v // v ∉ U }},
+  Disjoint X Y →
+    IdAlgo.idCheck G U (Finset.map (Function.Embedding.subtype fun v => v ∉ U) X)
+        (Finset.map (Function.Embedding.subtype fun v => v ∉ U) Y) =
+      (PearlDoCalculus.ADMG.proj G U).idCheckF X Y
+@Examples.Nested3b.verma_a_c_b : ∀ {α : Fin 5 → Type u_1} (M : Verma.vG.CausalModel α),
+  (∀ (b : PearlDoCalculus.DAG.CausalModel.Assignment {0}ᶜ), (M.marginal {0}ᶜ) b ≠ 0) → M.CondIndep {1} {3} {2}
+Examples.Nested3b.cross_facts : Examples.Nested3b.cross.Fixable ∅ 0 ∧
+  Examples.Nested3b.cross.Fixable ∅ 1 ∧
+    1 ∉ (Examples.Nested3b.cross.fixG ∅).dis 0 ∧
+      Examples.Nested3b.cross.mb ∅ 0 = {1, 2} ∧ Examples.Nested3b.cross.mb ∅ 1 = {0, 3}
+@Examples.Nested3b.cross_no_common_order : ∀ {o : List (Fin 4)},
+  (Examples.Nested3b.cross.fixG ∅).IsTopo o →
+    (∀ (v : Fin 4), v ∈ o) →
+      (∀ v ∈ Examples.Nested3b.cross.mb ∅ 0, v ∈ PearlDoCalculus.ADMG.preL 0 o) →
+        (∀ v ∈ Examples.Nested3b.cross.mb ∅ 1, v ∈ PearlDoCalculus.ADMG.preL 1 o) → False
+@Examples.Nested3b.twoFix_invariant_nested : ∀ {α : Fin 5 → Type u_1}
+  (P : PMF (PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ)),
+  (∀ (x : PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ), P x ≠ 0) →
+    Examples.Nested.twoFix.NestedMarkov ⇑P →
+      Examples.Nested.twoFix.fixSeqK ∅ [3, 2, 0] ⇑P = Examples.Nested.twoFix.fixSeqK ∅ [2, 3, 0] ⇑P
+Examples.Nested3b.chainLat_not_root : ¬∀ u ∈ Examples.ADMGExamples.chainLatU,
+    ∀ (w : Fin 5), ¬Examples.ADMGExamples.chainLatG.edge w u
+Examples.Nested3b.chainLat_exoParents_y : (PearlDoCalculus.ADMG.exo Examples.ADMGExamples.chainLatG
+        Examples.ADMGExamples.chainLatU).parents
+    4 =
+  {0, 1, 2, 3}
+@Examples.Nested3b.chainLat_nestedMarkov : ∀ {α : Fin 5 → Type} (M : Examples.ADMGExamples.chainLatG.CausalModel α),
+  (∀ (b : PearlDoCalculus.DAG.CausalModel.Assignment Examples.ADMGExamples.chainLatUᶜ),
+      (M.marginal Examples.ADMGExamples.chainLatUᶜ) b ≠ 0) →
+    (PearlDoCalculus.ADMG.proj Examples.ADMGExamples.chainLatG Examples.ADMGExamples.chainLatU).NestedMarkov
+      (PearlDoCalculus.Nested.obsK Examples.ADMGExamples.chainLatU M)
+'PearlDoCalculus.ADMG.kIndep_empty_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.kIndep_obsK_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.condIndep_of_nestedMarkov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.local_msep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.prod_distK' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.distK_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.fixK_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.fixSeqK_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.fixSet_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.fixSet_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.nestedFactorizes_of_nestedMarkov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.famClosure_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.nestedMarkov_of_nestedFactorizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.nestedMarkov_iff_nestedFactorizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.nestedFactorizes_iff_K' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.exo_represent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.nestedMarkov_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.fixSeqK_eq_do_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Nested.idCheck_eq_idCheckF_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.Nested3b.verma_a_c_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.Nested3b.cross_facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.Nested3b.cross_no_common_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.Nested3b.twoFix_invariant_nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.Nested3b.chainLat_not_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.Nested3b.chainLat_exoParents_y' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.Nested3b.chainLat_nestedMarkov' depends on axioms: [propext, Classical.choice, Quot.sound]

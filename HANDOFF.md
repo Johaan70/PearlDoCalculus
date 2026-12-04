@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.343` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.344` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -605,8 +605,10 @@ needed, since a model's value types are nonempty (`nonempty_of_model`).
 Unit 12 (v4.343) recorded the axioms of phase 3b in `verification/AxiomCheck.lean` (all
 standard), updated the docs, and proposed the freeze in `docs/design-phase3b.md` (section
 "Freeze proposal"): a `verification/StatementsPhase3b.lean` with 370 lines of output. Unit
-11 (the PR box of C8 in Lean) is deferred. **The phase stops before the freeze**, which
-waits for the owner's decisions listed there.
+11 (the PR box of C8 in Lean) is deferred. The freeze (v4.344), as the owner decided:
+`verification/StatementsPhase3b.lean` and the `phase3b` line in `phases.txt`, with
+`NestedFactorizes`, `NestedFactorizesK`, `fixSet` and the general theorems frozen; the owner
+writes the reference `statements_phase3b.txt`.
 
 The project now has 159 Lean files, 158 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 49 000 lines (v4.343). The largest file, `ADMG/MSep.lean`,

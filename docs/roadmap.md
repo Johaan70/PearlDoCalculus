@@ -154,8 +154,9 @@ Design note: `docs/design-phase2.md` (v4.310, approved). Frozen as phase 2 in
     phase 3's law statements for every latent DAG (`Nested.nestedMarkov_general`,
     `fixSeqK_eq_do_general`, `idCheck_eq_idCheckF_general`). Not done: the ordered local
     property (it could wait, as the note said) and the PR box of C8 in Lean (unit 11,
-    deferred with the Bell inequality). The freeze is proposed in the note (v4.343) and
-    waits for the owner.
+    deferred with the Bell inequality). Frozen at v4.344
+    (`verification/StatementsPhase3b.lean`), with `NestedFactorizes`,
+    `NestedFactorizesK` and `fixSet`.
 
 ## Phase 4: counterfactuals (April to August 2027)
 

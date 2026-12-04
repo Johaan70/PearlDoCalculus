@@ -1039,6 +1039,18 @@ phase stops before the freeze.
   README, `results.md`, roadmap), and the freeze proposal below. Unit 11 stays deferred.
   The phase stops here, before the freeze.
 
+**At the freeze** (the owner's answers, 4 December 2026): phase 3b is frozen as proposed,
+including `NestedFactorizes`, `NestedFactorizesK`, `fixSet` and the general theorems, now
+that invariance is proved for every nested Markov law; the agent writes
+`verification/StatementsPhase3b.lean` and the `phase3b v4.344` line, and the owner runs
+the baseline; the lifted proof names are accepted, as in earlier phases.
+
+* `v4.344`: the freeze, as the owner decided: `verification/StatementsPhase3b.lean` (the
+  proposal below, unchanged but for its date range; 370 lines of output, 26
+  `#print axioms` lines, all standard) and the line `phase3b v4.344` in
+  `verification/phases.txt`. The reference `statements_phase3b.txt` is written by the
+  owner with `scripts/check_phases.sh --baseline phase3b`.
+
 ## Freeze proposal (v4.343)
 
 The proposed `verification/StatementsPhase3b.lean` is below. It was run with
