@@ -160,6 +160,8 @@ Design note: `docs/design-phase2.md` (v4.310, approved). Frozen as phase 2 in
 
 ## Phase 4: counterfactuals (April to August 2027)
 
+Design note: `docs/design-phase4.md` (v4.345), awaiting approval.
+
 - Structural causal models with response functions, and potential outcomes.
 - The Galles-Pearl axioms.
 - Twin networks and counterfactual graphs.

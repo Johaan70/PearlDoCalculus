@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.344` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.345` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -609,6 +609,24 @@ standard), updated the docs, and proposed the freeze in `docs/design-phase3b.md`
 `verification/StatementsPhase3b.lean` and the `phase3b` line in `phases.txt`, with
 `NestedFactorizes`, `NestedFactorizesK`, `fixSet` and the general theorems frozen; the owner
 writes the reference `statements_phase3b.txt`.
+
+Phase 4, counterfactuals, starts with its design note, `docs/design-phase4.md` (v4.345),
+which waits for the owner's approval. No Lean is written for it yet. It plans:
+* structural models in response-function form on the library's DAGs (kernels do not
+  determine counterfactuals, so `CausalModel` is not enough), with the link to
+  `CausalModel`, A8 and Causalean;
+* the Galles–Pearl properties proved from the semantics;
+* the counterfactual check of Correa, Lee and Bareinboim restricted to P\*, sound and
+  complete, with ID\* and IDC\* proved equivalent to it after repairs;
+* nested counterfactuals through the unnesting theorem.
+
+The note records four problems in the published ID\* and IDC\*, with numerical checks in
+`verification/phase4_checks.py` (committed with its output):
+* line 8 needs minimized subscripts;
+* the line-6 subscript can be ill-formed;
+* line 6 versus line 7 is ambiguous;
+* IDC\* line 4 is printed without its conditioning set, and gives wrong values as
+  printed.
 
 The project now has 159 Lean files, 158 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 49 000 lines (v4.343). The largest file, `ADMG/MSep.lean`,
@@ -1594,6 +1612,9 @@ them.
   v4.320;
   `design-phase3b.md`, the design of phase 3b (general invariance, the nested
   factorization, A8, `KIndep` as conditional independence), v4.332;
+  `design-phase4.md`, the design of phase 4 (structural models, the Galles–Pearl axioms,
+  counterfactual graphs, ID\* and IDC\* with their repairs, nested counterfactuals),
+  v4.345;
   `docs/history/CLEANUP.md`, the finished cleanup plan with its progress log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
   short overview), `EXPLAINER.md` (plain language), `CLAUDE.md` and this file.
 

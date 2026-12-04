@@ -1,0 +1,25 @@
+phase-4 checks, seed 20261204
+D1 kernels P(y=1|do x) A=[Fraction(1, 2), Fraction(1, 2)] B=[Fraction(1, 2), Fraction(1, 2)]; PNS A=0 B=1/2
+D2 composition, effectiveness, reversibility: 271512 reversibility instances, no failure
+D3 coupling invariance: criterion holds in 2132 cases, all invariant (2132); criterion fails in 268, couplings differ in 201
+D4 make-cg: 1701 merged classes checked pointwise on the event, no failure
+D5 ID* vs ctfID on 2400 queries: 2060 identified (equal to the direct value), 340 FAIL, same decision every time; ID* without minimization fails on 72 identifiable queries; literal line-6 subscripts ill-formed in 241 of 2400 (81 of them identifiable); identified but criterion fails: 0; FAIL cases where a change of coupling alone changes P(gamma) (a witness of non-identifiability): 201 of 340
+D5a G1 X->Z->Y, X<->Y, P(y_xz, x'): direct 8/63, ID* minimized 8/63, ID* unminimized FAIL
+D5b G2 X->W->Y, X<->Y, P(x', y_x): direct 8/63, parents reading 8/63, sum_w P_x(w) P_w(x', y) = 8/63, literal line 6 ill-formed
+D6 IDC* cond=False subst=False: 972 queries, 10 wrong values, 254 FAIL
+   first wrong: ([(), (), (0, 1), (0,)], [(0, 3), (1, 3), (2, 3)], [(0, (), 0)], [(1, ((3, 1),), 1), (3, (), 0)], Fraction(108, 251), Fraction(38, 85))
+D6 IDC* cond=False subst=True: 972 queries, 12 wrong values, 244 FAIL
+   first wrong: ([(), (), (0, 1), (0,)], [(0, 3), (1, 3), (2, 3)], [(0, (), 0)], [(1, ((3, 1),), 1), (3, (), 0)], Fraction(108, 251), Fraction(38, 85))
+D6 IDC* cond=True subst=False: 972 queries, 1 wrong values, 260 FAIL
+   first wrong: ([(), (), (0, 1)], [(1, 2)], [(1, ((0, 1), (2, 0)), 1)], [(0, ((1, 0),), 1), (2, (), 0)], Fraction(132, 211), Fraction(4, 7))
+D6 IDC* cond=True subst=True: 972 queries, 0 wrong values, 241 FAIL
+D6 order dependence (cond, subst, 4 move orders): 0 of 972
+D6a Z<->C<->Y, P(y|z,c): unconditional line 4 gives 1/12, truth 1/9, moves [(0, (), 1)]
+D6b D->Z->Y, P(y|d,z), d moved first, subst=False: FAIL, truth 4/9
+D6b D->Z->Y, P(y|d,z), d moved first, subst=True: 4/9, truth 4/9
+D7 zig-zag k=0 flip=0: agree on P* True, differ on P(y_x, w, z_x') True
+D7 zig-zag k=0 flip=1/10: agree on P* True, differ on P(y_x, w, z_x') True
+D7 zig-zag k=1 flip=0: agree on P* True, differ on P(y_x, w, z_x') True
+D7 zig-zag k=1 flip=1/10: agree on P* True, differ on P(y_x, w, z_x') True
+D7 zig-zag k=2 flip=0: agree on P* True, differ on P(y_x, w, z_x') True
+D7 zig-zag k=2 flip=1/10: agree on P* True, differ on P(y_x, w, z_x') True
