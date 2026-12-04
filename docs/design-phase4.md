@@ -803,7 +803,9 @@ steps:
     some node of G′ has no value in γ′. The sum then assigns all values and recurses; in
     the recursive call every node has a value, and line 7 applies.
   * Termination: the recursive call's cg has no unvalued ancestors [analysis].
-* **G4. IDC\* line 4 is missing its conditioning set.** [source, checked: D6]
+* **G4. IDC\* line 4 appears to be missing its conditioning set: a suspected erratum**,
+  until the Lean witness exists and an adversarial review has been done (owner's decision,
+  question 4). [source, checked: D6]
   * Line 4 reads "(Y_x ⊥⊥ γ′)_{G′_{y_x}}", with no conditioning set, in SP07 and in SP08.
     Its interventional model, IDC line 1 in SP08, reads "(Y ⊥⊥ Z|X, Z \ {Z})_{G_{x,z}}": it
     conditions on the remaining evidence. Rule 2 of the do-calculus needs that set.
@@ -813,7 +815,8 @@ steps:
       line 4 moves `z` to a subscript. This gives `P(y | c)`, which is `1/12` in the test
       model.
     * The true value is `1/9`, since `C` is observed and opens the path.
-  * In D6 the printed reading gives 10 wrong values in 972 queries.
+  * In D6 the printed reading, as this note implements it, gives 10 wrong values in 972
+    queries.
   * **The repair** has two parts:
     * test `(Y_x ⊥ γ′ | δ′ ∖ {y_x})` in `G′_{\underline{y_x}}`;
     * subscript by `y` every event of γ′ *and of δ′* that descends from `Y_x`.
@@ -826,7 +829,8 @@ steps:
     test model).
   * D6 with both parts: 0 wrong values. With only the conditioning set: 1 wrong value and
     19 false FAILs more.
-  * I found no published statement of this problem. A web search found none, and a 2026
+  * I found no published statement of this problem, which is why it stays a suspected
+    erratum for now. A web search found none, and a 2026
     paper (arXiv 2602.23541) restates IDC\* as complete. [guess] Implementations repair it
     silently.
 * **G5. The two versions differ** [source].
@@ -862,8 +866,8 @@ steps:
 * SP08 Thm 21 is the interventional proof whose gap this project found and repaired:
   `notes/tails-gap.md`, and `docs/design-idc.md` Part B. IDC\* completeness inherits that
   gap, on a graph (the cg) where rule 2 has the extra subtlety of item 3.
-* It also proves completeness of the printed line 4 (G4), which is unsound. So the proof
-  cannot be followed as written.
+* It also proves completeness of the printed line 4, which G4 suggests is unsound (a
+  suspected erratum). So the proof cannot be followed as written.
 
 **CLB21 (Lemmas 1, 4, 5, Thm 3, Thm 5).** This route is better, and the proofs are
 explicit models with numbers. The weak points:
@@ -1037,7 +1041,7 @@ is claimed:
 | the zig-zag `P(y_x, w, z_{x'})` (SP08 Lemma 28) | `X → Y`, `X → Z`, `Y ↔ W ↔ Z` | fails; D7's countermodels in Lean, Lemma 28 for `k = 0` and `1` |
 | `P(y_{x,z}, x')` (G1's instance) | `X → Z → Y`, `X ↔ Y` | identified; the unminimized ID\* fails, a Lean witness of G1 |
 | SP08's running example `P(y_x | x', z_d, d)` (Fig. 9) | SP08 Fig. 9 | identified by the repaired IDC\*, with SP08's formula |
-| D6a, `P(y | z, c)` | `Z ↔ C ↔ Y` | the printed line 4 gives a wrong value; a Lean witness of G4 |
+| D6a, `P(y | z, c)` | `Z ↔ C ↔ Y` | the printed line 4, as read here, gives a wrong value; a Lean witness of the suspected erratum G4 |
 | a natural direct effect term `P(y_{x' z}, z_x)` | `X → Z → Y`, `X → Y` | identified |
 
 ### Units
@@ -1055,7 +1059,7 @@ is claimed:
 ### Risks, largest first
 
 1. **M12, conditional completeness.**
-   * SP08's proof cannot be used (G4, and the inherited tails gap).
+   * SP08's proof cannot be used (the suspected erratum G4, and the inherited tails gap).
    * CLB21 Lemma 3's proof is long and has the free-parameter argument, which must be
      made exact in Lean.
    * [guess] 1 500–3 000 lines, and the likeliest unit to stall. If it stalls, the
@@ -1341,4 +1345,42 @@ following.
 
 ## Decisions
 
-Waiting for the owner's answers.
+The owner's answers, 4 December 2026:
+
+1. **The model**: response-function SCMs on the library's `DAG V`, latents included.
+2. **Symbolic queries**, with identifiability over injective interpretations and the main
+   theorem in the `∀ α` form of `Hedge.idCheck_iff`.
+3. **The route**: CLB21's ctf-factor check as the primary algorithm; ID\*, repaired as in
+   G1–G3, proved equivalent to it.
+4. **The repairs**: Lean witnesses for G1, G2 and G4 in `Examples/`. Nothing goes into
+   `docs/results.md` as a finding until the witnesses exist and an adversarial review has
+   been done. G4 may be unpublished, so it is called a *suspected erratum* everywhere
+   until then.
+5. **M12** (conditional completeness) is in phase 4. The work stops for the owner's
+   decision if it passes about 3 000 lines.
+6. **Nested counterfactuals**: natural interventions and CUT over P\* as the last unit
+   (M13); identification from arbitrary experiments in a later phase.
+7. **GP98 Theorem 4** is left out.
+8. **Causalean**: no pull request for now; PR #17 must be reviewed first.
+9. **Positivity**: of the observed law, as in `Identification.Identifiable`.
+
+The units run in the order of the note without a stop, unless a check finds a
+counterexample or something needs the owner's decision; the phase stops before the
+freeze.
+
+## Progress
+
+* `v4.345`: this note, with `verification/phase4_checks.py` and its output.
+* `v4.346`, **M1**: `Ctf/Model.lean` and `Examples/Ctf.lean`. `SCM` (with `resp` only),
+  `Profile`, `Interv`, `eval` (`eval_of_some`, `eval_of_none`), `Atom`, `weight`,
+  `Holds`, `prob`, `SCM.toCM`, `indepLaw`, `ofCM`, `toCM_ofCM`, `evalAll_eq_iff`,
+  `sum_evalAll` and `prob_world`. In `Examples/Ctf`: `kernels_not_determine` (D1) on
+  `X → Y`, with `toCM_mA_eq_mB`, `prob_mA_pns = 0` and `prob_mB_pns_ne_zero`.
+  Changes from the sketch:
+  * `SCM` has no `fin` and `deq` fields. `prob` is a `tsum`, which needs no `Fintype`,
+    and the theorems take `[∀ v, Fintype (α v)] [∀ v, DecidableEq (α v)]` as instance
+    arguments. So `CtfIdentifiable` will take them too, and `∀ α` in the main theorem
+    will quantify over them.
+  * `prob_world` needs no disjointness of `X` and `Y`: on `X ∩ Y` both sides are point
+    masses at `x`.
+  * `cm_ext`: two causal models with the same kernels are equal.

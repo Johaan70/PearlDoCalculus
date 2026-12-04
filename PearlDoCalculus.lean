@@ -144,6 +144,8 @@ public import PearlDoCalculus.Nested.General
 public import PearlDoCalculus.Nested.Verma
 public import PearlDoCalculus.Examples.Nested
 public import PearlDoCalculus.Examples.Nested3b
+public import PearlDoCalculus.Ctf.Model
+public import PearlDoCalculus.Examples.Ctf
 
 /-!
 # PearlDoCalculus: Pearl's causal calculus in Lean 4
@@ -259,6 +261,12 @@ themselves print no axioms).
   the front-door and back-door graphs the computed expression evaluates to the textbook
   formula in every positive model (`Examples.FormulaExamples.fd_formula_eval`,
   `Examples.FormulaExamples.bd_formula_eval`, `Examples/Formula`).
+
+* Counterfactuals (phase 4, `docs/design-phase4.md`): `Ctf/*`. Structural models with
+  response functions (`Ctf.SCM`), potential responses (`Ctf.eval`) and the probability of
+  events in several worlds (`Ctf.prob`); events in one world are interventional laws
+  (`Ctf.prob_world`), and every causal model is the kernel of a structural one
+  (`Ctf.toCM_ofCM`). The sanity theorems are in `Examples/Ctf`.
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.
