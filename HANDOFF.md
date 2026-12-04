@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.337` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.338` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -561,6 +561,14 @@ list (`distK_order`, the source's Lemma 15): a childless last vertex is bubbled 
 by adjacent swaps (`swap_msep` across districts, the chain rule within one). So a positive
 nested Markov law nested-factorizes, with kernel factors
 (`nestedFactorizesK_of_nestedMarkov`, `nestedFactorizes_of_nestedMarkov`).
+Unit 6 (v4.338, `Nested/Permute`) proves the source's `lem:permute` (`fixK_comm`): two
+fixable vertices can be fixed in either order, for a kernel that is globally Markov and
+stays so after fixing either. Fixing divides by `q(x_r | x_{mb(r)})`, which is the
+chain-rule factor of `r` along a list friendly to `r` (`chainK_friendly`). In one district
+the two divisors multiply to a symmetric joint conditional (`divisor_same`, `condK_pair`);
+in different districts each divisor is unchanged (`divisor_other`), since fixing keeps the
+other chain-rule factors (`chainK_fixK`) and a divisor is its district factor over its sum
+(`divisor_eq_distK`).
 
 The project now has 149 Lean files, 148 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 44 700 lines (v4.330). The largest file, `ADMG/MSep.lean`,
@@ -1301,7 +1309,11 @@ them.
   `posKern_fixSeqK`, `posKern_pmf`, `prod_districtsIn`, `prod_distK`, `chainK_eq_mb`,
   `dependsOn_distK`, `sumOut_distK`; order independence `prod_swap`, `GoodL.swap`,
   `bubble`, `prod_chainK_order`, `distK_order`; `exists_distFactors`,
-  `nestedFactorizesK_of_nestedMarkov`, `nestedFactorizes_of_nestedMarkov`).
+  `nestedFactorizesK_of_nestedMarkov`, `nestedFactorizes_of_nestedMarkov`), `Permute`
+  (phase 3b, item 1, steps D and E: `condK_eq_of_kIndep`, `notMem_of_mem_desc_fixG`,
+  `chainK_friendly`, `divisor_eq_distK`, `sumOut_prod_chainK_sub`, `preL_mid`,
+  `friendly_erase`, `chainK_fixK`, `divisor_other`, `divisor_same`, `condK_pair`,
+  `div_div_of_ne`, `fixK_comm`).
 - Completeness of the do-calculus (`docs/design-docalc-completeness.md`):
   `DoCalc/Expr` (the expressions `Expr` with `query`, `DoFree`, `vars`, `free`,
   `WellFormed`; their value `eval` in a causal model, with `doProb`, `valuesOn`,

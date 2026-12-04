@@ -985,3 +985,11 @@ phase stops before the freeze.
   `swap_msep` when the two vertices are in different districts and the chain rule on the
   pair otherwise. `nestedFactorizes_of_nestedMarkov` needs no order independence, as the
   note said; `NestedFactorizesK` is proved along with it.
+* `v4.338`, unit 6: `Nested/Permute`, about 480 lines, as in steps D and E. The divisor of
+  a fixable vertex is written two ways: as its chain-rule factor along a friendly list
+  (`chainK_friendly`, C1'), and as its district factor over the sum of that factor
+  (`divisor_eq_distK`, for any topological list, by `distK_order`). Fixing `r` keeps the
+  other chain-rule factors along an `r`-friendly list (`chainK_fixK`), by a telescoping
+  sum over a set no outside factor reads (`sumOut_prod_chainK_sub`). `fixK_comm` takes the
+  three kernels to be globally Markov, as planned; it needs no hypothesis that `s` stays
+  fixable after `r`, since `fixable_mono` gives it.
