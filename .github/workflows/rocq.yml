@@ -1,0 +1,30 @@
+name: Rocq
+
+# Phase V, unit V5 (docs/design-rocq.md). Builds the independent Rocq formalization in
+# rocq/ inside the pinned official MathComp image and runs its gate, rocq/check.sh:
+# forbidden constructs, the build, and the assumptions of the main theorems. Rocq errors
+# become annotations. Runs on pushes that touch rocq/ (any branch; the work branch is
+# rocq-wip), on every tag, and by hand. Nothing is installed on the project's server.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+    tags: ['v*']
+    paths: ['rocq/**', '.github/workflows/rocq.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  rocq:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Gate (scan, build, assumptions)
+        run: |
+          set +e
+          bash rocq/check.sh --summary "$GITHUB_STEP_SUMMARY"
+          exit $?
