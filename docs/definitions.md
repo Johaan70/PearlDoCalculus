@@ -1401,7 +1401,8 @@ def CtfIdentifiableCond (G : DAG V) (U : Finset V) (β : V → Type) [∀ v, Fin
 ## 17. Choices that run through the whole library
 
 **Positivity.** The identification definitions (sections 8, 9, 16) compare only models
-whose observed law is positive. This is the setting of SP08 (pp. 1962, 1967) and of Tian.
+whose observed law is positive. The README states this near the top. This is the setting
+of SP08 (pp. 1962, 1967) and of Tian.
 It makes "identifiable" easier to satisfy and "not identifiable" harder, so the
 completeness theorems are the stronger for it. The do-calculus rules themselves need no
 positivity (`docs/results.md`, "Do-calculus"), and neither do d-separation and its

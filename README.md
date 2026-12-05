@@ -8,8 +8,18 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.377. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.378. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
+
+**What "identifiable" means here.** In this library a quantity is *identifiable* when it
+takes the same value in any two models on the graph that agree on the observed data and
+whose observed law is **positive**: every combination of values of the observed variables
+has positive probability. For counterfactuals, "agree on the observed data" means agree on
+all interventional laws P\*. Models whose observed law gives some combination probability
+0 are never compared. This is the setting of Shpitser and Pearl (2008) and of Tian. It
+makes "identifiable" a weaker claim and "not identifiable" a stronger one, so the
+completeness theorems below are the stronger for it. See
+[docs/definitions.md, section 17](docs/definitions.md#17-choices-that-run-through-the-whole-library).
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
   that latents are roots, `ADMG.idCheck_iff_general` (`PearlDoCalculus/ADMG/`).

@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.377` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.378` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -902,6 +902,9 @@ one commit and tag each.
 * **v4.377, RERS's latent projection:** `ADMG/ProjLiteral`. `LitDir` and `LitBi` are RERS
   Definition A.2 (i) and (ii) as written, with paths in the DAG; `projLit_eq` proves the
   ADMG they define equal to `proj G U`, for any latents (they may have parents).
+* **v4.378, positivity stated up front:** the README says near the top that "identifiable"
+  means among models with a positive observed law, with a pointer to section 17 of
+  `docs/definitions.md`.
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,
