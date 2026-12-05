@@ -1,0 +1,782 @@
+# Design note: phase 4b, conditional counterfactual identifiability
+
+*5 December 2026, after v4.365 (the review material for G1, G2, G4, G6 and G7, and its
+numbers). Phase 4b of `docs/roadmap.md`. The owner asked for:*
+
+1. *an exact decision procedure for conditional counterfactual identifiability, with the
+   reading of "identifiable" fixed (the value `P(γ | δ)`, or the whole conditional
+   distribution) and justified against the sources;*
+2. *a test for line 4 of IDC\* that is sound and as complete as possible, checked against
+   that procedure;*
+3. *the amended IDC\* under a new name;*
+4. *M12, conditional completeness, only if the checks support it;*
+
+*with units, sizes and risks, largest first, and the freeze plan. The starting point is the
+review's conclusions:*
+* *G1 is published (T22);*
+* *G2 may be a convention;*
+* *G6 is mostly a reading of line 5;*
+* *the G4 repair may be too strong for completeness (the latent-free chain, query
+  (198, 2)).*
+
+*No Lean has been written for this note.*
+
+Sizes: S is up to about 150 lines of Lean, M is 150 to 400, and L is more than 400.
+
+**The answer in brief.**
+* **The reading is the value** `P(γ | δ)` at the given values, as frozen in
+  `Ctf.CtfIdentifiableCond`, for every set of values (section 2). The conditional
+  distribution is a finite conjunction of such values, so a decision procedure for the
+  value also decides the distribution; the converse fails (E1).
+* **The decision procedure** (section 3) takes steps that keep `P(γ | δ)` in every model,
+  so they keep identifiability in both directions:
+  * minimization and the zero test;
+  * dropping events of γ that the rest of the query implies (D9's amendment, made an
+    equation);
+  * line 4 as frozen.
+
+  Then line 5, read as in Lean, is **exact** whenever `δ′` or `γ′ ∧ δ′` is identifiable
+  (lemmas L1 and L2). Only the **residual** case, where neither is identifiable, rests on
+  a conjecture (R).
+* **New numbers (check D11).** On D9's 83 open queries:
+  * 55 have an identifiable `δ′`, so the frozen `ctfCheck_iff` and L1 decide them: not
+    identifiable for some sets of values;
+  * 2 fall to L2;
+  * 26 are residual, and one of those, (15, 3), is identifiable with binary values but not
+    with three values.
+* **Line 4** (section 4): the frozen twin-graph test, with the amendment before each test.
+  The merged reading is rejected. Line 4 matters for completeness only through the
+  residual.
+* **The units** (section 7): first an exact oracle in Python (D12), then Lean for the noise
+  lemma, L1, L2 and the amended IDC\*. Together they give completeness everywhere except
+  on the residual. M12 (completeness on the residual) comes only after D12 is clean and R
+  has a proof on paper.
+
+## 0. Sources, marking and checks
+
+**Sources.** I read each passage quoted here in the copies below, downloaded on
+4 December 2026. The text was extracted from the PDFs; ligatures are restored and formulas
+are written in plain text, as in `docs/review-phase4.md`. Page numbers are those printed
+on the page.
+
+| key | source | copy read | SHA-256 prefix |
+|---|---|---|---|
+| **SP08** | I. Shpitser and J. Pearl, "Complete identification methods for the causal hierarchy", *JMLR* 9 (2008) 1941–1979 | PDF from jmlr.org | `07579e765c025044` |
+| **CLB21** | J. Correa, S. Lee and E. Bareinboim, "Nested counterfactual identification from arbitrary surrogate experiments", *NeurIPS 2021* | technical report R-79 (revised March 2025), PDF from causalai.net; arXiv 2107.03190v2 | R-79 `bb83cda13f060923`, arXiv `e01ad764237e9cbd` |
+| **T22** | S. Tikka, "Identifying counterfactual queries with the R package cfid", arXiv 2210.14745 | PDF from arXiv (the review read the LaTeX source, tar `e3c789ed62c52313`) | `03a18c6e6feb3896` |
+
+The hashes of SP08, R-79 and arXiv v2 are those of the copies read for phase 4 and the
+review. Results are cited by source and number, as in `docs/design-phase4.md`.
+
+**Marks**, as in phase 4:
+* **[source]**: read in the source; text in quotation marks is verbatim.
+* **[Lean]**: proved in Lean, frozen at v4.363 unless said otherwise.
+* **[checked]**: computed by a committed script, with exact arithmetic.
+* **[hand]**: an argument given here in full.
+* **[analysis]**: my own argument, sketched here, not checked by Lean.
+* **[guess]**: an estimate or expectation, with no argument.
+
+All Lean in this note is a sketch: it has not been compiled, and the names are proposals.
+
+### Check D11, committed with this note
+
+`verification/phase4b_open_split.py`, with its output `phase4b_open_split_output.txt`. Run
+it with `python3 -I verification/phase4b_open_split.py verification` (about 30 seconds).
+* **Queries.** D9's 1 209 conditional queries on 300 random graphs (seed 20261204).
+* **Code.** D9's code is used unchanged: the amended IDC\* (reading `a`), its witness
+  search (three couplings of one binary model) and its certainty classes.
+* **The check.** Identifiability of an unconditional query is decided by the port of
+  `Ctf/Check.lean` in `phase4_complete.py`, which follows the Lean text definition by
+  definition. Like `Ctf.ctfCheck_iff`, it speaks about every set of values. The earlier
+  prototype `phase4_symbolic.py` runs beside it; the two agree on all 514 checks.
+
+**(a) Where the amended IDC\* fails.** For each of its 257 failures, D11 takes the pair
+`(γ′, δ′)` that line 5 receives and checks `δ′` and `γ′ ∧ δ′`:
+
+| D9's class | `δ′` identifiable, `γ′ ∧ δ′` not | `γ′ ∧ δ′` identifiable, `δ′` not | neither (the residual) | total |
+|---|---|---|---|---|
+| witnessed (a coupling witness) | 109 | 5 | 60 | 174 |
+| open (no witness, no sound algorithm) | 55 | 2 | 26 | 83 |
+
+Three readings:
+* **First column.** Lemma L1 (section 3) makes the verdict exact: these queries are not
+  identifiable for some sets of values.
+* **Second column.** Lemma L2 gives the same verdict, once L2 is proved.
+* **Third column.** This is the residual of section 3.
+
+No query of the first two columns has a coupling witness against it being identifiable.
+That is consistent, since every query in the table is a failure.
+
+**(b) Query (15, 3), a residual one.** The graph is `V1 → V2`, with an isolated `V0`. After
+minimization the query is
+
+`P(V2 = 0 | V2_{v1=0} = 0, V2_{v1=1} = 0)`.
+
+* **With binary `V1`** the query is 1 in every model [hand]: `V2 = V2_{v1=V1}` is one of
+  the two conditioned copies.
+* **With `V1` taking three values** it is not identifiable [checked]. Take `V1` uniform and
+  let `r` be `V2`'s response function, with `r(0)` and `r(1)` independent fair bits:
+  * model A has `r(2) = r(0)`;
+  * model B has `r(2)` an independent fair bit.
+
+  The two models have the same kernels, so the same P\* (there are no latents). Both have a
+  positive observed law and `P(δ) = 1/4`. The conditional is `1` in A and `5/6` in B.
+
+D9's witness search uses binary values, so it could not settle this query. Section 2.4
+draws the consequence.
+
+## 1. The starting point
+
+**What phase 4 froze** [Lean]:
+* `Ctf.idcStar`: IDC\* with G4 repaired. Its line 4 is `test4` and `step4`, on the twin
+  graph of unmerged copies, conditioned on the other copies of δ. Its line 5 asks the
+  check (`ctfCheck`) for `γ ∧ δ` and for `δ`.
+* `Ctf.idcStar_sound`.
+* `Ctf.CtfIdentifiableCond` (section 2).
+
+Nothing about the completeness of IDC\* was frozen.
+
+**The review's conclusions**, and what each means here:
+* **G1 is in T22.** It is cited as T22's remark, not claimed. 4b does not depend on it,
+  since make-cg's copies are minimized in Lean (`Ctf/Graph`).
+* **G2 may be a convention.** 4b does not depend on it: line 5 calls the check, not ID\*'s
+  line 6.
+* **G4.** The conditioning set is needed for soundness (D6a, `g4_witness`). But on
+  (198, 2), the merged reading with the set fails although the query is identifiable. The
+  twin reading succeeds there (`idcStar` by `#eval`, then `idcStar_sound`). So "too
+  strong" is a property of the merged graph, not of the frozen test. Section 4 checks
+  whether the frozen test is too strong anywhere.
+* **G6 is mostly a reading of line 5.**
+  * 20 of reading `m`'s 22 certain failures come from line 5 read as a sum of `P′` over
+    γ's values (D10 (e)).
+  * Under the twin reading only E2 remains, where γ follows from δ. D9's amendment
+    removes it.
+  * 4b does not pursue G6 as a finding. E2 and (198, 2) become sanity examples
+    (question 7).
+* **G7 is unchanged.** 4b does not use Lemma 3's "if and only if". Section 2 records what
+  the choice of reading implies for it.
+
+**What "open" meant in D9.** A failure was open when:
+* D9's witness search (couplings of binary models) found nothing; and
+* the Lemma 3 reference `mrg` said "not identifiable", under reading (A), which E1 shows
+  is not exact.
+
+Both halves are weaker than they look:
+* couplings never change the laws of the latents, which the zig-zag needs (SP08 Lemma 28);
+* binary values hide queries such as (15, 3).
+
+D11 shows that most of the open set is decided by results already frozen, once L1 is
+proved.
+
+## 2. Which identifiability: the value or the conditional distribution
+
+### 2.1 The two readings
+
+* **(V) the value.** This is the frozen `Ctf.CtfIdentifiableCond G U β γ δ`. For every
+  injective interpretation `ι` of the labels of `γ ∧ δ`, any two models that agree on P\*,
+  the first with a positive observed law, give `P(γ | δ)` the same value whenever both give
+  δ a positive probability. Labels encode which values are equal. A query is therefore a
+  value *pattern*, and (V) asks for the value at every interpretation of that pattern.
+* **(D) the conditional distribution.** The law of γ's variables given δ at δ's values:
+  (V) for every value of γ's variables. In labels: every **refinement** of γ's labels.
+  * Each event of γ takes either a label that the query already uses at its vertex or a
+    fresh one.
+  * Events of γ at one vertex may share a fresh label.
+
+  There are finitely many refinements, so (D) is the finite conjunction of (V) over them.
+
+(D) implies (V), since the given labels are one refinement. The converse fails.
+**E1** (`X → Y`, `X ↔ Y`, `X` with at least three values) is the instance [hand; checked:
+D10 (a)]:
+* (V) holds: `P(X=0 | Y_{x=0}=0) = P(X=0, Y=0) / P_{x=0}(Y=0)`.
+* (D) fails: `P(X=1 | Y_{x=0}=0)` needs `P(X=1, Y_{x=0}=0)`, which D10's two models give as
+  `4/15` and `1/15`, with the same denominator.
+
+### 2.2 What the sources say [source]
+
+**SP08's general definition speaks of distributions.** Def. 2, p. 1945: "We say that φ is
+θ-identified in T if φ is uniquely computable from θ in any M ∈ M." And: "In our context,
+the objects φ, θ are probability distributions derived from the PCM, where θ represents
+available information, while φ represents the quantity of interest."
+
+**SP08's statements about counterfactuals speak of values:**
+* the interventional algorithms take values: "INPUT: x,y value assignments" (ID, p. 1952)
+  and "INPUT: x,y,z value assignments" (IDC, p. 1954);
+* IDC\* line 1, p. 1961: "if ID*(G, δ) = 0, return UNDEFINED", which depends on δ's
+  values;
+* Thm 26, p. 1963: "if IDC* does not output FAIL, the expression it returns is equal to
+  P(γ|δ) in a given causal graph, if that expression is defined, and UNDEFINED otherwise";
+* Lemma 27, p. 1964: non-identifiability "for any value pair".
+
+**CLB21 defines and states everything per value:**
+* Def. 5, R-79 p. 6: "A query P(Y∗ = y∗) is said to be identifiable from Z in G, if
+  P(Y∗ = y∗) is uniquely computable from the distributions {P_{z_j}(V)} … in any causal
+  model which induces G."
+* Theorem 6, p. 9: "A counterfactual probability P(Y∗ = y∗ | X∗ = x∗) is identifiable from
+  Z and G if and only if CTFID returns an expression for it."
+* Only the ctf-factor is called a distribution (Def. 4, p. 5): "A counterfactual factor is
+  a distribution of the form P(W_{1[pa1]} = w1, …)".
+* Section 4, p. 9, warns that the ratio can be identifiable when its parts are not: "It is
+  immediate to write such a query as P(W∗ = w∗)/Σ_{y∗} P(W∗ = w∗) with W∗ = Y∗ ∪ X∗, and
+  try to identify it using CTFIDU. Nevertheless, depending on the graphical structure, the
+  original query may be identifiable even if the latter is not."
+
+**T22**, after defining P\*: "a counterfactual probability distribution P(γ) is
+identifiable if it can be expressed using purely interventional and observational
+probabilities of the given causal model". It calls `P(γ)` a distribution, but γ carries
+values.
+
+**The algorithms ask for more than their theorems state.**
+* SP08's line 5, "P′/P′(δ)", is read on p. 1963 as `P′` summed over γ's values, the
+  "analogue of line 2 of IDC". That needs `P′` at every value of γ.
+* CLB21's Algorithm 2 (p. 10) has "3: let Q ← CTFIDU(⋃ D_{pa_d}, d∗, Z, G)" and
+  "4: return Σ_{d∗∖(y∗∪x∗)} Q / Σ_{d∗∖x∗} Q". That needs `Q` at every value of
+  `d∗ ∖ x∗`, `Y∗`'s values included.
+
+  Both ask, of the joint inside the algorithm, what (D) would ask. Both papers' theorems
+  are about the value (V). G6's line-5 failures and G7's E1 come from this mismatch.
+
+### 2.3 The choice: (V), with (D) as a corollary [analysis]
+
+Recommended (question 1):
+1. Both papers state their theorems per value: SP08 Thms 26, 31 and 32; CLB21 Def. 5 and
+   Thm 6.
+2. The frozen definition and `idcStar_sound` are (V). A different primary reading would
+   need new names for everything.
+3. A decision procedure for (V) decides (D), by the finite conjunction over refinements.
+   The converse is false (E1).
+4. (V) is the finer question, so its procedure carries more information.
+
+**What this means for G7** [analysis; not yet in the review]. Under (V), E1 stands as a
+counterexample to Lemma 3's "only if" half under reading (A). Under our reading of CTFIDU
+on a symbolic `d∗`, it is also a counterexample to Theorem 6:
+* Algorithm 2's line 4 sums `Q` over `X`'s value `x′`;
+* at `x′ ≠ 0` the factor `P(X = x′, Y_{x=0} = 0)` is inconsistent (Def. 6 (i));
+* so CTFID returns FAIL on a query that is identifiable.
+
+This is a provisional answer to the review's question 12. It goes into the review only if
+the owner wants it there before the review is done (question 7).
+
+### 2.4 Value sets, positivity and line 5
+
+* **Every set of values**, as in phase 4 (the `∀ β` form of `ctfCheck_iff`).
+  * The binary question stays deferred, with phase 2's.
+  * D9's counts are binary, so 4b's checks use the check's label semantics: a summed
+    variable ranges over every value, the labelled ones included.
+  * Explicit countermodels use at least one more value than the query names at a vertex.
+    (15, 3) is the reason (D11 (b)).
+  * Residual query (0, 3) shows the same effect differently [hand]. Its δ has
+    `V3_{v0=0} = 0` and `V3 = 1`, which implies `V0 ≠ 0`. Labels cannot express such
+    negative information; with binary `V0` it becomes the equality `V0 = 1`.
+* **Positivity**, as frozen: a positive observed law in the first model, and δ possible
+  in both. Every countermodel of 4b must meet this. The noise lemma N (section 3)
+  provides it.
+* **Line 5** is read as in Lean: the check on `γ′ ∧ δ′` and on `δ′`. It is not p. 1963's
+  sum of `P′` over γ. Under (V), lemma L1 shows that this reading loses nothing whenever
+  `δ′` is identifiable.
+
+## 3. An exact decision procedure
+
+### 3.1 The idea
+
+Some steps keep `P(γ | δ)` the same in every model and keep δ possible. By the transfer
+lemma T below, such steps keep identifiability in both directions. They reduce the query
+to a normal form `(γ′, δ′)`. There, line 5 is exact unless both `δ′` and `γ′ ∧ δ′` fail the
+check. That last case, the **residual**, is the only place where the procedure rests on a
+conjecture.
+
+### 3.2 Steps that keep the conditional
+
+* **S0, normalization** [Lean: `minimize`, `zeroQ`]:
+  * minimize every subscript;
+  * an event that sets its own vertex holds or is a contradiction.
+* **S1, zero** [Lean: `prob_zero_of_zeroQ`]:
+  * if `zeroQ` holds for `δ`, the query is vacuously identifiable (SP08: UNDEFINED);
+  * if `zeroQ` holds for `γ ∧ δ`, it is identifiable with value `0`.
+* **S2, implied events (the amendment, made an equation)** [analysis; Lean:
+  `makeCg_known`]. Drop an event `e` of γ when the check of the *rest* of the query (γ
+  without `e`, together with δ) gives `e`'s variable the constant `e.val` (`cstW`).
+  * On every unit where the rest holds, `e` holds (`makeCg_known` applied to the rest). So
+    `P(γ ∧ δ)` does not change.
+  * The key equality of `e`'s variable reads only `e`'s ancestors. So the merge that
+    implies `e` is found in the rest, without `e`.
+  * This generalizes D9's amendment, which drops only events merged with an event of δ.
+
+  The same step drops duplicate events of δ.
+* **S3, independent parts** [Lean: `pr_and_of_disjoint`]. Events of δ that read response
+  functions disjoint from those of the rest factor out of numerator and denominator. On
+  the twin graph there is then no path at all, so S4 already moves them [analysis]. S3 is
+  not a separate step.
+* **S4, line 4 as frozen** [Lean: `test4`, `step4`, `ratio_step`].
+
+The order is S0 and S1, then S2 and S4 repeated until neither applies. S2 removes events of
+γ and S4 removes events of δ, so `|γ| + |δ|` bounds the rounds.
+
+### 3.3 Line 5 is exact when either part is identifiable
+
+**Lemma N, noise** [analysis]. Let `M^ε` be `M` in which every *observed* vertex, with
+probability `ε`, independently, uses a uniformly random response function instead of its
+own.
+1. **P\* passes to the noisy model.** One world reads a uniformly random function at one
+   argument, which gives a uniform value independent of the rest. So each world of `M^ε`
+   is a mixture of worlds of `M` with more observed vertices intervened. Agreement on P\*
+   passes from `M₁, M₂` to `M₁^ε, M₂^ε`.
+2. **Positivity.** For `ε > 0`, the observed law is positive. Every query that holds on
+   some unit has positive probability.
+   * The unit's latents are roots, so its observed response functions can be rewritten
+     to ignore the latents.
+   * The noise draws those response functions with positive probability.
+3. **Continuity.** Every probability is a polynomial in `ε`, so it is continuous at `0`.
+
+The noise flags of M7b's seed models (`Ctf/SeedModel`) are the special case used for one
+chain.
+
+**Lemma E, enlargement** [analysis]. A pair of models that witnesses non-identifiability
+with value sets `β` gives a witness with any larger value sets `β′ ⊇ β`.
+* Extend every response function to the new values arbitrarily. The extended models never
+  produce a new value, so every probability of a query with labels in `β`, and P\*, are
+  unchanged.
+* The observed law is no longer positive. Lemma N restores positivity, and continuity keeps
+  the conditionals apart.
+
+**Lemma T, transfer** [analysis]. Let a step map `(γ, δ)` to `(γ₁, δ₁)`, and suppose:
+* in every model where δ is possible, δ₁ is possible and the two conditionals are equal;
+* `δ` is not `zeroQ`.
+
+Then `(γ, δ)` is identifiable exactly when `(γ₁, δ₁)` is.
+* **Identifiability goes back** from `(γ₁, δ₁)` to `(γ, δ)` directly.
+* **Non-identifiability goes back** as follows. Take two models that witness it for
+  `(γ₁, δ₁)`.
+  * Enlarge their value sets (lemma E) until δ holds on some unit. Since δ is not `zeroQ`,
+    M8's named unit for δ does this, once every name has its own value.
+  * Add noise (lemma N): δ becomes possible in both models.
+  * For small `ε` the two conditionals still differ.
+
+S2 meets the hypotheses trivially: it leaves δ unchanged, so the witness itself transfers
+and lemmas E and N are not needed. S4 meets the first hypothesis by `ratio_step`. Lemmas E
+and N are needed only because the moved event can have probability `0` in the witness of
+`(γ₁, δ₁)`.
+
+**Lemma L1** [analysis; the proof is short, from `ctfCheck_iff`]. If `ctfCheck` passes on
+`δ′`, then `P(γ′ | δ′)` is identifiable for every set of values exactly when `ctfCheck`
+passes on `γ′ ∧ δ′`.
+* **"If"** is line 5's soundness.
+* **"Only if."** By `ctfCheck_complete`, some value sets have two models with different
+  `P(γ′ ∧ δ′)`, the first with a positive observed law.
+  * `P(δ′)` is the same in both, since it is identifiable.
+  * It is not `0`, or both joints would be `0`.
+  * So the two conditionals differ.
+
+**Lemma L2** [analysis]. Suppose `ctfCheck` passes on `γ′ ∧ δ′`, the query is not `zeroQ`,
+and `ctfCheck` fails on `δ′`. Then `P(γ′ | δ′)` is not identifiable.
+* `ctfCheck_complete` for `δ′` gives two models with different `P(δ′)`.
+* Enlarge their value sets (lemma E) until `γ′ ∧ δ′` holds on some unit, then add noise
+  (lemma N). Then:
+  * the two joints `P(γ′ ∧ δ′)` are equal, because the joint is identifiable;
+  * they are positive, because the joint is not `zeroQ`;
+  * the two `P(δ′)` still differ for small `ε`.
+* So the conditionals differ.
+
+### 3.4 The residual, and conjecture R
+
+A query is **residual** when, after S0–S4:
+* it is not `zeroQ`;
+* γ′ is not empty;
+* no event of δ′ passes the line-4 test;
+* `ctfCheck` fails on both `δ′` and `γ′ ∧ δ′`.
+
+**Conjecture R.** Every residual query is not identifiable for some sets of values.
+
+* **For R** [checked: D11]:
+  * 60 of the 86 residual failures among D9's queries have a coupling witness;
+  * one of the other 26, (15, 3), has a ternary witness;
+  * no residual query is known to be identifiable.
+* **The strongest argument against R.** The residual is defined by *our* line 4. (198, 2)
+  shows that a weaker line 4, the merged reading, leaves identifiable queries in its
+  residual.
+  * R is the claim that the frozen twin-graph test is strong enough.
+  * CLB21's own example (Eq. 24, p. 9) shows the kind of query R must not contain:
+    numerator and denominator each contain a non-identifiable factor, `P(Z_x = z, X = x′)`,
+    that cancels. There line 4 moves `z_x` (the factor separates), so that query is not
+    residual.
+
+  A residual query that is identifiable would show a cancellation that line 4 cannot see.
+  Its structure would name the missing step.
+
+### 3.5 The procedure
+
+```
+decide(γ, δ):           -- reading (V), for every set of values
+  0  normalize γ and δ (S0)
+  1  if zeroQ(δ):       return YES          -- vacuous (SP08: UNDEFINED)
+  2  if zeroQ(γ ∧ δ):   return YES          -- the value is 0
+  3  drop the events of γ implied by the rest (S2); if γ = ∅: return YES   -- the value is 1
+  4  if an event of δ passes test4: move it (step4); go to 2
+  5  if ctfCheck(δ):      return ctfCheck(γ ∧ δ)    -- exact by L1
+  6  if ctfCheck(γ ∧ δ):  return NO                 -- exact by L2
+  7  return NO                                      -- the residual: exact iff R holds
+```
+
+This is the **amended IDC\***: SP08's lines 1–5, with S2 added to line 4's loop and line 5
+read as in Lean. So the decision procedure and the amended IDC\* are one algorithm. What
+separates them is a theorem:
+* soundness for YES;
+* L1 and L2 for NO at lines 5 and 6;
+* R for NO at line 7.
+
+### 3.6 The oracle: check D12, exact on a corpus, with certificates on both sides
+
+Before any completeness proof, D12 decides every query of a corpus with a certificate:
+* **YES certificates**: steps S1–S4, line 5's check, and the soundness proved or proposed
+  for them.
+* **NO certificates**:
+  * L1 or L2, through the check's completeness;
+  * or an explicit pair of models, checked in exact arithmetic: equal P\* (every
+    intervention on observed vertices, every value), a positive observed law, δ possible
+    in both, and different conditionals.
+
+**The witness generators:**
+* **W1, couplings** (D9's), with value sets one larger than the labels at each vertex.
+* **W2, linear witnesses** [analysis].
+  * D9's graphs have one latent per bidirected edge. When every c-component met by the
+    query has at most two vertices, the models on its canonical DAG give exactly the
+    joint laws of the response functions of each c-component. A latent of large enough
+    type realizes any joint law of two vertices.
+  * P\* is linear in each of these laws, and the conditional is a ratio of multilinear
+    forms.
+  * Take a rational interior point and a direction that keeps every c-factor, found by
+    exact linear algebra. If the ratio's derivative along that direction is not zero,
+    there is a rational witness close by.
+  * For c-components with three or more vertices the model class is not convex, and W2
+    does not apply.
+* **W3, chain families.**
+  * M7b's chain models (`Ctf.Chain`) for a failed Definition 6 pair, with the bit `c`
+    drawn with probability `p`, and noise `ε`.
+  * The conditional is then a ratio of affine functions of `p`. A non-constant ratio is a
+    witness.
+  * W3 covers c-components of any size, and it is the route to M12 (section 6).
+
+**The corpus:**
+* D9's 1 209 queries;
+* every query on at most three observed vertices (every ADMG on three vertices), with at
+  most three events, at most two subscript vertices per event, and labels from `{0, 1}`.
+  [guess: a few thousand queries after symmetry.]
+
+**What D12 reports:**
+* the YES/NO certificates and the open queries;
+* the order dependence of S2 and S4 (four random orders, as D6 did);
+* exact values for every YES, against the direct conditional in random models;
+* the counts per candidate test of section 4.
+
+**When to stop.** D12 succeeds when no query is open and `decide` agrees with every
+certificate. If a residual query is shown identifiable (by hand, from a query that no
+generator can witness), R is false as stated, and the work stops for the owner.
+
+## 4. Line 4: a sound test, as complete as possible
+
+### 4.1 What completeness asks of line 4
+
+By L1 and L2, line 4 matters for completeness only through the residual. A sound test is
+"as complete as possible" exactly when no residual query of its normal form is
+identifiable. D12 checks that on the corpus, and R states it in general. The test cannot
+be made stronger in the other cases: there the answer is already exact.
+
+### 4.2 The candidates
+
+| test | what it is | sound | on E2 | on (198, 2) | verdict |
+|---|---|---|---|---|---|
+| T0 | frozen `test4`: twin graph, conditioned on the other copies of δ, edges out of the moved copy removed | yes [Lean] | fails | succeeds | the base |
+| **T1** | T0, with S2 before every test | yes [analysis: `makeCg_known`, `ratio_step`] | succeeds | succeeds | **recommended** |
+| T2 | the merged graph (reading `m`), with the conditioning set | not proved: merges hold only on the event (`docs/design-phase4.md`, item 3) | succeeds | fails | rejected |
+| T2′ | the merged graph without the conditioning set (as printed) | no: D6a, `g4_witness` | – | succeeds (D10 (f)) | rejected |
+| T3 | several events of δ moved at once | yes (rule 2) | – | – | no gain [analysis] |
+| T4 | CLB21 Def. 7's ancestral components, with merges on a shared vertex, as a pre-step | checked only: Eq. (25) has no wrong value in D9 after that fix | – | – | no gain in D9 |
+
+* **T1 and the review's question 8.** Question 8 asked for a sound line 4 that succeeds on
+  both E2 and (198, 2). T1 is one:
+  * E2 is solved by S2, since γ follows from δ;
+  * (198, 2) is solved by the twin graph, where `V0` is isolated from δ's copies.
+
+  The repair G4 is too strong only on the merged graph.
+* **T3 adds nothing** [analysis]. Suppose a set `S` of δ's events passes rule 2's test
+  `(γ ⊥ S | δ ∖ S)` without the edges out of `S`. By weak union, which d-separation has,
+  each `e ∈ S` passes `(γ ⊥ e | δ ∖ {e})`. The edges out of the other events of `S` do not
+  matter there: those events are conditioned on, so a path through them must enter them
+  as colliders. So single moves reach the same normal form.
+* **T4 adds nothing.** In D9, the Lemma 3 reference with vertex merges (`mrg`) identifies
+  exactly one query that the twin reading does not: E2 (`t_fail_mrg_ID: 1`), which S2
+  covers.
+
+### 4.3 Recommendation and checks
+
+T1 (question 3). D12 checks it on the corpus:
+* no wrong value;
+* the same answer in every order of S2 and S4;
+* every residual query witnessed (R on the corpus).
+
+If the last check fails, the identifiable residual query shows the missing step. It would
+be added as S5, with its soundness on paper, before any Lean.
+
+## 5. The amended IDC\* in Lean
+
+The frozen `idcStar`, `test4`, `step4` and `CtfIdentifiableCond` are reused unchanged. The
+new algorithm gets a new name (question 4); `idcStarA` is used below.
+
+### 5.1 Definitions
+
+```lean
+namespace PearlDoCalculus.Ctf
+variable {V : Type} [DecidableEq V] [Fintype V] (G : DAG V) (U : Finset V)
+
+/-- Lemma N: every observed vertex, with probability `ε`, uses a uniformly random response
+function instead of its own. -/
+noncomputable def noisy (ε : ℝ≥0∞) (hε : ε ≤ 1) (M : SCM G α) : SCM G α
+
+/-- S2: the events of γ that the rest of the query forces (the check's constant). -/
+def dropImplied (γ δ : SQuery V) : SQuery V
+
+/-- The amended IDC*, with fuel: line 3, S2, then line 4 while an event moves, then line 5. -/
+def idcStarAN : ℕ → SQuery V → SQuery V → Bool
+def idcStarA (γ δ : SQuery V) : Bool := idcStarAN G U (γ.length + δ.length) γ δ
+
+/-- The pair line 5 receives. -/
+def line5Pair (γ δ : SQuery V) : SQuery V × SQuery V
+
+/-- The residual: line 5 is reached and the check fails on both parts. -/
+def Residual (γ δ : SQuery V) : Prop
+```
+
+### 5.2 Target theorems
+
+```lean
+-- Lemma N
+theorem agree_noisy (h : AgreeStar U M₁ M₂) : AgreeStar U (noisy U ε hε M₁) (noisy U ε hε M₂)
+theorem marginal_noisy_ne_zero (hε : ε ≠ 0) : ∀ a, (noisy U ε hε M).toCM.marginal Uᶜ a ≠ 0
+theorem prob_noisy_ne_zero (hroot) (hq : q.Observed U) (hε : ε ≠ 0) (ι : Interp q α)
+    (hs : ∃ r : Profile G α, Holds r (q.inst ι)) : prob (noisy U ε hε M) (q.inst ι) ≠ 0
+theorem tendsto_prob_noisy :
+    Tendsto (fun ε => prob (noisy U ε _ M) γ) (𝓝[>] 0) (𝓝 (prob M γ))
+-- Lemma E: a witness survives larger value sets
+theorem not_idcCond_enlarge (e : ∀ v, β v ↪ β' v) (h : ¬ CtfIdentifiableCond G U β γ δ) :
+    ¬ CtfIdentifiableCond G U β' γ δ
+
+-- Lemma T, and the steps
+theorem idcCond_iff_of_step (hstep : RatioStep G U (γ, δ) (γ₁, δ₁)) (hz : zeroQ G U δ = false) :
+    (∀ β, CtfIdentifiableCond G U β γ δ) ↔ (∀ β, CtfIdentifiableCond G U β γ₁ δ₁)
+theorem ratioStep_dropImplied : RatioStep G U (γ, δ) (dropImplied G U γ δ, δ)
+
+-- Lemmas L1 and L2 (root latents; the `exo` forms follow through `Ctf/Transfer`)
+theorem idcCond_iff_of_check_delta (hroot) (hq : (γ ++ δ).Observed U)
+    (hd : ctfCheck G U δ = true) :
+    (∀ β, CtfIdentifiableCond G U β γ δ) ↔ ctfCheck G U (γ ++ δ) = true
+theorem not_idcCond_of_check_joint (hroot) (hq : (γ ++ δ).Observed U)
+    (hj : ctfCheck G U (γ ++ δ) = true) (hz : zeroQ G U (γ ++ δ) = false)
+    (hd : ctfCheck G U δ = false) : ∃ β, ¬ CtfIdentifiableCond G U β γ δ
+
+-- the amended IDC*
+theorem idcStarA_sound (hroot) (hq : (γ ++ δ).Observed U) (h : idcStarA G U γ δ = true) :
+    ∀ β, CtfIdentifiableCond G U β γ δ
+/-- Completeness outside the residual. -/
+theorem idcStarA_exact (hroot) (hq) (h : idcStarA G U γ δ = false)
+    (hr : ¬ Residual G U (line5Pair G U γ δ).1 (line5Pair G U γ δ).2) :
+    ∃ β, ¬ CtfIdentifiableCond G U β γ δ
+theorem ctfIdentifiableCond_of_sim … -- conditional identifiability along `Sim`
+theorem idcStarA_sound_exo …
+theorem idcStarA_exact_exo …
+```
+
+### 5.3 Sanity theorems
+
+| query | graph | expected | how |
+|---|---|---|---|
+| E2 (G6's instance) | `V0 → V1 → V2`, `V0 ↔ V1`, `V1 ↔ V2` | `idcStarA` true, `idcStar` false | `#eval`; identifiability by `idcStarA_sound` |
+| (198, 2) | the chain `V0 → V1 → V2` | `idcStarA` true | `#eval` |
+| (15, 3) | `V1 → V2`, isolated `V0` | `idcStarA` false; not identifiable with `V1 : Fin 3` | a Lean witness with D11 (b)'s two models, by `decide` on the weights, as `g4_witness` |
+| E1 | `X → Y`, `X ↔ Y` | `idcStarA` true; the refinement `X = 1` false (reading (D)) | `#eval` |
+| D6a | `Z ↔ C ↔ Y` | `z` not moved; true by line 5 | `#eval` |
+| a query of D11's first column | from D11 (a) | `idcStarA` false, and not identifiable by L1 | `#eval` and `idcStarA_exact` |
+
+The statements about runs of the algorithm are `#eval` only. As in phase 4, `decide` does
+not reduce `dsepSetB` on the twin graph (left open since M11, risk 5).
+
+## 6. M12: completeness on the residual
+
+**The target:**
+
+```lean
+theorem not_idcCond_of_residual (hroot) (hq) (hres : Residual G U γ δ) :
+    ∃ β, ¬ CtfIdentifiableCond G U β γ δ
+theorem idcStarA_iff (hroot) (hq) :
+    idcStarA G U γ δ = true ↔ ∀ β, CtfIdentifiableCond G U β γ δ
+theorem idcStarA_iff_exo (hq) : …
+```
+
+`idcStarA_iff` follows from `idcStarA_sound`, `idcStarA_exact` and
+`not_idcCond_of_residual`.
+
+**Two routes for R** [guess]. Which one to take is decided by which generator covers D12's
+residual queries.
+1. **Chain families (W3).** Take a failed Definition 6 pair of `γ′ ∧ δ′`, M7b's two models
+   with the bit `c` drawn with probability `p`, and noise.
+   * The danger is degeneracy. In (198, 2), γ does not read the chain, so both models give
+     the same conditional.
+   * The residual's hypothesis ("no event of δ′ passes the test") must supply a
+     d-connection from γ′ to the chain. Turning that d-connection into a change of the
+     ratio is the core of the proof, and the part I cannot yet sketch in full.
+2. **Perturbations (W2, generalized).** Find a direction that keeps P\* in the laws of one
+   c-component, and show that the ratio's derivative along it is a nonzero polynomial in
+   the base point.
+   * This is algebraic and close to CLB21's free-parameter argument (Lemma 3's proof,
+     R-79 pp. 19–23).
+   * It is linear only for c-components with at most two vertices.
+
+**When M12 starts.** All of these must hold:
+1. D12 leaves no query open and witnesses every residual query of the corpus.
+2. R has a proof on paper, written into this note's Progress.
+3. The owner decides whether that proof first goes to an adversarial review (question 6).
+
+Otherwise phase 4b ends with `idcStarA_exact`: completeness outside a decidable residual.
+That is a theorem in its own right.
+
+## 7. Units
+
+| unit | content | size | tag |
+|---|---|---|---|
+| B1 | check D12 (Python): the oracle of section 3.6, the corpus, W1–W3, the tests T0–T4, the order test; stop if a query stays open or R fails | about 800 lines of Python | v4.367 |
+| B2 | `Ctf/Noise.lean`: `noisy`, `agree_noisy`, positivity, `prob_noisy_ne_zero`, continuity; lemma E, `not_idcCond_enlarge` | M | v4.368 |
+| B3 | `Ctf/CondExact.lean`: lemma T and `RatioStep`, `ratioStep_dropImplied`, L1, L2, conditional transfer along `Sim` | M | v4.369 |
+| B4 | `Ctf/IdcAmended.lean`: `dropImplied`, `idcStarA`, `line5Pair`, `Residual`, `idcStarA_sound`, `idcStarA_exact`, the `exo` forms; the sanity table, with the (15, 3) witness | M–L | v4.370 |
+| B5 | the proof of R on paper (this note, Progress); stop for the owner | document | v4.371 |
+| B6 | M12, `Ctf/IdcComplete.lean`: `not_idcCond_of_residual`, `idcStarA_iff`, `idcStarA_iff_exo` | L | v4.372, may be split |
+| B7 | optional: reading (D), `CtfIdentifiableCondD`, the refinements of γ, `idcStarAD_iff` (the conjunction) | S–M | after B4 |
+| B8 | documents (HANDOFF, README, `results.md`, roadmap), axioms in `AxiomCheck.lean`, the freeze proposal; stop | S | last |
+
+**Notes on the units:**
+* **The order.** B1 comes first: it decides whether R is credible before any Lean is
+  written. B2–B4 are worth doing whatever B1 finds, since `idcStarA_exact` stands without
+  R. B6 starts only with the owner's go.
+* **The rules.** Each unit is one commit and one tag, after `CHECK OK` and `PHASES OK`. The
+  units run without a stop, except where the table says stop or a check finds a
+  counterexample. The tags shift if a unit is split.
+* **[guess] Size:** B2–B4 together 900 to 1 400 lines of Lean; M12 1 500 to 3 000 more.
+  M12 stops for the owner if it passes 3 000 lines, as phase 4 decided.
+
+## 8. Risks, largest first
+
+1. **R is false, or its proof is long (M12).**
+   * The evidence for R is D9's 60 witnessed residual queries and (15, 3); 25 residual
+     queries have no witness yet.
+   * The route through chain models has a known degeneracy (section 6), and the residual
+     hypothesis is a d-separation fact that must become an inequality between two ratios.
+   * Fallback: `idcStarA_exact`, with the residual as a decidable exception.
+   * [guess] M12 is 1 500 to 3 000 lines, and the likeliest unit to stall.
+2. **The oracle may not close the corpus.**
+   * W2 needs c-components of at most two vertices.
+   * W3 can be degenerate.
+   * Value sets of three or more make the exact comparison of P\* expensive: every
+     intervention, at every value, on up to four vertices.
+
+   If queries stay open, B1 stops for the owner with the list.
+3. **Lemma N in the library's terms.** The interventional law of a noisy model as a
+   mixture over the sets of noisy vertices needs bookkeeping with `doModel`. [guess] This
+   is the largest proof of B2. An alternative is to prove agreement world by world, as
+   `Chain.agree` does, without the mixture formula.
+4. **Lemma T needs the steps in a common form** (`RatioStep`), and lemma E.
+   * `ratio_step` gives S4's hypotheses.
+   * For S2 the merge must be found in the rest of the query (section 3.2). That needs a
+     lemma that key equality reads only ancestors.
+   * Going back through S4 needs value sets large enough for M8's named unit of δ
+     (lemma E). The value types of the witnesses (`Ctf/SeedModel`) are built from the
+     names of one query, not of δ.
+
+   [guess] S–M each; lemma E is the one most likely to grow.
+5. **Kernel evaluation.** `decide` does not reduce `dsepSetB` on the twin graph, so
+   statements about runs of `idcStarA` are `#eval` only. Finding why the reduction gets
+   stuck (open since M11) would give `decide`-checked sanity theorems. It is a separate
+   item.
+6. **Frozen definitions.** `test4` asks that the moved copy not be a copy of γ, and S2
+   changes γ between tests. Both are reused unchanged. If T1 needs a different test,
+   that test gets a new name.
+7. **Reading (D)** (B7): enumerating the refinements of labels in Lean is fiddly. It is
+   optional.
+
+## 9. Essential, optional, and the order
+
+| part | status |
+|---|---|
+| the choice of reading (section 2) | essential: everything else depends on it |
+| D12, the oracle (B1) | essential, and first: it tests R before Lean |
+| lemmas N, T, L1, L2 (B2, B3) | essential: they make line 5 exact |
+| the amended IDC\*, sound and exact outside the residual (B4) | essential: the roadmap's step 2, and the fallback result |
+| R on paper (B5) | essential before M12 |
+| M12 (B6) | the roadmap's step 3; only with the owner's go |
+| reading (D) (B7) | optional |
+| the CTFID trace on E1 in the review (section 2.3) | the owner's decision |
+
+## 10. Questions for the owner
+
+1. **The reading.** Reading (V), the value, as frozen, with (D) as an optional corollary
+   (B7)? Recommended.
+2. **Value sets.** Every set of values, as in phase 4, with the binary question deferred
+   and 4b's checks using the label semantics? Recommended.
+3. **Line 4.** T1: the frozen twin-graph test, with S2 before each test. T2–T4 rejected for
+   the reasons in section 4? Recommended.
+4. **The name.** `Ctf.idcStarA`, with `idcStarAN`, `dropImplied`, `line5Pair`, `Residual`,
+   `noisy` and `RatioStep`? Or another name for the amended algorithm?
+5. **D12 first.** D12 before any Lean, with a stop if a query stays open or a residual
+   query turns out identifiable? Recommended.
+6. **M12's go.** M12 only after D12 is clean and R has a proof on paper. Should that proof
+   have an adversarial review first? Stop at about 3 000 lines?
+7. **The review.**
+   * G6: with line 5 read as in Lean and S2 in place, it reduces to E2. Retire G6 as a
+     claim, and keep E2 and (198, 2) as sanity examples?
+   * G7: leave it as the review left it. Add the CTFID trace on E1 (section 2.3) to the
+     review now, as a provisional answer to its question 12, or only after the review?
+8. **Positivity.** Unchanged: a positive observed law of the first model, δ possible in
+   both, and laws with zeros left to phase 5b? Recommended.
+
+## 11. Freeze plan
+
+At the end of the phase, `verification/phases.txt` gets the line
+
+```
+phase4b  v4.3NN  verification/StatementsPhase4b.lean  verification/statements_phase4b.txt
+```
+
+`StatementsPhase4b.lean` sets `pp.fullNames true` and `pp.proofs false`, as phases 2 to 4
+do, and prints the following.
+* **Definitions:**
+  * `Ctf.noisy`, `Ctf.dropImplied`, `Ctf.idcStarAN` (by its defining equations),
+    `Ctf.idcStarA`, `Ctf.line5Pair`, `Ctf.Residual`, `Ctf.RatioStep`;
+  * `Ctf.CtfIdentifiableCondD` if B7 is done;
+  * the example graphs and models of the sanity theorems;
+  * the helpers they depend on that no earlier phase prints.
+* **Statements:**
+  * Lemma N: `agree_noisy`, `marginal_noisy_ne_zero`, `prob_noisy_ne_zero`,
+    `tendsto_prob_noisy`; lemma E: `not_idcCond_enlarge`;
+  * `idcCond_iff_of_step`, `ratioStep_dropImplied`;
+  * L1 `idcCond_iff_of_check_delta`, L2 `not_idcCond_of_check_joint`;
+  * `ctfIdentifiableCond_of_sim`;
+  * `idcStarA_sound`, `idcStarA_exact`, and their `exo` forms;
+  * if M12 is done: `not_idcCond_of_residual`, `idcStarA_iff`, `idcStarA_iff_exo`;
+  * the (15, 3) witness, and the sanity theorems that are proofs, not `#eval`.
+* **Their axioms**, which must be the standard three.
+
+**Earlier freezes are untouched.**
+* Nothing in `StatementsPhase{1,2,3,3b,4}.lean` or `verification/public_statements.txt`
+  changes.
+* `idcStar`, `test4`, `step4`, `CtfIdentifiableCond` and `idcStar_sound` keep their frozen
+  statements.
+* Phase 4b adds new files under `PearlDoCalculus/Ctf/` and changes no existing definition.
+
+**Who writes what**, as `CLAUDE.md` requires:
+* `phases.txt` and the phase files are the owner's;
+* B8 proposes the content of `StatementsPhase4b.lean` in this note;
+* with the owner's go-ahead, one commit writes the file and the manifest line;
+* the owner runs `scripts/check_phases.sh --baseline phase4b`;
+* the freezing commit is tagged, and `check_phases.sh` is run again after the tag.
+
+## Progress
+
+* `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
+  output). Stopped for the owner's approval.

@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.365` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.366` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -799,6 +799,22 @@ It ends with 16 questions for the reviewer.
 Check D10 (v4.365, `verification/phase4_review_checks.py`) prints every number in the
 review that no earlier check or Lean prints, so each number there comes from a committed
 script.
+
+v4.366 adds the design note of phase 4b, `docs/design-phase4b.md`, awaiting the owner's
+approval (documents and a Python check only, no Lean).
+* **The reading.** Identifiability of the value `P(γ | δ)`, as frozen; the conditional
+  distribution is a corollary.
+* **The procedure.** An exact decision procedure from steps that keep the conditional:
+  minimization, the zero test, dropping events of γ implied by the rest, and line 4 as
+  frozen. Line 5 is exact when `δ′` or `γ′ ∧ δ′` is identifiable (lemmas L1 and L2); the
+  residual rests on a conjecture, R.
+* **The plan.** An exact oracle first (D12), then the amended IDC\* as `idcStarA`. M12 only
+  after D12 is clean and R has a proof on paper.
+
+Check D11 (v4.366, `verification/phase4b_open_split.py`) splits D9's 83 open failures:
+* 55 have an identifiable `δ′`, so the frozen `ctfCheck_iff` and L1 decide them;
+* 2 fall to L2;
+* 26 are residual, and one of them, (15, 3), is identifiable with binary values only.
 
 The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 56 400 lines (v4.365). The largest file, `ADMG/MSep.lean`,
@@ -1843,7 +1859,8 @@ them.
   of phase 4: `phase4_checks.py` (D1–D7), `phase4_symbolic.py`, `phase4_complete.py`,
   `phase4_twin_check.py` (D8), `phase4_idc_reference.py` (D9, with the Lean cache
   `phase4_idc_reference_lean.txt`) and `phase4_review_checks.py` (D10, the numbers of
-  `docs/review-phase4.md`), each with its `_output.txt`).
+  `docs/review-phase4.md`); and of phase 4b: `phase4b_open_split.py` (D11); each with its
+  `_output.txt`).
 - Outside `PearlDoCalculus/`: `PearlDoCalculus.lean` (imports every module; `lake build`
   builds exactly what it imports, and the tool), `Tool/IdCheck.lean` (the command-line
   tool `lake exe idcheck`: parsing, the numbering of the vertices with latents first and a
@@ -1867,6 +1884,8 @@ them.
   v4.345;
   `review-phase4.md`, the material for the adversarial review of G1, G2, G4, G6 and G7,
   v4.364;
+  `design-phase4b.md`, the design of phase 4b (the reading of conditional
+  identifiability, an exact decision procedure, line 4, the amended IDC\*, M12), v4.366;
   `docs/history/CLEANUP.md`, the finished cleanup plan with its progress log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
   short overview), `EXPLAINER.md` (plain language), `CLAUDE.md` and this file.
 

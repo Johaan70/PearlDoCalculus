@@ -174,6 +174,19 @@ witnesses of the suspected errata G1, G2 and G4.
 
 ## Phase 4b: conditional counterfactual completeness
 
+Design note: `docs/design-phase4b.md` (v4.366), awaiting the owner's approval.
+* **The reading.** Identifiability of the value `P(γ | δ)`, as frozen in
+  `Ctf.CtfIdentifiableCond`; the conditional distribution is a corollary.
+* **The procedure.** An exact decision procedure, built from steps that keep the
+  conditional. Line 5 is exact when `δ′` or `γ′ ∧ δ′` is identifiable. The residual rests on
+  a conjecture, R.
+* **Check D11** (`verification/phase4b_open_split.py`): D9's 83 open failures split into:
+  * 55 decided by the frozen `ctfCheck_iff` through lemma L1;
+  * 2 decided by lemma L2;
+  * 26 residual, one of them identifiable with binary values only.
+* **The units.** First an exact oracle (D12), then the amended IDC\* as `idcStarA`, sound and
+  exact outside the residual. M12 only after D12 is clean and R has a proof on paper.
+
 Background: check D9 (`verification/phase4_idc_reference.py`, design note Progress
 v4.360).
 - IDC\* with G4 repaired is sound (`Ctf.idcStar_sound`) but appears incomplete. This is
