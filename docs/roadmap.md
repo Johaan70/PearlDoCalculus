@@ -48,11 +48,8 @@ of ID and IDC also without the hypothesis on the latents (`ADMG.idCheck_iff_gene
   kernel (metaprogramming that adds declarations without the kernel, corrupted `.olean`
   files), but it is not an independent implementation: a bug in the kernel itself would
   pass.
-- **The next verification step:** an external kernel, nanoda or Lean4Lean, fed by
-  `lean4export`. The export of the 404 054 constants of the import closure is one large
-  text file, probably several gigabytes (not yet measured). This server has about 9 GB
-  free, so the export is written outside the repository, checked and deleted, and its
-  size is measured on one small module first.
+- **The next verification step:** an external kernel, fed by `lean4export`. Now phase V,
+  unit V1 (below).
 
 ## Phase 1: ADMGs and latent projection (done, v4.299–v4.306; frozen at v4.309)
 
@@ -208,6 +205,26 @@ v4.360).
 - Adversarial review of G6 and G7 (material: `docs/review-phase4.md`) before either is
   stated in `docs/results.md`.
 
+## Phase V: verification (December 2026, before any 4b code)
+
+The owner put this phase before phase 4b's code (v4.367).
+
+**Unit V1: an external kernel check** (v4.368; `docs/results.md`, "External kernel check
+with nanoda"). Set up, and run on every tag and by hand.
+* **The checker:** nanoda (`nanoda_lib` commit `7aa17cf`, crate 0.4.33), an independent
+  Lean 4 kernel written in Rust.
+* **The input:** an export written by `lean4export` at tag `v4.33.0` (commit `15f6055`,
+  format 3.1.0), the tag that matches the toolchain.
+* **Where it runs:** on GitHub Actions (`.github/workflows/external-kernel.yml`), not on
+  this server.
+* **What is checked:** every constant of the library, 6 903 of them with the private and
+  auxiliary ones, and the 26 360 constants they depend on, Lean core and Mathlib included.
+  Only the three standard axioms are permitted.
+* **What it does not check:** it trusts the exporter, nanoda's own code, and the Nat and
+  String extensions. It says nothing about what the statements mean.
+* **Not chosen:** Lean4Lean (branch `arena-v4.33.0`) also reads these exports. It is
+  derived from the C++ kernel, so it is kept as a possible second checker.
+
 ## Phase 5: transportability and selection bias (autumn 2027)
 
 - Selection diagrams, and the completeness of sID.
@@ -239,8 +256,9 @@ holds without it.
 
 ## Throughout
 
-- **Independent kernel checks** on every tag after phase 0: `leanchecker`, and, once it
-  is set up, an external kernel (nanoda or Lean4Lean) on the export of the tag.
+- **Independent kernel checks** on every tag after phase 0: `leanchecker`, and the
+  external kernel nanoda on the export of the tag (phase V, unit V1; it runs on every tag
+  in GitHub Actions).
 - **Restatement in a second system.** After phase 3, the key definitions and statements
   are restated in Coq or Agda, so that a reader can check that the definitions mean what
   they should without trusting Lean's elaboration.

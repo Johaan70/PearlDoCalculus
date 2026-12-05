@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.367` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.368` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -14,7 +14,8 @@ the release and audit history in section 9 (v4.216). The cleanup plan and its pr
 were moved to `docs/history/` (v4.217), and the JMLR 2008 reference (v4.218) and a
 "Related work" section (v4.219) were added to `notes/tails-gap.md`. GitHub Actions runs
 `scripts/check.sh` on pushes and pull requests to `main` (`.github/workflows/build.yml`,
-v4.220).
+v4.220), and the external kernel check by nanoda on every tag
+(`.github/workflows/external-kernel.yml`, v4.368).
 
 A new project has started: the completeness of the do-calculus for identification, planned
 in `docs/design-docalc-completeness.md` (v4.221). Phase 1 begins with the expressions of the
@@ -269,9 +270,12 @@ successor of lean4checker: per module (126 of 126), and in the fresh mode, which
 all 404 054 constants of the import closure, Lean core and Mathlib included, into an empty
 environment (`verification/kernel_check.sh`, output `verification/kernel_check_output.txt`,
 `docs/results.md`, section "Kernel replay with leanchecker"; v4.287). It replays with
-Lean's own kernel, so it is not an independent implementation; an external kernel (nanoda
-or Lean4Lean, on a `lean4export` export of several gigabytes) is the next verification
-step in `docs/roadmap.md` (v4.289).
+Lean's own kernel, so it is not an independent implementation. An external kernel is
+phase V, unit V1 (v4.368): nanoda, an independent kernel in Rust, checks an export by
+`lean4export` `v4.33.0` of every library constant and of everything it depends on, in
+GitHub Actions (`.github/workflows/external-kernel.yml`, on every tag and by hand; the
+result is in the job summary). What it checks and what it trusts are in `docs/results.md`,
+section "External kernel check with nanoda".
 The simplification of the formulas, so that `lake exe idcheck` prints the textbook
 front-door and back-door formulas, is designed in `docs/design-simplify.md` (v4.288; approved in v4.289, with the IDC
 denominator as the last unit, sum factors last, and the intervened variables printed
@@ -823,6 +827,17 @@ M12 only after D12 is clean and R has a paper proof that has passed an adversari
 with a stop at about 3 000 lines; G6 retired as a claim, with E2 and (198, 2) kept as
 sanity examples; the CTFID trace on E1 kept out of the review document until the review
 is done; positivity unchanged. No 4b code is started: phase V (verification) comes first.
+
+v4.368, phase V, unit V1: the external kernel check.
+* **The tools:** nanoda (`nanoda_lib` `7aa17cf`) on an export by `lean4export` `v4.33.0`.
+* **What is exported:** the library's 6 903 constants, listed by
+  `verification/ExportNames.lean`, and the 26 360 constants they depend on.
+  `verification/export_coverage.py` checks that every listed constant is in the export.
+* **Where it runs:** in GitHub Actions (`.github/workflows/external-kernel.yml`), on every
+  tag and by hand.
+* **On this server:** only a trial export of `PearlDoCalculus.Util.Finset`, streamed and
+  never written to disk.
+* **Where to read more:** `docs/results.md`, "External kernel check with nanoda".
 
 The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 56 400 lines (v4.365). The largest file, `ADMG/MSep.lean`,
@@ -1852,7 +1867,10 @@ them.
   completeness of the do-calculus `AuditDoCalc.lean` with its fresh-clone output
   `audit_docalc_output.txt`, the audit of the IDC check `AuditIdc.lean` with its
   fresh-clone output `audit_idc_output.txt`, the kernel replay by `leanchecker` (`kernel_check.sh`,
-  `KernelCheckCount.lean`, output `kernel_check_output.txt`), the outputs of all earlier audits
+  `KernelCheckCount.lean`, output `kernel_check_output.txt`), the external kernel check
+  by nanoda (phase V, unit V1: `ExportNames.lean`, the list of library constants to export,
+  and `export_coverage.py`, which checks that the export contains them; both run by
+  `.github/workflows/external-kernel.yml`), the outputs of all earlier audits
   (`audit_v*_output.txt`), and the Python checks (`h4_checks.py` with
   `h4_checks_output.txt`, the rule 3 searches `rule3_*.py`, and the exhaustive search for
   the monotonicity of the IDC moves, `idc_monotone_check.py` with

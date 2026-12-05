@@ -29,6 +29,7 @@ rounds of the development.
 - [The identifying formula](#the-identifying-formula)
 - [Checks of the definitions](#checks-of-the-definitions)
 - [Kernel replay with leanchecker](#kernel-replay-with-leanchecker)
+- [External kernel check with nanoda](#external-kernel-check-with-nanoda)
 - [Proof architecture of d-separation soundness](#proof-architecture-of-d-separation-soundness)
 - [Negative results](#negative-results)
 - [Other verified results](#other-verified-results)
@@ -1127,24 +1128,125 @@ that kernel, so the check guards against everything outside the kernel: a declar
 added to the environment by metaprogramming without passing the kernel, or a corrupted
 `.olean`, would be caught. **What it does not check:** it is not an independent
 implementation. It is the same kernel as the one in `lean`, so a bug in the kernel itself
-would go unnoticed.
-
-**Next step: an external kernel.** nanoda or Lean4Lean, run on an export of the
-environment by `lean4export`, would check the same declarations with a second
-implementation of the type theory. The cost is disk: the export of the 404 054 constants
-of the import closure is one large text file, probably several gigabytes (not yet
-measured). With about 9 GB free on this server, it has to be written outside the
-repository, checked and deleted, after a first measurement on one small module
-(`docs/roadmap.md`). Axioms are replayed as
-declarations: which axioms a theorem uses is checked by `scripts/check.sh` (step 3) and
-`verification/AxiomCheck.lean`. And, as with every machine check, it says nothing about
-whether the definitions mean what the literature means.
+would go unnoticed (the external check in the next section addresses this). Axioms are
+replayed as declarations: which axioms a theorem uses is checked by `scripts/check.sh`
+(step 3) and `verification/AxiomCheck.lean`. And, as with every machine check, it says
+nothing about whether the definitions mean what the literature means.
 
 A stale `.olean` of the module `Completeness/Trek`, which was merged into
 `Completeness/Chain` in `v4.215`, was still in `.lake/build` from an older toolchain.
 `leanchecker` checks every `.olean` under the prefix, so it stopped there with
 "incompatible header". The file was moved out of the build directory. The script now
 compares the replayed modules with the source files, so a stale file shows up by name.
+
+## External kernel check with nanoda
+
+*Phase V, unit V1 (v4.368). Set up, and run on every tag and by hand; the result of each
+run is in the job summary of the workflow (see below). The first run is the one for tag
+`v4.368`.*
+
+**The checker.** [nanoda](https://github.com/ammkrn/nanoda_lib) (`nanoda_lib`, crate
+version 0.4.33, commit `7aa17cf6d5aca6a298db935f5a317076db2d1e25` of 30 November 2026) is a
+type checker for Lean 4 written from scratch in Rust, by a different author and in a
+different language from Lean's C++ kernel. It reads the NDJSON export format of
+`lean4export`, versions 3.1.x. The [Lean Kernel Arena](https://arena.lean-lang.org) runs
+this commit:
+* it accepts all 148 valid tests it does not decline, among them the whole of Mathlib
+  (an export of 5.9 GB from Lean 4.36.0, in 6 minutes with 4 threads and 6.4 GB of
+  memory);
+* it rejects 96 of the 98 invalid tests and declines the other 2 (they use `unsafe` and
+  `partial`), so it accepted no invalid test.
+
+The arena's exports come from Lean 4.29.1 to 4.36.0, all in format 3.1.0.
+
+**The exporter.** [lean4export](https://github.com/leanprover/lean4export) at tag
+`v4.33.0` (commit `15f6055e299ad5b89345e533cc2192f4cc00f659`), the tag that matches the
+toolchain. It is built with Lean `v4.33.0` and writes format 3.1.0, with the Lean version
+`4.33.0` and the toolchain's commit `d8b1897` in the file's header. The workflow stops if
+`lean-toolchain` and the exporter's tag disagree.
+
+**Other checkers considered.**
+* Lean4Lean (digama0/lean4lean) has a branch `arena-v4.33.0` for this toolchain that reads
+  the same exports. Its own arena entry calls it "not really independent": it is derived
+  from the C++ kernel. On Mathlib it needs 40 minutes and 9.9 GB. It is kept as a possible
+  second checker.
+* The arena lists about thirty other checkers. Most are recent, and none was evaluated
+  here.
+
+**What is exported.** `verification/ExportNames.lean` imports `PearlDoCalculus` as
+`leanchecker --fresh` does, and lists every constant declared in a module of the library:
+* 6 903 constants, of which 2 086 are private or auxiliary (match equations, `_simp`
+  lemmas, `_sunfold`, `_flat_ctor`, `_unsafe_rec`);
+* none of them is unsafe;
+* each name is checked to read back to itself through the exporter's name parser.
+
+`lean4export` is given the whole list. It writes those constants and, before them,
+everything they depend on, transitively: 26 360 constants of the 406 773 in the import
+closure (`ExportNames.lean` computes this number). The exporter's default mode would miss
+265 of the library's auxiliary constants, the ones no other constant uses. Giving it the
+list makes the export cover them too.
+`verification/export_coverage.py` then reads the export and checks that every listed
+constant is in it. It also prints the declarations by kind and the axioms the export
+contains.
+
+**The run** (`.github/workflows/external-kernel.yml`, on a GitHub-hosted runner): it
+1. builds the library with the Mathlib cache;
+2. builds lean4export and nanoda at the pinned commits;
+3. writes the list, exports and checks coverage;
+4. runs nanoda with 4 threads.
+
+nanoda's settings:
+* **Axioms:** only `propext`, `Classical.choice` and `Quot.sound` are permitted, and
+  `unpermitted_axiom_hard_error` is on, so any other axiom in the export is an error.
+* **Kernel extensions:** the Nat and String extensions are on, as in Lean's kernel.
+
+The job passes only if every step succeeds and nanoda ends with `Checked N declarations
+with no errors`. Its summary ends with a PASS or FAIL line, the export's SHA-256, the counts
+and nanoda's time and memory.
+
+**Trial on this server** (one small module, `PearlDoCalculus.Util.Finset`, under a
+2500 MB memory cap, streamed so that nothing was written to disk):
+* default mode (every non-internal constant of the closure): 726 MB, 12.9 million lines,
+  165 763 constants, in 69 s;
+* with the module's 4 constants listed: 7.2 MB, 2 196 constants, only the three standard
+  axioms, every listed constant present.
+
+**Expected size** for the whole library: 26 360 constants. At the trial's 3.3 to 4.4 kB per
+constant that is about 100 MB; the library's own proofs may be larger than average, so
+allow a few hundred MB. An export of the whole
+import closure (406 773 constants, without a list) would be about 2 to 3 GB: Mathlib's
+complete export is 5.9 GB. The workflow prints the exact size.
+
+**What it checks.** A second, independent implementation of Lean's type theory
+type-checks:
+* every declaration of the library, private and auxiliary ones included;
+* every declaration of Lean core and Mathlib that they depend on.
+
+So a bug in Lean's C++ kernel that let a wrong proof of one of these declarations through
+would have to be repeated in nanoda to go unnoticed.
+
+It also confirms, independently of Lean's `#print axioms`, that these declarations need no
+axiom beyond the three standard ones: no other axiom is in the export, and nanoda refuses
+to add one.
+
+**What it does not check.**
+* **It trusts the exporter.** `lean4export` reads the `.olean` files through Lean's own
+  `importModules` and writes the terms out. A bug there could make nanoda check something
+  other than what Lean built.
+  * The coverage check guards against a missing declaration, not against an altered one.
+  * The `.olean` files themselves need no trust: they are built on the runner from the
+    source and the Mathlib cache, and everything exported is checked again.
+* **It trusts nanoda's own code and dependencies:** its Rust code, the Rust compiler, its
+  big-number library for the Nat extension, and its string extension.
+* **It says nothing about the statements.**
+  * It does not check that a name has the statement we mean. The frozen statements are
+    checked in Lean, by `scripts/check.sh` and `scripts/check_phases.sh`.
+  * It does not check elaboration: that the source text means these terms.
+  * It does not check that the definitions mean what the literature means.
+* **Its scope is the library and what it uses.** Declarations of Mathlib that the
+  library does not use are not checked; they do not bear on the library's results.
+* **It runs only on tags and by hand,** not on every commit, so a commit between tags is
+  covered only by the next tag's run.
 
 ---
 
