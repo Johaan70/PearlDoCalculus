@@ -271,6 +271,16 @@ with nanoda"). Set up, and run on every tag and by hand.
 * README states near the top that "identifiable" means among models with a positive
   observed law (v4.378).
 
+**Unit V5: the core restated in Rocq** (design note `docs/design-rocq.md`, v4.379,
+awaiting the owner's approval; no Rocq code yet).
+* **What:** the core definitions written again in Rocq from the sources (DAGs with latents,
+  d-separation, structural models and their law, `do`, `Identifiable`), SP08's ID as a
+  computable function, and the textbook facts proved there (chain, collider, the bow,
+  front door, back door).
+* **Agreement:** a corpus of graphs, ID answers and formulas exported from Lean, checked
+  by computation in Rocq, in GitHub Actions.
+* **Not done:** the completeness theorems are not reproved.
+
 ## Phase 5: transportability and selection bias (autumn 2027)
 
 - Selection diagrams, and the completeness of sID.
@@ -305,9 +315,9 @@ holds without it.
 - **Independent kernel checks** on every tag after phase 0: `leanchecker`, and the
   external kernel nanoda on the export of the tag (phase V, unit V1; it runs on every tag
   in GitHub Actions).
-- **Restatement in a second system.** After phase 3, the key definitions and statements
-  are restated in Coq or Agda, so that a reader can check that the definitions mean what
-  they should without trusting Lean's elaboration.
+- **Restatement in a second system.** The key definitions and statements are restated in
+  Rocq (formerly Coq), so that a reader can check that the definitions mean what they
+  should without trusting Lean's elaboration. Now phase V, unit V5 (above).
 - **Adversarial review of definitions.** Before any new finding is claimed, a model from
   another family reviews the definitions with the aim of breaking them: a wrong
   definition can make a true-looking theorem say nothing.

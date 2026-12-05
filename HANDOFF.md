@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.378` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.379` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -905,6 +905,20 @@ one commit and tag each.
 * **v4.378, positivity stated up front:** the README says near the top that "identifiable"
   means among models with a positive observed law, with a pointer to section 17 of
   `docs/definitions.md`.
+
+v4.379, phase V, unit V5: the design note of an independent formalization of the core in
+Rocq, `docs/design-rocq.md`, awaiting the owner's approval; no Rocq code yet.
+* **Toolchain:** Rocq 9.2 (or 9.1) with MathComp 2.5, probabilities in any ordered field,
+  no axioms; run only in GitHub Actions with the official MathComp image, nothing installed
+  on this server.
+* **Independence:** written from Pearl (2009), SP08 and RERS in fresh sessions by a
+  separate agent that cannot read the Lean files, in different formulations (paths,
+  structural models, SP08's recursive ID). The note says plainly that the same model
+  family writes both sides.
+* **Scope:** the core definitions, the ID check as a function, and the textbook facts
+  proved in Rocq; then a corpus exported from Lean, checked by `vm_compute` in CI, with
+  negative controls. The completeness theorems are not reproved.
+* **Units R0–R9,** about 4 000 to 5 000 lines of Rocq; four questions for the owner (Q1–Q4).
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,
@@ -2007,6 +2021,8 @@ them.
   `definitions.md`, the definitions sheet: each core definition in plain words, beside
   the textbook formula with source and page and the Lean text, with the choices to check
   (phase V, unit V3), v4.371;
+  `design-rocq.md`, the design of an independent formalization of the core in Rocq
+  (phase V, unit V5), v4.379;
   `docs/history/CLEANUP.md`, the finished cleanup plan with its progress log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
   short overview), `EXPLAINER.md` (plain language), `CLAUDE.md` and this file.
 

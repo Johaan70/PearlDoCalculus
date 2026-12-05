@@ -1,0 +1,340 @@
+# Design note: an independent formalization of the core in Rocq
+
+*Phase V, unit V5. Design note, v4.379. No Rocq code is written before the owner approves
+this note.*
+
+## 0. What this unit is for
+
+The Lean library proves that its check `idCheck` says yes exactly when an effect is
+`Identifiable`. That theorem is worth something only if `Identifiable`, the causal model,
+`do` and d-separation mean what the literature means. Units V1 to V3b checked that from
+three sides:
+* V1: a second kernel checks the proofs;
+* V2: Python references check the computed answers;
+* V3, V3b: a reader checks the definitions against the sources.
+
+None of these gives a second *formal* reading of the definitions, one in which theorems
+can be proved. This unit writes the core definitions again in Rocq (formerly Coq), from the
+published sources, and proves the textbook facts about them there. A corpus of answers
+computed by Lean is then checked against the Rocq definitions by computation, in CI.
+
+The roadmap's item "Restatement in a second system" (section "Throughout") is this unit.
+
+## 1. Toolchain
+
+**Versions.** As found on 5 December 2026 (unit R0 checks them again and pins them):
+* **Rocq 9.2** (9.2.0, released 27 March 2026). One secondary source names a 9.3.0 of
+  September 2026, which the Rocq release page does not list; R0 settles which is current.
+  If the MathComp images exist only for 9.1, R0 uses 9.1. Nothing in this design needs a
+  feature newer than 9.0.
+* **MathComp 2.5** (the packages `rocq-mathcomp-ssreflect`, `-algebra`, `-fingroup` as
+  needed): finite types, `bigop` for finite sums and products, ordered fields (`ssrnum`),
+  `fingraph` for reachability.
+* **Rocq's Stdlib** (`rocq-stdlib`, a separate package since 9.0), only for `QArith`, the
+  rationals with binary integers, used by the corpus checker (section 4).
+
+**Not chosen: infotheo and MathComp-Analysis.** infotheo is a good library of finite
+probability, and using its distributions would make the probability layer independent of
+both us and Lean. Its distributions `{fdist R A}` need `R : realType`, from MathComp-Analysis.
+That has two costs:
+* every statement would rest on MathComp-Analysis's classical axioms (functional and
+  propositional extensionality, constructive indefinite description);
+* a `realType` cannot be computed with, so the corpus would need a second, computable
+  layer anyway.
+
+What this unit needs from probability is small: finite sums and products in an ordered
+field. A distribution is a function into the field, non-negative and summing to 1. So the
+recommendation is MathComp only, with the probabilities in an arbitrary
+`R : numFieldType` (an ordered field). The definitions and the sanity theorems then hold
+for every such `R`, the rationals and the reals included, with no axiom at all. This is
+owner question Q1.
+
+**Computing.** MathComp's `rat` is built on unary natural numbers, too slow for rational
+probabilities with large denominators. The corpus evaluator is written once over a record of
+field operations, so the same code is evaluated over `R` in proofs and over Stdlib's `Q`
+in the corpus. Agreement is then exact: no floating point, unlike V2's 10⁻⁹.
+
+**Where it runs.** On GitHub Actions only, in `.github/workflows/rocq.yml`:
+* the job uses `rocq-community/docker-coq-action` with the official `mathcomp/mathcomp`
+  image for the chosen Rocq version, pinned by its digest;
+* it runs on pushes that touch `rocq/`, on every tag, and by hand.
+
+Nothing is installed on this server. Docker is present here, but the image is 2 to 3 GB
+and the disk has 7.7 GB free, which the owner's 6 GB floor does not allow.
+
+**The edit loop without a local Rocq.** The writer pushes to a work branch (`rocq-wip`).
+The workflow turns every Rocq error into a GitHub annotation (file, line, message), and
+the public API serves annotations without a login, so the writer reads them with `curl`.
+A round trip is likely 3 to 6 minutes. This is the second largest risk (section 6). If it
+proves too slow, a capped local install (opam, about 1.5 GB, `MemoryMax=2500M`) is the
+fallback, only with the owner's consent (Q3).
+
+**The Rocq gate.** `rocq/check.sh`, run in CI before every commit that touches `rocq/`,
+the counterpart of `scripts/check.sh`:
+* the build completes with no error;
+* no `Admitted`, `admit`, `Axiom`, `Parameter`, `Conjecture`, top-level `Hypothesis`,
+  `native_compute`, `Unset Guard Checking`, `Unset Positivity Checking`,
+  `Unset Universe Checking` or `Extraction` outside comments;
+* `Print Assumptions` of every main theorem prints `Closed under the global context`.
+
+`vm_compute` is allowed: its result is checked by the kernel's own conversion, which is
+part of Rocq's trusted base, as kernel reduction is of Lean's. `native_compute` is not,
+since it adds the OCaml compiler to the trusted base, as `native_decide` would in Lean.
+
+## 2. Independence
+
+**The rule.** The Rocq definitions are written from the published sources only:
+* Pearl (2009), "Causal inference in statistics: An overview";
+* Shpitser and Pearl (2008), JMLR, and (2006), UAI;
+* Richardson, Evans, Robins and Shpitser (2023), with its supplement.
+
+The writer of Rocq code does not read:
+* the Lean files;
+* the Lean blocks and "choices to check" of `docs/definitions.md`;
+* the design notes;
+* the V2 references in `verification/`.
+
+**How the rule is kept.**
+1. **A source pack first** (unit R1): `rocq/SOURCES.md` quotes, from the papers, each
+   definition the Rocq code will state, with page numbers, and nothing else. It is typed
+   from the papers, not copied from `docs/definitions.md`.
+2. **Fresh sessions and a separate agent.** The Rocq code is written in new sessions, by a
+   new subagent `rocq-writer` (`.claude/agents/rocq-writer.md`). It works in a sparse
+   checkout that holds only `rocq/` and `.github/`, with permission rules that deny reading
+   `PearlDoCalculus/`, `docs/` and `verification/`. This session, which has read
+   `docs/definitions.md`, writes no Rocq code.
+3. **Blind order.** All Rocq definitions (units R2 to R6) are written and tagged before
+   the Lean exporter of the corpus exists. The first comparison is then blind, and neither
+   side has been adjusted to the other.
+4. **Changes after the first run cite a page.** A Rocq definition changed after the first
+   corpus run must cite a page of a source as the reason, not a corpus case. Every such
+   change is logged in `rocq/DEFINITIONS.md`.
+5. **Different formulations where the sources allow them,** so that a shared slip has to
+   happen twice in different shapes:
+
+   | concept | Lean | Rocq |
+   |---|---|---|
+   | acyclicity | a rank that increases along edges | no directed cycle (Pearl) |
+   | d-separation | walks, proved equal to paths | simple paths, Pearl09 Def. 1 |
+   | causal model | a kernel per vertex; the joint by recursion on the rank | SP08 Def. 1: functions and independent noise; the joint is the law of the solution (SP08 p. 1944) |
+   | factorization | a lemma | a theorem in Rocq, Pearl09 eq. (15) |
+   | ID check | Tian's non-recursive form (RERS Thm. 48) | SP08 Fig. 4, lines 1–7, recursively |
+   | names | Lean's | the papers' |
+
+   The structural definition of the model (row 3) is owner question Q2.
+6. **A reading sheet.** `rocq/DEFINITIONS.md` sets each Rocq definition beside its quote.
+   For each ambiguous sentence it records which reading was taken, *before* anyone compares
+   with `docs/definitions.md`. Then the owner can read three columns for each concept: the
+   source, Rocq, Lean.
+
+**What this does not achieve.** The same model family writes both formalizations. The
+clean room prevents copying; it does not prevent the same misreading of the same
+sentence. Two models trained alike tend to resolve an ambiguity the same way: whether a
+hedge's roots come from the smaller forest; whether "X only occur in F" means that `X`
+meets `F`; positivity; walks or paths. This repository has a record of such slips: V2's
+hedge reference first misread SP08's Def. 15, and V3 found wrong citation numbers. So
+Rocq-Lean agreement is evidence that the two readings agree, not that both are right. The
+defences against a shared misreading are:
+* the different formulations above;
+* the owner's own comparison with the sources;
+* the adversarial review by a model from another family that the roadmap already requires.
+
+This unit does not replace any of them. The note recommends a review of the Rocq
+definitions by another family between R6 and R7, before the first corpus run (Q4).
+
+## 3. Scope, in order of value
+
+All definitions are over a finite vertex set `'I_n`, with value sets `'I_k`.
+
+**S1. The core definitions.** The bulk of the unit's value.
+* A DAG with latent vertices: an edge relation, acyclic, and a set `L` of latents (RERS's
+  hidden-variable DAG, p. 343). Parents, ancestors, descendants.
+* d-separation: Pearl09 Def. 1, by simple paths.
+* A causal model with finite value sets: SP08 Def. 1, a function for each vertex of its
+  parents and its own noise, and independent finite noise with a law in `R`. The joint law
+  of all vertices is the law of the solution. Marginals, and conditionals `P(y | z)` where
+  `P(z) > 0`.
+* The do-model: SP08's submodel, with the function of each vertex of `X` replaced by the
+  constant (Pearl09 eq. (7)).
+* `Identifiable`: Pearl09 Def. 2, for the class of models on `G` with given value sets
+  and positive observed law (SP08 p. 1962). It says: any two models with the same
+  observed law give the same `P(y | do(x))`, for every `y` and `x`.
+
+**S2. The ID check as a computable function.** SP08 Fig. 4, lines 1–7, as a decision
+on `(G, L, X, Y)`, with c-components and ancestors computed. Termination is by the size
+of the graph. Also computable d-separation, by enumeration of simple paths, proved equal
+to the definition.
+
+**S3. Sanity theorems proved in Rocq,** for every ordered field `R`:
+* d-separation: a chain is open given `∅` and blocked given its middle vertex; a collider
+  is blocked given `∅` and opened given itself or a descendant; a fork as a chain;
+* Pearl09's eq. (15) as a theorem: the joint law is the product of the conditional laws
+  `P(vᵢ | paᵢ)`; and the truncated product (eq. (17)) under `do`;
+* the bow is not identifiable: two explicit models with binary values, the same positive
+  observed law and different `P(y | do(x))`;
+* the back-door formula `P(y | do(x)) = Σ_z P(y | x, z) P(z)` on the back-door graph;
+* the front-door formula `P(y | do(x)) = Σ_m P(m | x) Σ_{x'} P(y | x', m) P(x')`, both in
+  every model with a positive observed law;
+* the ID check, by `vm_compute`: no on the bow, yes on the front door, the back door and a
+  graph that needs the recursion of line 7; on the graphs of SP08's figures, the answers
+  the paper states.
+
+**S4. The corpus check** (section 4).
+
+**Not in this unit:** IDC, the do-calculus, ADMGs and m-separation, fixing,
+counterfactuals. They could be later units on the same pattern if this one proves its
+worth.
+
+## 4. Cross-system agreement
+
+**The corpus.** A Lean file `verification/RocqCorpus.lean` (not a library module, so not
+frozen and not gated by `check_phases.sh`). Its `#eval` prints Rocq source:
+`rocq/corpus/Corpus.v`, made only of constructors of plain data (natural numbers, lists,
+Booleans, and a small expression type defined in `rocq/Corpus/Format.v`). A case is one of:
+* **d-separation:** a graph, a triple `(X, Y, Z)`, and the answer of `Computable.dsepSetB`;
+* **ID:** a graph with latents, a query `(X, Y)`, and the answer of `IdAlgo.idCheck`;
+* **formula:** a query that `idCheck` accepts, the formula `Formula.idFormulaS` as an
+  expression, and three models in SP08's form with positive rational parameters.
+
+**Graphs.**
+* The textbook graphs (bow, front door, back door, Verma, napkin, SP08's figures).
+* All graphs with at most 4 observed vertices and at most 2 latents with two children each.
+* Random graphs with 5 to 7 vertices from a fixed-seed generator in the same Lean file.
+* Sizes: about 3 000 d-separation cases, 2 000 ID cases and 100 formulas, three models
+  each, adjusted in R7 to what `vm_compute` does in a few minutes.
+
+**What Rocq checks**, in `rocq/Corpus/Check.v`, by `vm_compute`:
+* d-separation and ID: Rocq's function gives Lean's answer;
+* formulas: the exported expression, evaluated by Rocq's evaluator, equals `P(y | do(x))`
+  computed in the model by Rocq's do-model, exactly in `Q`. Rocq's evaluator is written
+  from the meaning `P(y | z, do(x)) = P_x(y, z) / P_x(z)` (SP08 p. 1953). Every
+  denominator met must be non-zero, or the case fails with the kind "zero denominator".
+* the corpus is complete: its case numbers are exactly `0 … N−1`, with `N` printed by Lean
+  in a separate line of the header.
+
+Lean exports formulas, not their values: Lean's evaluation is noncomputable (`ℝ≥0∞`). So
+the formula check asks whether *Lean's* formula has, under *Rocq's* semantics, the value
+of *Rocq's* effect.
+
+**Negative controls.** The corpus also has a few cases marked as expected to fail: the
+bow with its ID answer flipped, a front-door formula with a factor dropped, and a d-separation
+answer flipped. The check passes only if exactly these fail. This shows that the checker
+can see a disagreement.
+
+**CI.** One workflow, two jobs:
+1. Ubuntu with elan (as in `cross-check.yml`) builds the library, runs the exporter, and
+   uploads the corpus as an artifact.
+2. The Rocq container builds `rocq/` and then `Check.v` on that corpus.
+
+It runs on every tag and by hand. The corpus is not committed; its seed and its size are.
+
+**How a disagreement is reported.**
+* `Check.v` prints `failures corpus` with `Eval vm_compute`: for each failing case, its
+  number, its kind, Lean's answer and Rocq's answer, and for formulas the two rationals.
+  The theorem `failures corpus = []` (proved by `vm_compute; reflexivity`) then fails the
+  build.
+* A small script turns the printed list into the job summary, `ROCQ-LEAN AGREEMENT FAILED:
+  k of N cases`, one line per case, and into annotations, readable without a login. The
+  full case is in the corpus artifact.
+* No case is ever silenced or skipped without the owner's decision.
+
+**Triage, before anything is changed.**
+1. Is the case well formed? An exporter fault is fixed in the exporter.
+2. A third vote: the V2 Python reference on the same case.
+3. Rocq's definition against the source page; Lean's against the same page.
+4. The outcome is recorded in `docs/results.md`, in a new section. A fault in a Rocq
+   definition is fixed with the page cited (rule 4 of section 2). A Lean definition that
+   disagrees with the source is a finding: it goes to the owner, and frozen statements
+   change only by the owner's decision.
+
+A disagreement on an ID case has a sharp meaning. Lean proves `idCheck` equal to its
+`Identifiable`. So either Rocq's transcription of SP08 Fig. 4 is wrong, or the exporter is,
+or Lean's `Identifiable` is not what SP08's algorithm decides. The last is what this unit
+is meant to catch.
+
+## 5. What we will not do: reprove completeness
+
+The completeness theorems are not proved again in Rocq: `Hedge.idCheck_iff`,
+`DoCalc.docalc_complete`, `Idc.idcCheck_iff`, and the counterfactual ones. Why:
+* **Size.** The completeness of ID alone rests on about 12 000 lines of Lean (`Hedge/` and
+  `Identification/`), the library on about 58 000. A Rocq proof would be a project of
+  months.
+* **It answers a question already answered.** The proofs are checked by Lean's kernel and
+  by nanoda, an independent kernel (V1). The open risk is not a wrong proof but a wrong
+  definition, which makes a correct proof say something else. That risk is what
+  restating the definitions addresses, and it needs the definitions and the sanity
+  theorems, not the long proofs.
+* **A second proof would share the first proof's design.** It would be written by the same
+  model family, very likely along the same route (the product models of `Hedge`). It would
+  add little independence for its cost.
+
+**What the Rocq statements add:**
+* a second formal reading of the core definitions, from the sources, in another system
+  with another logic and another library, in different formulations;
+* the textbook facts proved about that reading: if the Rocq definitions were wrong, the
+  front-door formula or the bow would most likely fail there;
+* on a few thousand cases, a computed link: Lean's answers and formulas agree with the
+  Rocq definitions and with SP08's algorithm as transcribed in Rocq.
+
+**What they do not add:**
+* no theorem connects Lean's `Identifiable` with Rocq's. The link is by cases, and by
+  SP08's paper proof that its algorithm decides identifiability;
+* Rocq's ID check is not proved to decide Rocq's `Identifiable` (that would be
+  completeness);
+* nothing about IDC, the do-calculus, nested models or counterfactuals;
+* nothing about graphs larger than the corpus's.
+
+## 6. Units, sizes, risks
+
+**Units.** One commit and one tag each. Rocq units are merged into `main` only after a
+green `rocq.yml` run on the branch and `rocq/check.sh`. `scripts/check.sh` and
+`scripts/check_phases.sh` still gate every commit, and the Lean library does not change.
+
+| unit | content | size (estimate) |
+|---|---|---|
+| R0 | `rocq/` skeleton, `rocq.yml`, `rocq/check.sh`, error annotations; a deliberate error read back through the API | 200 lines (YAML, shell, one `.v`) |
+| R1 | `rocq/SOURCES.md` (quotes and pages), `rocq/CORPUS.md` (corpus format), `.claude/agents/rocq-writer.md` | 400 lines of prose |
+| R2 | graphs, paths, d-separation, its computable form; chain, fork, collider | 500 lines |
+| R3 | SP08 models, joint law, do-model, marginals; eq. (15) and (17) as theorems | 800–1 200 lines |
+| R4 | `Identifiable`; the bow is not identifiable | 300–400 lines |
+| R5 | back-door and front-door formulas | 600–1 000 lines |
+| R6 | ID (SP08 Fig. 4) computable, with its examples; then review by another model family (Q4) | 500 lines |
+| R7 | the Lean exporter, `Check.v`, negative controls, the two CI jobs; d-separation and ID cases | 300 Lean, 300 Rocq, 100 YAML |
+| R8 | formula cases: the expression type, the evaluator over `Q` | 400 lines |
+| R9 | `rocq/DEFINITIONS.md`; `docs/results.md` section; roadmap, HANDOFF, README | prose |
+
+In all, about 4 000 to 5 000 lines of Rocq. **Stop rule:** if R3 or R5 grows past twice its
+estimate, stop and ask the owner. The fallback for R3 is Pearl09's eq. (15) as the
+definition of the joint law, which is simpler and less independent.
+
+**Risks, largest first.**
+1. **Shared misreadings.** One model family writes both sides (section 2). Reduced by
+   the different formulations, the blind order and the reviews; not removable.
+2. **A slow edit loop.** Only CI can run Rocq, so each compile takes minutes. MathComp
+   proofs need many small iterations, so R3 and R5 could take several sessions each.
+   Mitigations: small files; the annotations; the Q3 fallback.
+3. **The size of R3 and R5.** Factorization from a structural model, and the front-door
+   algebra with `bigop`, are the real proofs of the unit. Mitigation: the stop rule, and
+   its fallback.
+4. **Toolchain drift.** Which Rocq and MathComp images exist (9.2 or 9.1). Mitigation:
+   R0 pins the image by digest; nothing depends on a recent feature.
+5. **`vm_compute` cost.** The joint law of a structural model is computed by enumerating
+   the noise, which grows exponentially, and rationals grow in `Q`. Mitigation: at most 7
+   vertices and small noise sets in formula cases; R7 sizes the corpus to the time.
+6. **An exporter fault that hides a case.** Mitigations: the count of `0 … N−1`, and the
+   negative controls.
+7. **Different arithmetic.** Lean computes in `ℝ≥0∞`, where `a / 0 = ∞`; Rocq in an
+   ordered field. Formulas are compared only in positive models, and any zero denominator
+   fails the case, so the conventions never meet.
+
+## 7. Questions for the owner
+
+* **Q1.** MathComp only, with probabilities in any ordered field and no axioms
+  (recommended), or infotheo with MathComp-Analysis, with its classical axioms and
+  distributions written by others?
+* **Q2.** The causal model in SP08's structural form, with eq. (15) as a theorem
+  (recommended, more independent, larger), or eq. (15) as the definition?
+* **Q3.** CI only (recommended, as asked), and if the loop proves too slow, may a capped
+  local Rocq be installed (about 1.5 GB, `MemoryMax=2500M`, 6 GB floor kept)?
+* **Q4.** A review of the Rocq definitions by a model from another family after R6, before
+  the first corpus run: who runs it, and is it required before R7?
