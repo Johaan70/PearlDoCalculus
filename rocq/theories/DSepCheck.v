@@ -29,7 +29,7 @@ Lemma size_verts m : size (verts m) = m.
 Proof. by elim: m => //= m IH; rewrite size_map IH. Qed.
 
 (* A sequence without repetition in 'I_m has at most m elements. *)
-Lemma uniq_size_lt m (x : 'I_m) s : uniq (x :: s) -> size s < m.
+Lemma uniq_size_lt {m} {x : 'I_m} {s} : uniq (x :: s) -> size s < m.
 Proof.
 move=> U; have /= := uniq_leq_size U (fun v _ => mem_verts v).
 by rewrite size_verts.
@@ -72,7 +72,7 @@ Context {n : nat}.
 Implicit Types (G : graph n) (xs ys ss : seq 'I_n) (p : seq (bool * 'I_n)).
 
 (* A path has fewer than n steps. *)
-Lemma simple_path_size G x y p : simple_path G x y p -> size p < n.
+Lemma simple_path_size {G x y p} : simple_path G x y p -> size p < n.
 Proof.
 case/and4P=> _ _ U _; rewrite -(size_map snd p); exact: uniq_size_lt U.
 Qed.
