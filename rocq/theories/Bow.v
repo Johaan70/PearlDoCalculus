@@ -132,8 +132,11 @@ Proof. by rewrite /half invr_gt0 ltr0n. Qed.
 Lemma half_ge0 : 0 <= half.
 Proof. by rewrite /half invr_ge0 ler0n. Qed.
 
+Lemma half_half : half + half = 1.
+Proof. by rewrite /half -mulr2n -mulr_natr mulVf // pnatr_eq0. Qed.
+
 Lemma half_sum1 : \sum_(e : bool) half = 1.
-Proof. by rewrite big_bool -mulr2n -mulr_natr /half mulVf // pnatr_eq0. Qed.
+Proof. rewrite big_bool; exact: half_half. Qed.
 
 (* The models M¹ (k = true) and M² (k = false) of SP08 p. 1967, made positive: "all 3
    variables are boolean, U is a fair coin, and f_X(u) = u"; every background variable
