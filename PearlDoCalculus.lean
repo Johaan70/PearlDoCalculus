@@ -64,6 +64,7 @@ public import PearlDoCalculus.Hedge.Product
 public import PearlDoCalculus.Hedge.ProductBias
 public import PearlDoCalculus.Hedge.Complete
 public import PearlDoCalculus.Hedge.Witness
+public import PearlDoCalculus.Hedge.Literal
 public import PearlDoCalculus.Hedge
 public import PearlDoCalculus.DoCalc.Expr
 public import PearlDoCalculus.DoCalc.Positivity
@@ -216,7 +217,9 @@ themselves print no axioms).
 * Completeness of the ID algorithm: `Hedge/*` (`Hedge.IsHedge`,
   `Hedge.idCheck_false_hedge`, `Hedge.PM.hedge_not_ident`, `Hedge.PM.hedge_not_ident_Y`,
   and the final theorem `Hedge.idCheck_iff`: with the latent variables as roots, the ID
-  check says yes exactly when `P(Y | do(X))` is identifiable).
+  check says yes exactly when `P(Y | do(X))` is identifiable). The set form of the hedge
+  defines the same obstruction as SP08's C-forests, which are subgraphs: `Hedge/Literal`
+  (`Hedge.isHedgeSP_iff`).
 * Completeness of the do-calculus for identification
   (`docs/design-docalc-completeness.md`): `DoCalc/*`, starting with the expressions
   `DoCalc.Expr` and their value `DoCalc.eval` in a causal model (`DoCalc/Expr`), and the

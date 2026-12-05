@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.374. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.375. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -94,7 +94,9 @@ The other main results:
 | `IdAlgo.idCheck_sound` | [IdAlgo](PearlDoCalculus/IdAlgo.lean) | if `idCheck` says yes, the effect is identifiable; latents may have parents, and `X`, `Y` may overlap |
 | `Hedge.idCheck_false_hedge` | [Hedge/FromID](PearlDoCalculus/Hedge/FromID.lean) | if `idCheck` says no (`X` observed), the graph has a hedge for `P(Y \| do(X))` |
 | `Hedge.PM.hedge_not_ident_Y` | [Hedge/Complete](PearlDoCalculus/Hedge/Complete.lean) | a hedge makes `P(Y \| do(X))` not identifiable for the value types `Val2 U` (finite bit vectors), under the hypotheses of `idCheck_iff` |
+| `Hedge.isHedgeSP_iff` | [Hedge/Literal](PearlDoCalculus/Hedge/Literal.lean) | SP08's hedge as written (Defs. 15–16, C-forests as subgraphs) exists exactly when an `IsHedge` exists, under the hypotheses of `idCheck_iff` |
 | `Idc.idc_sound` | [Idc](PearlDoCalculus/Idc.lean) | soundness of one IDC step for `P(Y \| do(X), Z, W)`: if rule 2 moves `Z` into the intervention and `P(Y, X, W \| do(X ∪ Z))` is identifiable, so is the conditional effect |
+| `Idc.identifiableCond_iff_ratio` | [Idc/Ratio](PearlDoCalculus/Idc/Ratio.lean) | the cross-multiplied `IdentifiableCond` is the equality of the two conditionals wherever both models give the condition positive probability |
 | `Verma.verma_constraint` | [Verma](PearlDoCalculus/Verma.lean) | on `a → b → c → d`, `b ↔ d`, with positive observed `P`: `Σ_b P(a,b,c,d) P(a,b) / (P(a,b,c) P(a))` does not depend on `a` |
 | `Nested.fixSeqK_eq_Q` | [Nested/TianSeq](PearlDoCalculus/Nested/TianSeq.lean) | parentless latents, positive observed law: fixing along a valid sequence gives Tian's c-factor of the vertices not fixed, so the result does not depend on the order (`fixSeqK_invariant_lat`) |
 | `Nested.idCheckF_iff` | [Nested/IdCheck](PearlDoCalculus/Nested/IdCheck.lean) | parentless latents, disjoint `X`, `Y`: the effect is identifiable for all value types iff every district of `Y*` is reachable by fixing; the ID check equals this fixing check (`idCheck_eq_idCheckF`) |
@@ -120,7 +122,9 @@ The other main results:
 | `Ctf.cut`, `Ctf.mediation` | [Ctf/Nested](PearlDoCalculus/Ctf/Nested.lean) | phase 4: nested counterfactuals with natural interventions; CLB21's unnesting theorem (CUT) as an equation, and the mediation formula `P(Y_{x', Z_x} = y) = Σ_z P(Y_{x' z} = y) · P(Z_x = z)` |
 | `Examples.IdcStarG4.g4_witness` | [Examples/IdcStarG4](PearlDoCalculus/Examples/IdcStarG4.lean) | phase 4: a witness for a suspected erratum in IDC\* line 4 (its test has no conditioning set): on `Z ↔ C ↔ Y` the printed test passes, but `P(y \| z, c) = 9/16` and `P(y \| c) = 1/2` in a positive model |
 | `Ctf.CtfIdentifiable`, `Ctf.minimize_minimize` | [Ctf/Query](PearlDoCalculus/Ctf/Query.lean) | phase 4: symbolic counterfactual queries, their interpretations, and identifiability from the interventional laws |
+| `Ctf.ctfIdentifiable_symOf_iff`, `Ctf.prob_relabel` | [Ctf/Pattern](PearlDoCalculus/Ctf/Pattern.lean) | phase V: only the pattern of equal values matters, so a symbolic query is identifiable exactly when the fixed-value query of SP08 and CLB21 is |
 | `Ctf.prob_world`, `Examples.Ctf.kernels_not_determine` | [Ctf/Model](PearlDoCalculus/Ctf/Model.lean) | phase 4: in a structural model with response functions, events under one intervention have the interventional law of its kernels; two models with the same kernels can differ on a counterfactual in two worlds |
+| `Ctf.NoiseSCM.prob_eq` | [Ctf/Noise](PearlDoCalculus/Ctf/Noise.lean) | phase V: a structural model with finite noise and deterministic equations gives every counterfactual query the probability of its response-function form |
 | `Nested.condIndep_of_nestedMarkov` | [Nested/CondIndep](PearlDoCalculus/Nested/CondIndep.lean) | with nothing fixed, a nested independence is an ordinary conditional independence (`kIndep_obsK_iff`), so a nested Markov law has every independence of m-separation in the projection |
 
 (\*) The models in these equivalences have value type `Fin (k + 1) → Bool` at every vertex,

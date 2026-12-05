@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.374` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.375` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -892,9 +892,13 @@ one commit and tag each.
   no counterfactual probability (`prob_relabel`), so only the pattern of equal values
   matters (`ctfIdentifiableVal_relabel_iff`), and `ctfIdentifiable_symOf_iff` proves the
   symbolic pattern of a query identifiable exactly when the query is.
+* **v4.375, SP08's hedge:** `Hedge/Literal`. `IsCForest` and `IsHedgeSP` are SP08 Defs.
+  15–16 as written, with C-forests as subgraphs in which each observed vertex keeps at
+  most one child (latents are the arcs). `isHedgeSP_iff`: with parentless latents and `X`
+  observed, such a hedge exists exactly when an `IsHedge` exists for the same query.
 
-The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 56 400 lines (v4.365). The largest file, `ADMG/MSep.lean`,
+The project now has 185 Lean files, 184 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 57 400 lines (v4.375). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1549,7 +1553,12 @@ them.
   `instDecidableIsHedge`) and computes the hedge witness of `idcheck`
   (`stuckAt`, `stuckTop`, `block`, `hedgeAt`, `hedgeFrom`, with `stuckAt_stuck`,
   `stuckAt_isSome`, `hedgeFrom_spec`, `hedgeFrom_isSome`; `docs/design-hedge-witness.md`).
-  `Hedge/FromID` has the lemma `hedge_of_stuck` that both use.
+  `Hedge/FromID` has the lemma `hedge_of_stuck` that both use. `Hedge/Literal` (phase V,
+  unit V3b) is not part of the proof either: SP08's C-forests and hedge as written
+  (`confStep`, `IsCForest`, `IsHedgeSP`), the forest of a library hedge (`forestE`, `ch`,
+  `isCForest_forestE`, `rootsIn_not_mem_U`), the sets of SP08's forests (`vertsOf`,
+  `IsCForest.cconn`), and `isHedgeSP_of_isHedge`, `isHedge_of_isHedgeSP`,
+  `isHedgeSP_iff`.
 - ADMGs (phase 1, `docs/design-admg.md`): `ADMG/Defs` (the structure `ADMG`, `ADMG.ext`),
   `ADMG/Projection` (`latReach`, the exogenous form `exo`, the latent projection `proj`,
   A1 `proj_exo`), `ADMG/Embed` (A4 `exo_embed`: the embedded model `embed` with the value
@@ -1749,7 +1758,9 @@ them.
   `tsum_doProb_Y`, `cross_event`; the event through the switch `event_split`; the value
   types `CVal`; `idc_only_if_case2`), `Idc/Complete` (case 1 for `CVal`, `trivSpec`,
   `idc_only_if_case1_CVal`; the moved set, `identifiableCond_moved`; completeness
-  `idc_only_if`; `idcCheck_iff`; the triangle `idc_triangle`).
+  `idc_only_if`; `idcCheck_iff`; the triangle `idc_triangle`), `Idc/Ratio` (phase V, unit
+  V3b: `cond_subset`, `marginal_le_restrict`, `mul_eq_mul_iff_div`,
+  `IdentifiableCondRatio`, `identifiableCond_iff_ratio`).
 - The checks, computed (`docs/design-computable.md`): `Computable/Reach` (the states a
   decidable relation reaches from a finite set, `reachSet`, `mem_reachSet`; the ancestors
   `ancSet`), `Computable/DSep` (the converse of Bayes-ball,
@@ -1842,7 +1853,14 @@ them.
   `cstW`, `veqW`, `slotW`, `keyW`, `keyEqN`, `kTop`, `vars`, `verts`, `comp`, `comps`,
   `def6`, `zeroQ`, `ctfCheck`, `vars_closed`, `comps_disjoint`, `keyEqN_sound`, `Good`,
   `zOf`, `pstar`, `ctfVal`, `event_iff`, `prob_eq_ctfVal`, `prob_zero_of_zeroQ`,
-  `ctfCheck_sound`), `Ctf/Names` (unit M7a: `KeyFn`, `KLe`, `cstW_iff`, `veqW_iff`,
+  `ctfCheck_sound`), `Ctf/Noise` (phase V, unit V3b: `NoiseSCM`, `NoiseSCM.solve`,
+  `NoiseSCM.prob`, `profileOf`, `toSCM`, `solve_eq_eval`, `sum_profileOf`, `prob_eq`,
+  `ofSCM`, `prob_ofSCM`), `Ctf/Pattern` (phase V, unit V3b: relabelling `invR`,
+  `relabelI`, `relabelAtom`, `relabelA`, `conjR`, `conjP`, `eval_conjP`, `SCM.relabel`,
+  `prob_relabel`, `agreeStar_relabel`, `pos_relabel`; `CtfIdentifiableVal`,
+  `ctfIdentifiable_iff_forall_val`, `ctfIdentifiableVal_relabel_iff`; `code`, `symOf`,
+  `decode`, `interpBack`, `relabelOf`, `inst_eq_relabel`, `ctfIdentifiable_symOf_iff`),
+  `Ctf/Names` (unit M7a: `KeyFn`, `KLe`, `cstW_iff`, `veqW_iff`,
   `keyW_congr`, `keyEqN_mono`, `ht`, `keyEqN_stable`, `keyW_kTop`, `le_kTop`, `kTop_refl`,
   `KSymm`, `keyEqN_symm`, `KTrans`, `cstW_transfer`, `cstW_unique`, `keyEqN_trans`, `labs`,
   `Name`, `nameOf`, `slotName`, `nameOf_congr`, `nameOf_eq_inl`, `nameOf_ne_none`,

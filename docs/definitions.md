@@ -957,15 +957,31 @@ latent and one of its children, in either direction (`Identification/CFactor.lea
   its observed vertices together with the latent vertices of its arcs. In the bow, for
   example, `F = {L, y}`, where `L` is the latent of `x ↔ y`. An observed vertex of such a
   set keeps one edge towards `R` in SP08's forest; here it is only required to reach `R`
-  inside the set. This match is argued, not proved as one theorem. What it serves is
-  proved: `idCheck` says no exactly when a hedge exists (`idCheck_false_hedge`,
-  `hedge_not_ident_Y`). The V2 cross-check also compares the library's hedges with a
-  reference written from SP08's definition.
+  inside the set. This is a theorem (v4.375), in `Hedge/Literal.lean`:
+  * `Hedge.IsCForest` (`:64`) is SP08's Def. 15 as written, with latents as vertices: a
+    subgraph `(S, E)` of `G` in which each observed vertex keeps at most one child, any two
+    observed vertices are joined by arcs `a ← u → b` through latents `u` of the forest,
+    and the roots `R` are the observed vertices with no child. "Each vertex" is read as
+    each observed vertex: the edges out of a latent are its bidirected arcs, and a latent
+    keeps all of them;
+  * `Hedge.IsHedgeSP` (`:78`) is SP08's Def. 16 with these forests;
+  * `Hedge.isHedgeSP_iff` (`:327`): with parentless latents and `X` observed, as in
+    `idCheck_iff`, such a hedge exists exactly when sets with `IsHedge` exist. From the
+    sets, the forest keeps the edges out of the latents and gives each observed vertex
+    outside the roots one child, inside the smaller set when it lies there. From the
+    forests, the sets are the observed vertices and the latents with a child in the
+    forest.
+
+  The V2 cross-check also compares the library's hedges with a reference written from
+  SP08's definition.
 * **The names `F` and `F'` are swapped.** In SP08, `F` is the larger set and `F'` the
   smaller. Here `F` is the smaller set and `F'` the larger.
 * **The roots are taken from `F`.** `R := rootsIn G F` is computed from the smaller set
   and must serve both. In SP08 both forests have the same root set `R`. A root of `F'`
-  need not be childless in `G[F']`, since a forest may drop edges.
+  need not be childless in `G[F']`, since a forest may drop edges. Going from SP08's
+  forests to the sets, the roots of the smaller set lie in SP08's `R` but may be fewer,
+  since a root of the forest may have a child in `G` that the forest drops; the theorem
+  above accounts for this.
 * **`X` meets the larger set.** SP08's "X only occur in F", where `F` is SP08's larger
   set, is read as: the larger set meets `X` (`meet`) and the smaller avoids it (`out`).
   "Meets" is implicit in SP08. A pair whose larger set avoided `X` would not obstruct

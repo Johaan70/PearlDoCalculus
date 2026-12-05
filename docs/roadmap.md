@@ -262,7 +262,8 @@ with nanoda"). Set up, and run on every tag and by hand.
 * for a query with fixed values, identifiability depends only on the pattern of equal
   values, so the symbolic form is the fixed-value form (v4.374,
   `Ctf.ctfIdentifiable_symOf_iff`);
-* SP08's hedge, with C-forests as subgraphs, exists exactly when a library hedge does;
+* SP08's hedge, with C-forests as subgraphs, exists exactly when a library hedge does
+  (v4.375, `Hedge.isHedgeSP_iff`);
 * m-separation by walks is m-separation by paths in an ADMG.
 
 ## Phase 5: transportability and selection bias (autumn 2027)
