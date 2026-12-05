@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.385` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.386` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -960,6 +960,15 @@ value sets; the effect in the bow is not identifiable, for every number field, b
 two models of Theorem 10 made positive with a fair coin at Y. The owner reviewed R0–R3 and
 asked that the apparent misprints in the papers stay readings, not findings, until checked
 against published errata; `rocq/DEFINITIONS.md` says so. Four CI rounds.
+
+v4.386, unit V5, R5: the back-door and front-door formulas in Rocq
+(`rocq/theories/Criteria.v`, `Adjustment.v`, `BackDoor.v`, `FrontDoor.v`; 753 lines): the
+back-door and front-door criteria as definitions with computable checks proved to reflect
+them; on the back-door graph, P_x(y) = Σ_z P(y | x, z) P(z) (Pearl09 eq. (25)), and on the
+front-door graph, P_x(y) = Σ_z P(z | x) Σ_{x'} P(y | z, x') P(x'), each in every model with
+a positive observed law, for every number field and all finite value sets. The formulas
+are proved on these two graphs only; a general "criterion implies formula" would need the
+global Markov property. Four CI rounds. Work stops here for the owner's review.
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,

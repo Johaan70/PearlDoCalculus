@@ -116,7 +116,7 @@ ambiguous sentence of the sources, the reading taken, and why.
 * Rocq: `theories/Model.v`: `latent_exogenous G` (every latent vertex has no parent),
   lemma `latent_background` (the mechanism of such a vertex reads only its background).
   R3's theorems hold for every acyclic graph; R4 assumes `latent_exogenous` of its
-  graphs.
+  graphs, and R5's front-door graph satisfies it (`fdG_latent_exogenous`).
 
 ### Probability of an event; the observed law
 
@@ -207,24 +207,73 @@ ambiguous sentence of the sources, the reading taken, and why.
 ### Back-door path
 
 * Source: `SOURCES.md` R5.1 (Pearl09 p. 114; SP08 p. 1947; SP06 p. 3). Reading 20.
-* Rocq: (R5)
+* Rocq: `theories/Criteria.v`: `into_start p` (the first step of p is (false, v), the
+  edge x ← v), `backdoor_path G x y p` (a path from x to y whose edge at x points into
+  x); `out_of_start`, `frontdoor_path G x y p` (SP08's front-door path, first edge
+  x → v); `backdoor_path_simple`, `frontdoor_path_simple`.
 
 ### Back-door criterion
 
 * Source: `SOURCES.md` R5.2 (Pearl09 Def. 3, p. 114; SP08 pp. 1948–1949). Readings 20,
   21.
-* Rocq: (R5)
+* Rocq: `theories/Criteria.v`: `backdoor_blocked G X Y S` (S blocks every back-door path
+  from a vertex of X to a vertex of Y, blocking of DSep.v), `backdoor_criterion G X Y S`
+  (S ⊆ observed vertices, S ∩ De(X) = ∅, and `backdoor_blocked G X Y S`);
+  `de_set_disjoint` (condition 1 from the ancestor relation). Computable check
+  `paths_blockedb P G xs ys ss` (every candidate path with property P is blocked, by
+  enumeration as in DSepCheck.v) with the reflection lemmas `paths_blockedP`,
+  `backdoor_blockedP`; `set_seq1`, `set_seq0`.
+  `theories/BackDoor.v`: `bdG_backdoor` ({Z} satisfies the criterion relative to (X, Y)
+  in the back-door graph, by `vm_compute` of the checks), `bdG_empty_not_backdoor` (the
+  empty set does not).
 
 ### Back-door (adjustment) formula (theorem)
 
 * Source: `SOURCES.md` R5.3 (Pearl09 eq. (25), p. 115; eq. (24), p. 113), R5.4
-  (Pearl09 Fig. 4, pp. 114–115). Reading 21.
-* Rocq: (R5)
+  (Pearl09 Fig. 4, pp. 114–115). Readings 21, 49, 50, 51.
+* Rocq: `theories/BackDoor.v`: the graph `bdG` on 'I_3 (Z = `bZ` = 0, X = `bX` = 1,
+  Y = `bY` = 2, edges Z → X, Z → Y, X → Y, no latent vertex), `bdG_acyclic`; theorem
+  `backdoor_formula`: for every number field R, every model M on `bdG` with
+  `positive_law M` and every assignment a,
+  `Pdo M [set bX] a [set bY] a = ∑_(z : value M bZ) cond M [set bY] [set bX; bZ]
+  (upd a bZ z) * prob M [set bZ] (upd a bZ z)`, i.e. P_x(y) = ∑_z P(y | x, z) P(z);
+  corollary `backdoor_formula_xy` (x and y given by two assignments).
+  `theories/Adjustment.v` (general lemmas, for every graph): `sum_peel`, `sum_agree1`
+  (sums over the values of vertices, reading 41), `kernel_local`, `kernel_off`,
+  `kernel_sum1` (a kernel is a law on the values of its vertex), `sum_kernel1`,
+  `positive_prob` (under a positive law every event on observed vertices has positive
+  probability), `Pdo_truncated` (P_x(y) as a sum of truncated products, eq. (17)),
+  `Pdo_agree` (P_x(y) reads x only on X and y only on Y), `div_cancel`, `sum_le_sub`,
+  `agree_sub`.
+* Scope: the formulas are proved on the two graphs only (the brief's item 5). The
+  general theorem "S satisfies the back-door criterion, hence eq. (25) holds" for every
+  graph would need the global Markov property (d-separation implies conditional
+  independence), which R2–R5 do not prove.
 
 ### Front-door criterion and formula (theorem)
 
-* Source: `SOURCES.md` R5.5 (SP08 p. 1949; Pearl09 eq. (26), p. 116). Readings 22, 23.
-* Rocq: (R5)
+* Source: `SOURCES.md` R5.5 (SP08 p. 1949; Pearl09 eq. (26), p. 116), R6.6 (SP08
+  Fig. 2 (e), p. 1948). Readings 22, 23, 49, 50, 51.
+* Rocq: `theories/Criteria.v`: `intercepts G X Y Z` (every directed path from X to Y has
+  a vertex in Z), `frontdoor_criterion G X Y Z` (reading 22: Z ⊆ observed vertices,
+  `intercepts G X Y Z`, `backdoor_blocked G X Z set0`, `backdoor_blocked G Z Y X`),
+  `frontdoor_blocked G X Y Z` (SP08's first condition read literally: Z blocks every
+  front-door path from X to Y); computable `interceptb` with `interceptP`, and
+  `frontdoor_blockedP`.
+  `theories/FrontDoor.v`: the graph `fdG` on 'I_4 (U = `fU` = 0 latent, X = `fX` = 1,
+  Z = `fZ` = 2, Y = `fY` = 3; edges U → X, U → Y, X → Z, Z → Y), `fdG_acyclic`,
+  `fdG_latent_exogenous`; `fdG_frontdoor` ({Z} satisfies the front-door criterion),
+  `fdG_frontdoor_paths` ({Z} also blocks every front-door path from X to Y),
+  `fdG_no_backdoor` (no set satisfies the back-door criterion relative to (X, Y): the
+  path X ← U → Y runs through the latent U only); theorem `frontdoor_formula`: for every
+  number field R, every model M on `fdG` with `positive_law M` and every assignment a,
+  `Pdo M [set fX] a [set fY] a = ∑_(z : value M fZ) cond M [set fZ] [set fX] (upd a fZ z)
+  * (∑_(x' : value M fX) cond M [set fY] [set fZ; fX] (upd (upd a fZ z) fX x') *
+  prob M [set fX] (upd (upd a fZ z) fX x'))`, i.e.
+  P_x(y) = ∑_z P(z | x) ∑_{x'} P(y | z, x') P(x'); the value sets of U and of the
+  background variables are arbitrary; corollary `frontdoor_formula_xy`. Helpers:
+  `fdS`, `fdT` (the two sums over the values of U), `fd_prob_obs`, `fd_prob_ZX`,
+  `fd_cond_YZX`, `fd_sum_x`, `fd_Pdo`.
 
 ## R6. The ID algorithm
 
@@ -448,17 +497,30 @@ literature; none of them has been checked against published errata.
     p. 1947: "A path connecting X and Y which begins with an arrow pointing to X"; SP06
     p. 3: "A d-connected path starting from a node X with an arrow pointing to X".** The
     three say the same about the edge at X: it has its arrowhead at X. SP06 also requires
-    the path to be d-connected. Reading taken (provisional, R5): a back-door path from X to
-    Y is a path between a vertex x ∈ X and a vertex y ∈ Y whose edge at x points into x
-    (including an edge from a latent parent); blocking is a separate condition. Why:
-    Pearl09 Def. 3 asks the set S to block the back-door paths, which presupposes they may
-    be unblocked.
+    the path to be d-connected. Reading taken (confirmed in R5, `backdoor_path`): a
+    back-door path from x to y is a path (R2's simple path) from x to y whose edge at x
+    points into x, including an edge from a latent parent; blocking is a separate
+    condition (`backdoor_blocked`). The path may pass through latent vertices, which are
+    never in an adjustment set (reading 21), so a fork at a latent vertex is never
+    blocked (`fdG_no_backdoor`). For sets, "back-door paths from X to Y" are the
+    back-door paths from a vertex of X to a vertex of Y (as reading 8 for d-separation).
+    Why: Pearl09 Def. 3 asks the set S to block the back-door paths, which presupposes
+    that they may be unblocked; SP08's front-door criterion says "all back-door paths
+    from Z to Y are blocked by X", in the same sense.
 
 21. **Pearl09 Def. 3, p. 114: "No element of S is a descendant of X".** Pearl09 states the
     criterion for single variables X, Y; SP08 pp. 1948–1949 uses sets. Reading taken
-    (provisional, R5): X, Y, S are pairwise disjoint sets of observed vertices; no element
-    of S is a descendant (reflexive, reading 3) of an element of X. Formula (25) is stated
-    under positivity, so that P(Y = y | X = x, S = s) is defined.
+    (revised in R5, `backdoor_criterion`): the criterion is a property of sets X, Y, S of
+    vertices with three conditions: S is a set of observed vertices (Pearl09 p. 116: "no
+    set of observed covariates can block the paths"; p. 115: the factors of eq. (25) "are
+    estimable [...] from the pre-interventional data"); no element of S is a descendant
+    (reflexive, reading 3) of an element of X, `S :&: de_set G X == set0`, which also
+    makes S and X disjoint; S blocks every back-door path from a vertex of X to a vertex
+    of Y. The provisional reading also asked X, Y, S to be pairwise disjoint; R5 drops
+    that from the definition, since Def. 3 does not ask it: X and Y being disjoint sets
+    of observed vertices is a condition of the formula, and in the back-door graph it
+    holds. Formula (25) is stated under positivity (reading 51), so that
+    P(Y = y | X = x, S = s) is defined.
 
 22. **SP08 p. 1949: "Clearly, in order for this to happen Z must d-separate all
     front-door paths from X to Y."** Two readings: (a) every path from X to Y whose first
@@ -470,15 +532,22 @@ literature; none of them has been checked against published errata.
     at the collider Y); read as "no back-door path from X to Z is d-connected given the
     empty set" (SP06 p. 3 defines back-door paths as d-connected; Pearl09 p. 116: "there
     exists no unblocked back-door path from X to W_3"). "all back-door paths from Z to Y
-    are blocked by X": as written. Reading taken (provisional, R5): condition (b), with the
-    other two conditions as just read; the theorem under (b) also covers (a).
+    are blocked by X": as written. Reading taken (confirmed in R5): condition (b), with
+    the other two conditions as just read, is the definition `frontdoor_criterion`
+    (condition (b) is `intercepts`). Why (b): it is the weaker of the two, so the formula
+    proved under it also covers (a), and it is what SP08's justification describes ("the
+    downward flow of the effect of X on Y can be decomposed into the flow from X to Z, and
+    the flow from Z to Y"). Reading (a) is defined as well (`frontdoor_blocked`), and the
+    graph of Fig. 2 (e) satisfies both (`fdG_frontdoor`, `fdG_frontdoor_paths`), so the
+    choice does not affect R5's results.
 
 23. **SP08 p. 1949: "the first term is identifiable by the back-door criterion and equal
     to ∑_z P(y|z, x)P(x)".** The summation index is read as an apparent misprint: the
     back-door adjustment for the effect of Z on Y with the adjustment set X sums over the
-    values of X (Pearl09 eq. (25) with S = X). Reading taken: P(y|do(z)) =
-    ∑_{x′} P(y|z, x′)P(x′), so the front-door formula is
-    P(y|do(x)) = ∑_z P(z|x) ∑_{x′} P(y|z, x′)P(x′).
+    values of X (Pearl09 eq. (25) with S = X). Reading taken (confirmed in R5,
+    `frontdoor_formula`): P(y|do(z)) = ∑_{x′} P(y|z, x′)P(x′), so the front-door formula
+    is P(y|do(x)) = ∑_z P(z|x) ∑_{x′} P(y|z, x′)P(x′). Read with ∑_z, the term would sum
+    over the values of Z, which the term P(y|do(z)) fixes.
 
 24. **SP08 p. 1947: "G_{X̄,Y̲} stands for a directed graph obtained from G by removing all
     incoming arrows to X".** In a semi-Markovian graph, is a bidirected arc at X an
@@ -666,3 +735,37 @@ literature; none of them has been checked against published errata.
     X = 1 and Y = 2, and the edges U → X, U → Y, X → Y; the effect is the one of {X} on
     {Y}. The U of the proof on p. 1967 ("U is a fair coin, and f_X(u) = u") is the latent
     vertex, whose value is its own fair background coin.
+
+49. **Pearl09 eq. (25), p. 115: "P(Y = y|do(X = x)) = ∑_s P(Y = y|X = x, S = s)P(S = s)";
+    SP08 p. 1949: "∑_z P(y|do(z))P(z|do(x))".** The formulas sum over the values of S (or
+    Z, X) with the other values fixed. Reading taken (a representation, as reading 41):
+    the values x and y are read off one assignment a (`Pdo M X a Y a`; the corollaries
+    `backdoor_formula_xy`, `frontdoor_formula_xy` take two assignments x and y and use y
+    with its value at X replaced by that of x); a sum over the values z of a vertex Z is
+    a sum over the finite type `value M Z`, and the assignment "a with Z = z" is
+    `upd a Z z` (R3's update of one coordinate); P(Y = y|X = x, S = s) is
+    `cond M [set Y] [set X; S]` and P(S = s) is `prob M [set S]`, both read off that
+    assignment. In the front-door formula the inner sum over x′ reads x′ from
+    `upd (upd a Z z) X x′`, and P(z | x) reads x from a. `Pdo_agree` shows that P_x(y)
+    reads only x on X and y on Y, so nothing is lost by the one-assignment form.
+
+50. **The graphs of R5.** The brief names the back-door graph (Z → X, Z → Y, X → Y, all
+    observed) and the front-door graph (X → Z → Y with a latent U → X, U → Y). Reading
+    taken: the back-door graph is the Markovian graph of Pearl09 eq. (24), p. 113, with
+    the single parent Z of X ("T is the set of direct causes of X"), which is also a parent
+    of Y; it is SP08 Fig. 2 (c) and (d) without their bidirected arcs. The front-door
+    graph is SP08 Fig. 2 (e) ("X → Z, Z → Y, X ↔ Y"; "The front-door criterion holds in
+    the graph shown in Fig. 2 (e)", p. 1949) as a hidden-variable DAG, the arc X ↔ Y being
+    the latent vertex U (readings 12, 48). Vertices are numbered so that every edge goes
+    from a smaller to a larger number, which gives acyclicity (`acyclic_rank`, R4).
+    Formulas (25) and (26) are proved on these two graphs only; the general theorem
+    "criterion implies formula" for every graph would need the global Markov property
+    and is not part of R5.
+
+51. **Positivity in eqs. (25) and (26).** P(Y = y|X = x, S = s), P(z|x) and P(y|z, x′) are
+    conditional probabilities, undefined where their conditioning event has probability
+    0; Pearl09 and SP08 do not say what the formulas mean then. Reading taken (the
+    owner's design: "in every model with a positive observed law", reading 18): the
+    theorems assume `positive_law M`; every conditioning event is an event on observed
+    vertices, so it has positive probability (`positive_prob`), and every denominator of
+    R3's `cond` is nonzero. The formulas are not stated without positivity.

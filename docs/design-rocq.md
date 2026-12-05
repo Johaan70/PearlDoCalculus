@@ -461,3 +461,32 @@ digest.
   * **The loop:** 4 CI rounds. The writer could not open the PDFs this time (the PDF
     reader needs `pdftoppm`, which is not installed), so R4 cites pages through the quotes
     in `rocq/SOURCES.md`, which it typed from the papers in R1.
+* `v4.386`, **R5, back-door and front-door** (753 lines; estimate 600–1 000):
+  `Criteria.v`, `Adjustment.v`, `BackDoor.v`, `FrontDoor.v`.
+  * **Definitions:** back-door and front-door paths (a simple path whose first edge
+    points into, or away from, its start; SP08 p. 1947, Pearl09 p. 114);
+    `backdoor_criterion G X Y S` (Pearl09 Def. 3: S observed, no element of S a reflexive
+    descendant of X, S blocks every back-door path); `frontdoor_criterion G X Y Z` (SP08
+    p. 1949 as in reading 22: Z observed, Z intercepts every directed path from X to Y, no
+    back-door path from X to Z is open given ∅, X blocks every back-door path from Z to Y);
+    `frontdoor_blocked` (reading 22 (a), for comparison); computable checks with
+    reflection lemmas for every graph.
+  * **Theorems** (22 more, all closed): general lemmas on sums of kernels and on P_x(y)
+    as a sum of truncated products (`Pdo_truncated`); on the back-door graph
+    (Z → X, Z → Y, X → Y) {Z} meets the criterion and ∅ does not, and
+    `backdoor_formula`: P_x(y) = Σ_z P(y | x, z) P(z); on the front-door graph
+    (X → Z → Y, latent U → X, U → Y, SP08 Fig. 2 (e)) {Z} meets the front-door criterion,
+    no set meets the back-door criterion, and `frontdoor_formula`:
+    P_x(y) = Σ_z P(z | x) Σ_{x'} P(y | z, x') P(x'). Both formulas hold in every model with
+    a positive observed law, for every `R : numFieldType` and arbitrary finite value sets
+    (latent and background ones included).
+  * **Not done:** the general theorem "back-door criterion implies eq. (25)" for every
+    graph (it needs the global Markov property), and the corollary that the front-door
+    effect is `Identifiable` in R4's sense (it needs the observed marginals compared
+    across two models along R4's value-set identification).
+  * **Readings:** 20, 22, 23 confirmed; 21 revised (pairwise disjointness is not part of
+    the criterion, which Pearl09 Def. 3 does not ask for; X, Y disjoint is a condition of
+    the formula); 49 (sums over one vertex's values as `upd`), 50 (the two graphs), 51
+    (positivity) added. No PDF tool was needed: the quotes in `SOURCES.md` sufficed.
+  * **The loop:** 4 CI rounds.
+  * **Stop for the owner's review** (section 7).

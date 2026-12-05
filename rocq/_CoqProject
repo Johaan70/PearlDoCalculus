@@ -8,3 +8,7 @@ theories/Model.v
 theories/Factorization.v
 theories/Identifiable.v
 theories/Bow.v
+theories/Criteria.v
+theories/Adjustment.v
+theories/BackDoor.v
+theories/FrontDoor.v
