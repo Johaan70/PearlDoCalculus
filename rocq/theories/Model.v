@@ -225,7 +225,7 @@ by rewrite /sol (fix_k n v (card_an_le G v)) iterS stepE.
 Qed.
 
 (* ... and it is the only solution. *)
-Theorem sol_unique {M u} {a : assignment M} : acyclic G ->
+Theorem sol_unique {M} {u : background M} {a : assignment M} : acyclic G ->
   (forall v, a v = mech M v a (u v)) -> a = sol M u.
 Proof.
 move=> AG Ha; apply/ffunP => v.
