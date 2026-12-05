@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.379. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.380. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 **What "identifiable" means here.** In this library a quantity is *identifiable* when it
@@ -332,8 +332,7 @@ numbering of the vertices so that it can be read against the input.
 - [docs/roadmap.md](docs/roadmap.md): what comes next, phase by phase, with the rules every
   phase follows.
 - [docs/design-rocq.md](docs/design-rocq.md): the plan for an independent formalization
-  of the core definitions in Rocq, checked against Lean on a corpus in CI (awaiting
-  approval).
+  of the core definitions in Rocq, checked against Lean on a corpus in CI (approved).
 - [docs/design-bridge.md](docs/design-bridge.md): the plan for a bridge to Causalean
   (CausalForge): a dictionary of notions and the target theorems.
 - [docs/review-phase4.md](docs/review-phase4.md): the material for an adversarial review of

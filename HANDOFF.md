@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.379` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.380` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -919,6 +919,13 @@ Rocq, `docs/design-rocq.md`, awaiting the owner's approval; no Rocq code yet.
   proved in Rocq; then a corpus exported from Lean, checked by `vm_compute` in CI, with
   negative controls. The completeness theorems are not reproved.
 * **Units R0–R9,** about 4 000 to 5 000 lines of Rocq; four questions for the owner (Q1–Q4).
+
+v4.380: the owner approved the Rocq note, with decisions recorded in its section 7:
+MathComp only, over a general number field; SP08's structural model as the definition, with
+the factorization proved in Rocq; CI first (a capped local Rocq only if the loop is clearly
+too slow after R2); the review by Gemini and GPT is unit V4, needed before V5 is done but
+not before the first corpus run. Stops for review after R3 and R5. Images: MathComp 2.6.0
+on Rocq 9.3.
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,

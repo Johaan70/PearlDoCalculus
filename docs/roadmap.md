@@ -271,8 +271,13 @@ with nanoda"). Set up, and run on every tag and by hand.
 * README states near the top that "identifiable" means among models with a positive
   observed law (v4.378).
 
+**Unit V4: review of the definitions by other model families.** The owner runs it, with
+Gemini and GPT, on the definitions (`docs/definitions.md`) and on the Rocq definitions of
+V5. It is not needed before V5's first corpus run, but V5 is not done until it has
+happened.
+
 **Unit V5: the core restated in Rocq** (design note `docs/design-rocq.md`, v4.379,
-awaiting the owner's approval; no Rocq code yet).
+approved with the owner's decisions in its section 7, v4.380).
 * **What:** the core definitions written again in Rocq from the sources (DAGs with latents,
   d-separation, structural models and their law, `do`, `Identifiable`), SP08's ID as a
   computable function, and the textbook facts proved there (chain, collider, the bow,

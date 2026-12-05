@@ -327,14 +327,31 @@ definition of the joint law, which is simpler and less independent.
    ordered field. Formulas are compared only in positive models, and any zero denominator
    fails the case, so the conventions never meet.
 
-## 7. Questions for the owner
+## 7. The owner's decisions (v4.380)
 
-* **Q1.** MathComp only, with probabilities in any ordered field and no axioms
-  (recommended), or infotheo with MathComp-Analysis, with its classical axioms and
-  distributions written by others?
-* **Q2.** The causal model in SP08's structural form, with eq. (15) as a theorem
-  (recommended, more independent, larger), or eq. (15) as the definition?
-* **Q3.** CI only (recommended, as asked), and if the loop proves too slow, may a capped
-  local Rocq be installed (about 1.5 GB, `MemoryMax=2500M`, 6 GB floor kept)?
-* **Q4.** A review of the Rocq definitions by a model from another family after R6, before
-  the first corpus run: who runs it, and is it required before R7?
+The owner approved the note on 5 December 2026, with these answers:
+* **Q1. MathComp only.** Probabilities are stated over a general MathComp number field
+  (`numFieldType`), so that both the rationals and the reals are instances. No infotheo,
+  no MathComp-Analysis.
+* **Q2. SP08's structural causal model is the definition.** The factorization formula
+  (Pearl09 eq. (15)) is proved as a theorem in Rocq. The Rocq side then starts from a
+  different point than Lean, which is the point of the exercise. The stop rule stays at
+  twice an estimate.
+* **Q3. CI first.** Only if the loop is clearly too slow after R2 may Rocq be installed on
+  the server: with opam in the home directory, under the memory cap (`MemoryMax=2500M`),
+  stopping before free disk falls below 6 GB.
+* **Q4. The owner runs the review, with Gemini and GPT.** It is unit V4 of phase V
+  (`docs/roadmap.md`). It is not needed before the first corpus run, but V5 is not done
+  until it has happened.
+
+**Stops.** Work goes on from R0, one commit and tag per unit, and stops for the owner's
+review after R3 and after R5, or earlier if a corpus run disagrees with Lean.
+
+**Versions fixed for R0.** Docker Hub has MathComp 2.6.0 images for Rocq 9.0 to 9.3 (9.3
+built on 5 November 2026). R0 uses `mathcomp/mathcomp:2.6.0-rocq-prover-9.3`, pinned by
+digest.
+
+## 8. Progress
+
+* `v4.379`: this note.
+* `v4.380`: the owner's decisions recorded (section 7); V4 added to the roadmap.
