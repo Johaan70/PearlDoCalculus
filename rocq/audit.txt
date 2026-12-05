@@ -1,4 +1,22 @@
 # Main theorems of the Rocq formalization whose assumptions rocq/check.sh audits.
 # One per line: the module (file under theories/, without .v) and the theorem.
 # Each must print "Closed under the global context".
-Skeleton skeleton_ok
+Graph ancestorP
+DSep adjacent_dconnected
+DSep chain_dconnected
+DSep chain_dsep
+DSep fork_dconnected
+DSep fork_dsep
+DSep collider_dsep
+DSep collider_dconnected
+DSep collider_dconnected_given_b
+DSep collider_dconnected_given_child
+DSepCheck ancb_ancestor
+DSepCheck dsepP
+DSepExamples chain3_check
+DSepExamples fork3_check
+DSepExamples collider3_check
+DSepExamples collider4_check
+DSepExamples adjacent_check
+DSepExamples chain3_dsep
+DSepExamples chain3_dconnected
