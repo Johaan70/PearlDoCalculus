@@ -2,7 +2,7 @@
    eq. (15)), the kernels as conditional probabilities, and the truncated
    factorization under an intervention (Pearl09 Corollary 1, eq. (17)).
    Sources: rocq/SOURCES.md, sections R3.7 and R3.8; readings in rocq/DEFINITIONS.md
-   (16, 43, 44). *)
+   (16, 43, 45). *)
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path choice.
 From mathcomp Require Import fintype fingraph finfun finset bigop ssralg ssrnum.
 From PearlRocq Require Import Graph DepFun Model.

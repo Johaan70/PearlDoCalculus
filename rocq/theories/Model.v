@@ -314,10 +314,12 @@ Qed.
 (* ---------------------------------------------------------------------------- *)
 (* The submodel.                                                                *)
 
-Lemma sol_submodel0 M (x : assignment M) u : sol (submodel M set0 x) u = sol M u.
+Lemma sol_submodel0 M (x : assignment M) (u : background M) :
+  sol (submodel M set0 x) u = sol M u.
 Proof.
 rewrite /sol; apply: eq_iter => a; apply/ffunP => v.
-by rewrite !stepE mech_submodel inE.
+rewrite [LHS]stepE [RHS]stepE mech_submodel.
+by case: ifP => //; rewrite in_set0.
 Qed.
 
 (* do(∅) changes nothing. *)

@@ -72,61 +72,101 @@ ambiguous sentence of the sources, the reading taken, and why.
 ### Probabilistic causal model
 
 * Source: `SOURCES.md` R3.1 (SP08 Def. 1, p. 1943; SP08 p. 1944; Pearl09 p. 107; SP06
-  p. 2). Readings 9, 10, 11, 12.
-* Rocq: (R3)
+  p. 2). Readings 9, 10, 11, 12, 40, 42.
+* Rocq: `theories/Model.v`: the record `pcm R G` (fields `value` and `value_inhabited`:
+  the finite, nonempty value set of each vertex; `bg`, `bg_law`, `bg_law_ge0`,
+  `bg_law_sum1`: the background variable of each vertex with its law; `mech`: the
+  function f_v of the values of all vertices and of the background value of v;
+  `mech_local`: f_v reads only the parents of v); notations `assignment M` (a value of
+  V ∪ L) and `background M` (a value u of U); `Pu M u` (P(u) = ∏ P(u_i)); the solution
+  `sol M u` (n rounds of `step` from `default_assignment`). Theorems `sol_eq` (it solves
+  the equations), `sol_unique` (the only solution), `sol_local` (its value at v depends
+  only on the backgrounds of the ancestors of v), all for acyclic G.
 
 ### Causal diagram of a model (a model on a graph)
 
 * Source: `SOURCES.md` R3.2 (SP08 p. 1944, p. 1946; SP06 p. 3; Pearl09 p. 105).
   Reading 10.
-* Rocq: (R3)
+* Rocq: `theories/Model.v`: a model on G is a `pcm R G`; its field `mech_local` says that
+  each f_v depends only on the values of the parents of v in G, which need not all be
+  used (reading 10).
 
 ### Semi-Markovian assumptions
 
 * Source: `SOURCES.md` R3.3 (SP08 p. 1944 and footnote 1; Pearl09 p. 110). Reading 11.
-* Rocq: (R3)
+* Rocq: `theories/Model.v`: the independence P(u) = ∏ P(u_i) is the definition of `Pu`;
+  acyclicity is the hypothesis `acyclic G` of the theorems that need it; "used in at most
+  two functions" is not imposed (reading 11).
 
 ### Hidden-variable DAG; latent vertices and SP08's U
 
 * Source: `SOURCES.md` R3.9 (RERS p. 344, Suppl. pp. 1–3, p. 365). Readings 11, 12, 27.
-* Relation to SP08's U (provisional, fixed in R3): the graph is a DAG on the vertices
-  `'I_n` with a set L of latent vertices. Latent vertices have no parents; they are the
-  shared background variables U of SP08 Def. 1, each with its own law, mutually
+* Relation to SP08's U (fixed in R3): the graph is a DAG on the vertices `'I_n` with a
+  set L of latent vertices. Latent vertices have no parents (`latent_exogenous G`); they
+  are the shared background variables U of SP08 Def. 1, each with its own law, mutually
   independent (SP08 p. 1944, P(u) = ∏ P(u_i)). The observed vertices are SP08's V. Each
   observed vertex also has a private background variable of its own, which is not a vertex
-  of the graph (Pearl09 pp. 112, 114: "Error terms are not shown explicitly"). A latent
-  vertex with children a and b is the bidirected arc a ↔ b of SP08's semi-Markovian graph
+  of the graph (Pearl09 pp. 112, 114: "Error terms are not shown explicitly"). In the
+  Rocq model every vertex, latent or observed, has a private background variable, and a
+  latent vertex without parents takes the value f_l(u_l) of its own background only
+  (reading 40): its value is a background variable, with the image law. A latent vertex
+  with children a and b is the bidirected arc a ↔ b of SP08's semi-Markovian graph
   (SP08 p. 1946); with more children it stands for the arcs between each pair (RERS
   Suppl. p. 3, Def. A.2 (ii)).
-* Rocq: (R3)
+* Rocq: `theories/Model.v`: `latent_exogenous G` (every latent vertex has no parent),
+  lemma `latent_background` (the mechanism of such a vertex reads only its background).
+  R3's theorems hold for every acyclic graph; R4 assumes `latent_exogenous` of its
+  graphs.
 
 ### Probability of an event; the observed law
 
-* Source: `SOURCES.md` R3.4 (SP08 p. 1944; SP06 p. 7). Reading 13.
-* Rocq: (R3)
+* Source: `SOURCES.md` R3.4 (SP08 p. 1944; SP06 p. 7). Readings 13, 41.
+* Rocq: `theories/Model.v`: `prob M W w` (P(γ) for γ the event "W = w": the sum of P(u)
+  over the u whose solution agrees with w on W; `agree` is in `theories/DepFun.v`),
+  `joint M a` (W = all vertices), `observed_law M a` (W = the observed vertices).
+  Theorems: `prob_marginal` (P(W = w) is the sum of the joint law over the assignments
+  that agree with w on W), `prob_agree` (only the values on W are read), `prob_set0`,
+  `Pu_sum1`, `joint_sum1` (the joint law sums to 1), `joint_ge0`, `prob_marginal_sub`
+  (a marginal of a marginal is the smaller marginal).
 
 ### Submodel M_x and do(x)
 
 * Source: `SOURCES.md` R3.5 (SP08 p. 1944, p. 1947; SP06 p. 3; Pearl09 pp. 107–108,
-  eq. (7)). Reading 14.
-* Rocq: (R3)
+  eq. (7)). Readings 14, 44, 46.
+* Rocq: `theories/Model.v`: `do_mech`, `submodel M X x` (M_x: the function of each vertex
+  of X replaced by the constant from x), `Pdo M X x Y y` (P_x(y) = P_{M_x}(Y = y),
+  Pearl09 eq. (7)). Theorems: `prob_submodel0` (do(∅) changes nothing),
+  `prob_submodel_in` (under do(X = x), X = x has probability 1), `sol_submodel_in`.
 
 ### Conditional interventional distribution
 
 * Source: `SOURCES.md` R3.6 (SP08 p. 1953; SP06 p. 3). Reading 15.
-* Rocq: (R3)
+* Rocq: `theories/Model.v`: `cond M Y Z a` (P(y | z) = P(y, z) / P(z), with y and z read
+  off one assignment a), `Pdo_cond M X x Y Z a` (P(y | do(x), z) = P_x(y, z) / P_x(z)).
 
 ### Factorization (theorem)
 
 * Source: `SOURCES.md` R3.7 (Pearl09 Theorem 1, eq. (15), p. 110; SP08 pp. 1945–1946;
-  SP06 p. 3; RERS Suppl. p. 2). Reading 16.
-* Rocq: (R3)
+  SP06 p. 3; RERS Suppl. p. 2). Readings 16, 43.
+* Rocq: `theories/Model.v`: `kernel M v a` (the probability that f_v, fed with the parent
+  values in a and its background variable, outputs a v). `theories/Factorization.v`:
+  theorems `factorization` (eq. (15): the joint law of all vertices is the product of
+  the kernels, for acyclic G), `prob_parents_kernel` (P(v_i, pa_i) = kernel ·
+  P(pa_i), for every assignment), `kernel_cond` (the kernel is the conditional
+  probability P(v_i | pa_i) computed from the joint law wherever P(pa_i) ≠ 0), and the
+  lemma `indep_bg` (the background of v is independent of every event that does not
+  read it). `theories/DepFun.v`: `sum_dffun_prod` (sum of a product over all
+  assignments, the distributivity behind eq. (15)).
 
 ### Truncated factorization (theorem)
 
 * Source: `SOURCES.md` R3.8 (Pearl09 Corollary 1, eq. (17), p. 111; RERS eq. (29),
-  p. 364). Reading 16.
-* Rocq: (R3)
+  p. 364). Readings 16, 45.
+* Rocq: `theories/Factorization.v`: `kernel_submodel` (in M_x the kernel of a vertex of
+  X is the indicator of its value, the others are unchanged), theorem
+  `truncated_factorization` (eq. (17): the joint law of M_x at a is the product of the
+  kernels of M of the vertices outside X if a agrees with x on X, and 0 otherwise),
+  corollary `truncated_factorization_agree`.
 
 ## R4. Identifiability
 
@@ -296,7 +336,7 @@ and why. "Provisional" marks a reading the unit named will confirm or revise.
     ignore a parent (Theorem 10's M², "Y is set to 0", p. 1967).
 
 11. **SP08 p. 1944: "P(u) = ∏_{u_i∈u} P(u_i), and each U_i ∈ U is used in at most two
-    functions in F."** Reading taken (provisional, R3): background variables are mutually
+    functions in F."** Reading taken (confirmed in R3): background variables are mutually
     independent; a shared one (a latent vertex) may have any number of children. Why:
     footnote 1 (p. 1944) says the results generalize; RERS works with arbitrary
     hidden-variable DAGs and shows that only the latent projection matters (p. 365,
@@ -305,7 +345,8 @@ and why. "Provisional" marks a reading the unit named will confirm or revise.
 
 12. **RERS p. 344: "Given a DAG G with vertex set V ∪̇ L where L is the set of latent
     variables".** Latent vertices may have parents in RERS; SP08's U are exogenous.
-    Reading taken (provisional, R3): latent vertices have no parents, so that they are
+    Reading taken (confirmed in R3, as the predicate `latent_exogenous`): latent vertices
+    have no parents, so that they are
     exactly SP08's shared U, and the latent projection is simply: the directed edges
     between observed vertices, and an arc between two observed vertices with a common
     latent parent. Observed vertices have private background variables that are not
@@ -332,7 +373,7 @@ and why. "Provisional" marks a reading the unit named will confirm or revise.
     Markovian model", "P(v_i|pa_i) are the pre-intervention conditional probabilities".**
     Pearl09 states (15) and (17) for Markovian models (one independent error term per
     variable) and with conditional probabilities, undefined when P(pa_i) = 0. Reading
-    taken (provisional, R3): (15) and (17) are stated for the hidden-variable DAG with its
+    taken (confirmed in R3): (15) and (17) are stated for the hidden-variable DAG with its
     latent vertices (SP08 p. 1946, "P(v, u) = ∏_i P(x_i|pa(x_i)_G)"; SP06 p. 3, "Pa* also
     includes unobservable parents"), with the private background variables summed out;
     the factor of v_i is the mechanism's kernel, the probability that f_i, fed with the
@@ -500,3 +541,58 @@ and why. "Provisional" marks a reading the unit named will confirm or revise.
     taken (an implementation choice, not a reading of a source): the check lists the
     vertices itself (`verts`) and takes the sets X, Y, S as sequences; `dsepP` states that
     it decides `dsep` on the finite sets `[set x in xs]`, ..., for every graph.
+
+40. **SP08 Def. 1, p. 1943: "U is a set of background or exogenous variables"; "each f_i is
+    a mapping from a subset of U ∪ V \ {V_i} to V_i".** SP08 does not say what value sets
+    the variables have, nor which background variables each f_i reads. Reading taken:
+    every vertex v, latent or observed, has a finite, nonempty value set and a private
+    background variable u_v with a finite law of its own, the backgrounds being mutually
+    independent; f_v reads the values of the parents of v and u_v. A latent vertex without
+    parents then takes the value f_l(u_l), which is a background variable with the image
+    law, and every finite law on its value set arises (u_l with that law and f_l the
+    identity); so SP08's U is the set of the latent vertices together with the private
+    backgrounds of the observed ones. Nonempty: with an empty value set the equations
+    have no solution and there is no P(v); reading 2 already asks for nonempty value
+    sets. Why: one kind of vertex makes the solution, the kernels and eq. (15) uniform
+    over V ∪ L, as in SP06 p. 3 ("Pa*(.)_G also includes unobservable parents").
+
+41. **Pearl09 and SP08 write P(y), P(y, z), P_x(y) for value assignments y, z, x to sets
+    of variables.** Reading taken (a representation, not a change of meaning): a value
+    assignment to a set W is represented by an assignment of all vertices of which only
+    the values on W are read (`prob_agree`); y and z in P(y, z) and P(y | z) are read off
+    one assignment. A sum over the values of a set D of vertices is a sum over the
+    assignments that agree with a fixed assignment outside D; `prob_marginal_sub` states
+    "a marginal of a marginal is the smaller marginal" in this form.
+
+42. **SP08 Def. 1, p. 1943: "⋃F is a function from U to V".** Reading taken: the function
+    from U to V is computed: `sol M u` applies the equations n times, starting from an
+    arbitrary assignment; in an acyclic graph the result solves the equations (`sol_eq`)
+    and is their only solution (`sol_unique`), so it does not depend on the starting
+    assignment. P(γ) is defined from `sol` (reading 13). For a graph with a directed cycle
+    `sol` is still defined but need not be a solution; every theorem that needs it
+    assumes `acyclic G` (reading 9).
+
+43. **Pearl09 Theorem 1, eq. (15): "P(v_i|pa_i)".** As a conditional probability it is
+    undefined where P(pa_i) = 0. Reading taken: the factor is the kernel of the mechanism,
+    the probability that f_i(pa_i, u_i) = v_i under the law of u_i, defined for every
+    pa_i; `prob_parents_kernel` proves P(v_i, pa_i) = kernel · P(pa_i) for every
+    assignment, hence `kernel_cond`: kernel = P(v_i | pa_i) wherever P(pa_i) ≠ 0. Pa_i
+    includes the latent parents (reading 16).
+
+44. **SP08 p. 1947: "M_x induces G_{X̄}".** Reading taken: the submodel M_x is a model on
+    the same graph G (its functions for the vertices of X read no parent at all, which a
+    model on G may do, reading 10); the definition accepts any set X of vertices, and the
+    values of x outside X are not read. Reading 14 (X a set of observed vertices) is a
+    condition of the results that need it, from R4 on.
+
+45. **Pearl09 Corollary 1, eq. (17): "P(v_1, ..., v_k|do(x_0)) = ∏_{i|V_i∉X} P(v_i|pa_i)
+    |_{x=x_0}".** Reading taken: the joint law of all vertices of M_x at an assignment a
+    is the product of the kernels of M of the vertices outside X, at a, if a agrees with
+    x on X, and 0 otherwise; the parent values in X are then those of x ("|_{x=x_0}").
+    The law on V \ X of the corollary is this joint law at the assignments that agree
+    with x on X (`truncated_factorization_agree`).
+
+46. **Pearl09 eq. (7), p. 108: "P_M(y|do(x)) ≜ P_{M_x}(y)".** Reading taken: `Pdo M X x Y
+    y` is the probability, in the submodel M_x, of the event Y = y, with x and y given by
+    two assignments of which only the values on X and on Y are read. It is a definition,
+    as in Pearl09.
