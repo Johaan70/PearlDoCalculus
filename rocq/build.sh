@@ -10,7 +10,13 @@ if command -v opam >/dev/null 2>&1; then eval "$(opam env 2>/dev/null)" || true;
 
 echo "== versions"
 if command -v rocq >/dev/null 2>&1; then rocq --version; else coqc --version; fi
-opam list --installed --columns=name,version 2>/dev/null | grep -E "mathcomp|stdlib|rocq-core" || true
+pk=$(opam list --installed --short --columns=name,version 2>/dev/null | grep -E "mathcomp|stdlib|rocq-core" | tr -s ' ' | tr '\n' ';')
+lib="$( (rocq c -where 2>/dev/null || coqc -where 2>/dev/null) | head -1)"
+mc=$(ls "$lib/user-contrib/mathcomp" 2>/dev/null | tr '\n' ' ')
+echo "$pk"
+echo "mathcomp directories: $mc"
+# A notice annotation, readable through the public API without a login.
+echo "::notice title=Rocq toolchain::packages: $pk mathcomp: $mc"
 
 echo "== build"
 if command -v rocq >/dev/null 2>&1; then

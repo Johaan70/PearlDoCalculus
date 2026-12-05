@@ -1,6 +1,7 @@
 (* Phase V, unit V5, R0: the skeleton that the toolchain and the gate are tested on.
    It holds no definition of the formalization. *)
-From mathcomp Require Import all_ssreflect all_algebra.
+From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq fintype bigop.
+From mathcomp Require Import ssralg ssrnum.
 
 Set Implicit Arguments.
 Unset Strict Implicit.
