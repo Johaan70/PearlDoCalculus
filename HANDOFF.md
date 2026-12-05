@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.369` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.370` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -15,7 +15,8 @@ were moved to `docs/history/` (v4.217), and the JMLR 2008 reference (v4.218) and
 "Related work" section (v4.219) were added to `notes/tails-gap.md`. GitHub Actions runs
 `scripts/check.sh` on pushes and pull requests to `main` (`.github/workflows/build.yml`,
 v4.220), and the external kernel check by nanoda on every tag
-(`.github/workflows/external-kernel.yml`, v4.368).
+(`.github/workflows/external-kernel.yml`, v4.368), and the cross-check of the computable
+procedures on every tag (`.github/workflows/cross-check.yml`, v4.370).
 
 A new project has started: the completeness of the do-calculus for identification, planned
 in `docs/design-docalc-completeness.md` (v4.221). Phase 1 begins with the expressions of the
@@ -851,6 +852,15 @@ v4.369 fixes V1's first run, which failed with nanoda's exit code 2 and no messa
   * the nanoda step prints nanoda's output and errors whatever the exit code, and requires
     nanoda's count of checked declarations to equal the export's.
 * **Tried on this server** with a tiny export of `PearlDoCalculus.Blocking`.
+
+v4.370, phase V, unit V2: the cross-check of the computable procedures.
+* **The script:** `verification/cross_check.py`, run by `.github/workflows/cross-check.yml`
+  on every tag and by hand.
+* **The references:** written from the papers. Its table in `docs/results.md` says which
+  are independent.
+* **On this server:** the small scale passes, 120 cases in 77 seconds.
+* **The one mismatch found** while writing it was a reference's reading of SP08's
+  C-forest, now fixed.
 
 The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 56 400 lines (v4.365). The largest file, `ADMG/MSep.lean`,
@@ -1883,7 +1893,9 @@ them.
   `KernelCheckCount.lean`, output `kernel_check_output.txt`), the external kernel check
   by nanoda (phase V, unit V1: `ExportNames.lean`, the list of library constants to export,
   and `export_coverage.py`, which checks that the export contains them; both run by
-  `.github/workflows/external-kernel.yml`), the outputs of all earlier audits
+  `.github/workflows/external-kernel.yml`), the cross-check of the computable procedures
+  against references from the papers (phase V, unit V2: `cross_check.py`, run by
+  `.github/workflows/cross-check.yml`), the outputs of all earlier audits
   (`audit_v*_output.txt`), and the Python checks (`h4_checks.py` with
   `h4_checks_output.txt`, the rule 3 searches `rule3_*.py`, and the exhaustive search for
   the monotonicity of the IDC moves, `idc_monotone_check.py` with

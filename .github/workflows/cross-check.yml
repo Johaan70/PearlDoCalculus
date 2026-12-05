@@ -1,0 +1,49 @@
+name: Cross-check
+
+# Phase V, unit V2 (docs/roadmap.md; docs/results.md, "Cross-check of the computable
+# procedures"). Runs every computable procedure of the library on random graphs with fixed
+# seeds, through `#eval` files and `lake exe idcheck`, against references written in Python
+# from the published definitions and algorithms (verification/cross_check.py). Separate from
+# build.yml; run by hand (Actions tab, "Run workflow") and on every tag.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  cross-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install elan and the toolchain pinned in lean-toolchain
+        run: |
+          set -euo pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain "$(tr -d '[:space:]' < lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Download the Mathlib cache
+        run: lake exe cache get
+
+      - name: Build the library and the idcheck tool
+        run: lake build
+
+      - name: Cross-check every computable procedure against its reference
+        run: |
+          set +e
+          python3 -I verification/cross_check.py . --scale ci --summary "$GITHUB_STEP_SUMMARY"
+          code=$?
+          if [ "$code" -eq 0 ]; then
+            echo "CROSS-CHECK PASSED"
+            echo "**CROSS-CHECK PASSED**" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "CROSS-CHECK FAILED"
+            echo "**CROSS-CHECK FAILED**" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$code"

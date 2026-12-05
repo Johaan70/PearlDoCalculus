@@ -228,6 +228,19 @@ with nanoda"). Set up, and run on every tag and by hand.
 * **Not chosen:** Lean4Lean (branch `arena-v4.33.0`) also reads these exports. It is
   derived from the C++ kernel, so it is kept as a possible second checker.
 
+**Unit V2: a cross-check of the computable procedures** (v4.370; `docs/results.md`,
+"Cross-check of the computable procedures").
+* **What runs:** every computable procedure on random graphs with fixed seeds, through
+  generated `#eval` files and `lake exe idcheck`.
+* **The procedures:** d- and m-separation, `idCheck`, `idcCheckC`, `idcCheckN`, the fixing
+  check, the formulas with and without simplification, the hedge witness, `ctfCheck`,
+  `idStar` and `idcStar`.
+* **The references:** Python, written from the papers. Their independence is stated for
+  each one.
+* **Formulas** are compared by their value in random positive models.
+* **Where it runs:** in GitHub Actions (`.github/workflows/cross-check.yml`); on this server
+  only the small scale.
+
 ## Phase 5: transportability and selection bias (autumn 2027)
 
 - Selection diagrams, and the completeness of sID.

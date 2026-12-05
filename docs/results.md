@@ -30,6 +30,7 @@ rounds of the development.
 - [Checks of the definitions](#checks-of-the-definitions)
 - [Kernel replay with leanchecker](#kernel-replay-with-leanchecker)
 - [External kernel check with nanoda](#external-kernel-check-with-nanoda)
+- [Cross-check of the computable procedures](#cross-check-of-the-computable-procedures)
 - [Proof architecture of d-separation soundness](#proof-architecture-of-d-separation-soundness)
 - [Negative results](#negative-results)
 - [Other verified results](#other-verified-results)
@@ -1300,6 +1301,107 @@ to add one.
   library does not use are not checked; they do not bear on the library's results.
 * **It runs only on tags and by hand,** not on every commit, so a commit between tags is
   covered only by the next tag's run.
+
+## Cross-check of the computable procedures
+
+*Phase V, unit V2 (v4.370). It runs on every tag and by hand, in GitHub Actions
+(`.github/workflows/cross-check.yml`); the result is in the job summary.*
+
+`verification/cross_check.py` runs every computable procedure of the library on random
+graphs and queries, drawn with fixed seeds. It compares each answer with a reference
+written in Python.
+* **The Lean side** is one generated Lean file per procedure, which evaluates the library's
+  own function with `#eval` on every case. For overlapping conditional queries, the script
+  runs `lake exe idcheck` on a text file instead.
+* **The references** are written from the published definition or algorithm, not
+  translated from the Lean code. Where a reference is not fully independent, the table
+  says so.
+* **The verdict:** the job summary gives, for each procedure, the number of cases
+  compared and a PASS or FAIL line.
+
+| procedure (Lean) | reference | independent? |
+|---|---|---|
+| `Computable.dsepSetB` | d-separation by simple paths, Pearl (2009) Def. 1.2.3 | yes |
+| `ADMG.MSepSet` (by `decide`) | m-separation by simple paths in the mixed graph, Richardson (2003) | yes |
+| `IdAlgo.idCheck` | the ID algorithm, Shpitser & Pearl (2008) Fig. 3, lines 1–7, as a decision | yes |
+| `Computable.idcCheckC` | the IDC algorithm, Shpitser & Pearl (2006, UAI) Fig. 2 | yes |
+| `idcCheckN`, through `lake exe idcheck` | IDC after the normalization `Y ∖ (X ∪ W)`, `W ∖ X`, which the meaning of the query gives | yes; the normalization is the same step as Lean's, justified by what the query means |
+| `ADMG.idCheckF` (fixing) | fixability, reachability by exhaustive search over fixing sequences, and the one-line ID theorem of Richardson et al. (2023) | yes; it must also agree with the ID reference |
+| `Formula.idFormulaS`, `Formula.idcFormulaS`, `Formula.idFormula` | the formula's value in random positive models, against `P(y | do(x))` (or `P(y | do(x), w)`) computed in the model by the intervention itself | yes (semantic) |
+| `Hedge.hedgeFrom` | the hedge definition of Shpitser & Pearl (2008) Defs 4–5, searching for the root set; a hedge exists exactly when the ID reference fails | yes |
+| `Ctf.ctfCheck` | (1) the symbolic prototype of `phase4_symbolic.py`; (2) ctfID of Correa, Lee & Bareinboim (2021) with binary values, from `phase4_checks.py` | (1) partly: written from the same design note, before the Lean code and not translated from it; (2) yes, but with binary values only |
+| `Ctf.idStar` | ID\* of SP08 Fig. 12 with minimized subscripts, with binary values (`phase4_checks.py`) | yes, with binary values |
+| `Ctf.idcStar` | soundness only: a search for two models with the same P\* that differ on `P(γ | δ)` (`phase4_idc_reference.py`) | yes (semantic); one direction only |
+
+**What each comparison requires.**
+* **Decisions** (d- and m-separation, ID, IDC, fixing): Lean and the reference give the
+  same answer on every case.
+* **Formulas:**
+  * the formula has no `do` and only observed variables;
+  * evaluated in a random positive model at three random assignments, it equals the
+    effect computed in the model, to 10⁻⁹ relative.
+
+  Latents are binary, observed vertices have 2 or 3 values, and every conditional table is
+  positive.
+* **Hedges:**
+  * when Lean gives a hedge, the ID reference must fail, and the pair must be a hedge by the
+    definition;
+  * when Lean gives none, the ID reference must succeed.
+* **`ctfCheck`:**
+  * it must agree with the symbolic prototype on every case;
+  * when it says yes, binary ctfID must not fail.
+
+  The converse can fail legitimately: a query can be identifiable with binary values only.
+  Those cases are counted, not failed.
+* **`idStar`:**
+  * a Lean answer other than FAIL needs SP08's ID\* to succeed;
+  * Lean's `zero` needs the value 0;
+  * a Lean FAIL where ID\* succeeds is allowed only when the symbolic check also fails (the
+    binary-only case).
+* **`idcStar`:** no case where Lean says yes has a witness of non-identifiability.
+  `idcStar` is proved sound only, and its completeness is phase 4b's question.
+
+**The references are tested too.** Before the procedures, the script checks the references
+on textbook facts:
+* d-separation: a chain, a fork, a collider, and a collider opened by its descendant;
+* identification: the bow, the front door and the back door, by ID and by fixing;
+* IDC: one move;
+* hedges: the bow's hedge;
+* formulas: the front-door formula's value.
+
+It also runs negative controls, which must fail:
+* the bow's `P(y | x)` must differ from `P(y | do(x))`;
+* the bow's hedge with its two sets reversed must not be a hedge;
+* a set without arcs must not be a C-forest.
+
+**Sizes.** CI uses about 2 000 cases in all: 300 each for d- and m-separation and for ID,
+200 for IDC, fixing and hedges, 60 formulas, 80 counterfactual checks, 80 ID\* runs,
+50 IDC\* runs, and 25 tool runs.
+* **Graphs:** up to 7 vertices for d-separation and up to 6 for the rest, with up to 3
+  latent groups (two or three children each).
+* **Counterfactual graphs:** up to 4 observed vertices, where Lean's `#eval` of the
+  check is still fast.
+
+**Trial on this server** (the `small` scale, under the 2500 MB memory cap, 77 seconds):
+every procedure PASSES on 3 to 12 cases each, 120 in all.
+
+One mismatch was found while writing the trial, in the hedge comparison, and the fault was
+the reference's. It read SP08's C-forest as a vertex set whose root set must be exactly its
+childless vertices. Def. 4 is about a subgraph, though: directed edges may be dropped, so a
+root may have children in `G`. Lean's pair was a hedge with roots `{0, 4}`. The reference
+now searches for the root set, and the self-test includes that case's lesson.
+
+**What it does not check.**
+* **Not a proof.** It tests random small graphs; the theorems prove the procedures
+  correct for all graphs. The value of the check is that the references come from the
+  papers, not from the Lean code. A mismatch between the papers and what the Lean
+  procedures compute would have to survive about 2 000 random cases to go unnoticed.
+* **The counterfactual references use binary values**, while Lean decides for every set of
+  values. So for `ctfCheck` and `idStar` the comparison is exact in one direction only,
+  and the symbolic prototype closes the gap only as far as it is independent.
+* **`idcStar` is checked for soundness only.**
+* **The tool's text output** (the printed formula and hedge) is not compared. The formulas
+  are compared as expressions, printed by a small printer in the generated file.
 
 ---
 
