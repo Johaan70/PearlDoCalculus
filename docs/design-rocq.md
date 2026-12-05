@@ -391,3 +391,23 @@ digest.
     it meets, whatever the value it computes.
   * The agent type `rocq-writer` was not yet loaded in this session, so R1 ran as a
     general-purpose agent told to read only its instructions file.
+* `v4.383`, **R2, graphs and d-separation** (585 lines of Rocq; estimate 500): `Graph.v`,
+  `DSep.v`, `DSepCheck.v`, `DSepExamples.v`; `Skeleton.v` removed.
+  * **Definitions:** a graph on `'I_n` with a latent set; acyclicity as "no simple directed
+    path closed by an edge" (a loop included); reflexive ancestors and descendants, with
+    RERS's sentence as a theorem (`ancestorP`); simple paths that record the direction of
+    each edge; blocking by Pearl09 Def. 1 (i) and (ii); d-separation of sets.
+  * **Theorems** (19, each closed under the global context): adjacent vertices are never
+    d-separated, for every acyclic graph; the chain, the fork and the collider, open and
+    blocked, as general statements about any graph that contains the pattern; a collider
+    opened by a descendant; the computable check `dsepb` reflects `dsep` for every graph
+    (`dsepP`); the textbook examples by `vm_compute`.
+  * **The loop (owner's question Q3):** 4 CI rounds, about 7 minutes of waiting in all,
+    each round 1.5 to 2 minutes; each failed round had one small error. So the CI-only
+    loop is not too slow, and nothing is installed on the server.
+  * **For R7:** `dsepb` enumerates every list of steps, which grows quickly with the
+    number of vertices; the corpus's 7-vertex cases may need a faster check, proved equal
+    to `dsepb`.
+  * Readings 36–39 added; among them, R2 puts no condition on the latents, and the check
+    builds its own vertex list instead of MathComp's enumeration, which may not reduce
+    under `vm_compute` (not tested).

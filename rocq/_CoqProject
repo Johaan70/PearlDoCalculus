@@ -1,2 +1,5 @@
 -Q theories PearlRocq
-theories/Skeleton.v
+theories/Graph.v
+theories/DSep.v
+theories/DSepCheck.v
+theories/DSepExamples.v
