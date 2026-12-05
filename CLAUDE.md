@@ -48,3 +48,12 @@ mathematics and the history, and `docs/history/CLEANUP.md` for the current task.
   (`verification/StatementsPhaseN.lean`, `verification/statements_phaseN.txt`) are frozen
   too. Only the owner changes them, freezes a new phase (by appending a line to
   `phases.txt`), or writes a reference with `scripts/check_phases.sh --baseline`.
+
+## The Rocq side (phase V, unit V5)
+
+- `rocq/` is written by the subagent `rocq-writer` (`.claude/agents/rocq-writer.md`) from
+  the published sources only, in the sparse worktree `/home/johan/pdc-rocq` on branch
+  `rocq-wip`. It must not read the Lean library; one writer at a time.
+- Rocq builds only in GitHub Actions. `rocq/check.sh` is its gate (`ROCQ CHECK OK` on the
+  workflow `rocq.yml`); a commit that touches `rocq/` goes into `main` only after a green
+  run of the same tree on `rocq-wip`, and still needs `CHECK OK` and `PHASES OK`.

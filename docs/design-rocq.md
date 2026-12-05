@@ -355,3 +355,21 @@ digest.
 
 * `v4.379`: this note.
 * `v4.380`: the owner's decisions recorded (section 7); V4 added to the roadmap.
+* `v4.381`, **R0, the toolchain:** `rocq/` with `_CoqProject`, the gate `rocq/check.sh`
+  (`scan.py`, `build.sh`, `annotate.py`, `audit.txt`), `rocq/ci_wait.sh`, the workflow
+  `.github/workflows/rocq.yml`, and the agent `.claude/agents/rocq-writer.md`.
+  * **Versions,** as the image reports them: rocq-core 9.3.0, MathComp 2.6.0 (`boot`,
+    `order`, `algebra`, `field` and the group libraries), rocq-stdlib 9.2.0, so `QArith` is
+    there for R8. MathComp 2.6 has no `all_ssreflect`; the files import the modules they
+    use (`ssreflect`, `fintype`, `bigop`, `ssralg`, `ssrnum`, ...).
+  * **The loop:** three runs on `rocq-wip`. A deliberate error came back through the
+    public API as an annotation with file, line and message, and so did the toolchain
+    versions, as a notice. A run takes 65 to 82 seconds; with the polling, a round trip
+    is 2 to 3 minutes. The scan was tested on a file with forbidden words in comments and
+    strings, and with `Variable` and `Context` inside and outside sections.
+  * **A correction to section 2, rule 2:** an agent definition cannot carry its own
+    permission rules, and a project-wide rule that denies reading the Lean files would
+    stop the main session and the cleanup agent too. So the clean room is kept by the
+    sparse worktree, which holds no Lean file, and by the agent's instructions, which
+    forbid reading the main checkout or other paths through git. It is a rule, not a
+    lock.
