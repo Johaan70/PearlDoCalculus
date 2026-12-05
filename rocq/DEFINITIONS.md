@@ -173,19 +173,34 @@ ambiguous sentence of the sources, the reading taken, and why.
 ### Identifiable
 
 * Source: `SOURCES.md` R4.1 (Pearl09 Def. 2, p. 109), R4.2 (SP08 Def. 2 and Corollary 3,
-  p. 1945; SP06 Def. 2, p. 3). Readings 1, 2, 17, 18.
-* Rocq: (R4)
+  p. 1945; SP06 Def. 2, p. 3). Readings 1, 2, 17, 18, 47.
+* Rocq: `theories/Identifiable.v`: `Identifiable R G X Y` (for an acyclic G whose latent
+  vertices have no parents, and X, Y sets of observed vertices: any two models on G with
+  positive observed laws, equal observed value sets and equal observed laws have equal
+  P_x(y) for all x and y); `same_observed_values M1 M2` (one equality of finite types
+  `value M1 v = value M2 v` per observed vertex), `vcast` (a value carried along such an
+  equality), `corresp E a1 a2` (two assignments with corresponding observed values).
+  Sanity theorem `observed_law_identifiable` (without intervention, the law of all the
+  observed vertices is identifiable).
 
 ### Positivity
 
 * Source: `SOURCES.md` R4.3 (SP08 p. 1962, p. 1967; SP06 pp. 2–3). Reading 18.
-* Rocq: (R4)
+* Rocq: `theories/Identifiable.v`: `positive_law M` (P(v) > 0 for every assignment to the
+  observed vertices: `0 < observed_law M a` for every assignment a).
 
 ### The bow graph is not identifiable
 
 * Source: `SOURCES.md` R4.4 (SP08 Theorem 10, p. 1949, proof p. 1967; SP06 Lemma 1,
-  p. 3). Reading 19.
-* Rocq: (R4)
+  p. 3). Readings 19, 48.
+* Rocq: `theories/Bow.v`: the graph `bow` on 'I_3 (`vU` latent, `vX`, `vY`; edges
+  U → X, U → Y, X → Y), `acyclic_rank` (a graph whose edges increase the vertex number is
+  acyclic), theorems `bow_acyclic`, `bow_latent_exogenous`; the models `bow_model R k`
+  (k = true: SP08's M¹, k = false: M², both made positive), with theorems
+  `bow_same_observed_law` (P¹(X, Y) = P²(X, Y)), `bow_positive` (both observed laws are
+  positive), `bow_effects_differ` (P¹_x(Y = 0) < P²_x(Y = 0), for every x) and
+  `bow_not_identifiable` (`~ Identifiable R bow [set vX] [set vY]`, for every number
+  field R).
 
 ## R5. Back-door and front-door
 
@@ -252,23 +267,42 @@ ambiguous sentence of the sources, the reading taken, and why.
 Each entry: the sentence (with paper and page), the readings it admits, the reading taken,
 and why. "Provisional" marks a reading the unit named will confirm or revise.
 
+Some readings treat a printed sentence as an apparent misprint (readings 1, 23, 33, 34),
+or note that a sentence, read literally, does not fit the paper's own example (reading
+22). These are readings taken for this formalization, not claims about errors in the
+literature; none of them has been checked against published errata.
+
 1. **Pearl09 Def. 2, p. 109, eq. (10): "P(M_1) = P(M_1) ⇒ Q(M_1) = Q(M_2)".** The
-   left-hand side compares M_1 with itself, which makes the definition say that Q is
-   constant on the class. Reading taken: P(M_1) = P(M_2) ⇒ Q(M_1) = Q(M_2). Why: the next
-   sentence ("equality of P's would entail equality of Q's") and SP08 Def. 2 ("all models
-   in M which agree on θ will also agree on φ", p. 1945).
+   left-hand side, read literally, compares M_1 with itself, which would make the
+   definition say that Q is constant on the class. Reading taken: an apparent misprint,
+   read as P(M_1) = P(M_2) ⇒ Q(M_1) = Q(M_2) (as `Identifiable` states it, R4). Why: the
+   next sentence ("equality of P's would entail equality of Q's") and SP08 Def. 2 ("all
+   models in M which agree on θ will also agree on φ", p. 1945).
 
 2. **Pearl09 Def. 2, p. 109: "A quantity Q(M) is identifiable, given a set of assumptions
-   A".** P(M), Q(M) and A are not fixed by the text. Reading taken (provisional, R4):
-   P(M) is the observed joint law of M (the function v ↦ P(v) on all assignments to the
-   observed vertices); Q(M) is the whole interventional law (x, y) ↦ P_x(y) for the given
-   sets X, Y; A is "M is a model on the graph G and its observed law is positive" (the
-   owner's decision; SP08 p. 1962). The observed value sets are part of the description:
-   identifiability is required for every choice of the observed value sets (finite,
-   nonempty), the two models having the same observed value sets (otherwise P(M_1) and
-   P(M_2) cannot be compared), while their background value sets are arbitrary finite sets
-   and may differ. Why: SP08 p. 1945 ("T corresponds to a given graph"; "objects φ, θ are
-   probability distributions derived from the PCM").
+   A".** P(M), Q(M) and A are not fixed by the text. Reading taken (confirmed in R4,
+   `Identifiable`):
+   * A: M is a model on the graph G (`pcm R G`), G is acyclic and its latent vertices
+     have no parents (`acyclic G`, `latent_exogenous G`, reading 12), and the observed law
+     of M is positive (`positive_law`, reading 18; the owner's decision, SP08 p. 1962).
+     The conditions on G are premises of the definition: for a graph that violates them
+     no model satisfies A, and eq. (10) holds vacuously. X and Y are sets of observed
+     vertices (also premises, reading 14); they need not be disjoint (Pearl09 Def. 2 asks
+     nothing of them; SP06 Def. 2 states disjointness for its conditional form).
+   * P(M): the observed joint law of M, the function v ↦ P(v) on the assignments to the
+     observed vertices (`observed_law`).
+   * Q(M): the whole interventional law (x, y) ↦ P_x(y) = `Pdo M X x Y y`, for every x
+     and y.
+   * Value sets: the two models have the same observed value sets (otherwise P(M_1) and
+     P(M_2) cannot be compared), and identifiability is required for every choice of them
+     (finite, nonempty); the value sets of the background variables and of the latent
+     vertices are arbitrary finite sets and may differ between the two models: they are
+     among "the details of M_1 and M_2" that "do not matter" (Pearl09 p. 109). How the
+     equality of the observed value sets is stated, and why the statement is faithful:
+     reading 47.
+   Why: SP08 p. 1945 ("T corresponds to a given graph"; "objects φ, θ are probability
+   distributions derived from the PCM"); Pearl09 p. 109 ("the assumptions in A (e.g.,
+   those encoded in the diagram)").
 
 3. **SP08 p. 1947: "We will call the set {X ∈ G | De(X)_G = ∅} the root set of G."**
    With reflexive descendants (RERS p. 344: "every vertex is its own ancestor and
@@ -392,14 +426,23 @@ and why. "Provisional" marks a reading the unit named will confirm or revise.
     its counterexamples are made positive (p. 1967). Reading taken (owner's decision):
     "identifiable" quantifies over models on the graph whose observed law is positive
     (P(v) > 0 for every assignment v to the observed vertices). P_x(y) itself is defined by
-    SP08's sum (reading 13) and needs no positivity.
+    SP08's sum (reading 13) and needs no positivity. Confirmed in R4 (`positive_law`);
+    `Identifiable` asks it of both models (with equal observed laws, either implies the
+    other).
 
 19. **SP08 p. 1967: "it is straightforward to modify the proof for the positive case by
     letting f_Y functions in both models return 1 half the time, and the values outlined
     above half the time."** "Half the time" needs a source of randomness. Reading taken
-    (provisional, R4): Y gets a private fair coin c, and f_Y returns 1 when c = 1 and the
-    value of the unmodified model when c = 0. The proof text says "all 3 variables are
-    boolean": the three are U, X and Y.
+    (confirmed in R4, `bow_model`): Y gets a private fair coin c, and f_Y returns 1 when
+    c = 1 and the value of the unmodified model when c = 0: Y = c ∨ (U ⊕ X) in M¹ and
+    Y = c in M². The proof text says "all 3 variables are boolean": the three are U, X and
+    Y. In the Rocq models every background variable is a fair coin; U is the coin of the
+    latent vertex, and f_X ignores the coin of X. Then X = U and Y = c in both models, so
+    P(X, Y) = 1/4 for each of the four pairs (positive, and the same in both models),
+    while under do(X = x) the event Y = 0 is "c = 0 and U = x" in M¹ (probability 1/4)
+    and "c = 0" in M² (probability 1/2): the effects differ, as in SP08's non-positive
+    models (0.5 against 1). Rocq proves the strict inequality (`bow_effects_differ`),
+    which is what the argument needs.
 
 20. **Pearl09 Def. 3, p. 114: "all paths that end with an arrow pointing to X"; SP08
     p. 1947: "A path connecting X and Y which begins with an arrow pointing to X"; SP06
@@ -422,19 +465,20 @@ and why. "Provisional" marks a reading the unit named will confirm or revise.
     edge points away from X is blocked by Z; (b) every directed path from X to Y contains
     a vertex of Z (Pearl's original front-door condition, which SP08 cites). (a) implies
     (b): a directed path from X to Y that avoids Z is a front-door path that Z does not
-    block. "there are no back-door paths from X to Z": literally false in the paper's own
-    example, Fig. 2 (e), which has the back-door path X ↔ Y ← Z (blocked at the collider
-    Y); read as "no back-door path from X to Z is d-connected given the empty set" (SP06
-    p. 3 defines back-door paths as d-connected; Pearl09 p. 116: "there exists no
-    unblocked back-door path from X to W_3"). "all back-door paths from Z to Y are blocked
-    by X": as written. Reading taken (provisional, R5): condition (b), with the other two
-    conditions as just read; the theorem under (b) also covers (a).
+    block. "there are no back-door paths from X to Z": read literally, it does not hold in
+    the paper's own example, Fig. 2 (e), which has the back-door path X ↔ Y ← Z (blocked
+    at the collider Y); read as "no back-door path from X to Z is d-connected given the
+    empty set" (SP06 p. 3 defines back-door paths as d-connected; Pearl09 p. 116: "there
+    exists no unblocked back-door path from X to W_3"). "all back-door paths from Z to Y
+    are blocked by X": as written. Reading taken (provisional, R5): condition (b), with the
+    other two conditions as just read; the theorem under (b) also covers (a).
 
 23. **SP08 p. 1949: "the first term is identifiable by the back-door criterion and equal
-    to ∑_z P(y|z, x)P(x)".** The summation index is a misprint: the back-door adjustment
-    for the effect of Z on Y with the adjustment set X sums over the values of X (Pearl09
-    eq. (25) with S = X). Reading taken: P(y|do(z)) = ∑_{x′} P(y|z, x′)P(x′), so the
-    front-door formula is P(y|do(x)) = ∑_z P(z|x) ∑_{x′} P(y|z, x′)P(x′).
+    to ∑_z P(y|z, x)P(x)".** The summation index is read as an apparent misprint: the
+    back-door adjustment for the effect of Z on Y with the adjustment set X sums over the
+    values of X (Pearl09 eq. (25) with S = X). Reading taken: P(y|do(z)) =
+    ∑_{x′} P(y|z, x′)P(x′), so the front-door formula is
+    P(y|do(x)) = ∑_z P(z|x) ∑_{x′} P(y|z, x′)P(x′).
 
 24. **SP08 p. 1947: "G_{X̄,Y̲} stands for a directed graph obtained from G by removing all
     incoming arrows to X".** In a semi-Markovian graph, is a bidirected arc at X an
@@ -497,15 +541,16 @@ and why. "Provisional" marks a reading the unit named will confirm or revise.
 
 33. **SP08 pp. 1952–1953, ID on Fig. 3 (a): "Since G = G_{An({Y_1,Y_2})},
     C(G \ {X}) = {G}, and W = {W_1}, we invoke line 3".** C(G \ {X}) cannot contain G,
-    which contains X. Reading taken: a misprint for C(G \ {X}) = {G \ {X}}, which holds
-    (W_1, W_2, Y_1, Y_2 are joined by arcs); the algorithm reaches line 3 before line 4 in
-    any case.
+    which contains X. Reading taken: the equation is read as a misprint for
+    C(G \ {X}) = {G \ {X}}, which holds (W_1, W_2, Y_1, Y_2 are joined by arcs); the
+    algorithm reaches line 3 before line 4 in any case.
 
 34. **SP08 p. 1953: "Putting everything together, we obtain:
     P_x(y_1, y_2) = ∑_{w_2} P(y_1, w_2) ∑_{w_1} P(y_1|x, w_1)P(w_1)."** Two sentences
     earlier the second factor is derived as P_{w,x,y_1}(w_2, y_2) = P(w_2, y_2). Reading
-    taken: a misprint for ∑_{w_2} P(w_2, y_2) ∑_{w_1} P(y_1|x, w_1)P(w_1), which is the
-    expected formula of the corresponding corpus case.
+    taken: the formula is read as a misprint for
+    ∑_{w_2} P(w_2, y_2) ∑_{w_1} P(y_1|x, w_1)P(w_1), which is the expected formula of the
+    corresponding corpus case.
 
 35. **SP08 Def. 16, p. 1950: "and R ∈ An(Y)_{G_{X̄}}".** R is a set (the root set).
     Reading taken: R ⊆ An(Y)_{G_{X̄}}, as in SP06 Def. 5, p. 4 ("R ⊂ An(Y)_{G_x̄}"). Hedges
@@ -596,3 +641,28 @@ and why. "Provisional" marks a reading the unit named will confirm or revise.
     y` is the probability, in the submodel M_x, of the event Y = y, with x and y given by
     two assignments of which only the values on X and on Y are read. It is a definition,
     as in Pearl09.
+
+47. **Pearl09 Def. 2, p. 109: "P(M_1) = P(M_2)", for two models whose value sets are
+    fields of the model (R3, reading 40).** The observed laws of two models are functions
+    on two types of assignments, which are equal only as a proposition. Reading taken (a
+    representation): `same_observed_values M1 M2` is a family E of equalities of finite
+    types `value M1 v = value M2 v`, one for each observed vertex v; `vcast` carries a
+    value of M1 at v to M2 along E; `corresp E a1 a2` says that the assignments a1 of M1
+    and a2 of M2 give corresponding values to every observed vertex (the latent values are
+    not compared). "Same observed law" is: `observed_law M1 a1 = observed_law M2 a2` for
+    all corresponding a1, a2; "same Q" is: `Pdo M1 X x1 Y y1 = Pdo M2 X x2 Y y2` for all
+    corresponding pairs (x1, x2) and (y1, y2). `Identifiable` quantifies over E as well.
+    Why faithful: P(M_1) = P(M_2) compares two functions on one domain, the assignments
+    to V; E says that the two domains are the same, and the comparison through E is the
+    pointwise comparison on that domain: on each observed vertex `vcast` along E is a
+    bijection, every assignment of either model has corresponding assignments of the other
+    and the laws read only the observed values (`prob_agree`; X and Y are observed). For
+    the bow (R4) the two models have literally the same value sets, E is reflexivity and
+    `vcast` is the identity, so the counterexample compares the laws as they stand.
+
+48. **SP08 p. 1949: "The simplest such graph, known as the bow arc graph due to its shape,
+    is shown in Fig. 1 (a)".** The figure has X → Y and the bidirected arc X ↔ Y. Reading
+    taken: as a hidden-variable DAG (reading 12), the vertices 'I_3 with U = 0 latent,
+    X = 1 and Y = 2, and the edges U → X, U → Y, X → Y; the effect is the one of {X} on
+    {Y}. The U of the proof on p. 1967 ("U is a fair coin, and f_X(u) = u") is the latent
+    vertex, whose value is its own fair background coin.

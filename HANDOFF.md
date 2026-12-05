@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.384` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.385` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -937,8 +937,9 @@ public API as annotations. Details in `docs/design-rocq.md`, section 8.
 
 v4.382, unit V5, R1: the source pack, written by the writer agent from the papers:
 `rocq/SOURCES.md` (the quoted definitions with pages), `rocq/CORPUS.md` (the corpus format)
-and `rocq/DEFINITIONS.md` (the reading sheet, 35 readings taken, with misprints found in
-Pearl09 Def. 2 and SP08's front-door passage). No Rocq code.
+and `rocq/DEFINITIONS.md` (the reading sheet, 35 readings taken; some read printed
+sentences of Pearl09 Def. 2 and SP08's front-door passage as apparent misprints, which are
+readings for this formalization, not checked against published errata). No Rocq code.
 
 v4.383, unit V5, R2: graphs and d-separation in Rocq (`rocq/theories/Graph.v`, `DSep.v`,
 `DSepCheck.v`, `DSepExamples.v`; 585 lines): d-separation by simple paths (Pearl09 Def. 1),
@@ -951,6 +952,14 @@ v4.384, unit V5, R3: SP08's causal models in Rocq (`rocq/theories/DepFun.v`, `Mo
 that read only the parents, the law of the solution, `do` by replacing mechanisms, and
 Pearl09 eq. (15) and (17) proved as theorems, with the factor equal to the conditional
 `P(vᵢ | paᵢ)` wherever it is defined. Work stops here for the owner's review.
+
+v4.385, unit V5, R4: identifiability in Rocq (`rocq/theories/Identifiable.v`, `Bow.v`;
+367 lines): Pearl09 Def. 2 for P(y | do(x)) among models on an acyclic graph with
+parentless latents and a positive observed law, the two models having the same observed
+value sets; the effect in the bow is not identifiable, for every number field, by SP08's
+two models of Theorem 10 made positive with a fair coin at Y. The owner reviewed R0–R3 and
+asked that the apparent misprints in the papers stay readings, not findings, until checked
+against published errata; `rocq/DEFINITIONS.md` says so. Four CI rounds.
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,

@@ -40,3 +40,10 @@ Factorization kernel_cond
 Factorization kernel_submodel
 Factorization truncated_factorization
 Factorization truncated_factorization_agree
+Identifiable observed_law_identifiable
+Bow bow_acyclic
+Bow bow_latent_exogenous
+Bow bow_same_observed_law
+Bow bow_positive
+Bow bow_effects_differ
+Bow bow_not_identifiable
