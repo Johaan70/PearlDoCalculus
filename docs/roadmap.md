@@ -257,7 +257,8 @@ with nanoda"). Set up, and run on every tag and by hand.
 * conditional identifiability, cross-multiplied, is the equality of the two conditionals
   (v4.372, `Idc.identifiableCond_iff_ratio`);
 * a structural model with finite noise and deterministic functions gives the same
-  counterfactual probabilities as its response-function form;
+  counterfactual probabilities as its response-function form (v4.373,
+  `Ctf.NoiseSCM.prob_eq`);
 * for a query with fixed values, identifiability depends only on the pattern of equal
   values, so the symbolic form is the fixed-value form;
 * SP08's hedge, with C-forests as subgraphs, exists exactly when a library hedge does;

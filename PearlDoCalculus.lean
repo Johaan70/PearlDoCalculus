@@ -146,6 +146,7 @@ public import PearlDoCalculus.Nested.Verma
 public import PearlDoCalculus.Examples.Nested
 public import PearlDoCalculus.Examples.Nested3b
 public import PearlDoCalculus.Ctf.Model
+public import PearlDoCalculus.Ctf.Noise
 public import PearlDoCalculus.Ctf.Axioms
 public import PearlDoCalculus.Ctf.Ancestral
 public import PearlDoCalculus.Ctf.Factor
@@ -289,7 +290,8 @@ themselves print no axioms).
   response functions (`Ctf.SCM`), potential responses (`Ctf.eval`) and the probability of
   events in several worlds (`Ctf.prob`); events in one world are interventional laws
   (`Ctf.prob_world`), and every causal model is the kernel of a structural one
-  (`Ctf.toCM_ofCM`). The Galles–Pearl properties, from the semantics: `Ctf/Axioms`
+  (`Ctf.toCM_ofCM`). Models with noise and equations give the same counterfactual laws as
+  their response-function form: `Ctf/Noise` (`Ctf.NoiseSCM.prob_eq`). The Galles–Pearl properties, from the semantics: `Ctf/Axioms`
   (`Ctf.effectiveness`, `Ctf.composition`, `Ctf.consistency`, `Ctf.reversibility`).
   Minimization and the ancestral factorization, pointwise: `Ctf/Ancestral`
   (`Ctf.eval_minimize`, `Ctf.eval_eq_parVal`). Independence and single-world factors:

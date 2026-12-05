@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.372` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.373` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -883,6 +883,10 @@ one commit and tag each.
   give the condition positive probability. The same commit corrects the sheet, which said
   in v4.371 that the counterfactual and nested results still assume root latents;
   `Ctf.ctfCheck_iff_exo` and `Nested.nestedMarkov_general` already remove it.
+* **v4.373, models with noise:** `Ctf/Noise`. `NoiseSCM` has any finite noise per vertex
+  and deterministic equations; `NoiseSCM.prob_eq` proves that it and its response-function
+  form give every counterfactual query the same probability, and `NoiseSCM.prob_ofSCM`
+  that every `SCM` is such a model.
 
 The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 56 400 lines (v4.365). The largest file, `ADMG/MSep.lean`,

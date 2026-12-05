@@ -1236,8 +1236,16 @@ noncomputable def SCM.toCM (M : SCM G α) : G.CausalModel α where
 * **Response functions instead of noise.** SP08's model has exogenous variables `U` and
   functions `F`. Here each vertex has a law on its response functions, independent across
   vertices. A model in which each vertex has its own noise, independent of the others,
-  has this form: replace the noise of `v` by the response function it induces. Shared
-  noise (confounding) is modelled by latent vertices, as in section 1.
+  has this form: replace the noise of `v` by the response function it induces. This is a
+  theorem (v4.373): `Ctf/Noise.lean:48` defines `NoiseSCM`, a model with any finite noise
+  type `N v`, a law on it, and an equation `f v : N v → PaVal G α v → α v` for each vertex.
+  Its equations are solved under an intervention by recursion on the rank
+  (`NoiseSCM.solve`, `:66`), and `NoiseSCM.prob` (`:75`) gives a query the total weight of
+  the noise values on which it holds (SP08 p. 1944). `NoiseSCM.prob_eq` (`:131`) proves
+  that the noise model and its response-function form `NoiseSCM.toSCM` give every query
+  the same probability. Conversely every `SCM` is a noise model (`NoiseSCM.ofSCM`,
+  `NoiseSCM.prob_ofSCM`, `:162`). Shared noise (confounding) is modelled by latent
+  vertices, as in section 1.
 * **Latents are vertices of the SCM too.** A latent `u` has a response function like
   every vertex. When it has no parents, that is just a value with a law.
 * **Finite values.** `Resp` is a finite type because the value types are. So a unit is a
