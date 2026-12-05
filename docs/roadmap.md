@@ -265,7 +265,11 @@ with nanoda"). Set up, and run on every tag and by hand.
 * SP08's hedge, with C-forests as subgraphs, exists exactly when a library hedge does
   (v4.375, `Hedge.isHedgeSP_iff`);
 * m-separation by walks is m-separation by paths in an ADMG (v4.376,
-  `ADMG.msepPath_iff_msep`).
+  `ADMG.msepPath_iff_msep`);
+* the latent projection of RERS Definition A.2, with paths, is the library's (v4.377,
+  `ADMG.projLit_eq`);
+* README states near the top that "identifiable" means among models with a positive
+  observed law (v4.378).
 
 ## Phase 5: transportability and selection bias (autumn 2027)
 

@@ -118,6 +118,7 @@ public import PearlDoCalculus.Examples.Formula
 public import PearlDoCalculus.Examples.HedgeWitness
 public import PearlDoCalculus.ADMG.Defs
 public import PearlDoCalculus.ADMG.Projection
+public import PearlDoCalculus.ADMG.ProjLiteral
 public import PearlDoCalculus.ADMG.Embed
 public import PearlDoCalculus.ADMG.Represent
 public import PearlDoCalculus.ADMG.MSep
@@ -290,7 +291,9 @@ themselves print no axioms).
   the front-door and back-door graphs the computed expression evaluates to the textbook
   formula in every positive model (`Examples.FormulaExamples.fd_formula_eval`,
   `Examples.FormulaExamples.bd_formula_eval`, `Examples/Formula`).
-* ADMGs and m-separation (`docs/design-admg.md`): `ADMG/*`. m-separation is defined by
+* ADMGs and m-separation (`docs/design-admg.md`): `ADMG/*`. The latent projection
+  (`ADMG.proj`, `ADMG/Projection`) is that of RERS Definition A.2, stated with paths
+  (`ADMG.projLit_eq`, `ADMG/ProjLiteral`). m-separation is defined by
   walks (`ADMG.MSep`, `ADMG/MSep`); by paths it is the same (`ADMG.msepPath_iff_msep`,
   `ADMG/MSepPath`).
 

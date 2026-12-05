@@ -471,8 +471,18 @@ are the ends of the directed paths from `a` whose middle vertices are all latent
   where both edges point away, its *source*. All other middle vertices pass the direction
   on. The source is a middle vertex, so it is latent, and the path is
   `a ← ··· ← u → ··· → b` with every middle vertex latent. That is the Lean condition.
-  This equivalence is argued here, not proved as a separate theorem. Its consequence,
-  `dsep_iff_msep_proj`, is proved.
+  This is a theorem (v4.377), in `ADMG/ProjLiteral.lean`:
+  * `ADMG.LitDir` (`:297`) and `ADMG.LitBi` (`:304`) state RERS's (i) and (ii) as written,
+    with paths in the DAG (walks that visit no vertex twice);
+  * `ADMG.litDir_iff` (`:308`): (i) is `latReach`; `ADMG.litBi_iff` (`:323`): for
+    observed `a` and `b`, (ii) is "`a ≠ b` and some latent reaches both". From a path, the
+    source `u` is the latent where the steps turn from backwards to forwards. To a path,
+    take the latent of greatest rank that reaches both: its two directed paths meet only
+    at it;
+  * `ADMG.projLit_eq` (`:396`): the ADMG `projLit G U` defined by (i) and (ii) is
+    `proj G U`.
+
+  No assumption is made on the latents; they may have parents.
 * **Rank.** As for DAGs, acyclicity is given by a rank.
 * **At most one edge of each kind.** `dir` and `bi` are relations, so between two vertices
   there is at most one `a → b` and at most one `a ↔ b`. Both may be present at once (the

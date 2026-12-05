@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.376` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.377` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -899,9 +899,12 @@ one commit and tag each.
 * **v4.376, m-separation by paths:** `ADMG/MSepPath`. `MSepPath` asks that every path be
   blocked; `msepPath_iff_msep` proves it the same as `MSep`, by walks. Cutting out a loop
   keeps an open walk open (`not_blocked_shortcut`), so a shortest open walk is a path.
+* **v4.377, RERS's latent projection:** `ADMG/ProjLiteral`. `LitDir` and `LitBi` are RERS
+  Definition A.2 (i) and (ii) as written, with paths in the DAG; `projLit_eq` proves the
+  ADMG they define equal to `proj G U`, for any latents (they may have parents).
 
-The project now has 186 Lean files, 185 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 57 700 lines (v4.376). The largest file, `ADMG/MSep.lean`,
+The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1564,7 +1567,11 @@ them.
   `isHedgeSP_iff`.
 - ADMGs (phase 1, `docs/design-admg.md`): `ADMG/Defs` (the structure `ADMG`, `ADMG.ext`),
   `ADMG/Projection` (`latReach`, the exogenous form `exo`, the latent projection `proj`,
-  A1 `proj_exo`), `ADMG/Embed` (A4 `exo_embed`: the embedded model `embed` with the value
+  A1 `proj_exo`), `ADMG/ProjLiteral` (phase V, unit V3b: RERS Definition A.2 with paths,
+  `ProjLit.AllFwd`, `StartsBwd`, `EndsFwd`, `LatNonColl`, `revApp`, `isPath_of_allFwd`,
+  `exists_dirWalk`, `rtg_of_dirWalk`, `exists_source`, `support_revApp`,
+  `latNonColl_revApp`; `LitDir`, `LitBi`, `litDir_iff`, `litBi_iff`, `projLit`,
+  `projLit_eq`), `ADMG/Embed` (A4 `exo_embed`: the embedded model `embed` with the value
   types `embedTypes`, built from `needs` and `carry`; `fullJoint_embed`,
   `fullJoint_do_embed`, `marginal_embed`, `marginal_do_embed`,
   `identifiable_exo_of_embed`, `not_identifiable_of_exo`), `ADMG/Represent` (phase 3b,
