@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.375. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.376. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -105,6 +105,7 @@ The other main results:
 | `ADMG.fixSeqK_invariant` | [Nested/Invariance](PearlDoCalculus/Nested/Invariance.lean) | every positive law that is globally nested Markov for an ADMG: two valid fixing sequences of the same set give the same kernel, so `fixSet` is well defined (`fixSet_eq`) and factorizes over the districts (`fixSet_factor`) |
 | `ADMG.nestedMarkov_iff_nestedFactorizes` | [Nested/Separator](PearlDoCalculus/Nested/Separator.lean) | a positive law is globally nested Markov iff it nested-factorizes; the factors can be taken as kernels (`nestedFactorizes_iff_K`) |
 | `ADMG.exo_represent` | [ADMG/Represent](PearlDoCalculus/ADMG/Represent.lean) | A8: every model on `G`, whose latents may have parents, is represented on `exo G U` with response functions as latent values, with the same observed laws with and without interventions on observed sets (finite value types; false for infinite ones) |
+| `ADMG.msepPath_iff_msep` | [ADMG/MSepPath](PearlDoCalculus/ADMG/MSepPath.lean) | m-separation by paths, as in the literature, is m-separation by walks |
 | `Nested.nestedMarkov_general`, `fixSeqK_eq_do_general` | [Nested/General](PearlDoCalculus/Nested/General.lean) | latents with parents allowed, positive observed law: the law is globally nested Markov for the latent projection, and the kernel of a valid sequence is an interventional law; the ID check is the fixing check (`idCheck_eq_idCheckF_general`) |
 | `Ctf.reversibility`, `Ctf.composition`, `Ctf.consistency` | [Ctf/Axioms](PearlDoCalculus/Ctf/Axioms.lean) | phase 4: the Galles–Pearl properties of counterfactuals (effectiveness, composition, reversibility) and consistency, proved from the semantics of structural models |
 | `Ctf.ctfCheck_sound`, `Examples.Ctf.ett_identifiable` | [Ctf/Check](PearlDoCalculus/Ctf/Check.lean) | phase 4: the counterfactual check of Correa, Lee and Bareinboim (2021) from the interventional laws, on symbolic queries; if it passes, the query is identifiable for every set of values |

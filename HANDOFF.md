@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.375` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.376` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -896,9 +896,12 @@ one commit and tag each.
   15–16 as written, with C-forests as subgraphs in which each observed vertex keeps at
   most one child (latents are the arcs). `isHedgeSP_iff`: with parentless latents and `X`
   observed, such a hedge exists exactly when an `IsHedge` exists for the same query.
+* **v4.376, m-separation by paths:** `ADMG/MSepPath`. `MSepPath` asks that every path be
+  blocked; `msepPath_iff_msep` proves it the same as `MSep`, by walks. Cutting out a loop
+  keeps an open walk open (`not_blocked_shortcut`), so a shortest open walk is a path.
 
-The project now has 185 Lean files, 184 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 57 400 lines (v4.375). The largest file, `ADMG/MSep.lean`,
+The project now has 186 Lean files, 185 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 57 700 lines (v4.376). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1572,7 +1575,11 @@ them.
   `marginal_represent`, `marginal_do_represent`), `ADMG/MSep` (m-separation
   `MSep` by walks, its ball `msep_iff_ball`, `ofDAG` and `dsep_iff_msep_ofDAG`, A3
   `dsep_iff_msep_proj`, `dsep_obs_exo`, `dsepSet_obs_exo`, the canonical DAG `canon`, A2
-  `msep_iff_dsep`, `msep_map_iff`, the instance `decMSep`), `ADMG/Complete` (`dag_ext`,
+  `msep_iff_dsep`, `msep_map_iff`, the instance `decMSep`), `ADMG/MSepPath` (phase V,
+  unit V3b: `MWalk.append`, `length`, `support`, `IsPath`, `endMark`, `exists_split`,
+  `exists_loop`, `MSepPath`, `blockedAux_append`, `descend`, `pass_shortcut`,
+  `pass_of_loop`, `not_blocked_shortcut`, `exists_open_path`, `msepPath_iff_msep`),
+  `ADMG/Complete` (`dag_ext`,
   `cutIn_exo`, IDENTIFY without fuel `Good`, `identifyN_iff`, `identifyTop_iff`; the
   comparison of `G` with `exo G U` through `LatClosed` and `ObsBelow`,
   `good_exo_of_good`, `good_of_good_exo`, `identifyTop_exo`; A5 `idCheck_exo`, A6

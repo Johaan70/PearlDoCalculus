@@ -121,6 +121,7 @@ public import PearlDoCalculus.ADMG.Projection
 public import PearlDoCalculus.ADMG.Embed
 public import PearlDoCalculus.ADMG.Represent
 public import PearlDoCalculus.ADMG.MSep
+public import PearlDoCalculus.ADMG.MSepPath
 public import PearlDoCalculus.ADMG.Complete
 public import PearlDoCalculus.ADMG.Overlap
 public import PearlDoCalculus.ADMG.MSepComplete
@@ -289,13 +290,17 @@ themselves print no axioms).
   the front-door and back-door graphs the computed expression evaluates to the textbook
   formula in every positive model (`Examples.FormulaExamples.fd_formula_eval`,
   `Examples.FormulaExamples.bd_formula_eval`, `Examples/Formula`).
+* ADMGs and m-separation (`docs/design-admg.md`): `ADMG/*`. m-separation is defined by
+  walks (`ADMG.MSep`, `ADMG/MSep`); by paths it is the same (`ADMG.msepPath_iff_msep`,
+  `ADMG/MSepPath`).
 
 * Counterfactuals (phase 4, `docs/design-phase4.md`): `Ctf/*`. Structural models with
   response functions (`Ctf.SCM`), potential responses (`Ctf.eval`) and the probability of
   events in several worlds (`Ctf.prob`); events in one world are interventional laws
   (`Ctf.prob_world`), and every causal model is the kernel of a structural one
   (`Ctf.toCM_ofCM`). Models with noise and equations give the same counterfactual laws as
-  their response-function form: `Ctf/Noise` (`Ctf.NoiseSCM.prob_eq`). The Galles–Pearl properties, from the semantics: `Ctf/Axioms`
+  their response-function form: `Ctf/Noise` (`Ctf.NoiseSCM.prob_eq`). The Galles–Pearl
+  properties, from the semantics: `Ctf/Axioms`
   (`Ctf.effectiveness`, `Ctf.composition`, `Ctf.consistency`, `Ctf.reversibility`).
   Minimization and the ancestral factorization, pointwise: `Ctf/Ancestral`
   (`Ctf.eval_minimize`, `Ctf.eval_eq_parVal`). Independence and single-world factors:

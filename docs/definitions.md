@@ -542,10 +542,11 @@ and transitive closure of `dir` (`MSep.lean:76`).
   (`Examples/ADMG.lean:117`, `:166`).
 
 **Choices to check.**
-* **Walks instead of paths**, as for d-separation. Here the equivalence with the path
-  definition is not proved directly for ADMGs. It follows from `msep_iff_dsep`, which
-  turns m-separation into d-separation in a DAG, together with `dsepPath_iff_dsep`
-  there.
+* **Walks instead of paths**, as for d-separation. The path definition is the same:
+  `ADMG.MSepPath` (`ADMG/MSepPath.lean:147`) asks that every path, a walk that visits no
+  vertex twice, be blocked, and `ADMG.msepPath_iff_msep` (`:267`) proves it equivalent to
+  `MSep` (v4.376). A shortest open walk is a path: cutting out a loop keeps the walk
+  open, and acyclicity settles the one case where the cut makes a new collider.
 
 ## 8. Identifiability
 

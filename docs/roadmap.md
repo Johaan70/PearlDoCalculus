@@ -264,7 +264,8 @@ with nanoda"). Set up, and run on every tag and by hand.
   `Ctf.ctfIdentifiable_symOf_iff`);
 * SP08's hedge, with C-forests as subgraphs, exists exactly when a library hedge does
   (v4.375, `Hedge.isHedgeSP_iff`);
-* m-separation by walks is m-separation by paths in an ADMG.
+* m-separation by walks is m-separation by paths in an ADMG (v4.376,
+  `ADMG.msepPath_iff_msep`).
 
 ## Phase 5: transportability and selection bias (autumn 2027)
 
