@@ -411,3 +411,26 @@ digest.
   * Readings 36–39 added; among them, R2 puts no condition on the latents, and the check
     builds its own vertex list instead of MathComp's enumeration, which may not reduce
     under `vm_compute` (not tested).
+* `v4.384`, **R3, models and factorization** (653 lines; estimate 800–1 200):
+  `DepFun.v`, `Model.v`, `Factorization.v`.
+  * **The model** `pcm R G` is SP08 Def. 1: a finite, nonempty value set for every vertex;
+    a private background variable for every vertex, with a law in `R`, independent
+    (`P(u) = ∏ P(uᵢ)`); a mechanism for every vertex that reads only its parents and its
+    background. SP08's `U` is the latents' backgrounds together with the private
+    backgrounds of the observed vertices (reading 40). The solution of the equations is
+    computed in `n` rounds and is the unique solution in an acyclic graph.
+  * **Laws:** `prob M W w`, the sum of `P(u)` over the backgrounds whose solution agrees
+    with `w` on `W` (SP08 p. 1944); `joint`, `observed_law`, `cond` (with `q / 0 = 0`, as
+    in MathComp); `kernel M v`, the law of the mechanism's output given the parents; the
+    submodel `M_x` and `Pdo` (Pearl09 eq. (7)).
+  * **Theorems** (20 more, all closed): eq. (15), `factorization`, the joint law is the
+    product of the kernels in every acyclic graph; `kernel_cond`, the kernel equals the
+    conditional `P(vᵢ | paᵢ)` of the joint law wherever `P(paᵢ) ≠ 0`, which is Pearl's own
+    reading of the factor; eq. (17), `truncated_factorization`; the solution is unique and
+    depends only on the ancestors' backgrounds; the law sums to 1; marginals of marginals;
+    `do(∅)` changes nothing; `X = x` has probability 1 under `do(X = x)`.
+  * **Readings** 40–46 added. The intervention accepts any `X`; "X observed" will be a
+    hypothesis from R4 on, as will "latents have no parents" (`latent_exogenous`); R3's
+    theorems need neither.
+  * **The loop:** 6 CI rounds, about 16.5 minutes, one small error each.
+  * **Stop for the owner's review** (section 7).

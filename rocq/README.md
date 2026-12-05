@@ -23,6 +23,9 @@ progress are in [`docs/design-rocq.md`](../docs/design-rocq.md).
 | `theories/DSep.v` | R2: paths with edge directions, colliders, blocking (Pearl09 Def. 1), d-separation of vertices and sets; sanity theorems (chain, fork, collider, adjacent vertices) |
 | `theories/DSepCheck.v` | R2: the computable d-separation check and its reflection lemma `dsepP` |
 | `theories/DSepExamples.v` | R2: the check on the chain, fork and colliders, by `vm_compute` |
+| `theories/DepFun.v` | R3: assignments as dependent finite functions: the sum of a product over all of them, the update of one coordinate, agreement on a set |
+| `theories/Model.v` | R3: SP08's probabilistic causal model on a graph (`pcm`), the solution of its equations, the probability of an event (SP08 p. 1944), marginals, conditionals, the submodel M_x of do(x) and P_x(y) (Pearl09 eq. (7)); sanity theorems |
+| `theories/Factorization.v` | R3: the factorization (Pearl09 eq. (15)), the kernels as conditional probabilities, the truncated factorization under do(x) (Pearl09 eq. (17)) |
 | `SOURCES.md` | R1: the source text (quoted, with paper and page) of every concept of R2–R6 |
 | `CORPUS.md` | R1: the format of the corpus the Lean side exports for the checker (R7–R8) |
 | `DEFINITIONS.md` | each concept, its source and its Rocq definition; the readings taken |
