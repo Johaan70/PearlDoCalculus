@@ -89,7 +89,9 @@ Lemma prod_bd_notX (F : 'I_3 -> R) : \prod_(v | v \notin [set bX]) F v = F bZ * 
 Proof.
 have -> : \prod_(v | v \notin [set bX]) F v = \prod_(v | v != bX) F v.
   by apply: eq_bigl => v; cbv beta; rewrite in_set1.
-rewrite (bigD1 bZ) // (bigD1 bY) // big_pred0 ?mulr1 // => v.
+transitivity (F bZ * (F bY * \prod_(v | (v != bX) && (v != bZ) && (v != bY)) F v)).
+  by rewrite (bigD1 bZ) // (bigD1 bY).
+rewrite big_pred0 ?mulr1 // => v.
 by case: (bd_cases v) => ->.
 Qed.
 

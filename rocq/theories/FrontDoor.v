@@ -160,8 +160,11 @@ Variable R : numFieldType.
 
 Lemma prod_fd (F : 'I_4 -> R) : \prod_(v : 'I_4) F v = F fU * (F fX * (F fZ * F fY)).
 Proof.
-rewrite (bigD1 fU) // (bigD1 fX) // (bigD1 fZ) // (bigD1 fY) // big_pred0 ?mulr1 //.
-by move=> v; case: (fd_cases v) => ->.
+transitivity (F fU * (F fX * (F fZ * (F fY *
+  \prod_(v | true && (v != fU) && (v != fX) && (v != fZ) && (v != fY)) F v)))).
+  by rewrite (bigD1 fU) // (bigD1 fX) // (bigD1 fZ) // (bigD1 fY).
+rewrite big_pred0 ?mulr1 // => v.
+by case: (fd_cases v) => ->.
 Qed.
 
 Lemma prod_fd_notX (F : 'I_4 -> R) :
@@ -169,8 +172,11 @@ Lemma prod_fd_notX (F : 'I_4 -> R) :
 Proof.
 have -> : \prod_(v | v \notin [set fX]) F v = \prod_(v | v != fX) F v.
   by apply: eq_bigl => v; cbv beta; rewrite in_set1.
-rewrite (bigD1 fU) // (bigD1 fZ) // (bigD1 fY) // big_pred0 ?mulr1 //.
-by move=> v; case: (fd_cases v) => ->.
+transitivity (F fU * (F fZ * (F fY *
+  \prod_(v | (v != fX) && (v != fU) && (v != fZ) && (v != fY)) F v))).
+  by rewrite (bigD1 fU) // (bigD1 fZ) // (bigD1 fY).
+rewrite big_pred0 ?mulr1 // => v.
+by case: (fd_cases v) => ->.
 Qed.
 
 Variable M : pcm R fdG.
