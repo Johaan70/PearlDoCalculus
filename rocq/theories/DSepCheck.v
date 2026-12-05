@@ -19,7 +19,7 @@ Fixpoint verts (m : nat) : seq 'I_m :=
 
 Lemma mem_verts {m} (v : 'I_m) : v \in verts m.
 Proof.
-elim: m v => [|m IH] v; first by case: v => m im; move: (im); rewrite ltn0.
+elim: m v => [|m IH] v; first by case: v => m im; exfalso; move: im; rewrite ltn0.
 change (v \in @ord0 m :: map (lift (@ord0 m)) (verts m)); rewrite in_cons.
 case: (unliftP ord0 v) => [j -> | ->]; last by rewrite eqxx.
 by rewrite (map_f (lift (@ord0 m)) (IH j)) orbT.

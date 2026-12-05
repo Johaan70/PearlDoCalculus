@@ -19,7 +19,10 @@ progress are in [`docs/design-rocq.md`](../docs/design-rocq.md).
 
 | file | content |
 |---|---|
-| `theories/Skeleton.v` | R0: the toolchain test, one lemma |
+| `theories/Graph.v` | R2: graphs with latent vertices, adjacency, parents, children, ancestors and descendants (reflexive), directed paths, acyclicity |
+| `theories/DSep.v` | R2: paths with edge directions, colliders, blocking (Pearl09 Def. 1), d-separation of vertices and sets; sanity theorems (chain, fork, collider, adjacent vertices) |
+| `theories/DSepCheck.v` | R2: the computable d-separation check and its reflection lemma `dsepP` |
+| `theories/DSepExamples.v` | R2: the check on the chain, fork and colliders, by `vm_compute` |
 | `SOURCES.md` | R1: the source text (quoted, with paper and page) of every concept of R2–R6 |
 | `CORPUS.md` | R1: the format of the corpus the Lean side exports for the checker (R7–R8) |
 | `DEFINITIONS.md` | each concept, its source and its Rocq definition; the readings taken |

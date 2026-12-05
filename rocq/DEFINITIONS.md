@@ -10,39 +10,62 @@ ambiguous sentence of the sources, the reading taken, and why.
 ### Directed acyclic graph
 
 * Source: `SOURCES.md` R2.1 (RERS Suppl. pp. 1–2; Pearl09 p. 110; SP08 p. 1944).
-* Rocq: (R2)
+  Reading 36.
+* Rocq: `theories/Graph.v`: `graph` (record: `edge : rel 'I_n`, `latent : {set 'I_n}`),
+  `observed`, `adjacent`, `acyclic` (no directed cycle: no simple directed path
+  v → ··· → w with an edge w → v; a loop v → v is the case of the one-vertex path).
+  Lemmas `acyclic_irrefl`, `acyclic_asym`, `adjacent_neq`.
 
 ### Parents and children
 
 * Source: `SOURCES.md` R2.2 (Pearl09 p. 105; RERS Suppl. p. 1; SP08 p. 1947).
-* Rocq: (R2)
+* Rocq: `theories/Graph.v`: `pa G v`, `ch G v`.
 
 ### Ancestors and descendants
 
 * Source: `SOURCES.md` R2.3 (RERS Suppl. pp. 1–2, p. 344; SP08 p. 1947; SP06 p. 2).
   Readings 3, 4.
-* Rocq: (R2)
+* Rocq: `theories/Graph.v`: `ancestor G a d` (MathComp's `connect` of `edge G`,
+  reflexive), `an G v`, `de G v`, and for sets `an_set G A`, `de_set G A`; theorem
+  `ancestorP` (RERS's sentence: `a = d` or a directed path from a to d, `directed_path`);
+  `in_an`, `in_de`.
 
 ### Paths and directed paths
 
-* Source: `SOURCES.md` R2.4 (Pearl09 p. 105; SP08 p. 1945; RERS Suppl. p. 1). Reading 5.
-* Rocq: (R2)
+* Source: `SOURCES.md` R2.4 (Pearl09 p. 105; SP08 p. 1945; RERS Suppl. p. 1). Readings
+  5, 37.
+* Rocq: `theories/Graph.v`: `directed_path G a d p`. `theories/DSep.v`: a path from x is a
+  list of steps `(d, v)` (d = true: the edge u → v from the previous vertex u; d = false:
+  u ← v); `steps_ok`, `simple_path G x y p` (at least one step, every step an edge, the
+  vertices x, v_1, ..., v_k pairwise distinct, v_k = y).
 
 ### Colliders and non-colliders
 
 * Source: `SOURCES.md` R2.5 (Pearl09 p. 106; RERS Suppl. p. 2). Reading 6.
-* Rocq: (R2)
+* Rocq: `theories/DSep.v`: `node` (an interior vertex with the arrowheads the edges before
+  and after it have at it), `interior p`, `collider t`; a non-collider ("arrow-emitting
+  node") is an interior node with `~~ collider t`.
 
 ### Blocking and d-separation
 
 * Source: `SOURCES.md` R2.6 (Pearl09 Def. 1, p. 106). Readings 4, 6.
-* Rocq: (R2)
+* Rocq: `theories/DSep.v`: `blocks G S p` (clause (i) or clause (ii), each a `has` over
+  the interior nodes), `dsep_vertices G x y S`. Sanity theorems, for every graph:
+  `adjacent_dconnected`; `chain_dconnected`, `chain_dsep`; `fork_dconnected`,
+  `fork_dsep`; `collider_dsep`, `collider_dconnected`, `collider_dconnected_given_b`,
+  `collider_dconnected_given_child` (reading 38).
 
 ### d-separation of sets
 
 * Source: `SOURCES.md` R2.7 (SP08 Def. 4, p. 1945; SP06 Def. 1, p. 3; RERS Suppl.
   pp. 2–3). Readings 7, 8.
-* Rocq: (R2)
+* Rocq: `theories/DSep.v`: `dsep G X Y S` (every path between a vertex of X and a vertex
+  of Y is blocked), `dconnected G X Y S` (its negation, SP08 p. 1945).
+  `theories/DSepCheck.v`: the computable check `dsepb G xs ys ss` (sets as sequences;
+  enumeration of all step lists of fewer than n steps) and the reflection lemma
+  `dsepP : reflect (dsep G [set x in xs] [set y in ys] [set s in ss]) (dsepb G xs ys ss)`,
+  with `ancb_ancestor` for the computable ancestors (reading 39).
+  `theories/DSepExamples.v`: the check on the chain, fork and colliders by `vm_compute`.
 
 ## R3. Causal models, interventions, factorization
 
@@ -446,3 +469,34 @@ and why. "Provisional" marks a reading the unit named will confirm or revise.
 35. **SP08 Def. 16, p. 1950: "and R ∈ An(Y)_{G_{X̄}}".** R is a set (the root set).
     Reading taken: R ⊆ An(Y)_{G_{X̄}}, as in SP06 Def. 5, p. 4 ("R ⊂ An(Y)_{G_x̄}"). Hedges
     are not formalized in R2–R6; the reading is recorded for later units.
+
+36. **RERS p. 344: "a DAG G with vertex set V ∪̇ L"; R2's graph.** Reading taken: a graph
+    is an edge relation on 'I_n with a set of latent vertices; R2 puts no condition on
+    the latent set (reading 12's "latent vertices have no parents" is R3's condition on a
+    model's graph). Paths, ancestors and d-separation run over all vertices, latent ones
+    included, as in the hidden-variable DAG; the conditioning sets are any sets of
+    vertices. Acyclicity is not part of the graph: the theorems that need it assume it.
+    Why: d-separation in the hidden-variable DAG is Pearl's d-separation in a DAG over
+    V ∪ L (RERS Suppl. p. 3, "if G is a DAG then the above definition is identical to
+    Pearl's d-separation criterion").
+
+37. **Pearl09 p. 105: "A “path” is any consecutive sequence of edges"; RERS Suppl. p. 1:
+    "it is necessary to specify a path as a sequence of edges rather than vertices".**
+    Without acyclicity both u → v and v → u may be edges, and a vertex sequence does not
+    say which edge a path uses. Reading taken: a path records the direction of each of
+    its edges (a step (d, v)); in an acyclic graph the direction is determined by the two
+    vertices (`step_dir`), so this agrees with reading 5.
+
+38. **The sanity examples (chain, fork, collider).** "d-separated given {b}" holds for a
+    graph that is the chain, not for every graph that contains a chain. Reading taken:
+    the d-connection statements are proved for every graph that contains the pattern
+    (with a, b, c distinct and the condition on S); the d-separation statements for every
+    acyclic graph in which a's only neighbour is b and b's only neighbours are a and c (c
+    may have other neighbours). The concrete graphs on 'I_3 and 'I_4 are checked by the
+    computable check.
+
+39. **The computable check.** MathComp's enumeration of 'I_n (`ord_enum`, through `insub`
+    and the opaque `idP`) and its finite sets do not reduce under `vm_compute`. Reading
+    taken (an implementation choice, not a reading of a source): the check lists the
+    vertices itself (`verts`) and takes the sets X, Y, S as sequences; `dsepP` states that
+    it decides `dsep` on the finite sets `[set x in xs]`, ..., for every graph.
