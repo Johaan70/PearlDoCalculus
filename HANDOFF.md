@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.382` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.383` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -939,6 +939,12 @@ v4.382, unit V5, R1: the source pack, written by the writer agent from the paper
 `rocq/SOURCES.md` (the quoted definitions with pages), `rocq/CORPUS.md` (the corpus format)
 and `rocq/DEFINITIONS.md` (the reading sheet, 35 readings taken, with misprints found in
 Pearl09 Def. 2 and SP08's front-door passage). No Rocq code.
+
+v4.383, unit V5, R2: graphs and d-separation in Rocq (`rocq/theories/Graph.v`, `DSep.v`,
+`DSepCheck.v`, `DSepExamples.v`; 585 lines): d-separation by simple paths (Pearl09 Def. 1),
+a computable check proved to reflect it for every graph, adjacent vertices never separated,
+and the chain, fork and collider as general theorems. Four CI rounds, about 7 minutes of
+waiting: the CI-only loop stays.
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,
