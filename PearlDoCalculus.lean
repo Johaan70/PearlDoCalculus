@@ -99,6 +99,7 @@ public import PearlDoCalculus.Idc.LemmaP
 public import PearlDoCalculus.Idc.Switch
 public import PearlDoCalculus.Idc.CaseTwo
 public import PearlDoCalculus.Idc.Complete
+public import PearlDoCalculus.Idc.Ratio
 public import PearlDoCalculus.Computable.Reach
 public import PearlDoCalculus.Computable.DSep
 public import PearlDoCalculus.Computable.Idc
@@ -252,7 +253,9 @@ themselves print no axioms).
   (`Idc/BackdoorPath`); the path channel (`Idc/PathChannel`) and Lemma P, `Idc.lemmaP`
   (`Idc/LemmaP`); the switch at one node, `Idc.Msw` (`Idc/Switch`); the completeness of
   IDC, case 2, `Idc.idc_only_if_case2` (`Idc/CaseTwo`); completeness,
-  `Idc.idc_only_if`, and the triangle `Idc.idc_triangle` (`Idc/Complete`).
+  `Idc.idc_only_if`, and the triangle `Idc.idc_triangle` (`Idc/Complete`); the cross-multiplied
+  definition of conditional identifiability is the textbook quotient wherever both are
+  defined, `Idc.identifiableCond_iff_ratio` (`Idc/Ratio`).
 * The checks, computed (`docs/design-computable.md`): `Computable/*`, with a reachability
   search (`Computable/Reach`) and d-separation decided by the Bayes-ball search, with its
   converse (`Computable.dsepSetB_iff`, `Computable/DSep`), and the IDC check computed,

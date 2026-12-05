@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.371` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.372` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -874,6 +874,15 @@ v4.371, phase V, unit V3: the definitions sheet, `docs/definitions.md`.
   and the hedge are Defs. 15–16; SP06's IDC is Fig. 3. Fixed in `docs/results.md`,
   `cross_check.py` and `docs/design-hedge-witness.md`. The doc comment of `Hedge.IsHedge`
   still says "Def. 5"; it is left for the next commit that touches `Hedge/Defs.lean`.
+
+Phase V, unit V3b turns the equivalences that `docs/definitions.md` argued into theorems,
+one commit and tag each.
+* **v4.372, conditional identifiability as a quotient:** `Idc/Ratio`.
+  `Idc.identifiableCond_iff_ratio` proves the cross-multiplied `IdentifiableCond`
+  equivalent to `IdentifiableCondRatio`: the two conditionals agree wherever both models
+  give the condition positive probability. The same commit corrects the sheet, which said
+  in v4.371 that the counterfactual and nested results still assume root latents;
+  `Ctf.ctfCheck_iff_exo` and `Nested.nestedMarkov_general` already remove it.
 
 The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 56 400 lines (v4.365). The largest file, `ADMG/MSep.lean`,

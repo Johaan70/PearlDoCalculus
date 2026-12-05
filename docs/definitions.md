@@ -1,6 +1,7 @@
 # Definitions sheet
 
-*Phase V, unit V3 (v4.371).*
+*Phase V, unit V3 (v4.371); unit V3b turns its argued equivalences into theorems
+(v4.372 onward).*
 
 The theorems of this library are only as good as its definitions. A proof that
 `idCheck` says yes exactly when an effect is `Identifiable` is worth something only if
@@ -10,7 +11,8 @@ reader who knows mathematics, but not causal inference, check that.
 For each core definition it gives:
 * **in plain words**: what the definition says;
 * **in the literature**: the textbook formula, with its source and page;
-* **in Lean**: the definition verbatim, with its file and line (at tag v4.371);
+* **in Lean**: the definition verbatim, with its file and line (as of the last tag that
+  updated this sheet);
 * **sanity theorems**: results that would fail if the definition were wrong, for
   example on a small example where the answer is known;
 * **choices to check**: every place where the definition differs from the literature or
@@ -121,8 +123,14 @@ are roots" is written `(hroot : ∀ u ∈ U, ∀ w, ¬ G.edge w u)`.
   parents, is reduced to this one by the exogenous form (`exo`, `proj_exo`):
   * for the ID and IDC checks, the assumption has been removed (`ADMG.idCheck_iff_general`,
     `ADMG/Complete.lean:562`; `ADMG.idcCheck_iff_general`, `ADMG/Complete.lean:688`);
-  * the counterfactual results (`ctfCheck_sound`, `ctfCheck_complete`) and some of the
-    nested Markov results (`nestedMarkov_lat`, `fixSeqK_eq_do`) still assume it.
+  * for the counterfactual check, likewise: run on `exo G U`, it decides identifiability
+    on `G` (`Ctf.ctfCheck_iff_exo`, `Ctf/Exo.lean:202`);
+  * for the nested Markov property and the causal reading of fixing, there are general
+    forms too (`Nested.nestedMarkov_general`, `Nested.fixSeqK_eq_do_general`,
+    `Nested/General.lean:174`, `:187`).
+
+  (v4.371 said wrongly that the counterfactual and nested results still assumed it; this
+  was corrected in v4.372.)
 * **No limit on the children of a latent.** SP08 allows each `Uᵢ` in at most two
   functions, so a latent has at most two children. Here a latent may have any number of
   children, which is more general. SP08's footnote 1 (p. 1944) says its results generalize.
@@ -658,7 +666,11 @@ from the condition into the intervention.
     conditional probabilities are equal;
   * where one of them gives it probability 0, both sides are 0.
 
-  So it is "equal wherever both are defined", which is SP08's reading.
+  So it is "equal wherever both are defined", which is SP08's reading. This is a theorem:
+  `Idc.identifiableCond_iff_ratio` (`Idc/Ratio.lean:83`) proves `IdentifiableCond`
+  equivalent to `Idc.IdentifiableCondRatio`, which states the equality of the two
+  quotients `P(y, z, x, w) / P(z, x, w)` under `do(x)` wherever both models give the
+  condition positive probability (v4.372).
 * `X` is part of the conditioning set `Z ∪ (X ∪ W)`. Under `do(X = x)` the event `X = x`
   has probability 1, so this changes nothing.
 * Positivity and value types as in section 8.
@@ -1333,8 +1345,10 @@ def CtfIdentifiableCond (G : DAG V) (U : Finset V) (β : V → Type) [∀ v, Fin
   formalized.
 * **Observed queries.** The theorems assume that the query's events are on observed
   vertices and that its subscripts set no latent (`SQuery.Observed`).
-* **Root latents.** The counterfactual theorems assume parentless latents (`hroot`).
-  Unlike for ID and IDC, this has not been removed (section 1).
+* **Root latents.** `ctfCheck_sound` and `ctfCheck_complete` assume parentless latents
+  (`hroot`). As for ID and IDC, the assumption is removed by the exogenous form:
+  `Ctf.ctfCheck_iff_exo` (`Ctf/Exo.lean:202`) says that the check, run on `exo G U`,
+  decides identifiability on any latent DAG `G` (section 1).
 
 ## 17. Choices that run through the whole library
 
@@ -1352,8 +1366,9 @@ out of scope. Non-identifiability is always witnessed by particular value types:
 bit vectors, or `PM.Val2 U` for hedges.
 
 **Parentless latents.** The latents are vertices. Many theorems assume they have no
-parents. For d-separation and m-separation nothing is assumed. For ID and IDC the
-assumption is removed (A6, A7). For the counterfactual results it remains.
+parents. For d-separation and m-separation nothing is assumed. For ID, IDC, the
+counterfactual check and the nested Markov property, general forms remove the assumption
+through the exogenous form `exo G U` (section 1).
 
 **`ℝ≥0∞`.** Probabilities and the values of formulas are extended non-negative reals.
 Every division is guarded by positivity where it matters (sections 10, 13, 14).

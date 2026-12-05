@@ -252,6 +252,17 @@ with nanoda"). Set up, and run on every tag and by hand.
 * **For each:** plain words, the textbook formula with source and page, the Lean text with
   file and line, the sanity theorems, and the choices to check.
 
+**Unit V3b: the sheet's arguments as theorems** (v4.372 onward). Five equivalences that
+`docs/definitions.md` argued in prose, each proved in Lean, one commit and tag each:
+* conditional identifiability, cross-multiplied, is the equality of the two conditionals
+  (v4.372, `Idc.identifiableCond_iff_ratio`);
+* a structural model with finite noise and deterministic functions gives the same
+  counterfactual probabilities as its response-function form;
+* for a query with fixed values, identifiability depends only on the pattern of equal
+  values, so the symbolic form is the fixed-value form;
+* SP08's hedge, with C-forests as subgraphs, exists exactly when a library hedge does;
+* m-separation by walks is m-separation by paths in an ADMG.
+
 ## Phase 5: transportability and selection bias (autumn 2027)
 
 - Selection diagrams, and the completeness of sID.
