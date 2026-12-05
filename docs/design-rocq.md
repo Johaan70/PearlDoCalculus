@@ -380,10 +380,12 @@ digest.
     5 and 6 with the answers the paper states.
   * `rocq/CORPUS.md` (248 lines): the corpus format, plain data, chosen by the writer.
   * `rocq/DEFINITIONS.md` (448 lines): the reading sheet, with 35 readings taken so far.
-    Among them: misprints in Pearl09 Def. 2 and in SP08's front-door formula and Fig. 3
-    example; SP08's front-door wording, "no back-door path from X to Z", fails in the
-    paper's own example and is read as "no unblocked back-door path"; ID line 4 applies
-    only with at least two c-components, or the algorithm would not terminate. RERS's
+    Among them: printed sentences of Pearl09 Def. 2 and of SP08's front-door formula and
+    Fig. 3 example read as apparent misprints; SP08's front-door wording, "no back-door
+    path from X to Z", which, read literally, does not hold in the paper's own example and
+    is read as "no unblocked back-door path". These are readings, not findings: none has
+    been checked against published errata (owner's instruction, v4.385). Also: ID line 4
+    applies only with at least two c-components, or the algorithm would not terminate. RERS's
     pages are cited by the arXiv numbering, which differs from the journal's after
     p. 361 (this note's "p. 343" for the hidden-variable DAG is p. 344 there).
   * **One point for R8:** the format's semantics put `q / 0 = 0`. Section 4 asks that a
@@ -434,3 +436,28 @@ digest.
     theorems need neither.
   * **The loop:** 6 CI rounds, about 16.5 minutes, one small error each.
   * **Stop for the owner's review** (section 7).
+* The owner reviewed R0–R3 (good) and asked for R4 and R5, then a stop. The apparent
+  misprints in Pearl09 and SP08 are readings, not findings: they are recorded in
+  `rocq/DEFINITIONS.md` (a paragraph at the head of "Readings taken" says so), and
+  `docs/results.md` makes no claim about errors in the literature until each has been
+  checked against published errata.
+* `v4.385`, **R4, identifiability** (367 lines; estimate 300–400): `Identifiable.v`,
+  `Bow.v`.
+  * **Definitions:** `positive_law M` (P(v) > 0 for every observed assignment, SP08
+    p. 1962); `same_observed_values M1 M2` (a family of equalities of the observed value
+    sets) and `corresp` (assignments that agree on the observed vertices along it);
+    `Identifiable R G X Y`, Pearl09 Def. 2: for acyclic G with parentless latents and
+    X, Y observed, any two models on G with positive observed laws that agree at
+    corresponding assignments give the same P_x(y) for all corresponding x, y. The value
+    sets of latents and backgrounds may differ between the two models.
+  * **Theorems** (7 more, all closed): the observed law itself is identifiable
+    (`observed_law_identifiable`); the bow is acyclic with a parentless latent; SP08's two
+    models of Theorem 10 (p. 1967), made positive by a fair coin at Y, have the same
+    positive observed law (1/4 at each point) but P_x(Y = 0) = 1/4 and 1/2, so
+    `bow_not_identifiable`, for every `R : numFieldType`.
+  * **Readings:** 2, 18, 19 confirmed; 47 (how the equal value sets are stated) and 48
+    (the bow as a hidden-variable DAG) added; readings 1, 22, 23, 33, 34 reworded as
+    readings.
+  * **The loop:** 4 CI rounds. The writer could not open the PDFs this time (the PDF
+    reader needs `pdftoppm`, which is not installed), so R4 cites pages through the quotes
+    in `rocq/SOURCES.md`, which it typed from the papers in R1.
