@@ -106,9 +106,10 @@ Lemma kernel_submodel M X (x a : assignment M) v :
     = if v \in X then (if a v == x v then 1 else 0) else kernel M v a.
 Proof.
 rewrite /kernel; case: ifP => vX.
-  rewrite (eq_bigl (fun _ => a v == x v)); first by move=> e /=; rewrite mech_submodel vX eq_sym.
+  transitivity (\sum_(e : bg M v | a v == x v) bg_law M v e).
+    by apply: eq_bigl => e; cbv beta; rewrite mech_submodel vX eq_sym.
   by case: (a v == x v); rewrite ?bg_law_sum1 ?big_pred0.
-by apply: eq_bigl => e; rewrite mech_submodel vX.
+by apply: eq_bigl => e; cbv beta; rewrite mech_submodel vX.
 Qed.
 
 (* Pearl09 Corollary 1, eq. (17), p. 111: "P(v_1, v_2, ..., v_k|do(x_0)) =
