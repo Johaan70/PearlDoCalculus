@@ -3,3 +3,6 @@ theories/Graph.v
 theories/DSep.v
 theories/DSepCheck.v
 theories/DSepExamples.v
+theories/DepFun.v
+theories/Model.v
+theories/Factorization.v
