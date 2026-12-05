@@ -1323,12 +1323,12 @@ written in Python.
 |---|---|---|
 | `Computable.dsepSetB` | d-separation by simple paths, Pearl (2009) Def. 1.2.3 | yes |
 | `ADMG.MSepSet` (by `decide`) | m-separation by simple paths in the mixed graph, Richardson (2003) | yes |
-| `IdAlgo.idCheck` | the ID algorithm, Shpitser & Pearl (2008) Fig. 3, lines 1–7, as a decision | yes |
-| `Computable.idcCheckC` | the IDC algorithm, Shpitser & Pearl (2006, UAI) Fig. 2 | yes |
+| `IdAlgo.idCheck` | the ID algorithm, Shpitser & Pearl (2008) Fig. 4, lines 1–7, as a decision | yes |
+| `Computable.idcCheckC` | the IDC algorithm, Shpitser & Pearl (2006, UAI) Fig. 3 | yes |
 | `idcCheckN`, through `lake exe idcheck` | IDC after the normalization `Y ∖ (X ∪ W)`, `W ∖ X`, which the meaning of the query gives | yes; the normalization is the same step as Lean's, justified by what the query means |
 | `ADMG.idCheckF` (fixing) | fixability, reachability by exhaustive search over fixing sequences, and the one-line ID theorem of Richardson et al. (2023) | yes; it must also agree with the ID reference |
 | `Formula.idFormulaS`, `Formula.idcFormulaS`, `Formula.idFormula` | the formula's value in random positive models, against `P(y | do(x))` (or `P(y | do(x), w)`) computed in the model by the intervention itself | yes (semantic) |
-| `Hedge.hedgeFrom` | the hedge definition of Shpitser & Pearl (2008) Defs 4–5, searching for the root set; a hedge exists exactly when the ID reference fails | yes |
+| `Hedge.hedgeFrom` | the hedge definition of Shpitser & Pearl (2008) Defs 15–16, searching for the root set; a hedge exists exactly when the ID reference fails | yes |
 | `Ctf.ctfCheck` | (1) the symbolic prototype of `phase4_symbolic.py`; (2) ctfID of Correa, Lee & Bareinboim (2021) with binary values, from `phase4_checks.py` | (1) partly: written from the same design note, before the Lean code and not translated from it; (2) yes, but with binary values only |
 | `Ctf.idStar` | ID\* of SP08 Fig. 12 with minimized subscripts, with binary values (`phase4_checks.py`) | yes, with binary values |
 | `Ctf.idcStar` | soundness only: a search for two models with the same P\* that differ on `P(γ | δ)` (`phase4_idc_reference.py`) | yes (semantic); one direction only |
@@ -1387,7 +1387,7 @@ every procedure PASSES on 3 to 12 cases each, 120 in all.
 
 One mismatch was found while writing the trial, in the hedge comparison, and the fault was
 the reference's. It read SP08's C-forest as a vertex set whose root set must be exactly its
-childless vertices. Def. 4 is about a subgraph, though: directed edges may be dropped, so a
+childless vertices. Def. 15 is about a subgraph, though: directed edges may be dropped, so a
 root may have children in `G`. Lean's pair was a hedge with roots `{0, 4}`. The reference
 now searches for the root set, and the self-test includes that case's lesson.
 

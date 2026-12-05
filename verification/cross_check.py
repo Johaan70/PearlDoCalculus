@@ -18,8 +18,8 @@ source given at the function; none is translated from the Lean code, except wher
 
   dsep      d-separation of sets in a DAG             Pearl (2009), Def. 1.2.3: paths
   msep      m-separation of sets in an ADMG           Richardson (2003), Sec. 2.1: paths
-  idcheck   the ID algorithm (identifiability)        Shpitser & Pearl (2008), Fig. 3
-  idcC      the IDC algorithm                         Shpitser & Pearl (2006, UAI), Fig. 2
+  idcheck   the ID algorithm (identifiability)        Shpitser & Pearl (2008), Fig. 4
+  idcC      the IDC algorithm                         Shpitser & Pearl (2006, UAI), Fig. 3
   idcN      IDC on overlapping sets, via the tool     as idcC, after the normalization
                                                       that the meaning of the query gives
   fixing    the ID check read through fixing          Richardson et al. (2023), fixing
@@ -27,7 +27,7 @@ source given at the function; none is translated from the Lean code, except wher
   formula   idFormulaS, idcFormulaS, idFormula        the formula's value in random
                                                       positive models against the effect
                                                       computed in the model by do()
-  hedge     the hedge witness                         Shpitser & Pearl (2008), Defs 4, 5
+  hedge     the hedge witness                         Shpitser & Pearl (2008), Defs 15, 16
   ctfCheck  the counterfactual check                  (1) the symbolic prototype of
                                                       phase4_symbolic.py; (2) ctfID of
                                                       Correa et al. (2021) with binary
@@ -221,7 +221,7 @@ def induced(D, B, S):
 
 
 def id_ref(V, D, B, Y, X):
-    """Shpitser and Pearl (2008, JMLR), Fig. 3, the algorithm ID(y, x, P, G), as a decision:
+    """Shpitser and Pearl (2008, JMLR), Fig. 4, the algorithm ID(y, x, P, G), as a decision:
     True when it returns an expression, False when it throws FAIL."""
     V, Y, X = frozenset(V), frozenset(Y), frozenset(X)
     D, B = induced(D, B, V)
@@ -257,7 +257,7 @@ def id_ref(V, D, B, Y, X):
 
 
 def idc_ref(V, D, B, Y, X, W):
-    """Shpitser and Pearl (2006, UAI), Fig. 2, IDC(y, x, z, P, G): if some z in Z has
+    """Shpitser and Pearl (2006, UAI), Fig. 3, IDC(y, x, z, P, G): if some z in Z has
     (Y _||_ z | X, Z \\ {z}) in G_{x-bar, z-underbar}, move z into the intervention;
     otherwise the answer is ID(y u z, x)."""
     for w in sorted(W):
@@ -313,11 +313,11 @@ def id_fix_ref(V, D, B, X, Y):
     return all(reachable(V, D, B, C) for C in districts(ystar, Bs))
 
 
-# ============================================ reference: hedges (SP08, Defs 4, 5)
+# ============================================ reference: hedges (SP08, Defs 15, 16)
 
 
 def is_c_forest(D, B, S, R):
-    """Shpitser and Pearl (2008), Def. 4, on vertex sets: S, with some of the edges of G
+    """Shpitser and Pearl (2008), Def. 15, on vertex sets: S, with some of the edges of G
     inside it, is an R-rooted C-forest: a C-component (connected by the arcs inside S) in
     which every vertex has at most one child and R is the set of vertices without a child.
     Directed edges may be dropped, so this holds exactly when R is a nonempty subset of S,
@@ -333,7 +333,7 @@ def is_c_forest(D, B, S, R):
 
 
 def is_hedge_ref(D, B, X, Y, small, big):
-    """Shpitser and Pearl (2008), Def. 5, with the sets of the paper named F' (small) and F
+    """Shpitser and Pearl (2008), Def. 16, with the sets of the paper named F' (small) and F
     (big): for some R, both are R-rooted C-forests, F' is a proper subset of F, F meets X,
     F' does not, and R is a set of ancestors of Y in G_{x-bar}. R is searched over the
     subsets of F'."""
@@ -1082,15 +1082,15 @@ PROCS = [
      'n/a', 1, 60),
     ('dsep', proc_dsep, 'Pearl (2009) Def. 1.2.3, simple paths', 'independent', 12, 300),
     ('msep', proc_msep, 'Richardson (2003) Sec. 2.1, simple paths', 'independent', 12, 300),
-    ('idCheck', proc_idcheck, 'ID, Shpitser & Pearl (2008) Fig. 3', 'independent', 12, 300),
-    ('idcCheckC', proc_idcc, 'IDC, Shpitser & Pearl (2006) Fig. 2', 'independent', 10, 300),
+    ('idCheck', proc_idcheck, 'ID, Shpitser & Pearl (2008) Fig. 4', 'independent', 12, 300),
+    ('idcCheckC', proc_idcc, 'IDC, Shpitser & Pearl (2006) Fig. 3', 'independent', 10, 300),
     ('idcCheckN', proc_idcn, 'IDC after normalizing the query, through `lake exe idcheck`',
      'independent (the normalization is the meaning of the query)', 3, 120),
     ('idCheckF', proc_fixing, 'fixing, Richardson et al. (2023) one-line ID',
      'independent', 10, 300),
     ('formula', proc_formula, 'value in random positive models vs. do() in the model',
      'independent (semantic)', 6, 300),
-    ('hedge', proc_hedge, 'hedge, Shpitser & Pearl (2008) Defs 4-5; exists iff ID fails',
+    ('hedge', proc_hedge, 'hedge, Shpitser & Pearl (2008) Defs 15-16; exists iff ID fails',
      'independent', 10, 300),
     ('ctfCheck', proc_ctfcheck, 'symbolic prototype (phase4_symbolic.py); ctfID with binary '
      'values (Correa et al. 2021)', 'prototype: same design, not translated; ctfID: '

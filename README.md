@@ -8,7 +8,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.370. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.371. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
@@ -304,12 +304,15 @@ numbering of the vertices so that it can be read against the input.
   IDC algorithm is proved sound and complete for `P(Y | do(X), W)`, `Idc.idcCheck_iff`,
   and with `Idc.idc_triangle` the do-calculus is complete for these conditional effects.)
 - **Definitions.** Lean checks that the proofs follow from the definitions, not that the
-  definitions mean what the literature means.
+  definitions mean what the literature means. [docs/definitions.md](docs/definitions.md)
+  sets each definition beside the textbook one, so that a reader can check this.
 
 ## More
 
 - [EXPLAINER.md](EXPLAINER.md): the project in plain language, for a non-specialist reader.
 - [docs/results.md](docs/results.md): the results in detail, scope, related work.
+- [docs/definitions.md](docs/definitions.md): each core definition in plain words, beside
+  the textbook formula (with source and page) and the Lean text, with the choices to check.
 - [docs/roadmap.md](docs/roadmap.md): what comes next, phase by phase, with the rules every
   phase follows.
 - [docs/design-bridge.md](docs/design-bridge.md): the plan for a bridge to Causalean

@@ -44,7 +44,7 @@ as they are. The hedge is added.
 ## What is printed, and what is checked
 
 The library's hedge is `Hedge.IsHedge G U X Y F F'` (`Hedge/Defs.lean`, Shpitser and
-Pearl, JMLR 2008, Def. 5, in set form). Its statement is in
+Pearl, JMLR 2008, Def. 16, in set form). Its statement is in
 `verification/public_statements.txt` and does not change. Two points matter for the
 output.
 

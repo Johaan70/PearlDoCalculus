@@ -241,6 +241,17 @@ with nanoda"). Set up, and run on every tag and by hand.
 * **Where it runs:** in GitHub Actions (`.github/workflows/cross-check.yml`); on this server
   only the small scale.
 
+**Unit V3: a definitions sheet** (v4.371; `docs/definitions.md`).
+* **For whom:** a mathematician who is not a specialist in causal inference, checking that
+  each definition means what the literature means.
+* **What it covers:** DAGs and latents, causal models and their joint law, `do`,
+  conditional independence, d-separation, ADMGs and the latent projection, m-separation,
+  identifiability and its conditional form, the `Derives` rules, `idCheck` and hedges,
+  fixing and the nested Markov property, structural models and counterfactual
+  probability, and counterfactual identifiability with its conditional form.
+* **For each:** plain words, the textbook formula with source and page, the Lean text with
+  file and line, the sanity theorems, and the choices to check.
+
 ## Phase 5: transportability and selection bias (autumn 2027)
 
 - Selection diagrams, and the completeness of sID.

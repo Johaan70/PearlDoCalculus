@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.370` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.371` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -16,7 +16,9 @@ were moved to `docs/history/` (v4.217), and the JMLR 2008 reference (v4.218) and
 `scripts/check.sh` on pushes and pull requests to `main` (`.github/workflows/build.yml`,
 v4.220), and the external kernel check by nanoda on every tag
 (`.github/workflows/external-kernel.yml`, v4.368), and the cross-check of the computable
-procedures on every tag (`.github/workflows/cross-check.yml`, v4.370).
+procedures on every tag (`.github/workflows/cross-check.yml`, v4.370). `docs/definitions.md`
+(v4.371) sets each core definition beside the literature's, for a reader who is not a
+specialist.
 
 A new project has started: the completeness of the do-calculus for identification, planned
 in `docs/design-docalc-completeness.md` (v4.221). Phase 1 begins with the expressions of the
@@ -862,6 +864,17 @@ v4.370, phase V, unit V2: the cross-check of the computable procedures.
 * **The one mismatch found** while writing it was a reference's reading of SP08's
   C-forest, now fixed.
 
+v4.371, phase V, unit V3: the definitions sheet, `docs/definitions.md`.
+* **For each core definition:** a paragraph in plain words, the textbook formula with
+  source and page, the Lean definition verbatim with file and line, the sanity theorems,
+  and the choices that differ from the literature or could be questioned.
+* **The pages** were checked against the text of Pearl (2009), SP08, SP06, RERS (2023)
+  and CLB21. The book *Causality* is cited only as Pearl (2009) cites it.
+* **Citation numbers corrected:** SP08's ID is Fig. 4 and its IDC Fig. 7; the C-forest
+  and the hedge are Defs. 15–16; SP06's IDC is Fig. 3. Fixed in `docs/results.md`,
+  `cross_check.py` and `docs/design-hedge-witness.md`. The doc comment of `Hedge.IsHedge`
+  still says "Def. 5"; it is left for the next commit that touches `Hedge/Defs.lean`.
+
 The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 56 400 lines (v4.365). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -938,7 +951,8 @@ left is listed in section 8.
 section 3 the scope limits, section 4 a map of the files, sections 5–6 how to
 work, section 7 history worth keeping, section 8 technical debt, section 9 the release
 and audit history. `docs/results.md` explains the results and their proofs topic by topic;
-`README.md` is the short overview. `docs/roadmap.md` is the plan for what comes next.
+`docs/definitions.md` sets each core definition beside the literature's, with sources and
+pages; `README.md` is the short overview. `docs/roadmap.md` is the plan for what comes next.
 
 ## 1. What is proved
 
@@ -1937,6 +1951,9 @@ them.
   v4.364;
   `design-phase4b.md`, the design of phase 4b (the reading of conditional
   identifiability, an exact decision procedure, line 4, the amended IDC\*, M12), v4.366;
+  `definitions.md`, the definitions sheet: each core definition in plain words, beside
+  the textbook formula with source and page and the Lean text, with the choices to check
+  (phase V, unit V3), v4.371;
   `docs/history/CLEANUP.md`, the finished cleanup plan with its progress log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
   short overview), `EXPLAINER.md` (plain language), `CLAUDE.md` and this file.
 
