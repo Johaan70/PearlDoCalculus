@@ -373,3 +373,21 @@ digest.
     sparse worktree, which holds no Lean file, and by the agent's instructions, which
     forbid reading the main checkout or other paths through git. It is a rule, not a
     lock.
+* `v4.382`, **R1, the source pack:** written by the writer agent from the four papers,
+  which it downloaded to `/home/johan/rocq-sources/` (not committed), in one CI round.
+  * `rocq/SOURCES.md` (751 lines): the text of the sources for every concept of R2–R6,
+    with pages, including SP08 Fig. 4 verbatim and the edge lists of SP08's Figs. 1, 2, 3,
+    5 and 6 with the answers the paper states.
+  * `rocq/CORPUS.md` (248 lines): the corpus format, plain data, chosen by the writer.
+  * `rocq/DEFINITIONS.md` (448 lines): the reading sheet, with 35 readings taken so far.
+    Among them: misprints in Pearl09 Def. 2 and in SP08's front-door formula and Fig. 3
+    example; SP08's front-door wording, "no back-door path from X to Z", fails in the
+    paper's own example and is read as "no unblocked back-door path"; ID line 4 applies
+    only with at least two c-components, or the algorithm would not terminate. RERS's
+    pages are cited by the arXiv numbering, which differs from the journal's after
+    p. 361 (this note's "p. 343" for the hidden-variable DAG is p. 344 there).
+  * **One point for R8:** the format's semantics put `q / 0 = 0`. Section 4 asks that a
+    zero denominator fail the case, so the R8 checker must report every zero denominator
+    it meets, whatever the value it computes.
+  * The agent type `rocq-writer` was not yet loaded in this session, so R1 ran as a
+    general-purpose agent told to read only its instructions file.
