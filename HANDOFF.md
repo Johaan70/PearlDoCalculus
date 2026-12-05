@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.381` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.382` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -934,6 +934,11 @@ the workflow `.github/workflows/rocq.yml`, and the writer agent
 `.claude/agents/rocq-writer.md`. The image reports rocq-core 9.3.0, MathComp 2.6.0 and
 rocq-stdlib 9.2.0. A CI run takes about 75 seconds, and errors are read back through the
 public API as annotations. Details in `docs/design-rocq.md`, section 8.
+
+v4.382, unit V5, R1: the source pack, written by the writer agent from the papers:
+`rocq/SOURCES.md` (the quoted definitions with pages), `rocq/CORPUS.md` (the corpus format)
+and `rocq/DEFINITIONS.md` (the reading sheet, 35 readings taken, with misprints found in
+Pearl09 Def. 2 and SP08's front-door passage). No Rocq code.
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,

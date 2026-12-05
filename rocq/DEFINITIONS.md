@@ -1,0 +1,448 @@
+# Definitions of the Rocq formalization
+
+For every concept that units R2–R6 state: where its source text is (the section of
+`SOURCES.md`, with paper and page), and the Rocq definition that states it (file and name,
+filled in by the unit that writes it). The last section, "Readings taken", records each
+ambiguous sentence of the sources, the reading taken, and why.
+
+## R2. Graphs and d-separation
+
+### Directed acyclic graph
+
+* Source: `SOURCES.md` R2.1 (RERS Suppl. pp. 1–2; Pearl09 p. 110; SP08 p. 1944).
+* Rocq: (R2)
+
+### Parents and children
+
+* Source: `SOURCES.md` R2.2 (Pearl09 p. 105; RERS Suppl. p. 1; SP08 p. 1947).
+* Rocq: (R2)
+
+### Ancestors and descendants
+
+* Source: `SOURCES.md` R2.3 (RERS Suppl. pp. 1–2, p. 344; SP08 p. 1947; SP06 p. 2).
+  Readings 3, 4.
+* Rocq: (R2)
+
+### Paths and directed paths
+
+* Source: `SOURCES.md` R2.4 (Pearl09 p. 105; SP08 p. 1945; RERS Suppl. p. 1). Reading 5.
+* Rocq: (R2)
+
+### Colliders and non-colliders
+
+* Source: `SOURCES.md` R2.5 (Pearl09 p. 106; RERS Suppl. p. 2). Reading 6.
+* Rocq: (R2)
+
+### Blocking and d-separation
+
+* Source: `SOURCES.md` R2.6 (Pearl09 Def. 1, p. 106). Readings 4, 6.
+* Rocq: (R2)
+
+### d-separation of sets
+
+* Source: `SOURCES.md` R2.7 (SP08 Def. 4, p. 1945; SP06 Def. 1, p. 3; RERS Suppl.
+  pp. 2–3). Readings 7, 8.
+* Rocq: (R2)
+
+## R3. Causal models, interventions, factorization
+
+### Probabilistic causal model
+
+* Source: `SOURCES.md` R3.1 (SP08 Def. 1, p. 1943; SP08 p. 1944; Pearl09 p. 107; SP06
+  p. 2). Readings 9, 10, 11, 12.
+* Rocq: (R3)
+
+### Causal diagram of a model (a model on a graph)
+
+* Source: `SOURCES.md` R3.2 (SP08 p. 1944, p. 1946; SP06 p. 3; Pearl09 p. 105).
+  Reading 10.
+* Rocq: (R3)
+
+### Semi-Markovian assumptions
+
+* Source: `SOURCES.md` R3.3 (SP08 p. 1944 and footnote 1; Pearl09 p. 110). Reading 11.
+* Rocq: (R3)
+
+### Hidden-variable DAG; latent vertices and SP08's U
+
+* Source: `SOURCES.md` R3.9 (RERS p. 344, Suppl. pp. 1–3, p. 365). Readings 11, 12, 27.
+* Relation to SP08's U (provisional, fixed in R3): the graph is a DAG on the vertices
+  `'I_n` with a set L of latent vertices. Latent vertices have no parents; they are the
+  shared background variables U of SP08 Def. 1, each with its own law, mutually
+  independent (SP08 p. 1944, P(u) = ∏ P(u_i)). The observed vertices are SP08's V. Each
+  observed vertex also has a private background variable of its own, which is not a vertex
+  of the graph (Pearl09 pp. 112, 114: "Error terms are not shown explicitly"). A latent
+  vertex with children a and b is the bidirected arc a ↔ b of SP08's semi-Markovian graph
+  (SP08 p. 1946); with more children it stands for the arcs between each pair (RERS
+  Suppl. p. 3, Def. A.2 (ii)).
+* Rocq: (R3)
+
+### Probability of an event; the observed law
+
+* Source: `SOURCES.md` R3.4 (SP08 p. 1944; SP06 p. 7). Reading 13.
+* Rocq: (R3)
+
+### Submodel M_x and do(x)
+
+* Source: `SOURCES.md` R3.5 (SP08 p. 1944, p. 1947; SP06 p. 3; Pearl09 pp. 107–108,
+  eq. (7)). Reading 14.
+* Rocq: (R3)
+
+### Conditional interventional distribution
+
+* Source: `SOURCES.md` R3.6 (SP08 p. 1953; SP06 p. 3). Reading 15.
+* Rocq: (R3)
+
+### Factorization (theorem)
+
+* Source: `SOURCES.md` R3.7 (Pearl09 Theorem 1, eq. (15), p. 110; SP08 pp. 1945–1946;
+  SP06 p. 3; RERS Suppl. p. 2). Reading 16.
+* Rocq: (R3)
+
+### Truncated factorization (theorem)
+
+* Source: `SOURCES.md` R3.8 (Pearl09 Corollary 1, eq. (17), p. 111; RERS eq. (29),
+  p. 364). Reading 16.
+* Rocq: (R3)
+
+## R4. Identifiability
+
+### Identifiable
+
+* Source: `SOURCES.md` R4.1 (Pearl09 Def. 2, p. 109), R4.2 (SP08 Def. 2 and Corollary 3,
+  p. 1945; SP06 Def. 2, p. 3). Readings 1, 2, 17, 18.
+* Rocq: (R4)
+
+### Positivity
+
+* Source: `SOURCES.md` R4.3 (SP08 p. 1962, p. 1967; SP06 pp. 2–3). Reading 18.
+* Rocq: (R4)
+
+### The bow graph is not identifiable
+
+* Source: `SOURCES.md` R4.4 (SP08 Theorem 10, p. 1949, proof p. 1967; SP06 Lemma 1,
+  p. 3). Reading 19.
+* Rocq: (R4)
+
+## R5. Back-door and front-door
+
+### Back-door path
+
+* Source: `SOURCES.md` R5.1 (Pearl09 p. 114; SP08 p. 1947; SP06 p. 3). Reading 20.
+* Rocq: (R5)
+
+### Back-door criterion
+
+* Source: `SOURCES.md` R5.2 (Pearl09 Def. 3, p. 114; SP08 pp. 1948–1949). Readings 20,
+  21.
+* Rocq: (R5)
+
+### Back-door (adjustment) formula (theorem)
+
+* Source: `SOURCES.md` R5.3 (Pearl09 eq. (25), p. 115; eq. (24), p. 113), R5.4
+  (Pearl09 Fig. 4, pp. 114–115). Reading 21.
+* Rocq: (R5)
+
+### Front-door criterion and formula (theorem)
+
+* Source: `SOURCES.md` R5.5 (SP08 p. 1949; Pearl09 eq. (26), p. 116). Readings 22, 23.
+* Rocq: (R5)
+
+## R6. The ID algorithm
+
+### Induced subgraph, G \ X, G_{X̄}
+
+* Source: `SOURCES.md` R6.1 (SP08 p. 1947; SP06 p. 2; RERS Suppl. p. 2). Reading 24.
+* Rocq: (R6)
+
+### Ancestors in a subgraph
+
+* Source: `SOURCES.md` R2.3 and R6.1 (SP08 p. 1947, p. 1952). Readings 3, 24.
+* Rocq: (R6)
+
+### C-components and C(G)
+
+* Source: `SOURCES.md` R6.2 (SP08 Defs. 8–9, p. 1947, p. 1948; SP06 Def. 3, p. 3; RERS
+  Def. 3, p. 346, Suppl. p. 2). Reading 25.
+* Rocq: (R6)
+
+### Topological ordering
+
+* Source: `SOURCES.md` R6.3 (RERS p. 344; SP08 p. 1952).
+* Rocq: (R6)
+
+### The ID check (SP08 Fig. 4, lines 1–7)
+
+* Source: `SOURCES.md` R6.4 (SP08 Fig. 4, p. 1952, and pp. 1951–1952; SP06 Fig. 2,
+  p. 4), R6.5 (SP08 Theorems 18, 19, p. 1953; Theorem 38, p. 1970). Readings 26, 28,
+  29, 30, 31, 32.
+* Rocq: (R6)
+
+### Examples from the figures
+
+* Source: `SOURCES.md` R6.6 (SP08 Figs. 1, 2, 3, 5, 6, pp. 1946–1954; SP06 Fig. 1,
+  pp. 1–2). Readings 33, 34.
+* Rocq: (R6)
+
+## Readings taken
+
+Each entry: the sentence (with paper and page), the readings it admits, the reading taken,
+and why. "Provisional" marks a reading the unit named will confirm or revise.
+
+1. **Pearl09 Def. 2, p. 109, eq. (10): "P(M_1) = P(M_1) ⇒ Q(M_1) = Q(M_2)".** The
+   left-hand side compares M_1 with itself, which makes the definition say that Q is
+   constant on the class. Reading taken: P(M_1) = P(M_2) ⇒ Q(M_1) = Q(M_2). Why: the next
+   sentence ("equality of P's would entail equality of Q's") and SP08 Def. 2 ("all models
+   in M which agree on θ will also agree on φ", p. 1945).
+
+2. **Pearl09 Def. 2, p. 109: "A quantity Q(M) is identifiable, given a set of assumptions
+   A".** P(M), Q(M) and A are not fixed by the text. Reading taken (provisional, R4):
+   P(M) is the observed joint law of M (the function v ↦ P(v) on all assignments to the
+   observed vertices); Q(M) is the whole interventional law (x, y) ↦ P_x(y) for the given
+   sets X, Y; A is "M is a model on the graph G and its observed law is positive" (the
+   owner's decision; SP08 p. 1962). The observed value sets are part of the description:
+   identifiability is required for every choice of the observed value sets (finite,
+   nonempty), the two models having the same observed value sets (otherwise P(M_1) and
+   P(M_2) cannot be compared), while their background value sets are arbitrary finite sets
+   and may differ. Why: SP08 p. 1945 ("T corresponds to a given graph"; "objects φ, θ are
+   probability distributions derived from the PCM").
+
+3. **SP08 p. 1947: "We will call the set {X ∈ G | De(X)_G = ∅} the root set of G."**
+   With reflexive descendants (RERS p. 344: "every vertex is its own ancestor and
+   descendant"; RERS Suppl. pp. 1–2: "or a = d") the root set would always be empty; with
+   strict descendants it is the set of vertices without children. SP08 also needs
+   reflexive ancestors: line 2 of ID removes V \ An(Y)_G, which would remove Y itself if
+   An were strict, and Def. 4 needs reflexive De (reading 4). Reading taken: ancestors and
+   descendants are reflexive (RERS's convention) everywhere; the root set is read as "the
+   vertices without children". Why: it is the only reading under which Def. 4, line 2 of
+   Fig. 4 and the root set all make sense.
+
+4. **Pearl09 Def. 1, p. 106: "a collision node that is outside S and has no descendant in
+   S"; SP08 Def. 4, p. 1945: "De(M)_G ∩ Z = ∅".** With strict descendants SP08's clause
+   would let a collider in Z block the path. Reading taken: a collider M blocks iff no
+   descendant of M, M itself included, is in the conditioning set. Pearl09's two
+   conditions ("outside S" and "no descendant in S") say the same with either convention;
+   RERS's m-connection ("every collider on the path is an ancestor of C", Suppl. p. 2) is
+   its negation.
+
+5. **Pearl09 p. 105: "A “path” is any consecutive sequence of edges"; SP08 p. 1945: "a
+   sequence of distinct nodes"; RERS Suppl. p. 1: "distinct, adjacent edges [...] between
+   distinct vertices".** Pearl09 allows repeated vertices. Reading taken (owner's
+   decision): simple paths, with pairwise distinct vertices, at least one edge, between
+   distinct endpoints. In a DAG without bidirected edges a path is determined by its
+   vertex sequence, so paths are vertex sequences in which consecutive vertices are joined
+   by an edge in either direction.
+
+6. **Pearl09 Def. 1, p. 106: "p contains at least one arrow-emitting node that is in
+   S".** An endpoint of p also "emits an arrow" when the first edge points away from it.
+   Reading taken: only non-endpoint vertices count; an arrow-emitting node is a
+   non-endpoint vertex that is not a collider on p (one of its two edges on p points away
+   from it). Why: SP08 Def. 4 and SP06 Def. 1 list the patterns I → M → J, I ← M → J with
+   M in the middle; RERS defines colliders and non-colliders as non-endpoint vertices
+   (Suppl. p. 2); Pearl09's own examples use interior nodes.
+
+7. **SP08 Def. 4, p. 1945: the patterns "I → M → J, I ↔ M → J, or I ← M → J".** They are
+   written in one orientation. Reading taken: each pattern is read up to reversal of the
+   path (I ← M ← J is the chain I → M → J read backwards). Why: d-separation of a path
+   cannot depend on the direction in which the path is read; RERS Suppl. p. 2 lists both
+   orientations. In R2 (DAGs) only the directed patterns occur.
+
+8. **Pearl09 Def. 1: "If S blocks all paths from X to Y"; SP08 Def. 4: "Two sets X, Y are
+   said to be d-separated given Z in G if all paths from X to Y in G are d-separated by
+   Z".** For sets: which paths, and may the sets overlap? Reading taken: every path
+   between a vertex of X and a vertex of Y is blocked; the path may pass through other
+   vertices of X or Y (nothing excludes them). The sources state the set form for disjoint
+   sets only (RERS p. 344, Proposition 1: "disjoint subsets A, B, C"; SP06 Def. 2: "Y, X,
+   Z are disjoint"); the Rocq results and the corpus cases assume X, Y, Z pairwise
+   disjoint.
+
+9. **SP08 Def. 1, p. 1943: "and such that ⋃F is a function from U to V".** Read as: the
+   equations have exactly one solution for every u. Reading taken: this is guaranteed by
+   acyclicity (SP08 p. 1944, "all induced graphs must be acyclic"), and the solution is
+   computed along the graph's topological order; the Rocq model does not carry it as a
+   separate hypothesis. Value sets are finite (owner's decision; SP08 does not say).
+
+10. **SP08 p. 1944: "Any two variables V_i ∈ U ∪ V, V_j ∈ V such that V_i appears in the
+    description of f_j are connected by a directed arrow from V_i to V_j."** "Appears in
+    the description" can mean that f_j really depends on V_i (the graph is determined by
+    the functions), or that f_j may depend on V_i. Reading taken: a model is on the graph
+    G when each f_j depends only on the parents of V_j in G (and its own private
+    background variable); it need not depend on all of them. Why: SP06 p. 3 ("if f_Y
+    possibly uses the values of X"), Pearl09 p. 105 ("An arrow merely indicates the
+    possibility of causal connection"), and SP08's own counterexamples use functions that
+    ignore a parent (Theorem 10's M², "Y is set to 0", p. 1967).
+
+11. **SP08 p. 1944: "P(u) = ∏_{u_i∈u} P(u_i), and each U_i ∈ U is used in at most two
+    functions in F."** Reading taken (provisional, R3): background variables are mutually
+    independent; a shared one (a latent vertex) may have any number of children. Why:
+    footnote 1 (p. 1944) says the results generalize; RERS works with arbitrary
+    hidden-variable DAGs and shows that only the latent projection matters (p. 365,
+    Corollary 49); a latent vertex with k children projects to the arcs between each pair
+    of them (RERS Suppl. p. 3, Def. A.2 (ii)).
+
+12. **RERS p. 344: "Given a DAG G with vertex set V ∪̇ L where L is the set of latent
+    variables".** Latent vertices may have parents in RERS; SP08's U are exogenous.
+    Reading taken (provisional, R3): latent vertices have no parents, so that they are
+    exactly SP08's shared U, and the latent projection is simply: the directed edges
+    between observed vertices, and an arc between two observed vertices with a common
+    latent parent. Observed vertices have private background variables that are not
+    vertices (see "Hidden-variable DAG" above). Why: it keeps SP08 Def. 1 as the model, as
+    the owner decided, and every ADMG is the projection of such a graph (one latent vertex
+    per arc).
+
+13. **SP08 p. 1944: "P(γ) = ∑_{u | u ⊨ γ} P(u)".** For finite value sets the sum is a
+    finite sum over background assignments. Reading taken: P_x(w) is the sum of P(u) over
+    the background assignments u at which the solution of M_x takes the values w on W;
+    P(u) is the product of the laws of the background variables (latent and private).
+
+14. **SP06 p. 3: "a new function that outputs a constant value x given by do(x)"; SP08
+    p. 1947: "set them independently to constant values x".** Reading taken: M_x replaces
+    the function of every vertex in X by the constant from x and leaves everything else
+    unchanged; X is a set of observed vertices.
+
+15. **SP08 p. 1953: P(y|do(x), z) "defined to be equal to P(y, z|do(x))/P(z|do(x))".**
+    Undefined when P(z|do(x)) = 0. Reading taken (R3): the quotient in the number field,
+    with q / 0 = 0 (MathComp's convention); the results use it only where the denominator
+    is positive. Why: SP06 p. 3 ("we must make sure that P_x(z) > 0").
+
+16. **Pearl09 Theorem 1 and Corollary 1, pp. 110–111: "Any distribution generated by a
+    Markovian model", "P(v_i|pa_i) are the pre-intervention conditional probabilities".**
+    Pearl09 states (15) and (17) for Markovian models (one independent error term per
+    variable) and with conditional probabilities, undefined when P(pa_i) = 0. Reading
+    taken (provisional, R3): (15) and (17) are stated for the hidden-variable DAG with its
+    latent vertices (SP08 p. 1946, "P(v, u) = ∏_i P(x_i|pa(x_i)_G)"; SP06 p. 3, "Pa* also
+    includes unobservable parents"), with the private background variables summed out;
+    the factor of v_i is the mechanism's kernel, the probability that f_i, fed with the
+    parent values pa_i and its private background variable, outputs v_i. It equals the
+    conditional probability P(v_i|pa_i) whenever P(pa_i) > 0. "|_{x=x_0}" in (17) means
+    that parent values in X are taken from x_0, and the product is a law on V \ X (with
+    the latent vertices summed out for the observed law).
+
+17. **SP08 Def. 2, p. 1945: "We say that φ is θ-identified in T if φ is uniquely
+    computable from θ in any M ∈ M."** "Computable" could require an algorithm. Reading
+    taken: the agreement form the same definition gives ("all models in M which agree on θ
+    will also agree on φ"), with no computability requirement.
+
+18. **Positivity.** Pearl09 Def. 2 and SP08 Def. 2 do not mention it; SP06 pp. 2–3
+    explicitly does not assume it; SP08 p. 1962 says "we can assume P(v) is positive", and
+    its counterexamples are made positive (p. 1967). Reading taken (owner's decision):
+    "identifiable" quantifies over models on the graph whose observed law is positive
+    (P(v) > 0 for every assignment v to the observed vertices). P_x(y) itself is defined by
+    SP08's sum (reading 13) and needs no positivity.
+
+19. **SP08 p. 1967: "it is straightforward to modify the proof for the positive case by
+    letting f_Y functions in both models return 1 half the time, and the values outlined
+    above half the time."** "Half the time" needs a source of randomness. Reading taken
+    (provisional, R4): Y gets a private fair coin c, and f_Y returns 1 when c = 1 and the
+    value of the unmodified model when c = 0. The proof text says "all 3 variables are
+    boolean": the three are U, X and Y.
+
+20. **Pearl09 Def. 3, p. 114: "all paths that end with an arrow pointing to X"; SP08
+    p. 1947: "A path connecting X and Y which begins with an arrow pointing to X"; SP06
+    p. 3: "A d-connected path starting from a node X with an arrow pointing to X".** The
+    three say the same about the edge at X: it has its arrowhead at X. SP06 also requires
+    the path to be d-connected. Reading taken (provisional, R5): a back-door path from X to
+    Y is a path between a vertex x ∈ X and a vertex y ∈ Y whose edge at x points into x
+    (including an edge from a latent parent); blocking is a separate condition. Why:
+    Pearl09 Def. 3 asks the set S to block the back-door paths, which presupposes they may
+    be unblocked.
+
+21. **Pearl09 Def. 3, p. 114: "No element of S is a descendant of X".** Pearl09 states the
+    criterion for single variables X, Y; SP08 pp. 1948–1949 uses sets. Reading taken
+    (provisional, R5): X, Y, S are pairwise disjoint sets of observed vertices; no element
+    of S is a descendant (reflexive, reading 3) of an element of X. Formula (25) is stated
+    under positivity, so that P(Y = y | X = x, S = s) is defined.
+
+22. **SP08 p. 1949: "Clearly, in order for this to happen Z must d-separate all
+    front-door paths from X to Y."** Two readings: (a) every path from X to Y whose first
+    edge points away from X is blocked by Z; (b) every directed path from X to Y contains
+    a vertex of Z (Pearl's original front-door condition, which SP08 cites). (a) implies
+    (b): a directed path from X to Y that avoids Z is a front-door path that Z does not
+    block. "there are no back-door paths from X to Z": literally false in the paper's own
+    example, Fig. 2 (e), which has the back-door path X ↔ Y ← Z (blocked at the collider
+    Y); read as "no back-door path from X to Z is d-connected given the empty set" (SP06
+    p. 3 defines back-door paths as d-connected; Pearl09 p. 116: "there exists no
+    unblocked back-door path from X to W_3"). "all back-door paths from Z to Y are blocked
+    by X": as written. Reading taken (provisional, R5): condition (b), with the other two
+    conditions as just read; the theorem under (b) also covers (a).
+
+23. **SP08 p. 1949: "the first term is identifiable by the back-door criterion and equal
+    to ∑_z P(y|z, x)P(x)".** The summation index is a misprint: the back-door adjustment
+    for the effect of Z on Y with the adjustment set X sums over the values of X (Pearl09
+    eq. (25) with S = X). Reading taken: P(y|do(z)) = ∑_{x′} P(y|z, x′)P(x′), so the
+    front-door formula is P(y|do(x)) = ∑_z P(z|x) ∑_{x′} P(y|z, x′)P(x′).
+
+24. **SP08 p. 1947: "G_{X̄,Y̲} stands for a directed graph obtained from G by removing all
+    incoming arrows to X".** In a semi-Markovian graph, is a bidirected arc at X an
+    "incoming arrow"? Reading taken: in the hidden-variable DAG, G_{X̄} removes every edge
+    into a vertex of X, including the edges from latent parents, so the arcs at X disappear
+    from the projection. Why: SP08 p. 1947 ("M_x induces G_{X̄}": in M_x the vertices of X
+    no longer use any background variable). ID uses G_{X̄} only through An(Y)_{G_{X̄}}
+    (line 3), where only directed edges matter, so both readings give the same algorithm.
+
+25. **SP08 Defs. 8–9, p. 1947: confounded path; "A graph G where any pair of observable
+    nodes is connected by a confounded path is called a c-component".** Reading taken: in
+    the mixed graph, a confounded path is a path of bidirected arcs (in the hidden-variable
+    DAG, a path V ← U → V ← U → ... → V whose arrowheads all point at observed vertices);
+    a set S of vertices is a c-component of G when every two of its vertices are joined by
+    such a path inside G_S (RERS Def. 3, p. 346: "with every vertex on the path in C"); a
+    single vertex is a c-component; C(G) is the partition of the vertices of G into maximal
+    c-components (SP06 p. 3: "uniquely partitioned"). "S ∈ C(G)" and "S ⊂ S′ ∈ C(G)" in
+    Fig. 4 compare vertex sets.
+
+26. **SP08 Fig. 4, line 4: "if C(G \ X) = {S_1, ..., S_k}" followed by "if C(G \ X) =
+    {S}".** Read literally, line 4 also matches k = 1. Reading taken: line 4 applies when
+    k ≥ 2; lines 5–7 when k = 1. Why: the indentation and the second "if" introduce the
+    case k = 1; with k = 1, line 4 would call ID(v \ x, x, P, G), which reaches line 4
+    again with the same graph and sets, and never terminates.
+
+27. **Page of the hidden-variable DAG.** The brief cites RERS p. 343. In the arXiv v6 PDF
+    the sentence "Given a DAG G with vertex set V ∪̇ L where L is the set of latent
+    variables" is on printed page 344 (Section 2.1); printed page 343 is the end of the
+    introduction. The arXiv printed numbers run from 334 to 371, beyond the journal's
+    334–361, so they belong to the arXiv layout, not the journal's; `SOURCES.md` cites the
+    arXiv printed numbers.
+
+28. **SP08 Fig. 4, INPUT: "x,y value assignments, P a probability distribution, G a
+    causal diagram."** ID manipulates expressions; the question of R6 is whether it
+    returns or fails. Reading taken (provisional, R6): the ID check is the control flow of
+    lines 1–7 on (G, X, Y): it is true when every recursive call ends in line 1 or line 6,
+    and false when one reaches line 5 (FAIL). The tests of lines 1–7 depend only on G, X
+    and Y, never on P, so P is dropped. G is the mixed graph (latent projection) of the
+    hidden-variable DAG; G_{An(Y)} and G_{S′} are induced subgraphs of it.
+
+29. **SP08 Fig. 4, line 5: "throw FAIL(G, G ∩ S)"; SP06 Fig. 2, line 5: "throw FAIL(G,
+    S)".** The two printings differ in the second component of the hedge. Reading taken:
+    only the failure itself is formalized (FAIL ↦ false); the hedge is not returned.
+
+30. **SP08 Fig. 4, line 7: "if (∃S′) S ⊂ S′ ∈ C(G) return ID(y, x ∩ S′, ..., G_{S′})".**
+    Reading taken: ⊂ is proper inclusion; S′ is the maximal c-component of G that contains
+    S (unique, since C(G) partitions the vertices); the call works on the induced subgraph
+    G_{S′} with the intervention set X ∩ S′. Lines 5–7 are exhaustive: S is contained in a
+    unique S′ ∈ C(G), and either S′ = ver(G) (line 5), or S = S′ (line 6), or S ⊂ S′
+    properly (line 7).
+
+31. **SP08 Fig. 4, line 1: "if x = ∅".** x is a value assignment; read as "X is empty".
+    The algorithm's input sets are not stated. Reading taken: X and Y are disjoint sets of
+    observed vertices and Y is nonempty (the corpus requires it); for Y empty, P_x(∅) = 1
+    and there is nothing to identify.
+
+32. **Topological order π, SP08 Fig. 4, lines 6–7: "some topological ordering π in G".**
+    Reading taken: any topological order of the current graph; the check does not depend
+    on it (it appears only in the returned expression).
+
+33. **SP08 pp. 1952–1953, ID on Fig. 3 (a): "Since G = G_{An({Y_1,Y_2})},
+    C(G \ {X}) = {G}, and W = {W_1}, we invoke line 3".** C(G \ {X}) cannot contain G,
+    which contains X. Reading taken: a misprint for C(G \ {X}) = {G \ {X}}, which holds
+    (W_1, W_2, Y_1, Y_2 are joined by arcs); the algorithm reaches line 3 before line 4 in
+    any case.
+
+34. **SP08 p. 1953: "Putting everything together, we obtain:
+    P_x(y_1, y_2) = ∑_{w_2} P(y_1, w_2) ∑_{w_1} P(y_1|x, w_1)P(w_1)."** Two sentences
+    earlier the second factor is derived as P_{w,x,y_1}(w_2, y_2) = P(w_2, y_2). Reading
+    taken: a misprint for ∑_{w_2} P(w_2, y_2) ∑_{w_1} P(y_1|x, w_1)P(w_1), which is the
+    expected formula of the corresponding corpus case.
+
+35. **SP08 Def. 16, p. 1950: "and R ∈ An(Y)_{G_{X̄}}".** R is a set (the root set).
+    Reading taken: R ⊆ An(Y)_{G_{X̄}}, as in SP06 Def. 5, p. 4 ("R ⊂ An(Y)_{G_x̄}"). Hedges
+    are not formalized in R2–R6; the reading is recorded for later units.
