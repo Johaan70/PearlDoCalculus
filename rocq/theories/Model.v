@@ -331,7 +331,7 @@ Lemma sol_submodel_in M X (x : assignment M) u v :
   v \in X -> sol (submodel M X x) u v = x v.
 Proof.
 move=> vX; have n0 : (0 < n)%N := leq_ltn_trans (leq0n v) (ltn_ord v).
-by rewrite /sol (iter_predS _ _ n0) stepE mech_submodel vX.
+by rewrite /sol (iter_predS _ _ _ n0) stepE mech_submodel vX.
 Qed.
 
 (* Under do(X = x), X = x has probability 1. *)
