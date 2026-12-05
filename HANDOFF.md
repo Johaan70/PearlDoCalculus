@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.383` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.384` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -945,6 +945,12 @@ v4.383, unit V5, R2: graphs and d-separation in Rocq (`rocq/theories/Graph.v`, `
 a computable check proved to reflect it for every graph, adjacent vertices never separated,
 and the chain, fork and collider as general theorems. Four CI rounds, about 7 minutes of
 waiting: the CI-only loop stays.
+
+v4.384, unit V5, R3: SP08's causal models in Rocq (`rocq/theories/DepFun.v`, `Model.v`,
+`Factorization.v`; 653 lines): models with independent private backgrounds and mechanisms
+that read only the parents, the law of the solution, `do` by replacing mechanisms, and
+Pearl09 eq. (15) and (17) proved as theorems, with the factor equal to the conditional
+`P(vᵢ | paᵢ)` wherever it is defined. Work stops here for the owner's review.
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,
