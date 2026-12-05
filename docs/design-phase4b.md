@@ -735,6 +735,24 @@ That is a theorem in its own right.
 8. **Positivity.** Unchanged: a positive observed law of the first model, δ possible in
    both, and laws with zeros left to phase 5b? Recommended.
 
+### The owner's answers (5 December 2026)
+
+The owner reviewed the note and answered the eight questions:
+1. **The reading:** (V), the value, as frozen, with (D) as a corollary.
+2. **Value sets:** every set of values; the binary question is deferred.
+3. **Line 4:** T1, the frozen twin-graph test, with S2 before each test.
+4. **The name:** `Ctf.idcStarA` (with the helper names of question 4).
+5. **D12 first:** D12 before any Lean, with a stop if a query stays open or a residual
+   query turns out identifiable.
+6. **M12's go:** only after D12 is clean and R has a paper proof that has passed an
+   adversarial review. Stop at about 3 000 lines.
+7. **The review:** G6 is retired as a claim; E2 and (198, 2) stay as sanity examples. The
+   CTFID trace on E1 (section 2.3) is not added to the review document until the review is
+   done, so as not to bias it.
+8. **Positivity:** unchanged.
+
+No 4b code is started yet: phase V (verification) comes first (`docs/roadmap.md`).
+
 ## 11. Freeze plan
 
 At the end of the phase, `verification/phases.txt` gets the line
@@ -780,3 +798,4 @@ do, and prints the following.
 
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
   output). Stopped for the owner's approval.
+* `v4.367`: the owner's answers to section 10 recorded. Phase V comes before any 4b code.

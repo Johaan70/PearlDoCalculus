@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.366` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.367` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -815,6 +815,14 @@ Check D11 (v4.366, `verification/phase4b_open_split.py`) splits D9's 83 open fai
 * 55 have an identifiable `δ′`, so the frozen `ctfCheck_iff` and L1 decide them;
 * 2 fall to L2;
 * 26 are residual, and one of them, (15, 3), is identifiable with binary values only.
+
+v4.367 records the owner's answers to the note's questions (section 10): reading (V)
+with (D) as a corollary; every value set; line 4 as T1; the name `Ctf.idcStarA`; D12
+before any Lean, with a stop if a query stays open or a residual query is identifiable;
+M12 only after D12 is clean and R has a paper proof that has passed an adversarial review,
+with a stop at about 3 000 lines; G6 retired as a claim, with E2 and (198, 2) kept as
+sanity examples; the CTFID trace on E1 kept out of the review document until the review
+is done; positivity unchanged. No 4b code is started: phase V (verification) comes first.
 
 The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 56 400 lines (v4.365). The largest file, `ADMG/MSep.lean`,

@@ -174,7 +174,9 @@ witnesses of the suspected errata G1, G2 and G4.
 
 ## Phase 4b: conditional counterfactual completeness
 
-Design note: `docs/design-phase4b.md` (v4.366), awaiting the owner's approval.
+Design note: `docs/design-phase4b.md` (v4.366), approved by the owner with the answers
+recorded in its section 10 (v4.367). G6 is retired as a claim; E2 and (198, 2) stay as
+sanity examples. No 4b code before phase V (verification).
 * **The reading.** Identifiability of the value `P(γ | δ)`, as frozen in
   `Ctf.CtfIdentifiableCond`; the conditional distribution is a corollary.
 * **The procedure.** An exact decision procedure, built from steps that keep the

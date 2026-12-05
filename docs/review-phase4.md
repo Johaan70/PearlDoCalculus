@@ -13,6 +13,10 @@ published algorithm or lemma on counterfactual identification has a problem:
 None of them is claimed as a finding anywhere yet. They are *suspected* errata (G1, G2,
 G4) or *suspected* findings (G6, G7) until this review is done.
 
+*Note added 5 December 2026:* the owner has retired **G6** as a claim. Its examples E2 and
+(198, 2) are kept as sanity examples, and its section is kept for reference; a reviewer
+need not try to break it.
+
 The document is meant to be checked without the repository. Each item gives:
 * the published text, with source and page;
 * our reading of it, and the claimed problem;
