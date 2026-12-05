@@ -1,14 +1,21 @@
-r"""Coverage of an export (unit V1 of phase V; docs/results.md, "External kernel check").
+r"""Coverage of an export (unit V1 of phase V; docs/results.md, "External kernel check with
+nanoda").
 
-Usage: python3 -I verification/export_coverage.py <export.ndjson | -> <names-file>
+Usage: python3 -I verification/export_coverage.py <export.ndjson | -> <names-file> <deps-file>
 
-Reads the NDJSON export written by lean4export (format 3.1.x), streaming, so a file of
-several gigabytes is never held in memory. Rebuilds the name of every declaration in it
-(axioms, definitions, theorems, opaques, quotient constants, inductive types, their
-constructors and recursors), and checks that every name in the second column of
-<names-file> (written by verification/ExportNames.lean) is among them. Prints the
-exporter's metadata, the size, the declarations by kind and the axioms in the export.
-Exit code 0 when every listed name is in the export, 1 otherwise.
+Reads the NDJSON export written by lean4export (format 3.1.x), streaming, so a large file
+is never held in memory. Rebuilds the name of every declaration in it (axioms,
+definitions, theorems, opaques, quotient constants, inductive types, their constructors
+and recursors), and checks:
+* that every name in the second column of <names-file> (the library's constants, written
+  by verification/ExportNames.lean) is in the export;
+* that every name in the first column of <deps-file> (their dependency closure, with the
+  package that declares each) is in the export, and prints how many come from each
+  package (Init, Lean, Mathlib, PearlDoCalculus, ...);
+* that the export has no definition marked unsafe or partial, which nanoda refuses;
+* that the format version is 3.1.x.
+Prints the exporter's metadata, the size, the declarations by kind and the axioms in the
+export. Exit code 0 when every check passes, 1 otherwise.
 
 This checks only that the export contains the declarations; whether they type-check is the
 external kernel's job.
@@ -17,18 +24,25 @@ import json
 import sys
 
 
-def main():
-    src, names_file = sys.argv[1], sys.argv[2]
-    listed = []
-    with open(names_file, encoding='utf-8') as f:
+def read_rows(path):
+    out = []
+    with open(path, encoding='utf-8') as f:
         for line in f:
             line = line.rstrip('\n')
             if line:
-                listed.append(line.split('\t')[1])
+                out.append(line.split('\t'))
+    return out
+
+
+def main():
+    src, names_file, deps_file = sys.argv[1], sys.argv[2], sys.argv[3]
+    listed = [r[1] for r in read_rows(names_file)]
+    deps = [(r[0], r[1]) for r in read_rows(deps_file)]
     names = {0: ''}
     declared = set()
     kinds = {}
     axioms = []
+    not_safe = []
     meta = None
     nbytes = nlines = 0
 
@@ -66,20 +80,45 @@ def main():
                     n = add(k, o[k]['name'])
                     if k == 'axiom':
                         axioms.append(n)
+                    if o[k].get('isUnsafe') or o[k].get('safety', 'safe') != 'safe':
+                        not_safe.append(n)
+    ok = True
     print('exporter:', json.dumps(meta))
-    print(f'export: {nbytes} bytes, {nlines} lines, {len(declared)} declarations')
+    print(f'export: {nbytes} bytes ({nbytes / 2**20:.1f} MiB), {nlines} lines, '
+          f'{len(declared)} declarations')
     print('by kind:', ', '.join(f'{k} {v}' for k, v in sorted(kinds.items())))
     print('axioms in the export:', ', '.join(sorted(axioms)) or 'none')
     missing = [n for n in listed if n not in declared]
-    print(f'listed: {len(listed)}, in the export: {len(listed) - len(missing)}, '
-          f'missing: {len(missing)}')
+    print(f'library constants listed: {len(listed)}, in the export: '
+          f'{len(listed) - len(missing)}, missing: {len(missing)}')
     for n in missing[:20]:
         print('  missing:', n)
+    ok = ok and not missing
+    per, per_in, dmiss = {}, {}, []
+    for n, p in deps:
+        per[p] = per.get(p, 0) + 1
+        if n in declared:
+            per_in[p] = per_in.get(p, 0) + 1
+        else:
+            dmiss.append(n)
+    print(f'dependency closure: {len(deps)} constants, in the export: '
+          f'{len(deps) - len(dmiss)}, missing: {len(dmiss)}')
+    print('  by package (in the export / in the closure):',
+          ', '.join(f'{p} {per_in.get(p, 0)}/{k}' for p, k in sorted(per.items())))
+    for n in dmiss[:20]:
+        print('  missing dependency:', n)
+    ok = ok and not dmiss
+    extra = len(declared) - len(deps)
+    print(f'declarations in the export but not in the closure: {extra}')
+    if not_safe:
+        print(f'definitions marked unsafe or partial: {len(not_safe)}, e.g. {not_safe[:5]}')
+        ok = False
     fmt = (meta or {}).get('format', {}).get('version', '')
     if not fmt.startswith('3.1.'):
         print('unexpected export format version:', fmt)
-        return 1
-    return 1 if missing else 0
+        ok = False
+    print('COVERAGE OK' if ok else 'COVERAGE FAILED')
+    return 0 if ok else 1
 
 
 if __name__ == '__main__':

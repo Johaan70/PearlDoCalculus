@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.368` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.369` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -830,14 +830,27 @@ is done; positivity unchanged. No 4b code is started: phase V (verification) com
 
 v4.368, phase V, unit V1: the external kernel check.
 * **The tools:** nanoda (`nanoda_lib` `7aa17cf`) on an export by `lean4export` `v4.33.0`.
-* **What is exported:** the library's 6 903 constants, listed by
-  `verification/ExportNames.lean`, and the 26 360 constants they depend on.
+* **What is exported:** the library's 6 860 safe constants, listed by
+  `verification/ExportNames.lean`, and the 26 317 constants they depend on.
   `verification/export_coverage.py` checks that every listed constant is in the export.
 * **Where it runs:** in GitHub Actions (`.github/workflows/external-kernel.yml`), on every
   tag and by hand.
 * **On this server:** only a trial export of `PearlDoCalculus.Util.Finset`, streamed and
   never written to disk.
 * **Where to read more:** `docs/results.md`, "External kernel check with nanoda".
+
+v4.369 fixes V1's first run, which failed with nanoda's exit code 2 and no message.
+* **The cause:** the list held 43 `partial` compiler helpers (`f._unsafe_rec`), which
+  nanoda refuses. The step ran under `bash -e`, so it stopped before printing nanoda's
+  error stream.
+* **The fix:**
+  * `ExportNames.lean` leaves `partial` definitions out and writes the dependency closure
+    with its packages;
+  * `export_coverage.py` checks that the whole closure is in the export (Mathlib 12 081,
+    Init 7 261, Batteries 115, the library 6 860);
+  * the nanoda step prints nanoda's output and errors whatever the exit code, and requires
+    nanoda's count of checked declarations to equal the export's.
+* **Tried on this server** with a tiny export of `PearlDoCalculus.Blocking`.
 
 The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 56 400 lines (v4.365). The largest file, `ADMG/MSep.lean`,

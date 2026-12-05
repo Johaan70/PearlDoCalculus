@@ -1141,9 +1141,9 @@ compares the replayed modules with the source files, so a stale file shows up by
 
 ## External kernel check with nanoda
 
-*Phase V, unit V1 (v4.368). Set up, and run on every tag and by hand; the result of each
-run is in the job summary of the workflow (see below). The first run is the one for tag
-`v4.368`.*
+*Phase V, unit V1 (v4.368, fixed in v4.369). Run on every tag and by hand; the result of
+each run is in the job summary of the workflow (see below). The first run, for tag
+`v4.368`, failed before checking anything (see "The first run" below); v4.369 fixes it.*
 
 **The checker.** [nanoda](https://github.com/ammkrn/nanoda_lib) (`nanoda_lib`, crate
 version 0.4.33, commit `7aa17cf6d5aca6a298db935f5a317076db2d1e25` of 30 November 2026) is a
@@ -1174,20 +1174,41 @@ toolchain. It is built with Lean `v4.33.0` and writes format 3.1.0, with the Lea
   here.
 
 **What is exported.** `verification/ExportNames.lean` imports `PearlDoCalculus` as
-`leanchecker --fresh` does, and lists every constant declared in a module of the library:
-* 6 903 constants, of which 2 086 are private or auxiliary (match equations, `_simp`
-  lemmas, `_sunfold`, `_flat_ctor`, `_unsafe_rec`);
-* none of them is unsafe;
+`leanchecker --fresh` does, and lists every safe constant declared in a module of the library:
+* 6 860 constants, private and auxiliary ones included (match equations, `_simp` lemmas,
+  `_sunfold`, `_flat_ctor`);
+* left out: 43 definitions marked `partial`, the helpers `f._unsafe_rec` that Lean
+  generates for the compiled code of some recursive definitions `f`. nanoda refuses
+  `partial` definitions. The kernel forbids a safe declaration to use one, and the program
+  checks that no listed constant depends on one, so no theorem relies on them;
+* no constant of the library is unsafe;
 * each name is checked to read back to itself through the exporter's name parser.
 
 `lean4export` is given the whole list. It writes those constants and, before them,
-everything they depend on, transitively: 26 360 constants of the 406 773 in the import
-closure (`ExportNames.lean` computes this number). The exporter's default mode would miss
-265 of the library's auxiliary constants, the ones no other constant uses. Giving it the
-list makes the export cover them too.
-`verification/export_coverage.py` then reads the export and checks that every listed
-constant is in it. It also prints the declarations by kind and the axioms the export
-contains.
+everything they depend on, transitively. That is 26 317 constants of the 406 773 in the
+import closure:
+
+| package | constants |
+|---|---|
+| Mathlib | 12 081 |
+| Init (Lean core) | 7 261 |
+| PearlDoCalculus | 6 860 |
+| Batteries | 115 |
+
+`ExportNames.lean` computes this closure and writes it to a second file, with the package
+of each constant. The exporter's default mode would miss 265 of the library's auxiliary
+constants, the ones no other constant uses; giving it the list makes the export cover them
+too.
+
+`verification/export_coverage.py` then reads the export and checks four things:
+* every listed constant is in it;
+* every constant of the closure is in it, counted by package, so the Mathlib dependencies
+  are seen to be there;
+* no definition in it is marked unsafe or partial;
+* the format is 3.1.x.
+
+It prints the size, the declarations by kind and the axioms. The nanoda step then requires
+nanoda's count of checked declarations to equal the export's.
 
 **The run** (`.github/workflows/external-kernel.yml`, on a GitHub-hosted runner): it
 1. builds the library with the Mathlib cache;
@@ -1211,15 +1232,47 @@ and nanoda's time and memory.
 * with the module's 4 constants listed: 7.2 MB, 2 196 constants, only the three standard
   axioms, every listed constant present.
 
-**Expected size** for the whole library: 26 360 constants. At the trial's 3.3 to 4.4 kB per
+**Expected size** for the whole library: 26 317 constants. At the trial's 3.3 to 4.4 kB per
 constant that is about 100 MB; the library's own proofs may be larger than average, so
 allow a few hundred MB. An export of the whole
 import closure (406 773 constants, without a list) would be about 2 to 3 GB: Mathlib's
 complete export is 5.9 GB. The workflow prints the exact size.
 
+**The first run** (tag `v4.368`) failed. Every step up to the coverage check passed; the
+export took 9 seconds. nanoda then stopped at once with exit code 2 and printed nothing.
+* **Why nothing was printed:** GitHub runs a step's script with `bash -e`, so the script
+  stopped as soon as nanoda failed, before it printed nanoda's error stream.
+* **Why nanoda failed:** the list then held the 43 `partial` helpers `f._unsafe_rec`.
+  lean4export exports `partial` definitions (it leaves out only unsafe ones), and nanoda
+  refuses them with exit code 2 and the message "unsafe and partial definitions not
+  supported; found Partial".
+
+Both were reproduced on this server with a tiny export: one such helper of
+`PearlDoCalculus.Blocking`, under the memory cap.
+
+**v4.369 fixes this:**
+* `ExportNames.lean` leaves `partial` definitions out;
+* the coverage check fails on one;
+* the nanoda step prints nanoda's output and error stream whatever the exit code, with the
+  export's size and declaration count before it;
+* nanoda prints the axioms it admitted.
+
+**The fix, tried on this server** (tiny export of `PearlDoCalculus.Blocking`, 5.9 MiB):
+* the export has the module's 45 safe constants and all 1 949 constants of their closure:
+  Init 1 851, Mathlib 38, PearlDoCalculus 60;
+* nanoda prints the three axioms and "Checked 1951 declarations with no errors", the
+  export's own count;
+* the old export, with the `partial` helper, fails the coverage check, and nanoda's message
+  is printed.
+
+The 9 seconds are plausible: the export is about 100 MB, and the exporter wrote 726 MB in
+69 seconds in the first trial. The coverage check now proves the content, by counting
+the closure's constants in the export package by package.
+
 **What it checks.** A second, independent implementation of Lean's type theory
 type-checks:
-* every declaration of the library, private and auxiliary ones included;
+* every declaration of the library, private and auxiliary ones included, except the 43
+  `partial` compiler helpers, which no theorem may use;
 * every declaration of Lean core and Mathlib that they depend on.
 
 So a bug in Lean's C++ kernel that let a wrong proof of one of these declarations through

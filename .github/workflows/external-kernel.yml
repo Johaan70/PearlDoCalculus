@@ -88,29 +88,36 @@ jobs:
         id: names
         run: |
           set -euo pipefail
-          lake env lean --run verification/ExportNames.lean PearlDoCalculus "$RUNNER_TEMP/names.txt" \
-            | tee "$RUNNER_TEMP/names.log"
+          lake env lean --run verification/ExportNames.lean PearlDoCalculus \
+            "$RUNNER_TEMP/names.txt" "$RUNNER_TEMP/deps.txt" | tee "$RUNNER_TEMP/names.log"
+          n=$(wc -l < "$RUNNER_TEMP/names.txt")
+          echo "names listed: $n"
+          [ "$n" -gt 0 ]
 
       - name: Export them with their dependencies
         id: export
         run: |
           set -euo pipefail
           mapfile -t names < <(cut -f1 "$RUNNER_TEMP/names.txt")
+          echo "exporting ${#names[@]} names"
           lake env "$LEAN4EXPORT" PearlDoCalculus -- "${names[@]}" > "$RUNNER_TEMP/export.ndjson"
           ls -l "$RUNNER_TEMP/export.ndjson"
           sha256sum "$RUNNER_TEMP/export.ndjson" | cut -d' ' -f1 > "$RUNNER_TEMP/export.sha256"
           cat "$RUNNER_TEMP/export.sha256"
 
-      - name: Check that every listed declaration is in the export
+      - name: Check that the export contains the library and its dependencies
         id: coverage
         run: |
           set -euo pipefail
-          python3 -I verification/export_coverage.py "$RUNNER_TEMP/export.ndjson" "$RUNNER_TEMP/names.txt" \
-            | tee "$RUNNER_TEMP/coverage.log"
+          python3 -I verification/export_coverage.py "$RUNNER_TEMP/export.ndjson" \
+            "$RUNNER_TEMP/names.txt" "$RUNNER_TEMP/deps.txt" | tee "$RUNNER_TEMP/coverage.log"
 
       - name: Check the export with nanoda
         id: nanoda
         run: |
+          # GitHub runs this script with bash -e; switch it off, so that nanoda's output and
+          # error stream are printed whatever its exit code.
+          set +e
           set -uo pipefail
           cat > "$RUNNER_TEMP/nanoda.json" <<__END__
           {
@@ -122,19 +129,39 @@ jobs:
             "unpermitted_axiom_hard_error": true,
             "nat_extension": true,
             "string_extension": true,
+            "print_axioms": true,
+            "pp_to_stdout": true,
             "print_success_message": true
           }
           __END__
           cat "$RUNNER_TEMP/nanoda.json"
+          size=$(stat -c %s "$RUNNER_TEMP/export.ndjson")
+          decls=$(sed -n 's/^export: .*, \([0-9]*\) declarations$/\1/p' "$RUNNER_TEMP/coverage.log")
+          echo "export: $size bytes, $decls declarations"
           timer=()
           if [ -x /usr/bin/time ]; then timer=(/usr/bin/time -v); fi
           "${timer[@]}" "$NANODA" "$RUNNER_TEMP/nanoda.json" > "$RUNNER_TEMP/nanoda.log" 2> "$RUNNER_TEMP/nanoda.err"
           code=$?
+          echo "nanoda exit code: $code"
+          echo "----- nanoda stdout"
           cat "$RUNNER_TEMP/nanoda.log"
-          tail -n 40 "$RUNNER_TEMP/nanoda.err"
-          echo "exit code $code"
-          [ "$code" -eq 0 ] || exit 1
-          grep -q '^Checked [0-9]* declarations with no errors$' "$RUNNER_TEMP/nanoda.log"
+          echo "----- nanoda stderr"
+          cat "$RUNNER_TEMP/nanoda.err"
+          echo "-----"
+          if [ "$code" -ne 0 ]; then
+            echo "nanoda failed (exit code 2 means a declaration it does not support)"
+            exit 1
+          fi
+          checked=$(sed -n 's/^Checked \([0-9]*\) declarations with no errors$/\1/p' "$RUNNER_TEMP/nanoda.log")
+          if [ -z "$checked" ]; then
+            echo "no success line from nanoda"
+            exit 1
+          fi
+          if [ "$checked" != "$decls" ]; then
+            echo "nanoda checked $checked declarations, the export has $decls"
+            exit 1
+          fi
+          echo "nanoda checked all $checked declarations of the export"
 
       - name: Result
         if: always()
@@ -156,13 +183,15 @@ jobs:
             fi
             echo
             echo "- lean4export \`$LEAN4EXPORT_TAG\` (\`$LEAN4EXPORT_REV\`), toolchain \`$(tr -d '[:space:]' < lean-toolchain)\`"
-            echo "- export sha256: \`$(cat "$RUNNER_TEMP/export.sha256" 2>/dev/null || echo none)\`"
+            echo "- export: $(stat -c %s "$RUNNER_TEMP/export.ndjson" 2>/dev/null || echo none) bytes, sha256 \`$(cat "$RUNNER_TEMP/export.sha256" 2>/dev/null || echo none)\`"
             echo
             echo '```'
             cat "$RUNNER_TEMP/names.log" 2>/dev/null
             cat "$RUNNER_TEMP/coverage.log" 2>/dev/null
+            echo "----- nanoda stdout"
             cat "$RUNNER_TEMP/nanoda.log" 2>/dev/null
-            grep -E 'Elapsed \(wall|Maximum resident' "$RUNNER_TEMP/nanoda.err" 2>/dev/null
+            echo "----- nanoda stderr (last 40 lines)"
+            tail -n 40 "$RUNNER_TEMP/nanoda.err" 2>/dev/null
             echo '```'
           } >> "$s"
           if $ok; then echo "EXTERNAL KERNEL CHECK PASSED"; else echo "EXTERNAL KERNEL CHECK FAILED"; exit 1; fi

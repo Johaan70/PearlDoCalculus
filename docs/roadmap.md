@@ -209,7 +209,7 @@ v4.360).
 
 The owner put this phase before phase 4b's code (v4.367).
 
-**Unit V1: an external kernel check** (v4.368; `docs/results.md`, "External kernel check
+**Unit V1: an external kernel check** (v4.368, fixed in v4.369; `docs/results.md`, "External kernel check
 with nanoda"). Set up, and run on every tag and by hand.
 * **The checker:** nanoda (`nanoda_lib` commit `7aa17cf`, crate 0.4.33), an independent
   Lean 4 kernel written in Rust.
@@ -217,8 +217,11 @@ with nanoda"). Set up, and run on every tag and by hand.
   format 3.1.0), the tag that matches the toolchain.
 * **Where it runs:** on GitHub Actions (`.github/workflows/external-kernel.yml`), not on
   this server.
-* **What is checked:** every constant of the library, 6 903 of them with the private and
-  auxiliary ones, and the 26 360 constants they depend on, Lean core and Mathlib included.
+* **What is checked:** every safe constant of the library, 6 860 of them with the private
+  and auxiliary ones, and the 26 317 constants they depend on (12 081 from Mathlib, 7 261
+  from Lean core). The 43 `partial` compiler helpers `f._unsafe_rec` are left out: nanoda
+  refuses them, and no theorem may use them. Leaving them out fixes the first run's failure
+  (v4.369).
   Only the three standard axioms are permitted.
 * **What it does not check:** it trusts the exporter, nanoda's own code, and the Nat and
   String extensions. It says nothing about what the statements mean.
