@@ -15,7 +15,3 @@ Local Open Scope ring_scope.
 Lemma skeleton_ok (R : numFieldType) (n : nat) :
   \sum_(i < n) (0 : R) = 0.
 Proof. by rewrite big1. Qed.
-
-(* R0 test: a deliberate error, to read back as an annotation. *)
-Lemma deliberate_error : 1 + 1 = 3.
-Proof. by []. Qed.
