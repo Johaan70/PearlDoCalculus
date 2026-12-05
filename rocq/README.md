@@ -20,3 +20,6 @@ progress are in [`docs/design-rocq.md`](../docs/design-rocq.md).
 | file | content |
 |---|---|
 | `theories/Skeleton.v` | R0: the toolchain test, one lemma |
+| `SOURCES.md` | R1: the source text (quoted, with paper and page) of every concept of R2–R6 |
+| `CORPUS.md` | R1: the format of the corpus the Lean side exports for the checker (R7–R8) |
+| `DEFINITIONS.md` | each concept, its source and its Rocq definition; the readings taken |
