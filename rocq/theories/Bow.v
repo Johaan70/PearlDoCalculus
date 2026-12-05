@@ -37,7 +37,7 @@ case: v => [[|[|[|m]]] Hm].
 - by constructor 1; apply: val_inj.
 - by constructor 2; apply: val_inj.
 - by constructor 3; apply: val_inj.
-- by rewrite !ltnS ltn0 in Hm.
+- by exfalso; rewrite !ltnS ltn0 in Hm.
 Qed.
 
 (* The bow arc graph, SP08 p. 1949: "The simplest such graph, known as the bow arc graph
