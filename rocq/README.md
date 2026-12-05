@@ -28,6 +28,10 @@ progress are in [`docs/design-rocq.md`](../docs/design-rocq.md).
 | `theories/Factorization.v` | R3: the factorization (Pearl09 eq. (15)), the kernels as conditional probabilities, the truncated factorization under do(x) (Pearl09 eq. (17)) |
 | `theories/Identifiable.v` | R4: positivity of the observed law, identifiability of P(y \| do(x)) in a graph (Pearl09 Def. 2, SP08 Def. 2), with the observed value sets of the two models identified; sanity theorem |
 | `theories/Bow.v` | R4: the bow graph (SP08 Fig. 1 (a)), SP08's two models of the proof of Theorem 10 made positive, and the theorem that P(y \| do(x)) is not identifiable in it, for every number field |
+| `theories/Criteria.v` | R5: back-door and front-door paths, the back-door criterion (Pearl09 Def. 3), the front-door criterion (SP08 p. 1949), and their computable checks with reflection lemmas |
+| `theories/Adjustment.v` | R5: general lemmas for the formulas: sums over the values of vertices, locality and normalization of the kernels, positivity of marginals, P_x(y) as a sum of truncated products |
+| `theories/BackDoor.v` | R5: the back-door graph Z → X, Z → Y, X → Y; {Z} satisfies the back-door criterion; the back-door formula (Pearl09 eq. (25)) in every model on it with a positive observed law |
+| `theories/FrontDoor.v` | R5: the front-door graph (SP08 Fig. 2 (e)); {Z} satisfies the front-door criterion and no set the back-door criterion; the front-door formula in every model on it with a positive observed law |
 | `SOURCES.md` | R1: the source text (quoted, with paper and page) of every concept of R2–R6 |
 | `CORPUS.md` | R1: the format of the corpus the Lean side exports for the checker (R7–R8) |
 | `DEFINITIONS.md` | each concept, its source and its Rocq definition; the readings taken |
