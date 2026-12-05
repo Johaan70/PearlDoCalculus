@@ -113,8 +113,7 @@ have E t : kernel M v (upd a v t) = \sum_(e | mech M v a e == t) bg_law M v e.
   rewrite upd_neq //.
   by apply: (contraTneq _ wpa) => ->; rewrite in_pa; exact: acyclic_irrefl AG v.
 rewrite (eq_bigr _ (fun t _ => E t)) -(bg_law_sum1 M v).
-rewrite [RHS](partition_big (mech M v a) xpredT) //.
-by apply: eq_bigr => t _; apply: eq_bigl => e.
+by rewrite [RHS](partition_big (mech M v a) xpredT).
 Qed.
 
 Lemma sum_kernel1 M v (a : assignment M) : acyclic G ->
