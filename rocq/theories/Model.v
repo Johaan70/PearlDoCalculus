@@ -218,7 +218,7 @@ have fix_k k : forall w, (#|an G w| <= k)%N ->
     have h : (0 < #|an G w|)%N.
       by apply/card_gt0P; exists w; exact: an_refl.
     by rewrite ltnNge le_wk in h.
-  rewrite [LHS]iterS [RHS]iterS !stepE.
+  rewrite iterS iterS !stepE.
   apply: mech_local => p ppa; apply: IH.
   by rewrite -ltnS; exact: leq_trans (an_parent_lt AG ppa) le_wk.
 by rewrite /sol (fix_k n v (card_an_le G v)) iterS stepE.
