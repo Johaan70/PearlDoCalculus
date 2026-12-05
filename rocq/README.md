@@ -26,6 +26,8 @@ progress are in [`docs/design-rocq.md`](../docs/design-rocq.md).
 | `theories/DepFun.v` | R3: assignments as dependent finite functions: the sum of a product over all of them, the update of one coordinate, agreement on a set |
 | `theories/Model.v` | R3: SP08's probabilistic causal model on a graph (`pcm`), the solution of its equations, the probability of an event (SP08 p. 1944), marginals, conditionals, the submodel M_x of do(x) and P_x(y) (Pearl09 eq. (7)); sanity theorems |
 | `theories/Factorization.v` | R3: the factorization (Pearl09 eq. (15)), the kernels as conditional probabilities, the truncated factorization under do(x) (Pearl09 eq. (17)) |
+| `theories/Identifiable.v` | R4: positivity of the observed law, identifiability of P(y \| do(x)) in a graph (Pearl09 Def. 2, SP08 Def. 2), with the observed value sets of the two models identified; sanity theorem |
+| `theories/Bow.v` | R4: the bow graph (SP08 Fig. 1 (a)), SP08's two models of the proof of Theorem 10 made positive, and the theorem that P(y \| do(x)) is not identifiable in it, for every number field |
 | `SOURCES.md` | R1: the source text (quoted, with paper and page) of every concept of R2–R6 |
 | `CORPUS.md` | R1: the format of the corpus the Lean side exports for the checker (R7–R8) |
 | `DEFINITIONS.md` | each concept, its source and its Rocq definition; the readings taken |
