@@ -6,3 +6,5 @@ theories/DSepExamples.v
 theories/DepFun.v
 theories/Model.v
 theories/Factorization.v
+theories/Identifiable.v
+theories/Bow.v
