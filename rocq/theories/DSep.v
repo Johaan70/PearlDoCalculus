@@ -154,6 +154,7 @@ have bc : b != c by apply: (adjacent_neq A); rewrite adj_b eqxx orbT.
 case: p => [|[d1 v] p]; first by case/and4P.
 case/and4P=> _ W U L.
 have /andP[e1 W1] : (if d1 then edge G a v else edge G v a) && steps_ok G v p := W.
+clear W.
 have vb : v = b by apply/eqP; rewrite -adj_a; exact: step_adjacent e1.
 subst v.
 case: p W1 U L => [|[d2 w] p] W1 U L.
