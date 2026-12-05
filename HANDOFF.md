@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.373` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.374` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -887,6 +887,11 @@ one commit and tag each.
   and deterministic equations; `NoiseSCM.prob_eq` proves that it and its response-function
   form give every counterfactual query the same probability, and `NoiseSCM.prob_ofSCM`
   that every `SCM` is such a model.
+* **v4.374, symbolic and fixed values:** `Ctf/Pattern`. `CtfIdentifiableVal` is SP08's
+  identifiability of a query with fixed values. Permuting the values of each vertex changes
+  no counterfactual probability (`prob_relabel`), so only the pattern of equal values
+  matters (`ctfIdentifiableVal_relabel_iff`), and `ctfIdentifiable_symOf_iff` proves the
+  symbolic pattern of a query identifiable exactly when the query is.
 
 The project now has 181 Lean files, 180 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 56 400 lines (v4.365). The largest file, `ADMG/MSep.lean`,

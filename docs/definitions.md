@@ -1338,7 +1338,20 @@ def CtfIdentifiableCond (G : DAG V) (U : Finset V) (β : V → Type) [∀ v, Fin
   labels different values. SP08 and CLB21 state their theorems for a query with fixed
   values. Identification depends on the values only through which of them are equal, so
   the symbolic form asks the same question for every pattern of equalities at once. This
-  is the owner's reading (V) of the phase 4b note, with (D) as a corollary
+  is a theorem (v4.374), in `Ctf/Pattern.lean`:
+  * `Ctf.CtfIdentifiableVal` (`:235`) is SP08's and CLB21's definition, for a query `γ`
+    with fixed values;
+  * `Ctf.prob_relabel` (`:179`): permuting the values of every vertex, in the model and in
+    the query together, changes no counterfactual probability; so
+    `Ctf.ctfIdentifiableVal_relabel_iff` (`:258`): only the pattern of equal values
+    matters;
+  * `Ctf.ctfIdentifiable_symOf_iff` (`:388`): the symbolic pattern `symOf γ` of a query
+    with fixed values (`:280`) is identifiable exactly when `γ` is. It assumes that every
+    value set is nonempty, to read labels back;
+  * `Ctf.ctfIdentifiable_iff_forall_val` (`:242`): a symbolic query is identifiable
+    exactly when each of its interpretations is.
+
+  This is the owner's reading (V) of the phase 4b note, with (D) as a corollary
   (`docs/design-phase4b.md`, "The owner's answers").
 * **Every value set, existentially in completeness.** `ctfCheck_sound` holds for every
   family of finite value sets. `ctfCheck_complete` gives a family for which the query is

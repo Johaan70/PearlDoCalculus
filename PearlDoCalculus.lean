@@ -151,6 +151,7 @@ public import PearlDoCalculus.Ctf.Axioms
 public import PearlDoCalculus.Ctf.Ancestral
 public import PearlDoCalculus.Ctf.Factor
 public import PearlDoCalculus.Ctf.Query
+public import PearlDoCalculus.Ctf.Pattern
 public import PearlDoCalculus.Ctf.Check
 public import PearlDoCalculus.Ctf.Names
 public import PearlDoCalculus.Ctf.SeedModel
@@ -297,6 +298,8 @@ themselves print no axioms).
   (`Ctf.eval_minimize`, `Ctf.eval_eq_parVal`). Independence and single-world factors:
   `Ctf/Factor` (`Ctf.pr_forall_eq_prod`, `Ctf.pr_factor_eq_marginal`). Symbolic queries and the
   counterfactual check, with its soundness: `Ctf/Query`, `Ctf/Check` (`Ctf.ctfCheck_sound`).
+  The symbolic form is the fixed-value form of SP08 and CLB21, since only the pattern of
+  equal values matters: `Ctf/Pattern` (`Ctf.ctfIdentifiable_symOf_iff`).
   Toward completeness, the check's unification is an equivalence with named classes:
   `Ctf/Names` (`Ctf.keyEqN_trans`, `Ctf.slotW_of_slotName`). The countermodels, from an
   inconsistent chain, agree on P\*: `Ctf/SeedModel`, `Ctf/Inconsistent` (`Ctf.Chain.agree`).

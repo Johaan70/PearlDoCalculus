@@ -260,7 +260,8 @@ with nanoda"). Set up, and run on every tag and by hand.
   counterfactual probabilities as its response-function form (v4.373,
   `Ctf.NoiseSCM.prob_eq`);
 * for a query with fixed values, identifiability depends only on the pattern of equal
-  values, so the symbolic form is the fixed-value form;
+  values, so the symbolic form is the fixed-value form (v4.374,
+  `Ctf.ctfIdentifiable_symOf_iff`);
 * SP08's hedge, with C-forests as subgraphs, exists exactly when a library hedge does;
 * m-separation by walks is m-separation by paths in an ADMG.
 
