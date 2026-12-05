@@ -1,0 +1,4 @@
+# Main theorems of the Rocq formalization whose assumptions rocq/check.sh audits.
+# One per line: the module (file under theories/, without .v) and the theorem.
+# Each must print "Closed under the global context".
+Skeleton skeleton_ok
