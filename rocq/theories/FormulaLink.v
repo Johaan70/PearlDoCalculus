@@ -16,7 +16,6 @@ From PearlRocq Require Import FormulaList FormulaR.
 Unset Printing Implicit Defensive.
 
 Import GRing.Theory Num.Theory.
-Local Open Scope ring_scope.
 
 (* In an acyclic graph, n rounds of the equations from any start give the solution (the
    argument of Model.v's [sol_eq], from an arbitrary assignment). *)
@@ -49,7 +48,7 @@ Definition ofl (s : seq nat) : {dffun forall v : 'I_k, 'I_(c v).+1} :=
   finfun (fun v : 'I_k => inord (nth 0 s v)).
 
 Lemma tolist_nth u (v : 'I_k) : nth 0 (tolist u) v = u v.
-Proof. by rewrite /tolist (nth_map v) ?size_enum_ord // nth_ord_enum. Qed.
+Proof. by rewrite /tolist (nth_map v) ?size_enum_ord ?ltn_ord // nth_ord_enum. Qed.
 
 Lemma ofl_tolist u : ofl (tolist u) = u.
 Proof. by apply/ffunP => v; rewrite /ofl ffunE tolist_nth inord_val. Qed.
@@ -58,8 +57,9 @@ Lemma ofl_val s (v : 'I_k) : s \in assigns [seq (c w).+1 | w <- iota 0 k] ->
   nat_of_ord (ofl s v) = nth 0 s v.
 Proof.
 rewrite mem_assigns => /all2_ltP [_ H].
-rewrite /ofl ffunE inordK //; move: (H v); rewrite size_map size_iota.
-by rewrite (nth_map 0) ?size_iota // nth_iota // add0n => ->.
+have vk : (v < size [seq (c w).+1 | w <- iota 0 k])%nat by rewrite size_map size_iota ltn_ord.
+have := H v vk; rewrite (nth_map 0%nat) ?size_iota ?ltn_ord // nth_iota ?ltn_ord // add0n => lt.
+by rewrite /ofl ffunE inordK.
 Qed.
 
 Lemma tolist_assigns u : tolist u \in assigns [seq (c v).+1 | v <- iota 0 k].
@@ -68,7 +68,7 @@ rewrite mem_assigns; apply/all2_ltP; split.
   by rewrite /tolist !size_map size_enum_ord size_iota.
 move=> i; rewrite size_map size_iota => ik.
 rewrite (nth_map 0) ?size_iota // nth_iota // add0n.
-by rewrite -[i]/(nat_of_ord (Ordinal ik)) tolist_nth.
+by rewrite -[i]/(nat_of_ord (Ordinal ik)) tolist_nth ltn_ord.
 Qed.
 
 Lemma tolist_ofl s : s \in assigns [seq (c v).+1 | v <- iota 0 k] -> tolist (ofl s) = s.
@@ -82,10 +82,10 @@ Qed.
 
 (* The sum over all dependent assignments is the sum over the value lists. *)
 Theorem sum_tolist {R : numFieldType} (F : seq nat -> R) :
-  \sum_(u : {dffun forall v : 'I_k, 'I_(c v).+1}) F (tolist u)
-  = \sum_(s <- assigns [seq (c v).+1 | v <- iota 0 k]) F s.
+  (\sum_(u : {dffun forall v : 'I_k, 'I_(c v).+1}) F (tolist u)
+   = \sum_(s <- assigns [seq (c v).+1 | v <- iota 0 k]) F s)%R.
 Proof.
-transitivity (\sum_(s <- map tolist (index_enum {dffun forall v : 'I_k, 'I_(c v).+1})) F s).
+transitivity (\sum_(s <- map tolist (index_enum {dffun forall v : 'I_k, 'I_(c v).+1})) F s)%R.
   by rewrite big_map.
 apply: perm_big; apply: uniq_perm.
 - by rewrite map_inj_uniq ?index_enum_uniq //; exact: (can_inj ofl_tolist).
@@ -112,10 +112,10 @@ Local Notation cm := (cm_of (n, es, L) (card, laws, tables)).
 Definition lawv (l : nat) : seq rational := nth [::] laws (index l L).
 Definition lawR (l e : nat) : R :=
   if law_ok (cv card l).+1 (lawv l) then ratR (nth (0, 1)%nat (lawv l) e)
-  else ((e == 0)%nat)%:R.
+  else (((e == 0)%nat)%:R)%R.
 (* The background law of vertex v: that of a latent vertex; 1 on the single background
    value of an observed vertex. *)
-Definition blaw (v e : nat) : R := if v \in L then lawR v e else 1.
+Definition blaw (v e : nat) : R := if v \in L then lawR v e else 1%R.
 Definition bgc (v : nat) : nat := if v \in L then cv card v else 0.
 
 (* The parents of v in G, in increasing order. *)
@@ -142,13 +142,13 @@ Qed.
 Lemma value_inh (v : 'I_n) : (0 < #|('I_(cv card v).+1 : finType)|)%nat.
 Proof. by rewrite card_ord. Qed.
 
-Lemma blaw_ge0 (v : 'I_n) (e : 'I_(bgc v).+1) : 0 <= blaw v e.
+Lemma blaw_ge0 (v : 'I_n) (e : 'I_(bgc v).+1) : (0 <= blaw v e)%R.
 Proof.
 rewrite /blaw /lawR /ratR; case: ifP => _; last exact: ler01.
 by case: ifP => _; rewrite ?divr_ge0 ?ler0n.
 Qed.
 
-Lemma blaw_sum1 (v : 'I_n) : \sum_(e : 'I_(bgc v).+1) blaw v e = 1.
+Lemma blaw_sum1 (v : 'I_n) : (\sum_(e : 'I_(bgc v).+1) blaw v e)%R = 1%R.
 Proof.
 rewrite (sum_ord_iota (bgc v).+1 (blaw v)).
 case vL: (nat_of_ord v \in L); last first.
@@ -162,7 +162,7 @@ case ok: (law_ok (cv card v).+1 (lawv v)).
     by move=> e _; rewrite /lawR ok.
   rewrite -S -[RHS](law_sum1 R _ _ ok) [RHS](big_nth (0, 1)%nat) /index_iota subn0.
   by [].
-rewrite (eq_bigr (fun e => ((e == 0)%nat)%:R)); last by move=> e _; rewrite /lawR ok.
+rewrite (eq_bigr (fun e => (((e == 0)%nat)%:R)%R)); last by move=> e _; rewrite /lawR ok.
 rewrite /= big_cons /= big1_seq ?addr0 ?mulr1n // => e /andP [_]; rewrite mem_iota.
 by case: e => [|e] //= _; rewrite mulr0n.
 Qed.
@@ -264,7 +264,7 @@ Qed.
 
 Lemma afin_jstep a : inr card a -> afin (jstep cm Fv a) = step Mx (ufin s) (afin a).
 Proof.
-move=> ra; apply/ffunP => v; rewrite stepE; apply: val_inj.
+move=> ra; apply/ffunP => v; rewrite stepE; apply: ord_inj.
 rewrite afin_val mech_cval // /jstep cm_n (nth_map 0) ?size_iota ?ltn_ord //.
 by rewrite nth_iota ?ltn_ord // add0n (clamp_id (cval_lt _ _)).
 Qed.
@@ -280,7 +280,7 @@ Qed.
 Lemma csol_inr : inr card (csol cm Xs x s).
 Proof.
 rewrite /csol; case: (c_topo cm); last exact: (afin_iter n).1.
-move=> v; apply: (one_pass_lt (bnd := fun v => (cv card v).+1)); [exact: cval_lt | exact: s_inr].
+move=> v; apply: (one_pass_lt _ (fun v => (cv card v).+1)); [exact: cval_lt | exact: s_inr].
 Qed.
 
 (* The computed solution is R3's solution of M_x (SP08 Def. 1; Pearl09 pp. 107-108). *)
@@ -297,7 +297,7 @@ have fixa v : (v < n)%nat -> nth 0 (one_pass Fv (c_ord cm) s) v
   - by apply/allP => w _; rewrite in_nil.
   - by move=> w; rewrite in_nil.
   - by rewrite vo orbT.
-apply: (sol_unique AG) => v; apply: val_inj.
+apply: (sol_unique AG) => v; apply: ord_inj.
 by rewrite mech_cval // afin_val (clamp_id (ra v)) fixa.
 Qed.
 
@@ -318,8 +318,8 @@ Proof.
 move=> ra Wn Win; apply/forall_inP/allP => [H v vW | H v].
   have vn : (v < n)%nat := allP Wn v vW.
   have E := congr1 (@nat_of_ord _) (eqP (H (Ordinal vn) (by rewrite inE))).
-  by rewrite !afin_val /= (clamp_id (ra v)) (clamp_id (Win v vW)) in E; rewrite E.
-rewrite inE => vW; apply/eqP/val_inj; rewrite /= !afin_val.
+  by rewrite !afin_val /= (clamp_id (ra v)) (clamp_id (Win v vW)) in E; apply/eqP.
+rewrite inE => vW; apply/eqP/ord_inj; rewrite !afin_val.
 by rewrite (eqP (H v vW)).
 Qed.
 
@@ -352,15 +352,15 @@ Theorem px_def_Pdo Xs x W w :
         [set v : 'I_n | nat_of_ord v \in W] (afin w).
 Proof.
 move=> AG UL Ln LO Wn Win.
-pose Gs s := if agreel W (csol cm Xs x s) w then PuF cm (Rops R) s else 0.
+pose Gs s := if agreel W (csol cm Xs x s) w then PuF cm (Rops R) s else 0%R.
 have term s : s \in assigns (bgcards cm) ->
     (if agree [set v : 'I_n | nat_of_ord v \in W]
           (sol (submodel cpcm [set v : 'I_n | nat_of_ord v \in Xs] (afin x)) (ufin s)) (afin w)
-     then Pu (submodel cpcm [set v : 'I_n | nat_of_ord v \in Xs] (afin x)) (ufin s) else 0)
+     then Pu (submodel cpcm [set v : 'I_n | nat_of_ord v \in Xs] (afin x)) (ufin s) else 0%R)
     = Gs s.
   move=> sA; rewrite -(csol_sol _ _ _ sA AG) (agree_fin _ _ _ (csol_inr Xs x s sA) Wn Win).
-  by rewrite /Gs -(Pu_fin UL Ln LO sA).
-transitivity (\sum_(s <- assigns [seq (bgc v).+1 | v <- iota 0 n]) Gs s).
+  by rewrite /Gs -(Pu_fin _ UL Ln LO sA).
+transitivity (\sum_(s <- assigns [seq (bgc v).+1 | v <- iota 0 n]) Gs s)%R.
   by rewrite /px_def fsumR big_map big_filter big_mkcond.
 rewrite /Pdo /prob big_mkcond -(sum_tolist n bgc Gs); apply: eq_bigr => u _.
 by have := term _ (tolist_assigns n bgc u); rewrite /ufin ofl_tolist => ->.

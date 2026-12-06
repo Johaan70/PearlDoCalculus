@@ -19,7 +19,7 @@ Lemma all2_ltP (s t : seq nat) :
           (all2 (fun a b => a < b) s t).
 Proof.
 elim: s t => [|a s IH] [|b t] /=.
-- by constructor; split.
+- by constructor; split => // i; rewrite ltn0.
 - by constructor => -[].
 - by constructor => -[].
 - apply: (iffP andP) => [[ab /IH [S H]] | [[S] H]].
@@ -34,7 +34,7 @@ Proof.
 elim: cs s => [|c cs IH] [|a t] /=.
 - by rewrite mem_seq1.
 - by rewrite mem_seq1.
-- by apply/negbTE/allpairsP => -[[i s] [_ _]].
+- by apply/negbTE/allpairsP => -[[i s] [_ _ E]].
 - apply/allpairsP/andP => [[[i s] /= [iI sA [-> ->]]] | [ac tA]].
     split; last by rewrite -IH.
     by move: iI; rewrite mem_iota => /andP [_]; rewrite add0n.
@@ -55,7 +55,7 @@ Lemma mr_lt (cs vs : seq nat) : all2 (fun a b => a < b) vs cs -> mr cs vs < fold
 Proof.
 elim: cs vs => [|c cs IH] [|a t] //= /andP [ac /IH H].
 set P := foldr muln 1 cs.
-apply: (@leq_trans (a.+1 * P)); first by rewrite mulSn addnC ltn_add2l.
+apply: (@leq_trans (a.+1 * P)); first by rewrite mulSn addnC ltn_add2r.
 by rewrite leq_mul2r ac orbT.
 Qed.
 
@@ -75,7 +75,7 @@ Theorem nth_assigns_mr (cs vs : seq nat) :
 Proof.
 elim: cs vs => [|c cs IH] [|a t] //= /andP [ac tA].
 have mrlt : mr cs t < size (assigns cs) by rewrite size_assigns; exact: mr_lt.
-rewrite (@nth_flatten_map _ [::] _ _ (size (assigns cs))) ?size_iota //.
+rewrite -size_assigns (@nth_flatten_map _ [::] _ _ (size (assigns cs))) ?size_iota //.
 - by rewrite (nth_map [::]) // nth_iota // add0n IH.
 - by move=> i; rewrite size_map.
 Qed.
@@ -110,12 +110,12 @@ Lemma upd_env_inr (card t Vs vals : seq nat) :
 Proof.
 elim: Vs vals t => [|u Vs IH] [|a vals] t //= Ht /andP [au H].
 rewrite upd_env_cons; apply: IH H => v.
-by rewrite nth_set_nth /=; case: eqP => [-> | _].
+by rewrite nth_set_nth /=; case: eqP => [-> | _] //; exact: Ht.
 Qed.
 
 Lemma restr_assigns (card s Vs : seq nat) :
   inr card s -> [seq nth 0 s v | v <- Vs] \in assigns (cards card Vs).
-Proof. by move=> H; rewrite mem_assigns; elim: Vs => //= v Vs ->; rewrite H. Qed.
+Proof. by move=> H; rewrite mem_assigns; elim: Vs => //= v Vs ->; rewrite (H v). Qed.
 
 Lemma zeros_inr (card : seq nat) k : inr card (nseq k 0).
 Proof. by move=> v; rewrite nth_nseq; case: ifP. Qed.
@@ -159,11 +159,15 @@ apply: (IH (v :: seen) a1 C U).
 - by move: Hw; rewrite !in_cons; case: (w == v); case: (w \in seen).
 Qed.
 
+Lemma one_pass_cons ord a u :
+  one_pass Fv (u :: ord) a = one_pass Fv ord (set_nth 0 a u (Fv a u)).
+Proof. by []. Qed.
+
 Lemma one_pass_lt (bnd : nat -> nat) ord a : (forall b v, Fv b v < bnd v) ->
   (forall v, nth 0 a v < bnd v) -> forall v, nth 0 (one_pass Fv ord a) v < bnd v.
 Proof.
-move=> Fb; elim: ord a => [|u r IH] a ab //=.
-apply: IH => w; rewrite nth_set_nth /=.
+move=> Fb; elim: ord a => [|u r IH] a ab; first exact: ab.
+rewrite one_pass_cons; apply: IH => w; rewrite nth_set_nth /=.
 by case: eqP => [-> | _]; [exact: Fb | exact: ab].
 Qed.
 
@@ -185,8 +189,8 @@ Lemma ins_sum (Pk : pred (seq nat)) k w t :
 Proof.
 elim: t => [|e t IH] /=; first by case: (Pk k).
 case: eqP => [-> | _] /=.
-  by case: (Pk e.1); rewrite ?sumN_cons //; lia.
-by case: (Pk e.1); rewrite ?sumN_cons IH; lia.
+  by case: (Pk e.1) => /=; rewrite ?sumN_cons /=; lia.
+by case: (Pk e.1) => /=; rewrite ?sumN_cons ?IH; lia.
 Qed.
 
 Theorem aggregate_sum (Pk : pred (seq nat)) (l : seq (seq nat * N)) :
