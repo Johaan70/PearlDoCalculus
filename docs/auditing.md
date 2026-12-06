@@ -149,6 +149,9 @@ another author, checks the same proofs on every tag, in GitHub Actions
   core and Mathlib that they depend on, to a file;
 * `verification/export_coverage.py` checks that the file contains all of them;
 * nanoda checks the file, with only the three standard axioms permitted.
+* as a negative control, nanoda must reject a copy of the file in which the proof of
+  `Hedge.idCheck_iff` is replaced by another theorem's (`verification/tamper_export.py`);
+  an annotation of the run gives nanoda's panic.
 
 Open the workflow's run for a tag and read its job summary: a PASS line, the commit, the
 export's SHA-256, the counts by package, and nanoda's last line, `Checked N declarations
@@ -170,7 +173,8 @@ was last run at tag `v4.286` (`verification/kernel_check_output.txt`).
 **Lean4Lean**, the Lean 4 kernel written in Lean, checks the same export again on every
 tag (`.github/workflows/lean4lean.yml`, the Lean4Lean kernel check badge). The job summary
 and an annotation of the run give the number of declarations it checked, which must equal
-the export's count of kernel additions. It is derived from Lean's C++ kernel, as its
+the export's count of kernel additions. It must also reject the tampered copy of the export
+used for nanoda and Gruszka, at `Hedge.idCheck_iff`. It is derived from Lean's C++ kernel, as its
 authors say, so it guards against faults of the C++ code more than against faults of its
 design ([docs/results.md](results.md#third-kernel-check-with-lean4lean)).
 

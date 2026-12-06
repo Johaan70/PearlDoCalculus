@@ -251,6 +251,9 @@ Set up, and run on every tag and by hand, beside Lean4Lean.
   rejected at that theorem.
 * **So:** every proof has three independent kernel checks (Lean, nanoda, Gruszka), all
   three behind the same exporter.
+* **The same negative control for nanoda and Lean4Lean** (v4.392): both must reject the
+  tampered export; Lean4Lean names `Hedge.idCheck_iff`, nanoda fails its definitional
+  equality check (`docs/results.md`).
 
 **Unit V2: a cross-check of the computable procedures** (v4.370; `docs/results.md`,
 "Cross-check of the computable procedures").

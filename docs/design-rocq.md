@@ -540,3 +540,6 @@ digest.
     venv; `pip --user` is refused by PEP 668). A reading, not a claimed erratum.
   * **The loop:** 6 CI rounds for the code, and one for the documents (reading 57).
   * **Stop for the owner's review** (section 7).
+* The owner reviewed R6 (good): reading 57 stays a reading. Next, R7 and R8, with a stop
+  after the first full corpus run, or at once if Rocq and Lean disagree on any case. The
+  owner's review of the Rocq definitions (V4) is not needed before that run.

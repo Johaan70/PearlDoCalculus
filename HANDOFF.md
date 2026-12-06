@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.391` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.392` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1037,6 +1037,17 @@ Fig. 3 (a) through line 7. Reading 57: SP08's walk-through groups W2 and Y2 into
 c-component, which the drawn figure does not support (no arc W2 ↔ Y2, checked from the
 PDF's vector paths); same final answer. A reading, not a claimed erratum. Work stops here
 for the owner's review.
+* **Owner's review:** good; reading 57 stays a reading.
+
+v4.392, phase V: the negative control in the nanoda and Lean4Lean workflows, as in
+Gruszka's. Each now also checks the copy of the export made by
+`verification/tamper_export.py`, with the proof of `Hedge.idCheck_iff` replaced by an
+earlier theorem's, and must reject it. Lean4Lean names the declaration: it must answer
+`at Hedge.idCheck_iff: ...`. nanoda does not: a failed definitional equality is the panic
+`assertion failed: self.def_eq(u, v)`, which is required, with a non-zero exit code; since
+the copy differs from the export nanoda accepted in the same job in that one proof only, the
+rejection is of that theorem. Trial run on branch `kc-wip`: Lean4Lean rejected with
+"(kernel) declaration type mismatch" (exit code 1), nanoda with that panic (exit code 101).
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,
@@ -2095,7 +2106,8 @@ them.
   `.github/workflows/external-kernel.yml`, by `.github/workflows/lean4lean.yml` for the
   kernel check by Lean4Lean, unit V1b, for which `export_coverage.py` also counts the
   kernel additions, and by `.github/workflows/gruszka.yml` for the kernel check by Gruszka,
-  unit V1c, with the negative control `tamper_export.py`), the cross-check of the computable procedures
+  unit V1c, with the negative control `tamper_export.py`, which the nanoda and Lean4Lean
+  workflows run too since v4.392), the cross-check of the computable procedures
   against references from the papers (phase V, unit V2: `cross_check.py`, run by
   `.github/workflows/cross-check.yml`), the outputs of all earlier audits
   (`audit_v*_output.txt`), and the Python checks (`h4_checks.py` with

@@ -163,6 +163,40 @@ jobs:
           fi
           echo "nanoda checked all $checked declarations of the export"
 
+      - name: Negative control (Hedge.idCheck_iff given another theorem's proof must be rejected)
+        id: control
+        run: |
+          # The same export with one change: the proof of Hedge.idCheck_iff replaced by that
+          # of an earlier theorem with another statement (verification/tamper_export.py, as
+          # in gruszka.yml). nanoda does not name the declaration it rejects: a failed
+          # definitional equality is a panic, "assertion failed: self.def_eq(u, v)". Since
+          # nanoda accepted the untampered export in the step before, and the copy differs
+          # from it in that one proof only, a rejection by that assertion is a rejection of
+          # the tampered theorem.
+          set +e
+          set -uo pipefail
+          python3 -I verification/tamper_export.py "$RUNNER_TEMP/export.ndjson" \
+            "$RUNNER_TEMP/names.txt" "$RUNNER_TEMP/tampered.ndjson" Hedge.idCheck_iff | tee "$RUNNER_TEMP/control.log"
+          [ "${PIPESTATUS[0]}" -eq 0 ] || { echo "::error title=Control::cannot make the tampered export"; exit 1; }
+          first=$(sed -n 's/^first tampered: //p' "$RUNNER_TEMP/control.log")
+          sed "s|$RUNNER_TEMP/export.ndjson|$RUNNER_TEMP/tampered.ndjson|" "$RUNNER_TEMP/nanoda.json" \
+            > "$RUNNER_TEMP/nanoda-control.json"
+          grep -q tampered.ndjson "$RUNNER_TEMP/nanoda-control.json" || { echo "::error title=Control::cannot write the config"; exit 1; }
+          "$NANODA" "$RUNNER_TEMP/nanoda-control.json" > "$RUNNER_TEMP/control-nanoda.log" 2> "$RUNNER_TEMP/control-nanoda.err"
+          code=$?
+          panic=$(grep -m1 -A1 'panicked at' "$RUNNER_TEMP/control-nanoda.err" | tr '\n' ' ' | tr -s ' ')
+          echo "nanoda exit code $code; panic: $panic" | tee -a "$RUNNER_TEMP/control.log"
+          if grep -q 'with no errors' "$RUNNER_TEMP/control-nanoda.log"; then
+            echo "::error title=Control::nanoda accepted the export with the proof of $first replaced"
+            exit 1
+          fi
+          if [ "$code" -eq 0 ] || ! grep -q 'assertion failed: self.def_eq(u, v)' "$RUNNER_TEMP/control-nanoda.err"; then
+            echo "::error title=Control::expected a failed definitional equality; exit code $code: $(tail -c 600 "$RUNNER_TEMP/control-nanoda.err" | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "::notice title=Control::with the proof of $first replaced by that of another theorem (the only change to the export it accepted), nanoda rejects the export, exit code $code: $(printf '%s' "$panic" | head -c 300)"
+          rm -f "$RUNNER_TEMP/tampered.ndjson"
+
       - name: Result
         if: always()
         run: |
@@ -170,16 +204,17 @@ jobs:
           s="$GITHUB_STEP_SUMMARY"
           ok=true
           for o in "${{ steps.names.outcome }}" "${{ steps.export.outcome }}" \
-                   "${{ steps.coverage.outcome }}" "${{ steps.nanoda.outcome }}"; do
+                   "${{ steps.coverage.outcome }}" "${{ steps.nanoda.outcome }}" \
+                   "${{ steps.control.outcome }}"; do
             [ "$o" = success ] || ok=false
           done
           {
             echo "## External kernel check"
             echo
             if $ok; then
-              echo "**PASS**: nanoda (\`$NANODA_REV\`) accepted every declaration of the export of \`PearlDoCalculus\` (commit \`$GITHUB_SHA\`, \`$GITHUB_REF_NAME\`), with only \`propext\`, \`Classical.choice\` and \`Quot.sound\` permitted."
+              echo "**PASS**: nanoda (\`$NANODA_REV\`) accepted every declaration of the export of \`PearlDoCalculus\` (commit \`$GITHUB_SHA\`, \`$GITHUB_REF_NAME\`), with only \`propext\`, \`Classical.choice\` and \`Quot.sound\` permitted; and it rejected a copy in which one library theorem has another theorem's proof."
             else
-              echo "**FAIL**: names ${{ steps.names.outcome }}, export ${{ steps.export.outcome }}, coverage ${{ steps.coverage.outcome }}, nanoda ${{ steps.nanoda.outcome }} (commit \`$GITHUB_SHA\`, \`$GITHUB_REF_NAME\`)."
+              echo "**FAIL**: names ${{ steps.names.outcome }}, export ${{ steps.export.outcome }}, coverage ${{ steps.coverage.outcome }}, nanoda ${{ steps.nanoda.outcome }}, negative control ${{ steps.control.outcome }} (commit \`$GITHUB_SHA\`, \`$GITHUB_REF_NAME\`)."
             fi
             echo
             echo "- lean4export \`$LEAN4EXPORT_TAG\` (\`$LEAN4EXPORT_REV\`), toolchain \`$(tr -d '[:space:]' < lean-toolchain)\`"
@@ -192,6 +227,8 @@ jobs:
             cat "$RUNNER_TEMP/nanoda.log" 2>/dev/null
             echo "----- nanoda stderr (last 40 lines)"
             tail -n 40 "$RUNNER_TEMP/nanoda.err" 2>/dev/null
+            echo "----- negative control"
+            cat "$RUNNER_TEMP/control.log" 2>/dev/null
             echo '```'
           } >> "$s"
           if $ok; then echo "EXTERNAL KERNEL CHECK PASSED"; else echo "EXTERNAL KERNEL CHECK FAILED"; exit 1; fi
