@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.389` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.390` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1019,6 +1019,13 @@ v4.389, phase V, unit V1c: a third independent kernel check, by Gruszka.
   expression used before its definition).
 * **So:** three independent kernel checks of every proof (Lean, nanoda, Gruszka), all
   three behind the same exporter; Lean4Lean a fourth, not counted as independent.
+
+v4.390, unit V5, R5b: the front-door effect is identifiable in Rocq
+(`rocq/theories/Transport.v`, `FrontDoorId.v`; 271 lines): general lemmas carrying sums,
+marginals and conditionals of the observed law from one model to another along R4's
+identification of observed value sets, and `frontdoor_identifiable`, R4's `Identifiable`
+for the front-door graph, derived from R5's front-door formula, for every number field.
+Reading 52. Three CI rounds.
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,

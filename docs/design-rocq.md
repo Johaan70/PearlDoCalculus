@@ -490,3 +490,22 @@ digest.
     (positivity) added. No PDF tool was needed: the quotes in `SOURCES.md` sufficed.
   * **The loop:** 4 CI rounds.
   * **Stop for the owner's review** (section 7).
+* The owner reviewed R4 and R5 (good) and asked for the README unit, a third kernel check,
+  then R5b and R6, with a stop after R6.
+* `v4.390`, **R5b, the front-door effect is identifiable** (271 lines): `Transport.v`,
+  `FrontDoorId.v`.
+  * **Definitions:** `same_observed_law E` (R4's hypothesis on the laws, named);
+    `same_observed_values_sym`; `transport` (an assignment of M2 that matches one of M1 on
+    the observed vertices and keeps given latent values; a helper, not a reading).
+  * **Theorems** (5 more, all closed): `sum_reindex`; `sum_corresp` (a sum over the values
+    of observed vertices is the same in both models, along the identification);
+    `prob_corresp` and `cond_corresp` (marginals and conditionals of the observed law on
+    observed vertices are equal at corresponding assignments, SP08 pp. 1944, 1953), for
+    every graph; and `frontdoor_identifiable`: `Identifiable R fdG [set fX] [set fY]`, for
+    every `R : numFieldType`, derived from `frontdoor_formula` (SP08 p. 1949, "Whenever
+    these three conditions hold, the effect of X on Y is identifiable"). No R4 or R5
+    statement changed.
+  * **Readings:** 52 added (Pearl09 p. 109 states only "identifiable implies expressible";
+    the converse, from the formula, is proved, not assumed; positivity is used only through
+    the formula).
+  * **The loop:** 3 CI rounds.

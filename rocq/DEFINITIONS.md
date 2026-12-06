@@ -275,6 +275,28 @@ ambiguous sentence of the sources, the reading taken, and why.
   `fdS`, `fdT` (the two sums over the values of U), `fd_prob_obs`, `fd_prob_ZX`,
   `fd_cond_YZX`, `fd_sum_x`, `fd_Pdo`.
 
+### The front-door effect is identifiable (theorem, R5b)
+
+* Source: `SOURCES.md` R4.1 (Pearl09 Def. 2, p. 109: "Q depends on P only, and should
+  therefore be expressible in terms of the parameters of P"), R5.5 (SP08 p. 1949:
+  "Whenever these three conditions hold, the effect of X on Y is identifiable").
+  Readings 47, 49, 51, 52.
+* Rocq: `theories/FrontDoorId.v`: theorem `frontdoor_identifiable`
+  (`Identifiable R fdG [set fX] [set fY]`, for every number field R), derived from
+  `frontdoor_formula`; helpers `fd_Pdo_upd` (P_x(y) read off one assignment),
+  `fd_identifiable_at` (the two P_x(y) agree at corresponding assignments).
+  `theories/Transport.v` (general lemmas, for every graph): `same_observed_law E` (R4's
+  hypothesis on the laws, `observed_law M1 a1 = observed_law M2 a2` at corresponding
+  assignments, given a name), `same_observed_values_sym`, `corresp_sym`, `corresp_upd`
+  (updating an observed vertex with corresponding values), `transport E a2 b1` (the
+  assignment of M2 corresponding to b1 on the observed vertices, equal to a2 on the
+  latent ones) with `transport_obs`, `transport_lat`, `transport_agree`, `transport_K`,
+  `transport_KV`; theorems `sum_reindex` (a sum reindexed along two maps inverse on the
+  two domains), `sum_corresp` (a sum over the values of observed vertices is the same in
+  both models), `prob_corresp` (equal observed laws give equal marginals P(w) on observed
+  sets, at corresponding assignments), `cond_corresp` (and equal conditionals P(y | z));
+  `sum_vcast` (a sum over a value set carried along E), `vcastK`, `vcastKV`.
+
 ## R6. The ID algorithm
 
 ### Induced subgraph, G \ X, G_{X̄}
@@ -769,3 +791,21 @@ literature; none of them has been checked against published errata.
     theorems assume `positive_law M`; every conditioning event is an event on observed
     vertices, so it has positive probability (`positive_prob`), and every denominator of
     R3's `cond` is nonzero. The formulas are not stated without positivity.
+
+52. **Pearl09 Def. 2, p. 109: "When this happens, Q depends on P only, and should
+    therefore be expressible in terms of the parameters of P"; SP08 p. 1949: "Whenever
+    these three conditions hold, the effect of X on Y is identifiable".** Pearl09 states
+    the direction "identifiable, hence expressible"; SP08 derives identifiability from the
+    front-door expression. Reading taken: the converse direction, as SP08 uses it, is a
+    theorem to prove in R4's sense, not an equivalence to assume: `frontdoor_identifiable`
+    derives `Identifiable` from `frontdoor_formula`. The "parameters of P" that the formula
+    uses are marginals P(x′) and conditionals P(z | x), P(y | z, x′) of the observed law,
+    on observed vertices. Under reading 47 the two models' laws are compared at
+    corresponding assignments; a marginal on observed vertices is a sum of the observed
+    law over the values of the other observed vertices (`prob_marginal_sub`), and such a
+    sum is carried from one model to the other by a bijection between the assignments
+    that agree with a1 (resp. a2) outside the summed vertices (`transport`; the latent
+    values are fixed, so the latent value sets, which may differ, play no role). The sums
+    of the formula over the values of Z and of X are carried along E (`sum_vcast`).
+    Positivity is used only through `frontdoor_formula` (reading 51); the transport of
+    marginals and conditionals holds without it.
