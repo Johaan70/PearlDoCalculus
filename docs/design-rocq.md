@@ -509,3 +509,34 @@ digest.
     the converse, from the formula, is proved, not assumed; positivity is used only through
     the formula).
   * **The loop:** 3 CI rounds.
+* `v4.391`, **R6, the ID check** (679 lines; estimate 500): `MixedGraph.v`,
+  `IdAlgorithm.v`, `IdExamples.v`.
+  * **Form:** vertices `nat`, sets `seq nat`, so that everything reduces under
+    `vm_compute`; the corpus wrapper `id_case_check g X Y` takes a graph in CORPUS.md's form
+    `(n, edges, latents)`, computes its latent projection (RERS Def. A.2, latents
+    parentless) and runs the check on the observed vertices.
+  * **Definitions:** induced subgraphs, reachability and closures, ancestors `An`, `G_X̄`,
+    siblings, districts and c-components `C(G)` (SP08 pp. 1945–1948, SP06 p. 3, RERS
+    Def. 3 and Suppl. pp. 1–3); `id_step`, SP08 Fig. 4 lines 1–7 in order, and `ID`, the
+    recursion with fuel, returning `Some true` (an expression), `Some false` (FAIL at
+    line 5) or `None` (fuel spent); `id_check`. The order π is not formalized: it only
+    shapes the expressions of lines 6 and 7, and the check returns a boolean.
+  * **Theorems** (21 more, all closed): reflection lemmas for the graph computations
+    (`AnP`, `districtP`, `district_eq`, `CP`, `C_proper`); termination: every recursive call
+    decreases `|V|² + |V \ X|` (`id_step_dec`), so the fuel `|V|² + |V| + 1` is proved
+    enough (`ID_terminates`) and a false answer is always a FAIL (`id_check_false`).
+  * **Examples, by `vm_compute`,** each with the page of SP08's claim: not identifiable on
+    all eight graphs of Fig. 1 (the bow included), identifiable on all seven of Fig. 2
+    (the front door included), on R5's back-door graph, and on Fig. 3 (a); not on
+    Fig. 3 (b) (the hedge); Fig. 6 (a) no, (b) yes. On Fig. 3 (a) the lines that fire are
+    3, 4, 2, 7, 2, 1, 2, 1, 2, 6; the first step is line 3 with W = {W1}, and line 7 fires
+    on Fig. 5 (a) with S′ = {W1, Y1}, as on pp. 1952–1953.
+  * **Readings:** 53–58 added; 28 confirmed. Reading 57: SP08's walk-through on Fig. 3 (a)
+    (p. 1953) says "C(G \ {X, W}) = {Y1, W2 → Y2}", but the figure as drawn has no arc
+    between W2 and Y2 (its bidirected arcs are W1 ↔ Y1, X ↔ W2, W1 ↔ W2, W1 ↔ Y2), so
+    there are three c-components and one more line 2/1 pair fires; the final answer, and
+    the formula, are the same, since W2 → Y2 is unconfounded there. The main session
+    checked the drawing from the PDF's vector paths with pypdf (in a home-directory
+    venv; `pip --user` is refused by PEP 668). A reading, not a claimed erratum.
+  * **The loop:** 6 CI rounds for the code, and one for the documents (reading 57).
+  * **Stop for the owner's review** (section 7).

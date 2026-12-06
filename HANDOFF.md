@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.390` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.391` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1026,6 +1026,17 @@ marginals and conditionals of the observed law from one model to another along R
 identification of observed value sets, and `frontdoor_identifiable`, R4's `Identifiable`
 for the front-door graph, derived from R5's front-door formula, for every number field.
 Reading 52. Three CI rounds.
+
+v4.391, unit V5, R6: the ID check in Rocq (`rocq/theories/MixedGraph.v`,
+`IdAlgorithm.v`, `IdExamples.v`; 679 lines): SP08 Fig. 4, lines 1–7, as a computable
+check on vertices `nat` and sets `seq nat`, with the latent projection, ancestors and
+c-components proved to reflect their definitions, and termination proved (the fuel
+`|V|² + |V| + 1` suffices). By `vm_compute` it gives the answers SP08 states for its
+Figs. 1, 2, 3 and 6 and for R5's back-door graph, and the run of the worked example on
+Fig. 3 (a) through line 7. Reading 57: SP08's walk-through groups W2 and Y2 into one
+c-component, which the drawn figure does not support (no arc W2 ↔ Y2, checked from the
+PDF's vector paths); same final answer. A reading, not a claimed erratum. Work stops here
+for the owner's review.
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,
