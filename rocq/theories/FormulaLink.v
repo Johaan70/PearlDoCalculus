@@ -274,7 +274,7 @@ Qed.
 
 Lemma afin_jstep a : inr card a -> afin (jstep cm Fv a) = step Mx (ufin s) (afin a).
 Proof.
-move=> ra; apply/ffunP => v; rewrite stepE; apply: ord_inj.
+move=> ra; apply/ffunP => v; rewrite (stepE Mx (ufin s) (afin a) v); apply: ord_inj.
 rewrite afin_val mech_cval // /jstep cm_n (nth_map 0) ?size_iota ?ltn_ord //.
 by rewrite nth_iota ?ltn_ord // add0n (clamp_id _ _ (cval_lt _ _)).
 Qed.
