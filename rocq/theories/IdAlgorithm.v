@@ -49,7 +49,7 @@ Definition id_step (G : mgraph) (V X Y : seq nat) : nat * outcome :=
     (2, Calls [:: (An G V Y, [seq x <- X | x \in An G V Y], Y)])
   else if W_of G V X Y != [::] then (3, Calls [:: (V, X ++ W_of G V X Y, Y)])
   else if 1 < size (C G (diff V X)) then
-    (4, Calls [seq (V, diff V S, S) | S <- C G (diff V X)])
+    (4, Calls [seq (V, diff V s, s) | s <- C G (diff V X)])
   else if size (C G V) <= 1 then (5, Fails)
   else if S_of G V X \in C G V then (6, Returns)
   else (7, Calls [:: (S'_of G V X, [seq x <- X | x \in S'_of G V X], Y)]).
@@ -138,7 +138,7 @@ case: ifP => [H2 /= [<-] | _].
 case: ifP => [H3 /= [<-] | _].
   by apply: all1; exact: mu_line3 H3.
 case: ifP => [H4 /= [<-] | _].
-  by rewrite all_map; apply/allP => S SC; exact: mu_line4 SC H4.
+  by rewrite all_map; apply/allP => s sC; exact: mu_line4 sC H4.
 case: ifP => [_ | /negbT H5]; first by move=> /=.
 rewrite -ltnNge in H5.
 case: ifP => _; first by move=> /=.
