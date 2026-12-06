@@ -307,7 +307,7 @@ have fixa v : (v < n)%nat -> nth 0 (one_pass Fv (c_ord cm) s) v
   - by apply/allP => w _; rewrite in_nil.
   - by move=> w; rewrite in_nil.
   - by rewrite vo orbT.
-apply: (sol_unique AG) => v; apply: ord_inj.
+apply: (@sol_unique _ _ _ Mx (ufin s) _ AG) => v; apply: ord_inj.
 by rewrite mech_cval // afin_val (clamp_id _ _ (ra v)) (fixa v (ltn_ord v)).
 Qed.
 
