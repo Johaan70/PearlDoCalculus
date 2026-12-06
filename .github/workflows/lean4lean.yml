@@ -164,6 +164,35 @@ jobs:
           echo "::notice title=Lean4Lean::checked all $checked kernel additions of the export; $res"
           echo "Lean4Lean checked all $checked kernel additions of the export"
 
+      - name: Negative control (Hedge.idCheck_iff given another theorem's proof must be rejected)
+        id: control
+        run: |
+          # The same export with one change: the proof of Hedge.idCheck_iff replaced by that
+          # of an earlier theorem with another statement (verification/tamper_export.py, as
+          # in gruszka.yml). Lean4Lean stops at the first declaration it rejects and names
+          # it ("at NAME: ..."), so it must name Hedge.idCheck_iff.
+          set +e
+          set -uo pipefail
+          python3 -I verification/tamper_export.py "$RUNNER_TEMP/export.ndjson" \
+            "$RUNNER_TEMP/names.txt" "$RUNNER_TEMP/tampered.ndjson" Hedge.idCheck_iff | tee "$RUNNER_TEMP/control.log"
+          [ "${PIPESTATUS[0]}" -eq 0 ] || { echo "::error title=Control::cannot make the tampered export"; exit 1; }
+          first=$(sed -n 's/^first tampered: //p' "$RUNNER_TEMP/control.log")
+          (cd "$LEAN4LEAN_DIR" && lake env .lake/build/bin/lean4lean --import "$RUNNER_TEMP/tampered.ndjson") \
+            > "$RUNNER_TEMP/control-lean4lean.log" 2> "$RUNNER_TEMP/control-lean4lean.err"
+          code=$?
+          msg=$(grep -m1 -F "at $first: " "$RUNNER_TEMP/control-lean4lean.err" | head -c 600)
+          echo "Lean4Lean exit code $code; $msg" | tee -a "$RUNNER_TEMP/control.log"
+          if grep -q '^checked [0-9]* declarations$' "$RUNNER_TEMP/control-lean4lean.log"; then
+            echo "::error title=Control::Lean4Lean accepted the export with the proof of $first replaced"
+            exit 1
+          fi
+          if [ "$code" -eq 0 ] || [ -z "$msg" ]; then
+            echo "::error title=Control::expected a rejection at $first; exit code $code: $(head -c 600 "$RUNNER_TEMP/control-lean4lean.err" | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "::notice title=Control::with the proof of one library theorem replaced by that of another, Lean4Lean rejects the export, exit code $code: $(printf '%s' "$msg" | head -c 400)"
+          rm -f "$RUNNER_TEMP/tampered.ndjson"
+
       - name: Result
         if: always()
         run: |
@@ -171,16 +200,17 @@ jobs:
           s="$GITHUB_STEP_SUMMARY"
           ok=true
           for o in "${{ steps.names.outcome }}" "${{ steps.export.outcome }}" \
-                   "${{ steps.coverage.outcome }}" "${{ steps.lean4lean.outcome }}"; do
+                   "${{ steps.coverage.outcome }}" "${{ steps.lean4lean.outcome }}" \
+                   "${{ steps.control.outcome }}"; do
             [ "$o" = success ] || ok=false
           done
           {
             echo "## Lean4Lean kernel check"
             echo
             if $ok; then
-              echo "**PASS**: Lean4Lean (\`$LEAN4LEAN_REV\`) accepted every declaration of the export of \`PearlDoCalculus\` (commit \`$GITHUB_SHA\`, \`$GITHUB_REF_NAME\`); the export's only axioms are \`propext\`, \`Classical.choice\` and \`Quot.sound\`."
+              echo "**PASS**: Lean4Lean (\`$LEAN4LEAN_REV\`) accepted every declaration of the export of \`PearlDoCalculus\` (commit \`$GITHUB_SHA\`, \`$GITHUB_REF_NAME\`); the export's only axioms are \`propext\`, \`Classical.choice\` and \`Quot.sound\`; and it rejected a copy in which one library theorem has another theorem's proof."
             else
-              echo "**FAIL**: names ${{ steps.names.outcome }}, export ${{ steps.export.outcome }}, coverage ${{ steps.coverage.outcome }}, Lean4Lean ${{ steps.lean4lean.outcome }} (commit \`$GITHUB_SHA\`, \`$GITHUB_REF_NAME\`)."
+              echo "**FAIL**: names ${{ steps.names.outcome }}, export ${{ steps.export.outcome }}, coverage ${{ steps.coverage.outcome }}, Lean4Lean ${{ steps.lean4lean.outcome }}, negative control ${{ steps.control.outcome }} (commit \`$GITHUB_SHA\`, \`$GITHUB_REF_NAME\`)."
             fi
             echo
             echo "- lean4export \`$LEAN4EXPORT_TAG\` (\`$LEAN4EXPORT_REV\`), toolchain \`$(tr -d '[:space:]' < lean-toolchain)\`"
@@ -194,6 +224,8 @@ jobs:
             tail -n 20 "$RUNNER_TEMP/lean4lean.log" 2>/dev/null
             echo "----- Lean4Lean stderr (last 40 lines)"
             tail -n 40 "$RUNNER_TEMP/lean4lean.err" 2>/dev/null
+            echo "----- negative control"
+            cat "$RUNNER_TEMP/control.log" 2>/dev/null
             echo '```'
           } >> "$s"
           if $ok; then echo "LEAN4LEAN KERNEL CHECK PASSED"; else echo "LEAN4LEAN KERNEL CHECK FAILED"; exit 1; fi
