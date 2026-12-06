@@ -86,8 +86,11 @@ Hypothesis Dup : forall u v, edge G u v -> Dp v -> Dp u.
 Lemma descend p u v :
   steps_ok G u ((true, v) :: p) -> ow Dp Sp true v p -> ~~ last true (map fst p) -> Dp u.
 Proof.
-elim: p u v => [|[d2 w] p IH] u v //= /andP[uv W] /andP[O O'] L.
-apply: (Dup uv); move: W O O' L; case: d2 => W O O' L.
+elim: p u v => [|[d2 w] p IH] u v /=.
+  by move=> _ _.
+case/andP=> uv W /andP[O O'] L.
+suff Dv : Dp v by exact: (Dup u v uv Dv).
+case: d2 W O O' L => W O O' L.
   exact: (IH v w W O' L).
 by move: O; rewrite /op /=.
 Qed.

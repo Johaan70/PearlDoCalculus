@@ -21,3 +21,6 @@ theories/Reach.v
 theories/DSepFast.v
 theories/CorpusGraph.v
 theories/IdFast.v
+theories/CorpusFormat.v
+theories/CorpusCheck.v
+theories/CorpusSample.v
