@@ -178,7 +178,8 @@ model.
 
 ## 6. The file (Rocq rendering)
 
-The Lean side writes one Rocq source file, `rocq/theories/CorpusData.v`. It uses the
+The Lean side writes one Rocq source file, `CorpusData.v` (not committed; `rocq/corpus_check.sh`
+compiles it as `PearlCorpus.CorpusData`, then `rocq/corpus/Run.v`). It uses the
 types of the corpus format, which unit R7 defines in `rocq/theories/CorpusFormat.v` with
 exactly these shapes (a tuple `(a, b, c)` is `((a, b), c)` in Rocq):
 

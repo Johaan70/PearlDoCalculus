@@ -45,6 +45,8 @@ progress are in [`docs/design-rocq.md`](../docs/design-rocq.md).
 | `theories/CorpusCheck.v` | R7: well-formedness of the cases, the failure list `corpus_failures`, the pass rule `corpus_ok`, and what a passing corpus guarantees |
 | `theories/CorpusSample.v` | R7: a sample corpus from the papers with two negative controls, malformed cases, and the checker on them, by `vm_compute` |
 | `corpus/Run.v` | R7: the runner for the exported corpus `CorpusData.v` (logical path `PearlCorpus`; not in `_CoqProject`) |
+| `corpus_check.sh` | R7: the corpus check in CI (`.github/workflows/rocq-corpus.yml`): builds `rocq/` in the pinned image, compiles the corpus exported by `verification/RocqCorpus.lean` and `corpus/Run.v`; prints `ROCQ-LEAN AGREEMENT OK` or `FAILED` (written by the main session) |
+| `corpus/report.py` | R7: turns the printed failure list into the job summary and annotations, with the text of each failing case; reports every zero denominator (written by the main session) |
 | `SOURCES.md` | R1: the source text (quoted, with paper and page) of every concept of R2–R6 |
 | `CORPUS.md` | R1, R7: the format of the corpus the Lean side exports for the checker (R7–R8), format version 2 |
 | `DEFINITIONS.md` | each concept, its source and its Rocq definition; the readings taken |

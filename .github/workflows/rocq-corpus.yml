@@ -1,0 +1,82 @@
+name: Rocq corpus
+
+# Phase V, unit V5, R7-R8 (docs/design-rocq.md, section 4). Two jobs:
+#   1. export: builds the Lean library and writes the corpus (verification/RocqCorpus.lean):
+#      d-separation and ID cases with Lean's answers, and negative controls, as Rocq source
+#      in the format of rocq/CORPUS.md; uploads it as an artifact (it is not committed).
+#   2. check: builds rocq/ in the pinned MathComp image and checks the corpus by vm_compute
+#      against the Rocq definitions (rocq/corpus_check.sh): every case must agree except
+#      the negative controls, which must all disagree. Every failure is reported in the job
+#      summary and as annotations. Run by hand (Actions tab, "Run workflow") and on every tag.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install elan and the toolchain pinned in lean-toolchain
+        run: |
+          set -euo pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain "$(tr -d '[:space:]' < lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Download the Mathlib cache
+        run: lake exe cache get
+
+      - name: Build the library
+        run: lake build PearlDoCalculus
+
+      - name: Export the corpus
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/corpus"
+          lake env lean --run verification/RocqCorpus.lean "$RUNNER_TEMP/corpus/CorpusData.v" \
+            | tee "$RUNNER_TEMP/corpus/export.log"
+          sha=$(sha256sum "$RUNNER_TEMP/corpus/CorpusData.v" | cut -d' ' -f1)
+          size=$(stat -c %s "$RUNNER_TEMP/corpus/CorpusData.v")
+          echo "::notice title=Corpus::$(tr '\n' ';' < "$RUNNER_TEMP/corpus/export.log") $size bytes, sha256 $sha"
+          {
+            echo "## Corpus exported from Lean"
+            echo
+            echo "commit \`$GITHUB_SHA\` (\`$GITHUB_REF_NAME\`), $size bytes, sha256 \`$sha\`"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/corpus/export.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rocq-corpus
+          path: ${{ runner.temp }}/corpus/
+          if-no-files-found: error
+          retention-days: 90
+
+  check:
+    needs: export
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: rocq-corpus
+          path: ${{ runner.temp }}/corpus
+
+      - name: Check the corpus in Rocq
+        run: |
+          set +e
+          bash rocq/corpus_check.sh "$RUNNER_TEMP/corpus/CorpusData.v" --summary "$GITHUB_STEP_SUMMARY"
+          exit $?
