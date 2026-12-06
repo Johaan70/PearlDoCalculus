@@ -13,7 +13,7 @@
    * The formula's value at an environment (CORPUS.md 5.3; SP08 p. 1953 for
      P(y | z, do(x)) = P_x(y, z) / P_x(z)): [feval], the direct definition.
    The shortcuts used by the check ([ptab], [ptab_of], [compile], [ceval]) are proved equal
-   to the direct definitions in FormulaFast.v. Readings 67-74 in rocq/DEFINITIONS.md. *)
+   to the direct definitions in FormulaFast.v. Readings 67-76 in rocq/DEFINITIONS.md. *)
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path.
 From Stdlib Require Import BinNat.
 From PearlRocq Require Import CorpusFormat.

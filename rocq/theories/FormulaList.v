@@ -75,9 +75,11 @@ Theorem nth_assigns_mr (cs vs : seq nat) :
 Proof.
 elim: cs vs => [|c cs IH] [|a t] //= /andP [ac tA].
 have mrlt : mr cs t < size (assigns cs) by rewrite size_assigns; exact: mr_lt.
-rewrite -size_assigns (@nth_flatten_map _ [::] _ _ (size (assigns cs))) ?size_iota //.
-- by rewrite /= (nth_map [::]) // nth_iota // add0n IH.
-- by move=> i /=; rewrite size_map.
+have Sf : forall i, size [seq i :: s | s <- assigns cs] = size (assigns cs).
+  by move=> i; rewrite size_map.
+rewrite -size_assigns (@nth_flatten_map _ [::] _ (iota 0 c) _ a (mr cs t) Sf) ?size_iota //.
+cbv beta.
+by rewrite (nth_map [::]) // nth_iota // add0n IH.
 Qed.
 
 Lemma nth_map_assigns {T : Type} (d : T) (g : seq nat -> T) (cs vs : seq nat) :

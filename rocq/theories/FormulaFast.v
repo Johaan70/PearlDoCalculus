@@ -231,7 +231,9 @@ Theorem ptab_ofE ds Xs t : inr card t -> ptab_of c ds (pmemo c ds) Xs t = ptab c
 Proof.
 move=> rt; rewrite /ptab_of; case: ifP => // XD.
 rewrite /pmemo (nth_map [::]) ?index_mem // nth_index //.
-rewrite nth_map_assigns; last by rewrite /ccards c_card_E -mem_assigns; exact: restr_assigns.
+have rA : all2 (fun a b => (a < b)%nat) (restr t Xs) (ccards c Xs).
+  by rewrite /ccards c_card_E -mem_assigns; exact: restr_assigns.
+rewrite (nth_map_assigns _ _ _ _ rA).
 by apply: ptab_ext => v vX; rewrite /restr upd_env_restr vX.
 Qed.
 
@@ -252,7 +254,9 @@ Proof.
 move=> rt; rewrite formula_wf_fP => /and5P [/andP [_ Yo] /andP [_ Zo] _ _ _].
 have Wo : all (fun v => (v < n)%nat && (v \notin L)) (Ys ++ Zs) by rewrite all_cat Yo Zo.
 rewrite ceval_cP fp_tableE.
-rewrite nth_map_assigns; last by rewrite /ccards c_card_E -mem_assigns; exact: restr_assigns.
+have rA : all2 (fun a b => (a < b)%nat) (restr t (Ys ++ Zs ++ Xs)) (ccards c (Ys ++ Zs ++ Xs)).
+  by rewrite /ccards c_card_E -mem_assigns; exact: restr_assigns.
+rewrite (nth_map_assigns _ _ _ _ rA).
 set t' := upd_env _ (Ys ++ Zs ++ Xs) _.
 have agr v : v \in Ys ++ Zs ++ Xs -> nth 0%nat t' v = nth 0%nat t v.
   by move=> vv; rewrite /t' /restr upd_env_restr vv.

@@ -472,8 +472,118 @@ checker's answers are those of the reviewed definitions.
   `sample_ok`, `sample_flipped_not_ok` (one more wrong answer fails),
   `malformed_dsep_failures`, `malformed_id_failures` (one malformed case per condition,
   each reported malformed), `malformed_not_ok` (malformed cases never pass, even as
-  controls), `header_failures` (a formula case is malformed until R8; a wrong version
-  and wrong counts are reported).
+  controls), `header_failures` (a wrong version and wrong counts are reported; since R8
+  the formula case there meets a zero denominator, section R8 below).
+
+## R8. The formula cases
+
+R8 checks the formula cases of `CORPUS.md` (sections 5.1–5.4, as amended for R8): for
+every model of a case, all values x of X, y of Y and w of the other free vertices of the
+formula, the value of the formula equals P_x(y). The semantics is written once, as
+computable code over a record of field operations; the corpus check runs it over Stdlib's
+rationals `Q`, and the proofs run the same code over a MathComp number field R, where the
+computed P_x(w) is proved equal to R3's `Pdo` of the model seen as an R3 model.
+
+### Field operations
+
+* Source: `CORPUS.md` section 1 ("A rational is a pair (num, den)"), section 5.3
+  ("Division by zero gives 0 [...] Arithmetic is exact (rational)"). Readings 67, 69.
+* Rocq: `theories/FormulaSem.v`: `fops F` (zero, one, sum, product, quotient, test for
+  zero, equality, and the quotient of two binary naturals `frat`), `fsum`, `fprod`,
+  `lawval` (a corpus rational in F), `sumN`, `prodN`. `theories/FormulaQ.v`: `Qops` (the
+  rationals, every result in lowest terms by `Qred`), `q_pair` (a rational as
+  (numerator, denominator) in lowest terms). `theories/FormulaR.v`: `Rops R` (a MathComp
+  number field), `toR` (a binary natural in R), `ratR` (a corpus rational in R); theorems
+  `ratR_wt` (each rational of a law is its weight over the least common denominator),
+  `law_sum1` (a law that passes `law_ok` sums to exactly 1 in R); helpers `toR_add`,
+  `toR_mul`, `toR_sum`, `toR_prod`, `toR_eq0`, `toR_gt0`, `fsumR`, `fprodR`, `fratR`,
+  `lawvalR`, `law_den_div`, `law_den_neq0`, `law_den_R0`, `sum_ord_iota`,
+  `prod_ord_iota`, `div_div_same`.
+
+### Models and their solutions
+
+* Source: SP08 Def. 1, p. 1943 (the model; "⋃F is a function from U to V"); SP08
+  p. 1944 ("P(u) = ∏_{u_i∈u} P(u_i)", "P(γ) = ∑_{u | u ⊨ γ} P(u)"); SP06 p. 3 and
+  Pearl09 pp. 107–108 (the submodel M_x); Pearl09 eq. (7), p. 108 (P_x(y)); `CORPUS.md`
+  section 5.2. Readings 68–71.
+* Rocq: `theories/FormulaSem.v`: `assigns cs` (all value lists in mixed-radix order),
+  `mr` (the mixed-radix index), `upd_env`, `restr`, `agreel`, `cv`, `cards`, `clamp`,
+  `parents`, `observed_vs`, `law_den`, `law_wt`, `law_wts`, `law_ok` (a well-formed law:
+  its length, positive denominators, weights summing to the least common denominator),
+  `chk`, `topo_ok` (a topological order), `kahn_round`, `kahn`, `cmodel` and `cm_of` (a
+  corpus model prepared for computation: parents, tables, laws, the common denominator D
+  of the background law, the order, and the background assignments with their weights),
+  `bgcards` (the background assignments: a value for each latent vertex), `cval` (the
+  value of a vertex in M_x from its parents' values), `one_pass`, `jstep`, `csol` (the
+  solution of M_x), `PuF` (P(u)), `px_def` (P_x(w), the direct definition), and the
+  shortcut: `mask`, `ins`, `aggregate`, `ptab` (the observed parts of the solutions of
+  M_x with their weights, equal solutions merged), `wq`, `px_fast`, `pmemo`, `ptab_of`
+  (the tables of every do-set, computed once), `model_positive` (P(v) > 0 for every
+  assignment v of the observed vertices), `model_okb` (a model of the graph, `CORPUS.md`
+  5.2).
+* `theories/FormulaList.v` (lemmas of finite combinatorics, no source): `all2_ltP`,
+  `mem_assigns`, `assigns_uniq`, `size_assigns`, `mr_lt`, `nth_assigns_mr`,
+  `nth_map_assigns`, `inr` (an environment in range), `upd_env_restr`, `upd_env_inr`,
+  `restr_assigns`, `zeros_inr`, `agreel_ext`, `one_pass_fix` (one pass along a
+  topological order solves every equation), `one_pass_lt`, `one_pass_ext`, `ins_sum`,
+  `aggregate_sum`, `lookupE`.
+* `theories/FormulaLink.v` (the link to R3): `iter_step_sol` (n rounds of the equations
+  from any start give R3's `sol`, in an acyclic graph); `tolist`, `ofl`, theorem
+  `sum_tolist` (a sum over R3's dependent assignments is a sum over value lists);
+  `lawv`, `lawR`, `blaw`, `bgc`, `parsO`, `pmech`, `cpcm` (the corpus model as an R3
+  `pcm` on R7's `cgraph n es L`: the latent vertices copy their background variable,
+  which has their law; an observed vertex has a one-valued background variable and
+  applies its table to its parents), `afin`, `ufin`; theorems `csol_sol` (the computed
+  solution is R3's solution of M_x), `Pu_fin` (P(u) is R3's `Pu`), `agree_fin`, and the
+  main theorem `px_def_Pdo`: for a well-formed model of an acyclic graph, the computed
+  P_x(w) over R is R3's `Pdo cpcm X x W w`.
+
+### Formulas
+
+* Source: `CORPUS.md` 5.1 and 5.3; SP08 p. 1953 and SP06 p. 3 ("P(y | z, do(x)) =
+  P_x(y, z) / P_x(z)"); SP08 p. 1952 (the expressions ID returns); Pearl09 eq. (25),
+  p. 115. Readings 72, 73.
+* Rocq: `theories/FormulaSem.v`: `feval` (the value of a formula at an environment, with
+  a flag for a zero denominator; the direct definition), `cform` (a formula whose fP
+  terms carry tables of values), `fp_keys`, `free_vs` (the free vertices), `lookup`,
+  `fp_entry`, `fp_table3`, `fp_table`, `compile_with`, `compile`, `ceval` (the shortcut:
+  every fP read from its table), `obs_set`, `disj`, `formula_wf` (`CORPUS.md` 5.1),
+  `extra` (the free vertices outside X ∪ Y), `dsof`, `xys`, `env_of` (the environment
+  (x, y, w)), `result_at`, `results_with`, `model_eval` (the evaluation of a case in a
+  model: positivity, and at every environment the values of X, Y and W, the formula's
+  value, P_x(y), the zero-denominator flag, and whether the two values are equal).
+* `theories/FormulaFast.v`: theorems `px_fast_def` (the shortcut P_x(w) is `px_def`, for
+  W observed), `ptab_ofE` (the memo tables are `ptab`), `ceval_compile` (the compiled
+  formula has the value and the flag of `feval` at every environment in range),
+  `px_fast_Pdo` (the shortcut P_x(w) is R3's `Pdo`), `model_eval_spec` (every result of
+  `model_eval` over R is, at its environment s in range, `feval` of the formula at s,
+  its flag, and R3's P_x(y) of `cpcm`); helpers `weight`, `weight_PuF`, `agree_mask`,
+  `aggregate_wq`, `wq_ptab`, `cval_ext`, `csol_ext`, `ptab_ext`, `wq_ext`, `ceval_fP`,
+  `ceval_with`, and one equation per constructor (`feval_fP`, ..., `compile_fSum`).
+
+### The check of the formula cases
+
+* Source: `CORPUS.md` 5.4 and 6, as amended for R8. Readings 72–76.
+* Rocq: `theories/CorpusCheck.v`: `fc_id`, `fc_graph`, `fc_X`, `fc_Y`, `fc_formula`,
+  `fc_models`, `fc_expected`, `formula_ok` (a well-formed formula case), `fc_evals` (every
+  model evaluated over Q), `evals_zero`, `evals_pos`, `evals_agree`, `formula_answer`,
+  `entry_of`, `formula_entry` (reasons 0, 1 and 2), `indexed`, `mk_detail`, `details_of`,
+  `case_details`, `details_from`, `formula_details` (the details of the failing formula
+  cases); theorem `corpus_ok_formula` (in a passing corpus every formula case that is not
+  a control is well-formed, meets no zero denominator, has positive models only, and its
+  computed answer is its expected answer). `rocq/corpus/Run.v` prints
+  `formula_details` last, with `Z_scope` open.
+* `theories/CorpusSample.v` (R8 part): the back-door formula (Pearl09 eq. (25), p. 115)
+  and the front-door formula (SP08 p. 1949; `CORPUS.md` section 7), each in two positive
+  models of our own; the napkin formula on Pearl's napkin graph (W1 → W2 → X → Y, latent
+  confounders of W1 and X and of W1 and Y), with W2 free, in a positive model of our own;
+  the back-door formula without the factor P(z) (the negative control, formula case 3);
+  P(y | x) on the back-door graph (expected false); P(y | do(x)) itself. Theorems by
+  `vm_compute`: `sample_failures`, `sample_ok`, `sample_flipped_not_ok` (now with the
+  formula control), `malformed_formula_failures` (ten malformed formula cases, among them
+  a non-positive model), `zero_formula_failures` (the front-door formula in the model of
+  `CORPUS.md` section 7, and the back-door formula in a non-positive model: reason 2),
+  `sample_details`, `zero_formula_details` (the printed details).
 
 ## Readings taken
 
@@ -1096,3 +1206,82 @@ them has been checked against published errata.
 66. **`CORPUS.md` section 5, the formula cases (checked from unit R8).** Reading taken:
     in R7 every formula case is reported malformed, `(2, number, 1, expected, false)`, so
     that a corpus with a formula case cannot pass before the formula checker exists.
+
+67. **`CORPUS.md` section 5.3: "Arithmetic is exact (rational)"; SP08 p. 1943: P(u) a
+    probability.** The corpus check must compute, and the proofs speak of a number field
+    R. Reading taken: the semantics is written once over a record of field operations
+    (`fops`); the check instantiates it with Stdlib's `Q` (every result in lowest terms by
+    `Qred`, equality by `Qeq_bool`), the proofs with any MathComp `numFieldType` R
+    (`Rops`). The link to R3 (`px_def_Pdo`, `model_eval_spec`) is proved for R; that the
+    `Q` instance computes the same rationals as R = ℚ is not a theorem here, it rests on
+    the code being the same. Division by 0 is 0 in both (`Qdiv` and MathComp's `x / 0`).
+
+68. **`CORPUS.md` section 5.2: a table's "entries < card(v)".** A value outside the value
+    set cannot occur in a well-formed model, but the computation must be total. Reading
+    taken: such a value is read as 0 (`clamp`), as R3's `inord` does in `cpcm`, so the
+    computed solution and R3's agree on every input in range.
+
+69. **`CORPUS.md` section 5.2: "The rationals sum to exactly 1".** Reading taken: a law
+    is well-formed (`law_ok`) when it has `card(l)` entries with positive denominators,
+    and its weights num · (D / den) over the least common multiple D of its denominators
+    sum to exactly D (so the rationals sum to exactly 1, `law_sum1`). The background law
+    is computed with binary naturals: P(u) is the product of the weights over the
+    product of the D's (`weight_PuF`), and P_x(w) a sum of weights over the same
+    denominator, which cancels in every quotient of an fP term.
+
+70. **SP08 Def. 1, p. 1943: P(u) a probability distribution.** `cpcm` must be an R3
+    model for every corpus model, also one whose law is malformed. Reading taken: a
+    malformed law is replaced, in `cpcm` only, by the point mass at 0; the link theorems
+    assume every law well-formed (as `formula_ok` checks), so the replacement is never
+    used for a checked case.
+
+71. **`CORPUS.md` section 5.2: "computed along any topological order; the result is
+    unique because g is acyclic".** Reading taken: the order is computed by Kahn's rounds
+    (`kahn`) and checked (`topo_ok`); one pass along it gives the solution
+    (`one_pass_fix`). Should the check fail (it does not for an acyclic graph, but this
+    is not used), n rounds of all equations are made, R3's own definition of the
+    solution. Either way the result is R3's solution of M_x (`csol_sol`).
+
+72. **`CORPUS.md` sections 5.3 and 5.4 as amended for R8 (the coordinator's format
+    change): the free vertices W of f outside X ∪ Y, "at every w, not at one chosen
+    w".** Reading taken: the environment (x, y, w) gives X the values x, Y the values y,
+    W the values w, and 0 to every other vertex (never read: every vertex of an fP term
+    is free or bound by an enclosing fSum). The free vertices are those of the fP terms
+    not bound by an enclosing fSum (`free_vs`); they are observed by well-formedness of
+    the fP terms (`formula_wf`), and `formula_ok` states it again. The answer is true when
+    the two values are equal at every model and every (x, y, w).
+
+73. **`CORPUS.md` 5.2 "every model is a model of g and positive", and the zero
+    denominators (unit R8 brief: "every zero denominator met (fP or fDiv) is reported as
+    reason 2").** Positivity can be checked before or after the evaluation, and a
+    non-positive model may meet a zero denominator. In a positive model every P_x(w) on
+    observed vertices is positive (the backgrounds that give (x, w) in M give it in M_x),
+    so no zero denominator is ever met; zero denominators occur only in non-positive
+    models. Reading taken: `formula_ok` checks everything but positivity, and a case
+    that fails it is malformed (reason 1) without evaluation; otherwise every model is
+    evaluated, and a zero denominator in any model, at any environment, gives reason 2
+    (computed: whether the values agreed everywhere), whatever the positivity; otherwise
+    a non-positive model gives reason 1; otherwise the case agrees or disagrees (reason
+    0). So a zero denominator is reported as such, and a case with one never passes.
+
+74. **Unit R8 brief: `formula_details`, "for each failing formula case one entry".**
+    Reading taken: failing means well-formed and reason 0 or 2 (a malformed case has no
+    meaningful values). The entry is at the first environment, in the order of the
+    models and of the values (x, then y, then w, in mixed-radix order), at which a zero
+    denominator is met or the values differ, or, for a control that agrees everywhere
+    (expected false), at the first environment of the first model. The entry is
+    `(case, model, [:: values of X, Y, W], (num, den), (num, den))` with every number an
+    integer of Stdlib's `Z` (binary, so that large denominators stay cheap), the
+    rationals in lowest terms (`q_pair`, from `Qred`); `Run.v` opens `Z_scope` before the
+    last `Eval`, so they print as plain numbers.
+
+75. **`CORPUS.md` 5.2: "A model is positive when P(v) > 0 for every assignment v of
+    values to all observed vertices".** Reading taken: P(v) is the observed law, P_x(v)
+    with X empty, over all observed vertices (`model_positive`); the latent vertices play
+    no role in the assignment v.
+
+76. **`CORPUS.md` 5.1: "In `fP Ys Zs Xs` the three sets are pairwise disjoint sets of
+    observed vertices; [...] In `fSum Vs a` the set `Vs` is a set of observed
+    vertices".** Reading taken: "set" means a vertex set of section 1 (strictly
+    increasing, below n), so an unsorted set in a formula is malformed, as in the other
+    case kinds; `fSum` with an empty set sums over the single empty assignment.

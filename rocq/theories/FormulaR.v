@@ -122,7 +122,8 @@ have q0 : (0 < q.2)%nat := allP pos q qin.
 have D0 := law_den_neq0 law pos.
 case: (law_den_div law q qin) => k Dk.
 have k0 : toR k != 0 :> R by apply: toR_neq0 => E; apply: D0; rewrite Dk E.
-rewrite /law_wt Dk N.div_mul; last exact: of_nat_neq0.
+have q2 : N.of_nat q.2 <> N0 := of_nat_neq0 q.2 q0.
+rewrite /law_wt Dk (N.div_mul _ _ q2).
 rewrite !toR_mul !toR_nat /ratR.
 by rewrite [toR k * _]mulrC -mulf_div divff // mulr1.
 Qed.

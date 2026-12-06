@@ -155,15 +155,17 @@ case vL: (nat_of_ord v \in L); last first.
   have -> : bgc v = 0%nat by rewrite /bgc vL.
   by rewrite (_ : iota 0 1 = [:: 0%nat]) // big_seq1 /blaw vL.
 have -> : bgc v = cv card v by rewrite /bgc vL.
-rewrite (eq_bigr (lawR v)); last by move=> e _; rewrite /blaw vL.
+have E1 e : blaw v e = lawR v e by rewrite /blaw vL.
+rewrite (eq_bigr _ (fun e _ => E1 e)).
 case ok: (law_ok (cv card v).+1 (lawv v)).
   case/and3P: (ok) => /eqP S _ _.
-  rewrite (eq_bigr (fun e => ratR (nth (0, 1)%nat (lawv v) e))); last first.
-    by move=> e _; rewrite /lawR ok.
+  have E2 e : lawR v e = ratR (nth (0, 1)%nat (lawv v) e) by rewrite /lawR ok.
+  rewrite (eq_bigr _ (fun e _ => E2 e)).
   rewrite -S -[RHS](law_sum1 R _ _ ok) [RHS](big_nth (0, 1)%nat) /index_iota subn0.
   by [].
-rewrite (eq_bigr (fun e => (((e == 0)%nat)%:R)%R)); last by move=> e _; rewrite /lawR ok.
-rewrite /= big_cons /= big1_seq ?addr0 ?mulr1n // => e /andP [_]; rewrite mem_iota.
+have E3 e : lawR v e = (((e == 0)%nat)%:R)%R by rewrite /lawR ok.
+rewrite (eq_bigr _ (fun e _ => E3 e)) /= big_cons /= big1_seq ?addr0 ?mulr1n //.
+move=> e /andP [_]; rewrite mem_iota.
 by case: e => [|e] //= _; rewrite mulr0n.
 Qed.
 
@@ -226,7 +228,8 @@ Proof.
 move=> v; move: sA; rewrite mem_assigns => /all2_ltP [S H].
 case: (ltnP v n) => vn.
   move: (H v); rewrite cm_bgcards size_map size_iota (nth_map 0) ?size_iota // nth_iota //.
-  rewrite add0n /bgc => /(_ vn); case: (v \in L) => // /leq_trans; apply; exact: ltn0Sn.
+  rewrite add0n /bgc => /(_ vn); case: (v \in L) => // h.
+  exact: leq_trans h (ltn0Sn _).
 by rewrite nth_default // S cm_bgcards size_map size_iota.
 Qed.
 
@@ -298,7 +301,7 @@ have fixa v : (v < n)%nat -> nth 0 (one_pass Fv (c_ord cm) s) v
   - by move=> w; rewrite in_nil.
   - by rewrite vo orbT.
 apply: (sol_unique AG) => v; apply: ord_inj.
-by rewrite mech_cval // afin_val (clamp_id (ra v)) fixa.
+by rewrite mech_cval // afin_val (clamp_id (ra v)) (fixa v (ltn_ord v)).
 Qed.
 
 End Solution.
@@ -306,7 +309,8 @@ End Solution.
 Lemma s_bg_inr s : s \in assigns (bgcards cm) -> forall v, (nth 0 s v < (bgc v).+1)%nat.
 Proof.
 rewrite mem_assigns => /all2_ltP [S H] v; case: (ltnP v n) => vn.
-  by move: (H v); rewrite cm_bgcards size_map size_iota (nth_map 0) ?size_iota // nth_iota // add0n => ->.
+  move: (H v); rewrite cm_bgcards size_map size_iota (nth_map 0) ?size_iota // nth_iota //.
+  by rewrite add0n => /(_ vn).
 by rewrite nth_default // S cm_bgcards size_map size_iota.
 Qed.
 
@@ -329,8 +333,9 @@ Lemma Pu_fin s : uniq L -> all (fun l => (l < n)%nat) L ->
   Pu cpcm (ufin s) = PuF cm (Rops R) s.
 Proof.
 move=> UL Ln LO sA.
-rewrite /Pu (eq_bigr (fun v : 'I_n => blaw v (nth 0 s v))); last first.
-  by move=> v _; rewrite bg_law_cpcm (ufin_val _ sA).
+have E (v : 'I_n) : bg_law cpcm v (ufin s v) = blaw v (nth 0 s v).
+  by rewrite bg_law_cpcm (ufin_val _ sA).
+rewrite /Pu (eq_bigr _ (fun v _ => E v)).
 rewrite (prod_ord_iota n (fun v => blaw v (nth 0 s v))) /blaw -big_mkcond -big_filter.
 have P : perm_eq [seq v <- iota 0 n | v \in L] L.
   apply: uniq_perm; [exact/filter_uniq/iota_uniq | exact: UL |] => v.
