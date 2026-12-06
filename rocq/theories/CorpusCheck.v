@@ -12,7 +12,6 @@
    those of R2 and R6), [corpus_ok_dsep], [corpus_ok_id], [corpus_ok_formula],
    [corpus_ok_header] (what [corpus_ok] guarantees). Readings in rocq/DEFINITIONS.md,
    readings 62-66 and 67-76. *)
-From Stdlib Require Import BinInt QArith_base.
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path.
 From mathcomp Require Import fintype finset.
 From PearlRocq Require Import Graph DSep DSepCheck DSepFast CorpusGraph IdAlgorithm IdFast.
@@ -133,15 +132,15 @@ Definition formula_ok (k : nat) (c : formula_case) : bool :=
       fc_models c != [::] & all (model_okb g) (fc_models c)].
 
 (* The evaluation of every model of the case, over the rationals. *)
-Definition fc_evals (c : formula_case) : seq (bool * seq (result Q)) :=
+Definition fc_evals (c : formula_case) : seq (bool * seq (result qnum)) :=
   [seq model_eval Qops (fc_graph c) (fc_X c) (fc_Y c) (fc_formula c) m | m <- fc_models c].
 
 (* A zero denominator was met; every model is positive; the values agree everywhere. *)
-Definition evals_zero (evs : seq (bool * seq (result Q))) : bool :=
-  has (fun ev => has (fun r : result Q => r.1.2) ev.2) evs.
-Definition evals_pos (evs : seq (bool * seq (result Q))) : bool := all (fun ev => ev.1) evs.
-Definition evals_agree (evs : seq (bool * seq (result Q))) : bool :=
-  all (fun ev => all (fun r : result Q => r.2) ev.2) evs.
+Definition evals_zero (evs : seq (bool * seq (result qnum))) : bool :=
+  has (fun ev => has (fun r : result qnum => r.1.2) ev.2) evs.
+Definition evals_pos (evs : seq (bool * seq (result qnum))) : bool := all (fun ev => ev.1) evs.
+Definition evals_agree (evs : seq (bool * seq (result qnum))) : bool :=
+  all (fun ev => all (fun r : result qnum => r.2) ev.2) evs.
 
 (* The computed answer of a formula case (CORPUS.md 5.4): in every model, at all values
    of X, Y and of the other free vertices of f, the value of f equals P_x(y). *)
@@ -151,7 +150,7 @@ Definition formula_answer (c : formula_case) : bool := evals_agree (fc_evals c).
    denominator (reason 2) when one was met in any model, before the positivity of the
    models is looked at; malformed when a model is not positive; otherwise none when the
    computed answer is the expected one (reading 73). *)
-Definition entry_of (k : nat) (e : bool) (evs : seq (bool * seq (result Q))) : seq failure :=
+Definition entry_of (k : nat) (e : bool) (evs : seq (bool * seq (result qnum))) : seq failure :=
   if evals_zero evs then [:: (2, k, 2, e, evals_agree evs)]
   else if ~~ evals_pos evs then [:: (2, k, 1, e, false)]
   else if evals_agree evs == e then [::]
@@ -200,20 +199,20 @@ Definition corpus_ok (version : nat) (counts : nat * nat * nat)
    value of f, P_x(y)), all integers; the values of the environment are those of X, then
    of Y, then of the other free vertices of f, each in increasing order of the vertex;
    the two rationals are (numerator, denominator) in lowest terms (reading 74). *)
-Notation detail := (Z * Z * seq Z * (Z * Z) * (Z * Z))%type (only parsing).
+Notation detail := (znum * znum * seq znum * (znum * znum) * (znum * znum))%type (only parsing).
 
-Definition indexed (evs : seq (bool * seq (result Q))) : seq (nat * result Q) :=
+Definition indexed (evs : seq (bool * seq (result qnum))) : seq (nat * result qnum) :=
   flatten [seq [seq (p.1, r) | r <- p.2.2] | p <- zip (iota 0 (size evs)) evs].
 
-Definition mk_detail (k : nat) (ir : nat * result Q) : detail :=
+Definition mk_detail (k : nat) (ir : nat * result qnum) : detail :=
   let r := ir.2 in
-  (Z.of_nat k, Z.of_nat ir.1, [seq Z.of_nat a | a <- r.1.1.1.1], q_pair r.1.1.1.2,
+  (z_of_nat k, z_of_nat ir.1, [seq z_of_nat a | a <- r.1.1.1.1], q_pair r.1.1.1.2,
    q_pair r.1.1.2).
 
 (* One entry for a well-formed formula case that fails with reason 0 or 2: at the first
    environment (models in order, environments in mixed-radix order) where a zero
    denominator was met or the values differ, or else at the first environment. *)
-Definition details_of (k : nat) (e : bool) (evs : seq (bool * seq (result Q))) : seq detail :=
+Definition details_of (k : nat) (e : bool) (evs : seq (bool * seq (result qnum))) : seq detail :=
   if evals_zero evs || (evals_pos evs && (evals_agree evs != e)) then
     let l := indexed evs in
     if [seq ir <- l | ir.2.1.2 || ~~ ir.2.2] ++ l is ir :: _ then [:: mk_detail k ir]

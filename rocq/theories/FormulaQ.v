@@ -20,3 +20,9 @@ Definition Qops : fops Q :=
 
 (* A rational as the pair (numerator, denominator) of integers, in lowest terms. *)
 Definition q_pair (q : Q) : Z * Z := let r := Qred q in (Qnum r, Zpos (Qden r)).
+
+(* Names for CorpusCheck.v, which does not import QArith or ZArith (their scopes would
+   hide MathComp's notations there). *)
+Notation qnum := Q (only parsing).
+Notation znum := Z (only parsing).
+Notation z_of_nat := Z.of_nat (only parsing).
