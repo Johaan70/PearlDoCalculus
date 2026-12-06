@@ -3,7 +3,7 @@
    recursion ([ID], with fuel), the proof that the fuel never runs out ([ID_total],
    [ID_terminates]), the check [id_check], and its form on the corpus graphs of
    rocq/CORPUS.md, section 4 ([id_case_check]). Sources: rocq/SOURCES.md, sections
-   R6.3-R6.5; readings in rocq/DEFINITIONS.md (readings 26, 28-32, 53-58). *)
+   R6.3-R6.5; readings in rocq/DEFINITIONS.md (readings 26, 28-32, 53, 55, 56, 58). *)
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path.
 From PearlRocq Require Import MixedGraph.
 

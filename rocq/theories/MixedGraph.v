@@ -3,7 +3,7 @@
    projection of a graph whose latent vertices have no parents. Everything here is
    computable (by vm_compute) and stated with reflection lemmas against the papers'
    definitions. Sources: rocq/SOURCES.md, sections R2.3, R2.4, R3.9, R6.1, R6.2;
-   readings in rocq/DEFINITIONS.md (readings 24, 25, 53-56). *)
+   readings in rocq/DEFINITIONS.md (readings 3, 24, 25, 53, 54, 56). *)
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path.
 
 Unset Printing Implicit Defensive.

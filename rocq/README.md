@@ -34,6 +34,9 @@ progress are in [`docs/design-rocq.md`](../docs/design-rocq.md).
 | `theories/FrontDoor.v` | R5: the front-door graph (SP08 Fig. 2 (e)); {Z} satisfies the front-door criterion and no set the back-door criterion; the front-door formula in every model on it with a positive observed law |
 | `theories/Transport.v` | R5b: two models with identified observed value sets and equal observed laws have equal marginals and conditionals on observed vertices at corresponding assignments (sums carried along the identification) |
 | `theories/FrontDoorId.v` | R5b: the front-door effect is identifiable (Pearl09 Def. 2), derived from the front-door formula, for every number field |
+| `theories/MixedGraph.v` | R6: mixed graphs on vertices that are natural numbers, induced subgraphs, G_{X̄}, ancestors (`AnP`), districts and C(G) (`districtP`, `CP`, `district_eq`), the latent projection of a corpus graph; computable, with reflection lemmas |
+| `theories/IdAlgorithm.v` | R6: the ID algorithm of SP08 Fig. 4, lines 1–7: one step (`id_step`), the recursion with fuel (`ID`), the proof that the fuel suffices (`ID_total`, `ID_terminates`), the check `id_check` and its corpus form `id_case_check` |
+| `theories/IdExamples.v` | R6: the ID check on the graphs of SP08 Figs. 1, 2, 3 and 6 and R5's back-door graph, against the paper's stated answers, and the run of ID on Fig. 3 (a), by `vm_compute` |
 | `SOURCES.md` | R1: the source text (quoted, with paper and page) of every concept of R2–R6 |
 | `CORPUS.md` | R1: the format of the corpus the Lean side exports for the checker (R7–R8) |
 | `DEFINITIONS.md` | each concept, its source and its Rocq definition; the readings taken |
