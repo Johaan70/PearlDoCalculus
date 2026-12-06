@@ -262,7 +262,7 @@ rewrite mech_cpcm /pmech val_inord_clamp cm_L cm_card.
 case: ifP => vL; first by rewrite ufin_val.
 rewrite cm_tabv ?ltn_ord // cm_pars ?ltn_ord // /ccards cm_card /restr -parsO_val -map_comp.
 congr (clamp _ _ (nth _ _ (mr _ _))); apply: eq_map => p /=.
-by rewrite afin_val (clamp_id (ra p)).
+by rewrite afin_val (clamp_id _ _ (ra p)).
 Qed.
 
 Lemma inr_jstep a : inr card (jstep cm Fv a).
@@ -276,7 +276,7 @@ Lemma afin_jstep a : inr card a -> afin (jstep cm Fv a) = step Mx (ufin s) (afin
 Proof.
 move=> ra; apply/ffunP => v; rewrite stepE; apply: ord_inj.
 rewrite afin_val mech_cval // /jstep cm_n (nth_map 0) ?size_iota ?ltn_ord //.
-by rewrite nth_iota ?ltn_ord // add0n (clamp_id (cval_lt _ _)).
+by rewrite nth_iota ?ltn_ord // add0n (clamp_id _ _ (cval_lt _ _)).
 Qed.
 
 Lemma afin_iter j :
@@ -308,7 +308,7 @@ have fixa v : (v < n)%nat -> nth 0 (one_pass Fv (c_ord cm) s) v
   - by move=> w; rewrite in_nil.
   - by rewrite vo orbT.
 apply: (sol_unique AG) => v; apply: ord_inj.
-by rewrite mech_cval // afin_val (clamp_id (ra v)) (fixa v (ltn_ord v)).
+by rewrite mech_cval // afin_val (clamp_id _ _ (ra v)) (fixa v (ltn_ord v)).
 Qed.
 
 End Solution.
@@ -329,7 +329,7 @@ Proof.
 move=> ra Wn Win; apply/forall_inP/allP => [H v vW | H v].
   have vn : (v < n)%nat := allP Wn v vW.
   have E := congr1 (@nat_of_ord _) (eqP (H (Ordinal vn) (by rewrite inE))).
-  by rewrite !afin_val /= (clamp_id (ra v)) (clamp_id (Win v vW)) in E; apply/eqP.
+  by rewrite !afin_val /= (clamp_id _ _ (ra v)) (clamp_id _ _ (Win v vW)) in E; apply/eqP.
 rewrite inE => vW; apply/eqP/ord_inj; rewrite !afin_val.
 by rewrite (eqP (H v vW)).
 Qed.
