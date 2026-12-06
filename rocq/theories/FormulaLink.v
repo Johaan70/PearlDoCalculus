@@ -7,11 +7,12 @@
    Main theorem [px_def_Pdo]: for a model whose laws are well-formed, the computed P_x(w)
    ([px_def], over the field operations of R) is R3's probability under do,
    [Pdo cpcm X x W w] (Pearl09 eq. (7), p. 108; SP08 p. 1944). Reading 70. *)
-From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path choice.
-From mathcomp Require Import fintype fingraph finfun finset bigop ssralg ssrnum.
 From Stdlib Require Import BinNat.
 From PearlRocq Require Import Graph DepFun Model CorpusGraph CorpusFormat FormulaSem.
 From PearlRocq Require Import FormulaList FormulaR.
+(* MathComp last: CorpusFormat re-exports ssrbool, whose [inE] would hide finset's. *)
+From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path choice.
+From mathcomp Require Import fintype fingraph finfun finset bigop ssralg ssrnum.
 
 Unset Printing Implicit Defensive.
 

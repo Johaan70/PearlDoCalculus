@@ -11,11 +11,12 @@
    * [model_eval_spec]: every result of the evaluation of a formula case in a model
      ([model_eval] over R) is, at its environment s, the direct value of the formula, its
      zero-denominator flag, and R3's P_x(y) = [Pdo] of the model as an R3 model. *)
-From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq.
-From mathcomp Require Import fintype finfun finset bigop ssralg ssrnum.
 From Stdlib Require Import BinNat.
 From PearlRocq Require Import Graph Model CorpusGraph CorpusFormat FormulaSem FormulaList.
 From PearlRocq Require Import FormulaR FormulaLink.
+(* MathComp last: CorpusFormat re-exports ssrbool, whose [inE] would hide finset's. *)
+From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq.
+From mathcomp Require Import fintype finfun finset bigop ssralg ssrnum.
 
 Unset Printing Implicit Defensive.
 
