@@ -1,0 +1,246 @@
+name: Gruszka kernel check
+
+# Phase V, unit V1c (docs/roadmap.md; docs/results.md, "Third independent kernel check with
+# Gruszka"). Exports every declaration of the library, with everything it depends on, by
+# lean4export at the tag that matches lean-toolchain, exactly as the External kernel check
+# (external-kernel.yml) does for nanoda, converts the export to Susz with `susz pack`, and
+# checks it with Gruszka, a Lean 4 kernel written from scratch in Rust (normalization by
+# evaluation). Separate from the other workflows; run by hand (Actions tab, "Run workflow")
+# and on every tag.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  # lean4export at the tag matching lean-toolchain, and the commit that tag names
+  LEAN4EXPORT_TAG: v4.33.0
+  LEAN4EXPORT_REV: 15f6055e299ad5b89345e533cc2192f4cc00f659
+  # Gruszka 0.2.7, the source the Lean Kernel Arena lists for its entry (2026-11-30)
+  GRUSZKA_REV: 1eb4f7e219bf32b8c5189f9ca0781f8775bbc1ae
+  # the susz packer, the version Gruszka's Cargo.lock pins for its reader
+  SUSZ_VERSION: 0.5.0
+
+jobs:
+  gruszka:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that lean4export's toolchain matches ours
+        run: |
+          set -euo pipefail
+          tc="$(tr -d '[:space:]' < lean-toolchain)"
+          echo "lean-toolchain: $tc, lean4export tag: $LEAN4EXPORT_TAG"
+          if [ "${tc##*:}" != "$LEAN4EXPORT_TAG" ]; then
+            echo "lean-toolchain changed: update LEAN4EXPORT_*" >&2
+            exit 1
+          fi
+
+      - name: Free runner disk if needed
+        run: |
+          set -euo pipefail
+          df -h /
+          free_gb=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          if [ "$free_gb" -lt 25 ]; then
+            sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+            df -h /
+          fi
+
+      - name: Build Gruszka and the susz packer
+        run: |
+          set -euo pipefail
+          rustc --version
+          cargo --version
+          d="$RUNNER_TEMP/gruszka"
+          git init -q "$d"
+          git -C "$d" fetch -q --depth 1 https://github.com/jasisz/gruszka "$GRUSZKA_REV"
+          git -C "$d" checkout -q FETCH_HEAD
+          test "$(git -C "$d" rev-parse HEAD)" = "$GRUSZKA_REV"
+          grep -A1 '^name = "susz"$' "$d/Cargo.lock" | grep -qx "version = \"$SUSZ_VERSION\""
+          (cd "$d" && cargo build --release --locked)
+          cargo install --locked susz --version "$SUSZ_VERSION" --root "$RUNNER_TEMP/susz"
+          echo "GRUSZKA=$d/target/release/gruszka" >> "$GITHUB_ENV"
+          echo "SUSZ=$RUNNER_TEMP/susz/bin/susz" >> "$GITHUB_ENV"
+
+      - name: Install elan and the toolchain pinned in lean-toolchain
+        run: |
+          set -euo pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain "$(tr -d '[:space:]' < lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Download the Mathlib cache
+        run: lake exe cache get
+
+      - name: Build the library
+        run: lake build PearlDoCalculus
+
+      - name: Build lean4export
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/lean4export"
+          git init -q "$d"
+          git -C "$d" fetch -q --depth 1 https://github.com/leanprover/lean4export "refs/tags/$LEAN4EXPORT_TAG"
+          git -C "$d" checkout -q FETCH_HEAD
+          test "$(git -C "$d" rev-parse HEAD)" = "$LEAN4EXPORT_REV"
+          (cd "$d" && lake build)
+          echo "LEAN4EXPORT=$d/.lake/build/bin/lean4export" >> "$GITHUB_ENV"
+
+      - name: List the library's declarations
+        id: names
+        run: |
+          set -euo pipefail
+          lake env lean --run verification/ExportNames.lean PearlDoCalculus \
+            "$RUNNER_TEMP/names.txt" "$RUNNER_TEMP/deps.txt" | tee "$RUNNER_TEMP/names.log"
+          n=$(wc -l < "$RUNNER_TEMP/names.txt")
+          echo "names listed: $n"
+          [ "$n" -gt 0 ]
+
+      - name: Export them with their dependencies
+        id: export
+        run: |
+          set -euo pipefail
+          mapfile -t names < <(cut -f1 "$RUNNER_TEMP/names.txt")
+          echo "exporting ${#names[@]} names"
+          lake env "$LEAN4EXPORT" PearlDoCalculus -- "${names[@]}" > "$RUNNER_TEMP/export.ndjson"
+          ls -l "$RUNNER_TEMP/export.ndjson"
+          sha256sum "$RUNNER_TEMP/export.ndjson" | cut -d' ' -f1 > "$RUNNER_TEMP/export.sha256"
+          cat "$RUNNER_TEMP/export.sha256"
+
+      - name: Check that the export contains the library and its dependencies
+        id: coverage
+        run: |
+          set -euo pipefail
+          python3 -I verification/export_coverage.py "$RUNNER_TEMP/export.ndjson" \
+            "$RUNNER_TEMP/names.txt" "$RUNNER_TEMP/deps.txt" | tee "$RUNNER_TEMP/coverage.log"
+          # Gruszka checks the types of the axioms it finds but assumes them, so the axioms
+          # are checked here: exactly the three standard ones.
+          ax=$(sed -n 's/^axioms in the export: //p' "$RUNNER_TEMP/coverage.log")
+          echo "::notice title=Export::$(sed -n 's/^export: //p' "$RUNNER_TEMP/coverage.log"); axioms: $ax"
+          if [ "$ax" != "Classical.choice, Quot.sound, propext" ]; then
+            echo "::error title=Axioms::the export has the axioms: $ax"
+            exit 1
+          fi
+
+      - name: Convert the export to Susz
+        id: pack
+        run: |
+          set +e
+          set -uo pipefail
+          "$SUSZ" pack --no-index "$RUNNER_TEMP/export.ndjson" "$RUNNER_TEMP/export.susz" \
+            > "$RUNNER_TEMP/pack.log" 2>&1
+          code=$?
+          cat "$RUNNER_TEMP/pack.log"
+          if [ "$code" -ne 0 ]; then
+            echo "::error title=susz pack::exit code $code: $(head -c 900 "$RUNNER_TEMP/pack.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          ls -l "$RUNNER_TEMP/export.susz"
+          # the packer's own list of the axioms the file declares, as a second look
+          "$SUSZ" axioms "$RUNNER_TEMP/export.susz" > "$RUNNER_TEMP/susz-axioms.log" 2>&1
+          echo "susz axioms (exit $?):"
+          head -n 40 "$RUNNER_TEMP/susz-axioms.log"
+
+      - name: Check the export with Gruszka
+        id: gruszka
+        run: |
+          # GitHub runs this script with bash -e; switch it off, so that Gruszka's output
+          # and error stream are printed whatever its exit code.
+          set +e
+          set -uo pipefail
+          timer=()
+          if [ -x /usr/bin/time ]; then timer=(/usr/bin/time -v); fi
+          "${timer[@]}" "$GRUSZKA" "$RUNNER_TEMP/export.susz" \
+            > "$RUNNER_TEMP/gruszka.log" 2> "$RUNNER_TEMP/gruszka.err"
+          code=$?
+          echo "Gruszka exit code: $code"
+          echo "----- Gruszka stdout (last 40 lines)"
+          tail -n 40 "$RUNNER_TEMP/gruszka.log"
+          echo "----- Gruszka stderr (last 60 lines)"
+          tail -n 60 "$RUNNER_TEMP/gruszka.err"
+          echo "-----"
+          last=$(grep -v '^\s*$' "$RUNNER_TEMP/gruszka.log" | tail -n 1)
+          res=$(grep -E 'Maximum resident|Elapsed \(wall' "$RUNNER_TEMP/gruszka.err" | tr -s ' \t' ' ' | tr '\n' ';')
+          if [ "$code" -ne 0 ] || [ "$last" != "accepted" ]; then
+            echo "::error title=Gruszka::exit code $code; last line: $(printf '%s' "$last" | head -c 900)"
+            exit 1
+          fi
+          echo "::notice title=Gruszka::accepted the whole export (full check); $res"
+          echo "Gruszka accepted the whole export"
+
+      - name: Negative control (Hedge.idCheck_iff given another theorem's proof must be rejected)
+        id: control
+        run: |
+          set +e
+          set -uo pipefail
+          python3 -I verification/tamper_export.py "$RUNNER_TEMP/export.ndjson" \
+            "$RUNNER_TEMP/names.txt" "$RUNNER_TEMP/tampered.ndjson" Hedge.idCheck_iff | tee "$RUNNER_TEMP/control.log"
+          [ "${PIPESTATUS[0]}" -eq 0 ] || { echo "::error title=Control::cannot make the tampered export"; exit 1; }
+          first=$(sed -n 's/^first tampered: //p' "$RUNNER_TEMP/control.log")
+          "$SUSZ" pack --no-index "$RUNNER_TEMP/tampered.ndjson" "$RUNNER_TEMP/tampered.susz" \
+            > "$RUNNER_TEMP/control-pack.log" 2>&1
+          code=$?
+          if [ "$code" -ne 0 ]; then
+            echo "::error title=Control::susz pack exit code $code: $(head -c 600 "$RUNNER_TEMP/control-pack.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          "$GRUSZKA" "$RUNNER_TEMP/tampered.susz" > "$RUNNER_TEMP/control-gruszka.log" 2>&1
+          code=$?
+          last=$(grep -v '^\s*$' "$RUNNER_TEMP/control-gruszka.log" | tail -n 1)
+          echo "Gruszka exit code $code; last line: $last" | tee -a "$RUNNER_TEMP/control.log"
+          case "$last" in
+            "rejected: $first: "*)
+              [ "$code" -eq 1 ] || { echo "::error title=Control::rejected but exit code $code"; exit 1; } ;;
+            *)
+              echo "::error title=Control::expected a rejection at $first; exit code $code, last line: $(printf '%s' "$last" | head -c 600)"
+              exit 1 ;;
+          esac
+          echo "::notice title=Control::with the proof of one library theorem replaced by that of another, Gruszka rejects the export at $first: $(printf '%s' "${last#rejected: $first: }" | head -c 300)"
+          rm -f "$RUNNER_TEMP/tampered.ndjson" "$RUNNER_TEMP/tampered.susz"
+
+      - name: Result
+        if: always()
+        run: |
+          set -u
+          s="$GITHUB_STEP_SUMMARY"
+          ok=true
+          for o in "${{ steps.names.outcome }}" "${{ steps.export.outcome }}" \
+                   "${{ steps.coverage.outcome }}" "${{ steps.pack.outcome }}" \
+                   "${{ steps.gruszka.outcome }}" "${{ steps.control.outcome }}"; do
+            [ "$o" = success ] || ok=false
+          done
+          {
+            echo "## Gruszka kernel check"
+            echo
+            if $ok; then
+              echo "**PASS**: Gruszka (\`$GRUSZKA_REV\`) accepted the whole export of \`PearlDoCalculus\` (commit \`$GITHUB_SHA\`, \`$GITHUB_REF_NAME\`); the export's only axioms are \`propext\`, \`Classical.choice\` and \`Quot.sound\`; and it rejected a copy in which one library theorem has another theorem's proof."
+            else
+              echo "**FAIL**: names ${{ steps.names.outcome }}, export ${{ steps.export.outcome }}, coverage ${{ steps.coverage.outcome }}, pack ${{ steps.pack.outcome }}, Gruszka ${{ steps.gruszka.outcome }}, negative control ${{ steps.control.outcome }} (commit \`$GITHUB_SHA\`, \`$GITHUB_REF_NAME\`)."
+            fi
+            echo
+            echo "- lean4export \`$LEAN4EXPORT_TAG\` (\`$LEAN4EXPORT_REV\`), toolchain \`$(tr -d '[:space:]' < lean-toolchain)\`"
+            echo "- Gruszka \`$GRUSZKA_REV\`, susz \`$SUSZ_VERSION\`"
+            echo "- export: $(stat -c %s "$RUNNER_TEMP/export.ndjson" 2>/dev/null || echo none) bytes, sha256 \`$(cat "$RUNNER_TEMP/export.sha256" 2>/dev/null || echo none)\`"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/names.log" 2>/dev/null
+            cat "$RUNNER_TEMP/coverage.log" 2>/dev/null
+            echo "----- susz pack"
+            cat "$RUNNER_TEMP/pack.log" 2>/dev/null
+            echo "----- susz axioms"
+            head -n 40 "$RUNNER_TEMP/susz-axioms.log" 2>/dev/null
+            echo "----- Gruszka stdout (last 20 lines)"
+            tail -n 20 "$RUNNER_TEMP/gruszka.log" 2>/dev/null
+            echo "----- Gruszka stderr (last 40 lines)"
+            tail -n 40 "$RUNNER_TEMP/gruszka.err" 2>/dev/null
+            echo "----- negative control"
+            cat "$RUNNER_TEMP/control.log" 2>/dev/null
+            echo '```'
+          } >> "$s"
+          if $ok; then echo "GRUSZKA KERNEL CHECK PASSED"; else echo "GRUSZKA KERNEL CHECK FAILED"; exit 1; fi

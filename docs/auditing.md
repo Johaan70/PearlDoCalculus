@@ -1,12 +1,12 @@
 # Auditing the library
 
 *A guide for a mathematician who wants to audit PearlDoCalculus, written from the state
-of the repository at tag `v4.388` (December 2026).*
+of the repository at tag `v4.389` (December 2026).*
 
-You do not need to read the proofs. Lean's kernel checks them, and a second, independent
-kernel checks them again (step 4). What a machine cannot check is whether the
-**definitions** mean what the literature means, and whether the **statements** say what
-the README claims. That is where an audit is worth your time. This guide takes you there
+You do not need to read the proofs. Lean's kernel checks them, and two more kernels,
+written from scratch by other authors, check them again (step 4). What a machine cannot
+check is whether the **definitions** mean what the literature means, and whether the
+**statements** say what the README claims. That is where an audit is worth your time. This guide takes you there
 in order, from the cheapest check to the most demanding.
 
 The layers of checking, and what each does and does not establish, are in the README's
@@ -17,9 +17,9 @@ notion in plain words first.
 ## 0. What you are asked to trust
 
 Every result rests on:
-* **Lean 4's kernel**, version `v4.33.0` (`lean-toolchain`). nanoda, a second kernel,
-  checks the same proofs (step 4), so a fault in Lean's kernel would have to be repeated
-  in nanoda to go unnoticed.
+* **Lean 4's kernel**, version `v4.33.0` (`lean-toolchain`). nanoda and Gruszka, two
+  kernels written separately from it, by other authors, check the same proofs (step 4),
+  so a fault in Lean's kernel would have to be repeated in both to go unnoticed.
 * **Lean's three standard axioms**: `propext`, `Classical.choice`, `Quot.sound`. They
   make the logic classical, as in ordinary mathematics. No other axiom is used (step 3).
 * **Mathlib's definitions** at commit `db584cd6` (`lake-manifest.json`): finite sets
@@ -174,9 +174,20 @@ the export's count of kernel additions. It is derived from Lean's C++ kernel, as
 authors say, so it guards against faults of the C++ code more than against faults of its
 design ([docs/results.md](results.md#third-kernel-check-with-lean4lean)).
 
-So today every proof has **three** kernel checks, of which **two** are clearly
-independent: Lean's kernel and nanoda. A third checker written from scratch is open
-(unit V1b of the [roadmap](roadmap.md)).
+**Gruszka**, a Lean 4 kernel written from scratch in Rust that decides definitional
+equality by normalization by evaluation, checks the same export on every tag
+(`.github/workflows/gruszka.yml`, the Gruszka kernel check badge), after converting it with
+`susz pack`. Its last line must be `accepted`. As a negative control, the same workflow
+replaces the proof of `Hedge.idCheck_iff` in a copy of the export by another theorem's
+proof (`verification/tamper_export.py`), and Gruszka must reject the copy at that theorem;
+both annotations of the run say what happened
+([docs/results.md](results.md#third-independent-kernel-check-with-gruszka)).
+
+So today every proof has **four** kernel checks, of which **three** are independent:
+Lean's kernel, nanoda and Gruszka. All three checks of the export share one link, the
+exporter, which reads the build output with Lean's own code. To test that link, compare
+the SHA-256 of the export in the job summaries of the three workflows for one tag: the
+export is deterministic, so they must agree.
 
 ## 5. The computed answers
 
