@@ -44,7 +44,7 @@ move=> PQ QP gf fg FF.
 have E j : (P (g j) && (f (g j) == j)) = Q j.
   apply/andP/idP => [[Pgj /eqP <-] | Qj]; first exact: PQ.
   by split; [exact: QP | rewrite fg ?eqxx].
-rewrite (reindex_onto g f); last exact: gf.
+rewrite (reindex_onto g f gf).
 apply: eq_big => [j | j Hj]; first exact: E.
 by apply: FF; rewrite -E.
 Qed.
@@ -175,7 +175,7 @@ move=> HP sub Ha.
 rewrite -(prob_marginal_sub M1 (observed G) W a1 sub).
 rewrite -(prob_marginal_sub M2 (observed G) W a2 sub).
 apply: (sum_corresp E _ a1 a2 _ _ Ha) => [| b1 b2 Hb]; last exact: (HP b1 b2 Hb).
-by apply/subsetP => v vL; rewrite /observed !inE vL /= andbF.
+by apply/subsetP => v vL; rewrite /observed !inE vL /= ?andbF.
 Qed.
 
 (* ... and equal conditionals P(y | z) = P(y, z) / P(z) (SP08 p. 1953, reading 15). *)
