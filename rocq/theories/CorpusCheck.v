@@ -11,7 +11,7 @@
    [corpus_ok] guarantees). Readings in rocq/DEFINITIONS.md, readings 62-66. *)
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path.
 From mathcomp Require Import fintype finset.
-From PearlRocq Require Import DSep DSepCheck DSepFast CorpusGraph IdAlgorithm IdFast.
+From PearlRocq Require Import Graph DSep DSepCheck DSepFast CorpusGraph IdAlgorithm IdFast.
 From PearlRocq Require Import CorpusFormat.
 
 Unset Printing Implicit Defensive.

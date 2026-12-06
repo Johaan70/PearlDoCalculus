@@ -37,6 +37,14 @@ progress are in [`docs/design-rocq.md`](../docs/design-rocq.md).
 | `theories/MixedGraph.v` | R6: mixed graphs on vertices that are natural numbers, induced subgraphs, G_{X̄}, ancestors (`AnP`), districts and C(G) (`districtP`, `CP`, `district_eq`), the latent projection of a corpus graph; computable, with reflection lemmas |
 | `theories/IdAlgorithm.v` | R6: the ID algorithm of SP08 Fig. 4, lines 1–7: one step (`id_step`), the recursion with fuel (`ID`), the proof that the fuel suffices (`ID_total`, `ID_terminates`), the check `id_check` and its corpus form `id_case_check` |
 | `theories/IdExamples.v` | R6: the ID check on the graphs of SP08 Figs. 1, 2, 3 and 6 and R5's back-door graph, against the paper's stated answers, and the run of ID on Fig. 3 (a), by `vm_compute` |
+| `theories/Reach.v` | R7: `iter_fix` (iteration stopping at a fixpoint) and `reach_to` (reachability to a list), with their correctness theorems |
+| `theories/DSepFast.v` | R7: the fast d-separation check by a search over walks, `dsepfP` (it reflects R2's `dsep`), `dsepf_dsepb` (it equals R2's `dsepb`); the acyclicity check `acyclicbP` |
+| `theories/CorpusGraph.v` | R7: a corpus graph as an R2 graph (`cgraph`), its d-separation and acyclicity checks with reflection lemmas |
+| `theories/IdFast.v` | R7: the ID check with tabulated relations and each set computed once, `id_case_fastE` (it equals R6's `id_case_check`) |
+| `theories/CorpusFormat.v` | R7: the types of the corpus format (`CORPUS.md` section 6) |
+| `theories/CorpusCheck.v` | R7: well-formedness of the cases, the failure list `corpus_failures`, the pass rule `corpus_ok`, and what a passing corpus guarantees |
+| `theories/CorpusSample.v` | R7: a sample corpus from the papers with two negative controls, malformed cases, and the checker on them, by `vm_compute` |
+| `corpus/Run.v` | R7: the runner for the exported corpus `CorpusData.v` (logical path `PearlCorpus`; not in `_CoqProject`) |
 | `SOURCES.md` | R1: the source text (quoted, with paper and page) of every concept of R2–R6 |
-| `CORPUS.md` | R1: the format of the corpus the Lean side exports for the checker (R7–R8) |
+| `CORPUS.md` | R1, R7: the format of the corpus the Lean side exports for the checker (R7–R8), format version 2 |
 | `DEFINITIONS.md` | each concept, its source and its Rocq definition; the readings taken |

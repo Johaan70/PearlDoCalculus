@@ -390,6 +390,91 @@ papers' sentences.
   line 7 with S′ = {W1, Y1}). Every computed answer agrees with the paper's statement;
   the trace differs from the paper's text in one c-component (reading 57).
 
+## R7. The corpus checker (d-separation and ID cases)
+
+R7 checks the corpus of `CORPUS.md` (format version 2) against the definitions of R2 and
+R6. R2's check `dsepb` enumerates every list of steps, too slow for graphs of 7 to 12
+vertices, and R6's `id_case_check` recomputes the same sets many times; R7 adds faster
+computations of the same answers and proves them equal to R2's and R6's, so that the
+checker's answers are those of the reviewed definitions.
+
+### Computation helpers
+
+* Source: none (an implementation choice for `vm_compute`). Reading 59.
+* Rocq: `theories/Reach.v`: `iter_fix f k x` (MathComp's `iter k f x`, stopping at a
+  fixpoint), theorem `iter_fixE`; `reach_to A r B` (the elements of a finite type,
+  listed in A, from which r reaches the list B), theorem `reach_toP` (against MathComp's
+  `connect`); helpers `rstep`, `iter_sound`, `iter_leq`, `iter_path`.
+
+### Fast d-separation check
+
+* Source: `SOURCES.md` R2.5–R2.7 (Pearl09 Def. 1, p. 106; SP08 Def. 4, p. 1945; RERS
+  Suppl. pp. 2–3). Readings 4, 5, 59, 60.
+* Rocq: `theories/DSepFast.v`: `op Dp Sp t` (an interior node is open: a collider in Dp,
+  a non-collider not in Sp); `ow`, `topen` (every interior node of a walk is open);
+  theorem `topen_blocks` (with Dp the ancestors of S and Sp = S, a walk is open exactly
+  when S does not block it in the sense of Pearl09 Def. 1, `blocks`); `bb G Dp Sp` (the
+  search relation on states (h, v): the walk has reached v, with an arrowhead at v when h
+  is true); `anc_of G ss` (the ancestors of ss, `anc_ofP`); `dsepf G xs ys ss` (no first
+  step from a vertex of xs reaches a state at a vertex of ys); theorem `shorten_top` (an
+  open walk between distinct vertices shortens to an open path, reading 60); theorem
+  `dsepfP` (`dsepf` reflects R2's `dsep`, for every graph); theorem `dsepf_dsepb` (it
+  equals R2's `dsepb`); `acyclicb`, theorem `acyclicbP` (it reflects Graph.v's
+  `acyclic`). Helpers: `ow_cat`, `ow_interior`, `topenE`, `split_at`, `descend`,
+  `junction`, `ow_join`, `shorten_ctx`, `path_bb`, `open_reach`, `reach_open`,
+  `op_gen`, `op_blocks`.
+
+### Corpus graphs
+
+* Source: `CORPUS.md` sections 2–3 (RERS p. 344). Readings 63, 64.
+* Rocq: `theories/CorpusGraph.v`: `cgraph n es L` (the R2 graph on 'I_n of a corpus
+  graph, its edges tabulated once), theorem `cgraph_edge` (its edge relation is
+  membership in es); `ords n s` (a corpus vertex set as a list of 'I_n);
+  `corpus_dsep`, theorem `corpus_dsepP` (it reflects R2's `dsep` on `cgraph`, with the
+  sets {v | v ∈ X} and so on); `corpus_acyclic`, theorem `corpus_acyclicP`.
+
+### Fast ID check
+
+* Source: `SOURCES.md` R6.4 (SP08 Fig. 4, p. 1952). Reading 61.
+* Rocq: `theories/IdFast.v`: `rtable`, `rlookup`, `fast_mgraph` (the relations
+  tabulated), `closure_f` (`closure` stopping at its fixpoint, `closure_fE`), `An_f`,
+  `C_f`, `id_step_f` (R6's `id_step`, each set computed once), `ID_f`; theorems
+  `id_step_fE`, `ID_fE` (equal to R6's `id_step` and `ID` on a graph with the same
+  relations), `id_case_fastE` (`id_case_fast` equals R6's `id_case_check`).
+
+### Corpus format and checker
+
+* Source: `CORPUS.md` sections 1–6 (format version 2). Readings 62–66.
+* Rocq: `theories/CorpusFormat.v`: `graph`, `dsep_case`, `id_case`, `rational`,
+  `model`, `formula` (constructors `fOne`, `fP`, `fMul`, `fDiv`, `fSum`),
+  `formula_case` (the shapes of `CORPUS.md` section 6). `theories/CorpusCheck.v`:
+  `vset_ok` (a vertex set), `edge_lt`, `disjoint_sets`, `graph_ok` (a well-formed graph,
+  n ≤ 12 included), `dsep_ok`, `id_ok` (well-formed cases at a position), `dsep_answer`,
+  `id_answer` (the computed answers), `dsep_entry`, `id_entry`, `formula_entry`,
+  `header_fails`, `corpus_failures` (the failure list: entries (kind, number, reason,
+  expected, computed) in case order, kinds 0, 1, 2, then the header as kind 3; the list
+  of ID cases is the parameter `ics`, since `is` is a keyword of Rocq), `failures_ok`,
+  `corpus_ok` (the pass rule). Theorems: `dsep_answerP` (the d-separation answer reflects
+  R2's `dsep`), `dsep_answer_dsepb` (it equals R2's `dsepb`), `id_answer_check` (the ID
+  answer equals R6's `id_case_check`), `graph_ok_acyclic`, `corpus_ok_dsep`,
+  `corpus_ok_id` (in a passing corpus every case that is not a control is well-formed
+  and its computed answer is its expected answer), `corpus_ok_header` (a passing corpus
+  has version 2 and the right counts). `rocq/corpus/Run.v` (not in `_CoqProject`) runs
+  the checker on the exported `CorpusData.v`, under the logical path `PearlCorpus`.
+
+### Sample corpus
+
+* Source: Pearl09 pp. 106, 114–115 (`SOURCES.md` R2.5, R2.6, R5.4); SP08 Figs. 1, 2, 3,
+  6 (`SOURCES.md` R6.6); `CORPUS.md` section 7.
+* Rocq: `theories/CorpusSample.v`: 27 d-separation and 22 ID cases in the file format
+  (module `Sample`), with two negative controls (d-separation case 4, ID case 12), by
+  `vm_compute`: `sample_failures` (the failures are exactly the two controls),
+  `sample_ok`, `sample_flipped_not_ok` (one more wrong answer fails),
+  `malformed_dsep_failures`, `malformed_id_failures` (one malformed case per condition,
+  each reported malformed), `malformed_not_ok` (malformed cases never pass, even as
+  controls), `header_failures` (a formula case is malformed until R8; a wrong version
+  and wrong counts are reported).
+
 ## Readings taken
 
 Each entry: the sentence (with paper and page), the readings it admits, the reading taken,
@@ -942,3 +1027,72 @@ them has been checked against published errata.
     FAIL. The check does not test its input conditions (X and Y observed, disjoint, Y
     nonempty, reading 31); `id_case_check` assumes them, as the corpus guarantees, and
     the corpus checker (R7) tests well-formedness.
+
+59. **Pearl09 p. 106, Def. 1: "If S blocks *all* paths from X to Y".** A check that
+    enumerates the paths is exponential in the number of vertices. Reading taken:
+    d-separation stays R2's definition on paths with distinct vertices (reading 5); R7
+    computes it by a search over walks (states: a vertex and whether the walk arrived
+    with an arrowhead at it), proved to give the same answer (`dsepfP`, `dsepf_dsepb`).
+    The search uses two helpers of no source: `iter_fix` (iterate, stopping at a
+    fixpoint) and `reach_to` (the elements that reach a list along a relation), with
+    their correctness theorems (`iter_fixE`, `reach_toP`). These are implementation
+    choices for `vm_compute`, not readings of the papers.
+
+60. **Pearl09 p. 106, Def. 1 (ii): "a collision node that is outside S and has no
+    descendant in S"; RERS Suppl. pp. 2–3: "every collider on the path is an ancestor of
+    C".** On a walk, a vertex may repeat, and cutting the closed walk between two visits
+    creates a new node. Reading taken: an interior node of a walk is open when, as a
+    collider, it is an ancestor of S (descendants reflexive, reading 4, so this is
+    Pearl09's "not (outside S and no descendant in S)", lemma `op_blocks`) and, as a
+    non-collider, it is not in S. With this, the node created by a cut is open
+    (`junction`): the only hard case is a cut node that becomes a collider while both
+    old nodes were non-colliders; then the closed walk leaves the vertex forward and
+    returns backward, so it has a collider that is a descendant of the vertex, and an
+    ancestor of S (`descend`). So every open walk between two distinct vertices shortens
+    to an open path (`shorten_top`), and conversely a path is a walk.
+
+61. **SP08 Fig. 4, p. 1952 (the sets An(Y)_G, An(Y)_{G_{X̄}}, C(G \ X), C(G) of each
+    line).** R6's `id_step` writes each set where the line uses it, so one step computes
+    An(Y) up to three times and C(G) twice, and `closure` always iterates |V| times.
+    Reading taken (an implementation choice, not a reading of the paper): R7's
+    `id_step_f` binds each set once, `closure_f` stops at its fixpoint, and the relations
+    of the mixed graph are tabulated; `ID_fE` and `id_case_fastE` prove the result equal
+    to R6's on every input, so the algorithm checked is R6's.
+
+62. **`CORPUS.md` section 1: "Its number is also its first field, and the checker
+    reports a case whose number field differs from its position as malformed".** The
+    entry of a failure could carry the number field or the position. Reading taken: the
+    position (which is the number the case must have), so that the failure list is in
+    case order and its keys can be compared with the controls; a case with a wrong
+    number field is malformed (reason 1).
+
+63. **`CORPUS.md` sections 2 and 6: "the number of vertices, n ≥ 1"; "at most 3000 cases
+    in each list, graphs of at most 12 vertices"; "each with at most 100 cases"; "every
+    numerator and denominator at most 1000".** Reading taken: n ≥ 1 and n ≤ 12 are
+    conditions on a graph and are checked (a graph outside them is malformed); the
+    limits on the number of cases, on the chunk size and on the rationals are
+    constraints on the exporter (Rocq's `nat` is unary), not conditions on a case, and
+    are not checked: a larger corpus is checked all the same.
+
+64. **`CORPUS.md` section 3: "`X`, `Y`, `Z`: pairwise disjoint sets of vertices of `g`
+    (latent or observed)"; "the latent marks play no role here".** Reading taken: X, Y
+    and Z are checked as vertex sets (strictly increasing, below n) and pairwise
+    disjoint; the graph is checked as in section 2 (latent vertices a vertex set, none
+    with a parent, no directed cycle), since a d-separation case has a graph; the answer
+    ignores the latent marks (`cgraph` keeps them, `dsepf` does not read them).
+
+65. **`CORPUS.md` section 6, the pass rule: "the version is 2, the counts equal the
+    lengths of the lists, every case is well-formed, and the cases that disagree are
+    exactly the controls".** Reading taken: the failure list holds one entry per case
+    that is malformed (reason 1, computed false) or disagrees (reason 0), in case order,
+    then one entry of kind 3 for a wrong version (number 0) and one for wrong counts
+    (number 1), both with reason 1. The corpus passes when the keys (kind, number) of
+    the failures equal the control list and every failure has reason 0. So a control
+    that agrees, a control list that is not increasing, a malformed control, a wrong
+    version and wrong counts all make the corpus fail. The controls are not an argument
+    of the failure list's entries; `corpus_failures` takes them only to have the
+    signature of the runner.
+
+66. **`CORPUS.md` section 5, the formula cases (checked from unit R8).** Reading taken:
+    in R7 every formula case is reported malformed, `(2, number, 1, expected, false)`, so
+    that a corpus with a formula case cannot pass before the formula checker exists.
