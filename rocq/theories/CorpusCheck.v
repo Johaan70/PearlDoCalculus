@@ -189,9 +189,9 @@ Lemma mem_dsep_fails (dc : dsep_case) m ds k f : k < size ds ->
 Proof.
 elim: ds m k => [|c ds IH] m k; first by rewrite /= ?ltn0.
 rewrite dsep_fails_cons mem_cat; case: k => [|k] kS fin.
-  change (f \in dsep_entry (m + 0) c) in fin.
+  change (is_true (f \in dsep_entry (m + 0) c)) in fin.
   by rewrite addn0 in fin; rewrite fin.
-change (f \in dsep_entry (m + k.+1) (nth dc ds k)) in fin.
+change (is_true (f \in dsep_entry (m + k.+1) (nth dc ds k))) in fin.
 rewrite -addSnnS in fin.
 by rewrite (IH m.+1 k kS fin) orbT.
 Qed.
@@ -201,9 +201,9 @@ Lemma mem_id_fails (ic : id_case) m ics k f : k < size ics ->
 Proof.
 elim: ics m k => [|c ics IH] m k; first by rewrite /= ?ltn0.
 rewrite id_fails_cons mem_cat; case: k => [|k] kS fin.
-  change (f \in id_entry (m + 0) c) in fin.
+  change (is_true (f \in id_entry (m + 0) c)) in fin.
   by rewrite addn0 in fin; rewrite fin.
-change (f \in id_entry (m + k.+1) (nth ic ics k)) in fin.
+change (is_true (f \in id_entry (m + k.+1) (nth ic ics k))) in fin.
 rewrite -addSnnS in fin.
 by rewrite (IH m.+1 k kS fin) orbT.
 Qed.
