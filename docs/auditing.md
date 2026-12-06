@@ -1,7 +1,7 @@
 # Auditing the library
 
 *A guide for a mathematician who wants to audit PearlDoCalculus, written from the state
-of the repository at tag `v4.387` (December 2026).*
+of the repository at tag `v4.388` (December 2026).*
 
 You do not need to read the proofs. Lean's kernel checks them, and a second, independent
 kernel checks them again (step 4). What a machine cannot check is whether the
@@ -167,8 +167,16 @@ It catches a declaration that reached the environment without the kernel, or a
 corrupted build file, but not a bug in the kernel itself, since it is the same kernel. It
 was last run at tag `v4.286` (`verification/kernel_check_output.txt`).
 
-So today every proof has **two** independent kernel checks: Lean's kernel and nanoda. A
-third independent kernel is planned as unit V1b ([roadmap](roadmap.md)).
+**Lean4Lean**, the Lean 4 kernel written in Lean, checks the same export again on every
+tag (`.github/workflows/lean4lean.yml`, the Lean4Lean kernel check badge). The job summary
+and an annotation of the run give the number of declarations it checked, which must equal
+the export's count of kernel additions. It is derived from Lean's C++ kernel, as its
+authors say, so it guards against faults of the C++ code more than against faults of its
+design ([docs/results.md](results.md#third-kernel-check-with-lean4lean)).
+
+So today every proof has **three** kernel checks, of which **two** are clearly
+independent: Lean's kernel and nanoda. A third checker written from scratch is open
+(unit V1b of the [roadmap](roadmap.md)).
 
 ## 5. The computed answers
 

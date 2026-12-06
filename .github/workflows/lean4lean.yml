@@ -1,0 +1,199 @@
+name: Lean4Lean kernel check
+
+# Phase V, unit V1b (docs/roadmap.md; docs/results.md, "Third kernel check with
+# Lean4Lean"). Exports every declaration of the library, with everything it depends on, by
+# lean4export at the tag that matches lean-toolchain, exactly as the External kernel check
+# (external-kernel.yml) does for nanoda, and checks the export with Lean4Lean, the Lean 4
+# kernel written in Lean (branch arena-v4.33.0, the one the Lean Kernel Arena runs for this
+# toolchain). Separate from the other workflows; run by hand (Actions tab, "Run workflow")
+# and on every tag.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  # lean4export at the tag matching lean-toolchain, and the commit that tag names
+  LEAN4EXPORT_TAG: v4.33.0
+  LEAN4EXPORT_REV: 15f6055e299ad5b89345e533cc2192f4cc00f659
+  # Lean4Lean, branch arena-v4.33.0 as of 2026-11-21 ("feat: Lean Kernel Arena runner")
+  LEAN4LEAN_BRANCH: arena-v4.33.0
+  LEAN4LEAN_REV: f38a4509971938efcad3474120b64c9b54dcde88
+
+jobs:
+  lean4lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that lean4export's and Lean4Lean's toolchains match ours
+        run: |
+          set -euo pipefail
+          tc="$(tr -d '[:space:]' < lean-toolchain)"
+          echo "lean-toolchain: $tc, lean4export tag: $LEAN4EXPORT_TAG, Lean4Lean: $LEAN4LEAN_BRANCH"
+          if [ "${tc##*:}" != "$LEAN4EXPORT_TAG" ] || [ "arena-${tc##*:}" != "$LEAN4LEAN_BRANCH" ]; then
+            echo "lean-toolchain changed: update LEAN4EXPORT_* and LEAN4LEAN_*" >&2
+            exit 1
+          fi
+
+      - name: Free runner disk if needed
+        run: |
+          set -euo pipefail
+          df -h /
+          free_gb=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          if [ "$free_gb" -lt 25 ]; then
+            sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+            df -h /
+          fi
+
+      - name: Install elan and the toolchain pinned in lean-toolchain
+        run: |
+          set -euo pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain "$(tr -d '[:space:]' < lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Download the Mathlib cache
+        run: lake exe cache get
+
+      - name: Build the library
+        run: lake build PearlDoCalculus
+
+      - name: Build lean4export
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/lean4export"
+          git init -q "$d"
+          git -C "$d" fetch -q --depth 1 https://github.com/leanprover/lean4export "refs/tags/$LEAN4EXPORT_TAG"
+          git -C "$d" checkout -q FETCH_HEAD
+          test "$(git -C "$d" rev-parse HEAD)" = "$LEAN4EXPORT_REV"
+          (cd "$d" && lake build)
+          echo "LEAN4EXPORT=$d/.lake/build/bin/lean4export" >> "$GITHUB_ENV"
+
+      - name: Build Lean4Lean
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/lean4lean"
+          git init -q "$d"
+          git -C "$d" fetch -q --depth 1 https://github.com/digama0/lean4lean "$LEAN4LEAN_REV"
+          git -C "$d" checkout -q FETCH_HEAD
+          test "$(git -C "$d" rev-parse HEAD)" = "$LEAN4LEAN_REV"
+          test "$(tr -d '[:space:]' < "$d/lean-toolchain")" = "$(tr -d '[:space:]' < lean-toolchain)"
+          # only the command-line checker: the library interface and Main, not the
+          # metatheory (Lean4Lean.Theory, Lean4Lean.Verify)
+          (cd "$d" && lake build lean4lean)
+          echo "LEAN4LEAN_DIR=$d" >> "$GITHUB_ENV"
+
+      - name: List the library's declarations
+        id: names
+        run: |
+          set -euo pipefail
+          lake env lean --run verification/ExportNames.lean PearlDoCalculus \
+            "$RUNNER_TEMP/names.txt" "$RUNNER_TEMP/deps.txt" | tee "$RUNNER_TEMP/names.log"
+          n=$(wc -l < "$RUNNER_TEMP/names.txt")
+          echo "names listed: $n"
+          [ "$n" -gt 0 ]
+
+      - name: Export them with their dependencies
+        id: export
+        run: |
+          set -euo pipefail
+          mapfile -t names < <(cut -f1 "$RUNNER_TEMP/names.txt")
+          echo "exporting ${#names[@]} names"
+          lake env "$LEAN4EXPORT" PearlDoCalculus -- "${names[@]}" > "$RUNNER_TEMP/export.ndjson"
+          ls -l "$RUNNER_TEMP/export.ndjson"
+          sha256sum "$RUNNER_TEMP/export.ndjson" | cut -d' ' -f1 > "$RUNNER_TEMP/export.sha256"
+          cat "$RUNNER_TEMP/export.sha256"
+
+      - name: Check that the export contains the library and its dependencies
+        id: coverage
+        run: |
+          set -euo pipefail
+          python3 -I verification/export_coverage.py "$RUNNER_TEMP/export.ndjson" \
+            "$RUNNER_TEMP/names.txt" "$RUNNER_TEMP/deps.txt" | tee "$RUNNER_TEMP/coverage.log"
+          # Lean4Lean adds any axiom it finds in the export, so the axioms are checked here:
+          # exactly the three standard ones.
+          ax=$(sed -n 's/^axioms in the export: //p' "$RUNNER_TEMP/coverage.log")
+          echo "::notice title=Export::$(sed -n 's/^export: //p' "$RUNNER_TEMP/coverage.log"); axioms: $ax"
+          if [ "$ax" != "Classical.choice, Quot.sound, propext" ]; then
+            echo "::error title=Axioms::the export has the axioms: $ax"
+            exit 1
+          fi
+
+      - name: Check the export with Lean4Lean
+        id: lean4lean
+        run: |
+          # GitHub runs this script with bash -e; switch it off, so that Lean4Lean's output
+          # and error stream are printed whatever its exit code.
+          set +e
+          set -uo pipefail
+          expected=$(sed -n 's/^kernel additions: \([0-9]*\) .*/\1/p' "$RUNNER_TEMP/coverage.log")
+          echo "kernel additions expected: $expected"
+          timer=()
+          if [ -x /usr/bin/time ]; then timer=(/usr/bin/time -v); fi
+          (cd "$LEAN4LEAN_DIR" && "${timer[@]}" lake env .lake/build/bin/lean4lean --import "$RUNNER_TEMP/export.ndjson") \
+            > "$RUNNER_TEMP/lean4lean.log" 2> "$RUNNER_TEMP/lean4lean.err"
+          code=$?
+          echo "Lean4Lean exit code: $code"
+          echo "----- Lean4Lean stdout (last 40 lines)"
+          tail -n 40 "$RUNNER_TEMP/lean4lean.log"
+          echo "----- Lean4Lean stderr (last 60 lines)"
+          tail -n 60 "$RUNNER_TEMP/lean4lean.err"
+          echo "-----"
+          last=$(grep -v '^\s*$' "$RUNNER_TEMP/lean4lean.log" | tail -n 1)
+          res=$(grep -E 'Maximum resident|Elapsed \(wall' "$RUNNER_TEMP/lean4lean.err" | tr -s ' \t' ' ' | tr '\n' ';')
+          if [ "$code" -ne 0 ]; then
+            err=$(grep -v -E '^\s|^Command being timed' "$RUNNER_TEMP/lean4lean.err" | head -c 900 | tr '\n' ' ')
+            echo "::error title=Lean4Lean::exit code $code: $err"
+            exit 1
+          fi
+          checked=$(printf '%s\n' "$last" | sed -n 's/^checked \([0-9]*\) declarations$/\1/p')
+          if [ -z "$checked" ]; then
+            echo "::error title=Lean4Lean::no success line; last line: $last"
+            exit 1
+          fi
+          if [ "$checked" != "$expected" ]; then
+            echo "::error title=Lean4Lean::checked $checked declarations, the export has $expected kernel additions"
+            exit 1
+          fi
+          echo "::notice title=Lean4Lean::checked all $checked kernel additions of the export; $res"
+          echo "Lean4Lean checked all $checked kernel additions of the export"
+
+      - name: Result
+        if: always()
+        run: |
+          set -u
+          s="$GITHUB_STEP_SUMMARY"
+          ok=true
+          for o in "${{ steps.names.outcome }}" "${{ steps.export.outcome }}" \
+                   "${{ steps.coverage.outcome }}" "${{ steps.lean4lean.outcome }}"; do
+            [ "$o" = success ] || ok=false
+          done
+          {
+            echo "## Lean4Lean kernel check"
+            echo
+            if $ok; then
+              echo "**PASS**: Lean4Lean (\`$LEAN4LEAN_REV\`) accepted every declaration of the export of \`PearlDoCalculus\` (commit \`$GITHUB_SHA\`, \`$GITHUB_REF_NAME\`); the export's only axioms are \`propext\`, \`Classical.choice\` and \`Quot.sound\`."
+            else
+              echo "**FAIL**: names ${{ steps.names.outcome }}, export ${{ steps.export.outcome }}, coverage ${{ steps.coverage.outcome }}, Lean4Lean ${{ steps.lean4lean.outcome }} (commit \`$GITHUB_SHA\`, \`$GITHUB_REF_NAME\`)."
+            fi
+            echo
+            echo "- lean4export \`$LEAN4EXPORT_TAG\` (\`$LEAN4EXPORT_REV\`), toolchain \`$(tr -d '[:space:]' < lean-toolchain)\`"
+            echo "- Lean4Lean \`$LEAN4LEAN_BRANCH\` (\`$LEAN4LEAN_REV\`)"
+            echo "- export: $(stat -c %s "$RUNNER_TEMP/export.ndjson" 2>/dev/null || echo none) bytes, sha256 \`$(cat "$RUNNER_TEMP/export.sha256" 2>/dev/null || echo none)\`"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/names.log" 2>/dev/null
+            cat "$RUNNER_TEMP/coverage.log" 2>/dev/null
+            echo "----- Lean4Lean stdout (last 20 lines)"
+            tail -n 20 "$RUNNER_TEMP/lean4lean.log" 2>/dev/null
+            echo "----- Lean4Lean stderr (last 40 lines)"
+            tail -n 40 "$RUNNER_TEMP/lean4lean.err" 2>/dev/null
+            echo '```'
+          } >> "$s"
+          if $ok; then echo "LEAN4LEAN KERNEL CHECK PASSED"; else echo "LEAN4LEAN KERNEL CHECK FAILED"; exit 1; fi

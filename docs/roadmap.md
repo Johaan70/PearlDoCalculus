@@ -225,8 +225,22 @@ with nanoda"). Set up, and run on every tag and by hand.
   Only the three standard axioms are permitted.
 * **What it does not check:** it trusts the exporter, nanoda's own code, and the Nat and
   String extensions. It says nothing about what the statements mean.
-* **Not chosen:** Lean4Lean (branch `arena-v4.33.0`) also reads these exports. It is
-  derived from the C++ kernel, so it is kept as a possible second checker.
+* **Not chosen then:** Lean4Lean (branch `arena-v4.33.0`) also reads these exports. It is
+  derived from the C++ kernel, so it was kept as a possible further checker; it is unit
+  V1b.
+
+**Unit V1b: a third kernel check** (v4.388; `docs/results.md`, "Third kernel check with
+Lean4Lean"). Set up, and run on every tag and by hand.
+* **The checker:** Lean4Lean (branch `arena-v4.33.0`, commit `f38a450`), the Lean 4 kernel
+  written in Lean, on the same export as V1, made again in its own workflow
+  (`.github/workflows/lean4lean.yml`).
+* **The first run:** all 25 461 kernel additions of the export checked, in 1 min 37 s.
+* **Independence:** partial. Lean4Lean is derived from the C++ kernel, and says so. So
+  every proof now has three kernel checks, but only two that are clearly independent.
+* **Open, for the owner:** a checker written from scratch in place of, or beside,
+  Lean4Lean, such as gruszka (Rust, normalization by evaluation), which the Lean Kernel
+  Arena lists with no wrong answer and all of Mathlib accepted; not yet tried on a 4.33.0
+  export.
 
 **Unit V2: a cross-check of the computable procedures** (v4.370; `docs/results.md`,
 "Cross-check of the computable procedures").
@@ -322,9 +336,9 @@ holds without it.
 
 ## Throughout
 
-- **Independent kernel checks** on every tag after phase 0: `leanchecker`, and the
-  external kernel nanoda on the export of the tag (phase V, unit V1; it runs on every tag
-  in GitHub Actions).
+- **Kernel checks** on every tag after phase 0: the external kernel nanoda (phase V, unit
+  V1) and Lean4Lean (unit V1b) on the export of the tag, in GitHub Actions; `leanchecker`
+  by hand.
 - **Restatement in a second system.** The key definitions and statements are restated in
   Rocq (formerly Coq), so that a reader can check that the definitions mean what they
   should without trusting Lean's elaboration. Now phase V, unit V5 (above).
