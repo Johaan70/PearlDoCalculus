@@ -328,7 +328,8 @@ Lemma agree_fin a w W : inr card a -> all (fun v => (v < n)%nat) W ->
 Proof.
 move=> ra Wn Win; apply/forall_inP/allP => [H v vW | H v].
   have vn : (v < n)%nat := allP Wn v vW.
-  have E := congr1 (@nat_of_ord _) (eqP (H (Ordinal vn) (by rewrite inE))).
+  have vin : Ordinal vn \in [set v : 'I_n | nat_of_ord v \in W] by rewrite inE.
+  have E := congr1 (@nat_of_ord _) (eqP (H (Ordinal vn) vin)).
   by rewrite !afin_val /= (clamp_id _ _ (ra v)) (clamp_id _ _ (Win v vW)) in E; apply/eqP.
 rewrite inE => vW; apply/eqP/ord_inj; rewrite !afin_val.
 by rewrite (eqP (H v vW)).
