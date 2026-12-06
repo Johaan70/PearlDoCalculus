@@ -19,7 +19,7 @@ Import GRing.Theory Num.Theory.
 
 (* In an acyclic graph, n rounds of the equations from any start give the solution (the
    argument of Model.v's [sol_eq], from an arbitrary assignment). *)
-Lemma iter_step_sol {R : numFieldType} {k : nat} {G : graph k} (M : pcm R G) u a0 :
+Lemma iter_step_sol {R : numFieldType} {k : nat} {G : Graph.graph k} (M : pcm R G) u a0 :
   acyclic G -> iter k (step M u) a0 = sol M u.
 Proof.
 move=> AG.
