@@ -122,7 +122,7 @@ Proof. by move=> v; rewrite nth_nseq; case: ifP. Qed.
 
 Lemma agreel_ext (W a s t : seq nat) : {in W, forall v, nth 0 s v = nth 0 t v} ->
   agreel W a s = agreel W a t.
-Proof. by move=> H; apply: eq_in_all => v vW; rewrite H. Qed.
+Proof. by move=> H; rewrite /agreel; apply: eq_in_all => v vW; rewrite H. Qed.
 
 (* ---------------------------------------------------------------------------- *)
 (* One pass along a topological order.                                          *)

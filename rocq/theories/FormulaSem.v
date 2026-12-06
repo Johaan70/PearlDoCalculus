@@ -14,7 +14,7 @@
      P(y | z, do(x)) = P_x(y, z) / P_x(z)): [feval], the direct definition.
    The shortcuts used by the check ([ptab], [ptab_of], [compile], [ceval]) are proved equal
    to the direct definitions in FormulaFast.v. Readings 67-74 in rocq/DEFINITIONS.md. *)
-From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq.
+From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path.
 From Stdlib Require Import BinNat.
 From PearlRocq Require Import CorpusFormat.
 
@@ -363,26 +363,45 @@ Definition extra (n : nat) (X Y : seq nat) (f : formula) : seq nat :=
 (* One result per environment: the values of X, Y and the extra free vertices; the
    formula's value; P_x(y); whether a zero denominator was met; whether the two values
    are equal. *)
-Definition result (F : Type) : Type := (seq nat * F * F * bool * bool)%type.
+Notation result F := (seq nat * F * F * bool * bool)%type.
 
-(* The evaluation of a formula case (X, Y, f) in a model of g: whether the model is
-   positive (P(v) > 0 for every assignment v of the observed vertices, CORPUS.md 5.2),
-   and the results at all values x of X, y of Y and w of the extra free vertices. *)
-Definition model_eval {F} (o : fops F) (g : graph) (X Y : seq nat) (f : formula) (m : model)
-    : bool * seq (result F) :=
-  let c := cm_of g m in
+(* The model is positive: P(v) > 0 for every assignment v of the observed vertices
+   (CORPUS.md 5.2). *)
+Definition model_positive (c : cmodel) : bool :=
   let z := nseq (c_n c) 0 in
   let obs := observed_vs (c_n c) (c_L c) in
   let pt0 := ptab c [::] z in
-  let pos := all (fun vals => let s := upd_env z obs vals in N.ltb N0 (wq pt0 obs s))
-                 (assigns (ccards c obs)) in
-  let ds := undup (X :: [seq k.2 | k <- fp_keys f]) in
+  all (fun vals => N.ltb N0 (wq pt0 obs (upd_env z obs vals))) (assigns (ccards c obs)).
+
+(* The do-sets of a case: X and the sets Xs of the fP terms of f. *)
+Definition dsof (X : seq nat) (f : formula) : seq (seq nat) :=
+  undup (X :: [seq k.2 | k <- fp_keys f]).
+
+(* All values of X and Y. *)
+Definition xys (c : cmodel) (X Y : seq nat) : seq (seq nat * seq nat) :=
+  [seq (xv, yv) | xv <- assigns (ccards c X), yv <- assigns (ccards c Y)].
+
+(* The environment (x, y, w) (CORPUS.md 5.4, as amended for R8). *)
+Definition env_of (c : cmodel) (X Y E : seq nat) (xy : seq nat * seq nat) (ev : seq nat) :=
+  upd_env (upd_env (upd_env (nseq (c_n c) 0) X xy.1) Y xy.2) E ev.
+
+(* The result at one environment. *)
+Definition result_at {F} (o : fops F) (c : cmodel) ds pm (cf : cform F) (X Y E : seq nat)
+    (xy : seq nat * seq nat) (ev : seq nat) : result F :=
+  let s := env_of c X Y E xy ev in
+  let r := ceval o c s cf in
+  let t := px_fast c o (ptab_of c ds pm X s) Y s in
+  (xy.1 ++ xy.2 ++ ev, r.1, t, r.2, feq o r.1 t).
+
+Definition results_with {F} (o : fops F) (c : cmodel) (X Y E : seq nat) ds pm (cf : cform F) :=
+  [seq result_at o c ds pm cf X Y E xy ev | xy <- xys c X Y, ev <- assigns (ccards c E)].
+
+(* The evaluation of a formula case (X, Y, f) in a model of g: whether the model is
+   positive, and the results at all values x of X, y of Y and w of the extra free
+   vertices. *)
+Definition model_eval {F} (o : fops F) (g : graph) (X Y : seq nat) (f : formula) (m : model)
+    : bool * seq (result F) :=
+  let c := cm_of g m in
+  let ds := dsof X f in
   let pm := pmemo c ds in
-  let cf := compile o c ds pm f in
-  let E := extra (c_n c) X Y f in
-  let xys := [seq (xv, yv) | xv <- assigns (ccards c X), yv <- assigns (ccards c Y)] in
-  (pos, [seq let s := upd_env (upd_env (upd_env z X xy.1) Y xy.2) E ev in
-             let r := ceval o c s cf in
-             let t := px_fast c o (ptab_of c ds pm X s) Y s in
-             (xy.1 ++ xy.2 ++ ev, r.1, t, r.2, feq o r.1 t)
-        | xy <- xys, ev <- assigns (ccards c E)]).
+  (model_positive c, results_with o c X Y (extra (c_n c) X Y f) ds pm (compile o c ds pm f)).

@@ -6,8 +6,16 @@
    exactly the two controls and the sample passes ([sample_failures], [sample_ok]); one
    more wrong answer makes it fail ([sample_flipped_not_ok]); malformed cases are reported
    as malformed and never pass ([malformed_dsep_failures], [malformed_id_failures],
-   [malformed_not_ok]); formula cases are malformed until unit R8, and a wrong version or
-   wrong counts are reported ([header_failures]). *)
+   [malformed_not_ok]); a wrong version or wrong counts are reported ([header_failures]).
+   Unit R8 adds six formula cases: the back-door and front-door formulas (Pearl09 eq. (25),
+   p. 115; SP08 p. 1949; CORPUS.md, section 7) and the napkin formula (Pearl's napkin
+   graph, with its free vertex W2 at all its values), each in positive models of our own,
+   a formula with a factor dropped (a negative control), the naive P(y | x) on the
+   back-door graph (correctly expected false), and P(y | do(x)) itself; and formula cases
+   that are malformed, among them a non-positive model ([malformed_formula_failures]), or
+   meet a zero denominator ([zero_formula_failures]), with their details
+   ([sample_details], [zero_formula_details]). *)
+From Stdlib Require Import BinInt.
 From PearlRocq Require Import CorpusFormat CorpusCheck.
 
 Unset Printing Implicit Defensive.
@@ -15,8 +23,8 @@ Unset Printing Implicit Defensive.
 Module Sample.
 
 Definition corpus_version : nat := 2.
-Definition corpus_counts : nat * nat * nat := (27, 22, 0).
-Definition corpus_controls : seq (nat * nat) := [:: (0, 4); (1, 12)].
+Definition corpus_counts : nat * nat * nat := (27, 22, 6).
+Definition corpus_controls : seq (nat * nat) := [:: (0, 4); (1, 12); (2, 3)].
 
 (* The d-separation cases. *)
 Definition dsep_chunk_0 : seq dsep_case := [::
@@ -114,7 +122,88 @@ Definition id_chunk_0 : seq id_case := [::
 
 Definition id_cases : seq id_case := id_chunk_0.
 
-Definition formula_cases : seq formula_case := [::].
+(* The formula cases. *)
+
+(* The back-door graph: Z = 0, X = 1, Y = 2, with Z -> X, Z -> Y, X -> Y, and the private
+   errors 3, 4, 5 of Z, X, Y (latent). *)
+Definition bd_graph : graph :=
+  (6, [:: (0, 1); (0, 2); (1, 2); (3, 0); (4, 1); (5, 2)], [:: 3; 4; 5]).
+
+(* Z = U3; X = Z xor U4; Y = (Z and X) xor U5. *)
+Definition bd_model1 : model :=
+  ([:: 2; 2; 2; 2; 2; 2],
+   [:: [:: (1, 3); (2, 3)]; [:: (1, 4); (3, 4)]; [:: (2, 5); (3, 5)]],
+   [:: [:: 0; 1]; [:: 0; 1; 1; 0]; [:: 0; 1; 0; 1; 0; 1; 1; 0]]).
+
+(* Z = U3 with three values; X = [Z = 2] xor U4; Y = [Z >= 1 and X = 1] xor U5. *)
+Definition bd_model2 : model :=
+  ([:: 3; 2; 2; 3; 2; 2],
+   [:: [:: (1, 6); (1, 3); (1, 2)]; [:: (1, 5); (4, 5)]; [:: (1, 7); (6, 7)]],
+   [:: [:: 0; 1; 2]; [:: 0; 1; 0; 1; 1; 0]; [:: 0; 1; 0; 1; 0; 1; 1; 0; 0; 1; 1; 0]]).
+
+(* The back-door formula, Pearl09 eq. (25), p. 115: sum_z P(y | z, x) P(z). *)
+Definition bd_formula : formula :=
+  fSum [:: 0] (fMul (fP [:: 2] [:: 0; 1] [::]) (fP [:: 0] [::] [::])).
+
+(* The front-door graph: X = 0, Z = 1, Y = 2, the confounder U = 3 of X and Y, and the
+   private errors 4, 5, 6 of X, Z, Y (latent). *)
+Definition fd_graph : graph :=
+  (7, [:: (0, 1); (1, 2); (3, 0); (3, 2); (4, 0); (5, 1); (6, 2)], [:: 3; 4; 5; 6]).
+
+(* X = U xor U4; Z = X xor U5; Y = (Z or U) xor U6. *)
+Definition fd_model1 : model :=
+  ([:: 2; 2; 2; 2; 2; 2; 2],
+   [:: [:: (1, 3); (2, 3)]; [:: (1, 5); (4, 5)]; [:: (1, 4); (3, 4)]; [:: (2, 7); (5, 7)]],
+   [:: [:: 0; 1; 1; 0]; [:: 0; 1; 1; 0]; [:: 0; 1; 1; 0; 1; 0; 1; 0]]).
+
+(* Z with three values: X = U xor U4; Z = X + U5 mod 3; Y = [Z = 2 or U = 1] xor U6. *)
+Definition fd_model2 : model :=
+  ([:: 2; 3; 2; 2; 2; 3; 2],
+   [:: [:: (2, 5); (3, 5)]; [:: (1, 6); (5, 6)]; [:: (1, 2); (1, 3); (1, 6)];
+       [:: (1, 3); (2, 3)]],
+   [:: [:: 0; 1; 1; 0]; [:: 0; 1; 2; 1; 2; 0]; [:: 0; 1; 1; 0; 0; 1; 1; 0; 1; 0; 1; 0]]).
+
+(* The front-door formula, SP08 p. 1949 and CORPUS.md, section 7:
+   sum_z P(z | x) sum_x' P(y | x', z) P(x'). *)
+Definition fd_formula : formula :=
+  fSum [:: 1]
+    (fMul (fP [:: 1] [:: 0] [::])
+          (fSum [:: 0] (fMul (fP [:: 2] [:: 0; 1] [::]) (fP [:: 0] [::] [::])))).
+
+(* Pearl's napkin graph: W1 = 0 -> W2 = 1 -> X = 2 -> Y = 3, the latent confounders 4 of
+   W1 and X and 5 of W1 and Y, and the private errors 6, 7, 8, 9 of W1, W2, X, Y. *)
+Definition np_graph : graph :=
+  (10, [:: (0, 1); (1, 2); (2, 3); (4, 0); (4, 2); (5, 0); (5, 3); (6, 0); (7, 1); (8, 2);
+           (9, 3)], [:: 4; 5; 6; 7; 8; 9]).
+
+(* W1 = (U4 or U5) xor U6; W2 = W1 xor U7; X = (W2 or U4) xor U8; Y = (X and U5) xor U9. *)
+Definition np_model : model :=
+  ([:: 2; 2; 2; 2; 2; 2; 2; 2; 2; 2],
+   [:: [:: (1, 3); (2, 3)]; [:: (3, 5); (2, 5)]; [:: (1, 4); (3, 4)]; [:: (2, 7); (5, 7)];
+       [:: (1, 6); (5, 6)]; [:: (3, 8); (5, 8)]],
+   [:: [:: 0; 1; 1; 0; 1; 0; 1; 0]; [:: 0; 1; 1; 0]; [:: 0; 1; 1; 0; 1; 0; 1; 0];
+       [:: 0; 1; 0; 1; 0; 1; 1; 0]]).
+
+(* The napkin formula: P_x(y) = sum_w1 P(x, y | w1, w2) P(w1) / sum_w1 P(x | w1, w2) P(w1),
+   with P(x, y | w1, w2) = P(y | w1, w2, x) P(x | w1, w2); W2 is free, and the formula
+   must give P_x(y) at each of its values. *)
+Definition np_formula : formula :=
+  fDiv (fSum [:: 0] (fMul (fMul (fP [:: 3] [:: 0; 1; 2] [::]) (fP [:: 2] [:: 0; 1] [::]))
+                          (fP [:: 0] [::] [::])))
+       (fSum [:: 0] (fMul (fP [:: 2] [:: 0; 1] [::]) (fP [:: 0] [::] [::]))).
+
+Definition formula_cases : seq formula_case := [::
+  (0, bd_graph, [:: 1], [:: 2], bd_formula, [:: bd_model1; bd_model2], true);
+  (1, fd_graph, [:: 0], [:: 2], fd_formula, [:: fd_model1; fd_model2], true);
+  (2, np_graph, [:: 2], [:: 3], np_formula, [:: np_model], true);
+  (* The negative control: the back-door formula without the factor P(z). *)
+  (3, bd_graph, [:: 1], [:: 2], fSum [:: 0] (fP [:: 2] [:: 0; 1] [::]),
+   [:: bd_model1; bd_model2], true);
+  (* P(y | x) is not P(y | do(x)) on the back-door graph. *)
+  (4, bd_graph, [:: 1], [:: 2], fP [:: 2] [:: 1] [::], [:: bd_model1; bd_model2], false);
+  (* P(y | do(x)) itself. *)
+  (5, bd_graph, [:: 1], [:: 2], fP [:: 2] [::] [:: 1], [:: bd_model1; bd_model2], true)
+].
 
 End Sample.
 
@@ -122,7 +211,7 @@ End Sample.
 Theorem sample_failures :
   corpus_failures Sample.corpus_version Sample.corpus_counts Sample.corpus_controls
     Sample.dsep_cases Sample.id_cases Sample.formula_cases
-  = [:: (0, 4, 0, true, false); (1, 12, 0, false, true)].
+  = [:: (0, 4, 0, true, false); (1, 12, 0, false, true); (2, 3, 0, true, false)].
 Proof. vm_compute. reflexivity. Qed.
 
 Theorem sample_ok :
@@ -139,7 +228,8 @@ Definition flipped_dsep : seq dsep_case :=
 Theorem sample_flipped_not_ok :
   corpus_failures Sample.corpus_version Sample.corpus_counts Sample.corpus_controls
     flipped_dsep Sample.id_cases Sample.formula_cases
-  = [:: (0, 4, 0, true, false); (0, 7, 0, false, true); (1, 12, 0, false, true)]
+  = [:: (0, 4, 0, true, false); (0, 7, 0, false, true); (1, 12, 0, false, true);
+        (2, 3, 0, true, false)]
   /\ corpus_ok Sample.corpus_version Sample.corpus_counts Sample.corpus_controls
        flipped_dsep Sample.id_cases Sample.formula_cases = false.
 Proof. split; vm_compute; reflexivity. Qed.
@@ -193,22 +283,85 @@ Theorem malformed_not_ok :
   /\ corpus_ok 2 (0, 5, 0) [seq (1, i) | i <- iota 0 5] [::] malformed_id [::] = false.
 Proof. split; vm_compute; reflexivity. Qed.
 
-(* The front-door formula case of CORPUS.md, section 7, with its (non-positive) model: a
-   formula case is reported malformed until unit R8. A wrong version and wrong counts are
-   reported after the cases. *)
-Definition frontdoor_formula : formula :=
-  fSum [:: 1]
-    (fMul (fP [:: 1] [:: 0] [::])
-          (fSum [:: 0] (fMul (fP [:: 2] [:: 0; 1] [::]) (fP [:: 0] [::] [::])))).
-
+(* The front-door formula case of CORPUS.md, section 7, with its (non-positive) model, in
+   which a zero denominator is met; a wrong version and wrong counts are reported after
+   the cases. *)
 Definition frontdoor_model : model :=
   ([:: 2; 2; 2; 2], [:: [:: (1, 2); (1, 2)]], [:: [:: 0; 1]; [:: 0; 1]; [:: 0; 1; 1; 0]]).
 
 Definition frontdoor_case : formula_case :=
-  (0, (4, [:: (0, 1); (1, 2); (3, 0); (3, 2)], [:: 3]), [:: 0], [:: 2], frontdoor_formula,
+  (0, (4, [:: (0, 1); (1, 2); (3, 0); (3, 2)], [:: 3]), [:: 0], [:: 2], Sample.fd_formula,
    [:: frontdoor_model], true).
 
 Theorem header_failures :
   corpus_failures 1 (1, 0, 1) [::] [::] [::] [:: frontdoor_case]
-  = [:: (2, 0, 1, true, false); (3, 0, 1, false, false); (3, 1, 1, false, false)].
+  = [:: (2, 0, 2, true, false); (3, 0, 1, false, false); (3, 1, 1, false, false)].
+Proof. vm_compute. reflexivity. Qed.
+
+(* A non-positive model of the back-door graph: U4 is 0 with probability 1, so X = Z. *)
+Definition bd_model0 : model :=
+  ([:: 2; 2; 2; 2; 2; 2],
+   [:: [:: (1, 3); (2, 3)]; [:: (1, 1); (0, 1)]; [:: (2, 5); (3, 5)]],
+   [:: [:: 0; 1]; [:: 0; 1; 1; 0]; [:: 0; 1; 0; 1; 0; 1; 1; 0]]).
+
+(* Malformed formula cases (CORPUS.md 5.1-5.4): a non-positive model (no zero denominator
+   is met by P(y | do(x))); Y empty; an fP with a latent vertex; a law that does not sum
+   to 1; a table of the wrong length; X and Y not disjoint; no model; a wrong number; Y
+   latent; a table entry out of range. *)
+Definition malformed_formula : seq formula_case := [::
+  (0, Sample.bd_graph, [:: 1], [:: 2], fP [:: 2] [::] [:: 1], [:: bd_model0], true);
+  (1, Sample.bd_graph, [:: 1], [::], fOne, [:: Sample.bd_model1], true);
+  (2, Sample.bd_graph, [:: 1], [:: 2], fP [:: 2] [:: 3] [:: 1], [:: Sample.bd_model1], true);
+  (3, Sample.bd_graph, [:: 1], [:: 2], fP [:: 2] [::] [:: 1],
+   [:: ([:: 2; 2; 2; 2; 2; 2],
+        [:: [:: (1, 3); (1, 3)]; [:: (1, 4); (3, 4)]; [:: (2, 5); (3, 5)]],
+        [:: [:: 0; 1]; [:: 0; 1; 1; 0]; [:: 0; 1; 0; 1; 0; 1; 1; 0]])], true);
+  (4, Sample.bd_graph, [:: 1], [:: 2], fP [:: 2] [::] [:: 1],
+   [:: ([:: 2; 2; 2; 2; 2; 2],
+        [:: [:: (1, 3); (2, 3)]; [:: (1, 4); (3, 4)]; [:: (2, 5); (3, 5)]],
+        [:: [:: 0]; [:: 0; 1; 1; 0]; [:: 0; 1; 0; 1; 0; 1; 1; 0]])], true);
+  (5, Sample.bd_graph, [:: 1; 2], [:: 2], fP [:: 2] [::] [:: 1], [:: Sample.bd_model1], true);
+  (6, Sample.bd_graph, [:: 1], [:: 2], fP [:: 2] [::] [:: 1], [::], true);
+  (8, Sample.bd_graph, [:: 1], [:: 2], fP [:: 2] [::] [:: 1], [:: Sample.bd_model1], true);
+  (8, Sample.bd_graph, [:: 1], [:: 3], fP [:: 2] [::] [:: 1], [:: Sample.bd_model1], true);
+  (9, Sample.bd_graph, [:: 1], [:: 2], fP [:: 2] [::] [:: 1],
+   [:: ([:: 2; 2; 2; 2; 2; 2],
+        [:: [:: (1, 3); (2, 3)]; [:: (1, 4); (3, 4)]; [:: (2, 5); (3, 5)]],
+        [:: [:: 0; 2]; [:: 0; 1; 1; 0]; [:: 0; 1; 0; 1; 0; 1; 1; 0]])], true)
+].
+
+Theorem malformed_formula_failures :
+  corpus_failures 2 (0, 0, 10) [::] [::] [::] malformed_formula
+  = [seq (2, i, 1, true, false) | i <- iota 0 10].
+Proof. vm_compute. reflexivity. Qed.
+
+(* Zero denominators: the front-door formula in the model of CORPUS.md, section 7, and the
+   back-door formula in the non-positive model above (P(z, x) = 0 when x <> z). *)
+Definition zero_formula : seq formula_case := [::
+  (0, (4, [:: (0, 1); (1, 2); (3, 0); (3, 2)], [:: 3]), [:: 0], [:: 2], Sample.fd_formula,
+   [:: frontdoor_model], true);
+  (1, Sample.bd_graph, [:: 1], [:: 2], Sample.bd_formula, [:: bd_model0], true)
+].
+
+Theorem zero_formula_failures :
+  corpus_failures 2 (0, 0, 2) [:: (2, 0); (2, 1)] [::] [::] zero_formula
+  = [:: (2, 0, 2, true, false); (2, 1, 2, true, false)]
+  /\ corpus_ok 2 (0, 0, 2) [:: (2, 0); (2, 1)] [::] [::] zero_formula = false.
+Proof. split; vm_compute; reflexivity. Qed.
+
+(* The details of the failing formula cases: (case, model, values of X, Y and the other
+   free vertices, value of the formula, P_x(y)), the rationals as (numerator,
+   denominator). *)
+Local Open Scope Z_scope.
+
+Theorem sample_details :
+  formula_details Sample.corpus_version Sample.corpus_counts Sample.corpus_controls
+    Sample.dsep_cases Sample.id_cases Sample.formula_cases
+  = [:: (3, 0, [:: 0; 0], (4, 5), (2, 5))].
+Proof. vm_compute. reflexivity. Qed.
+
+Theorem zero_formula_details :
+  formula_details Sample.corpus_version Sample.corpus_counts Sample.corpus_controls
+    [::] [::] zero_formula
+  = [:: (0, 0, [:: 0; 0], (1, 2), (1, 2)); (1, 0, [:: 0; 0], (2, 15), (2, 5))].
 Proof. vm_compute. reflexivity. Qed.

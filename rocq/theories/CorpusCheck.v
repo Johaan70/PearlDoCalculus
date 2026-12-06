@@ -1,24 +1,29 @@
-(* Phase V, unit V5, R7: the corpus checker for the d-separation and ID cases of
-   rocq/CORPUS.md (format version 2). For every case it checks well-formedness (every
-   condition of sections 1-4), computes the answer with the definitions of units R2 and
-   R6 (d-separation: [corpus_dsep], equal to R2's [dsepb] and reflecting R2's [dsep];
-   ID: [id_case_fast], equal to R6's [id_case_check]), and lists the cases that are
-   malformed or disagree with their expected answer ([corpus_failures]). The corpus passes
-   ([corpus_ok]) when the failures are exactly the negative controls, each a well-formed
-   case that disagrees. Formula cases are reported as malformed until unit R8.
+(* Phase V, unit V5, R7 and R8: the corpus checker for rocq/CORPUS.md (format version 2).
+   For every case it checks well-formedness (every condition of sections 1-5), computes
+   the answer with the definitions of units R2, R6 and R8 (d-separation: [corpus_dsep],
+   equal to R2's [dsepb] and reflecting R2's [dsep]; ID: [id_case_fast], equal to R6's
+   [id_case_check]; formulas: [model_eval] of FormulaSem.v over the rationals Q, whose
+   P_x(w) is R3's [Pdo] over a number field, FormulaLink.v and FormulaFast.v), and lists
+   the cases that are malformed or disagree with their expected answer
+   ([corpus_failures]). The corpus passes ([corpus_ok]) when the failures are exactly the
+   negative controls, each a well-formed case that disagrees. [formula_details] gives,
+   for every failing formula case, the values at one environment.
    Theorems: [dsep_answerP], [dsep_answer_dsepb], [id_answer_check] (the answers are
-   those of R2 and R6), [corpus_ok_dsep], [corpus_ok_id], [corpus_ok_header] (what
-   [corpus_ok] guarantees). Readings in rocq/DEFINITIONS.md, readings 62-66. *)
+   those of R2 and R6), [corpus_ok_dsep], [corpus_ok_id], [corpus_ok_formula],
+   [corpus_ok_header] (what [corpus_ok] guarantees). Readings in rocq/DEFINITIONS.md,
+   readings 62-66 and 67-76. *)
+From Stdlib Require Import BinInt QArith_base.
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path.
 From mathcomp Require Import fintype finset.
 From PearlRocq Require Import Graph DSep DSepCheck DSepFast CorpusGraph IdAlgorithm IdFast.
-From PearlRocq Require Import CorpusFormat.
+From PearlRocq Require Import CorpusFormat FormulaSem FormulaQ.
 
 Unset Printing Implicit Defensive.
 
 (* An entry of the failure list: (kind, number, reason, expected, computed). Kind 0 is a
    d-separation case, 1 an ID case, 2 a formula case, 3 the header; reason 0 is
-   "disagrees", 1 "malformed" (computed is then false), 2 is reserved for unit R8. *)
+   "disagrees", 1 "malformed" (computed is then false), 2 "a zero denominator was met"
+   (formula cases only; computed is then whether the values agreed). *)
 Notation failure := (nat * nat * nat * bool * bool)%type (only parsing).
 
 (* The key (kind, number) of an entry. *)
@@ -104,8 +109,57 @@ Definition id_entry (k : nat) (c : id_case) : seq failure :=
      else [:: (1, k, 0, id_expected c, id_answer c)])
   else [:: (1, k, 1, id_expected c, false)].
 
-(* Formula cases are checked from unit R8 on; until then each is reported malformed. *)
-Definition formula_entry (k : nat) (c : formula_case) : seq failure := [:: (2, k, 1, c.2, false)].
+(* The fields of a formula case (id, g, X, Y, f, models, expected), CORPUS.md 5.4. *)
+Definition fc_id (c : formula_case) : nat := c.1.1.1.1.1.1.
+Definition fc_graph (c : formula_case) : graph := c.1.1.1.1.1.2.
+Definition fc_X (c : formula_case) : seq nat := c.1.1.1.1.2.
+Definition fc_Y (c : formula_case) : seq nat := c.1.1.1.2.
+Definition fc_formula (c : formula_case) : formula := c.1.1.2.
+Definition fc_models (c : formula_case) : seq model := c.1.2.
+Definition fc_expected (c : formula_case) : bool := c.2.
+
+(* A well-formed formula case at position k (CORPUS.md 5.1-5.4, as amended for R8): its
+   number is k, its graph is well-formed, X and Y are sets of observed vertices, Y is
+   nonempty and disjoint from X; the sets of every fP and fSum are sets of observed
+   vertices, those of an fP pairwise disjoint; the free vertices of f are observed; there
+   is at least one model, and every model is a model of g. Positivity is checked on
+   evaluation ([formula_entry]; reading 73). *)
+Definition formula_ok (k : nat) (c : formula_case) : bool :=
+  let g := fc_graph c in
+  let n := graph_n g in let L := graph_latent g in
+  [&& fc_id c == k, graph_okb g, obs_set n L (fc_X c), obs_set n L (fc_Y c),
+      fc_Y c != [::], disj (fc_X c) (fc_Y c), formula_wf n L (fc_formula c),
+      all (fun v => (v < n) && (v \notin L)) (free_vs (fc_formula c)),
+      fc_models c != [::] & all (model_okb g) (fc_models c)].
+
+(* The evaluation of every model of the case, over the rationals. *)
+Definition fc_evals (c : formula_case) : seq (bool * seq (result Q)) :=
+  [seq model_eval Qops (fc_graph c) (fc_X c) (fc_Y c) (fc_formula c) m | m <- fc_models c].
+
+(* A zero denominator was met; every model is positive; the values agree everywhere. *)
+Definition evals_zero (evs : seq (bool * seq (result Q))) : bool :=
+  has (fun ev => has (fun r : result Q => r.1.2) ev.2) evs.
+Definition evals_pos (evs : seq (bool * seq (result Q))) : bool := all (fun ev => ev.1) evs.
+Definition evals_agree (evs : seq (bool * seq (result Q))) : bool :=
+  all (fun ev => all (fun r : result Q => r.2) ev.2) evs.
+
+(* The computed answer of a formula case (CORPUS.md 5.4): in every model, at all values
+   of X, Y and of the other free vertices of f, the value of f equals P_x(y). *)
+Definition formula_answer (c : formula_case) : bool := evals_agree (fc_evals c).
+
+(* The entry of a formula case: malformed (reason 1) when it is not well-formed; a zero
+   denominator (reason 2) when one was met in any model, before the positivity of the
+   models is looked at; malformed when a model is not positive; otherwise none when the
+   computed answer is the expected one (reading 73). *)
+Definition entry_of (k : nat) (e : bool) (evs : seq (bool * seq (result Q))) : seq failure :=
+  if evals_zero evs then [:: (2, k, 2, e, evals_agree evs)]
+  else if ~~ evals_pos evs then [:: (2, k, 1, e, false)]
+  else if evals_agree evs == e then [::]
+  else [:: (2, k, 0, e, evals_agree evs)].
+
+Definition formula_entry (k : nat) (c : formula_case) : seq failure :=
+  if formula_ok k c then entry_of k (fc_expected c) (fc_evals c)
+  else [:: (2, k, 1, fc_expected c, false)].
 
 Fixpoint dsep_fails (k : nat) (ds : seq dsep_case) : seq failure :=
   if ds is c :: ds' then dsep_entry k c ++ dsep_fails k.+1 ds' else [::].
@@ -138,6 +192,46 @@ Definition corpus_ok (version : nat) (counts : nat * nat * nat)
     (controls : seq (nat * nat)) (ds : seq dsep_case) (ics : seq id_case)
     (fs : seq formula_case) : bool :=
   failures_ok (corpus_failures version counts controls ds ics fs) controls.
+
+(* ---------------------------------------------------------------------------- *)
+(* The details of the failing formula cases.                                    *)
+
+(* An entry of the details: (case number, model index, values of the environment,
+   value of f, P_x(y)), all integers; the values of the environment are those of X, then
+   of Y, then of the other free vertices of f, each in increasing order of the vertex;
+   the two rationals are (numerator, denominator) in lowest terms (reading 74). *)
+Notation detail := (Z * Z * seq Z * (Z * Z) * (Z * Z))%type (only parsing).
+
+Definition indexed (evs : seq (bool * seq (result Q))) : seq (nat * result Q) :=
+  flatten [seq [seq (p.1, r) | r <- p.2.2] | p <- zip (iota 0 (size evs)) evs].
+
+Definition mk_detail (k : nat) (ir : nat * result Q) : detail :=
+  let r := ir.2 in
+  (Z.of_nat k, Z.of_nat ir.1, [seq Z.of_nat a | a <- r.1.1.1.1], q_pair r.1.1.1.2,
+   q_pair r.1.1.2).
+
+(* One entry for a well-formed formula case that fails with reason 0 or 2: at the first
+   environment (models in order, environments in mixed-radix order) where a zero
+   denominator was met or the values differ, or else at the first environment. *)
+Definition details_of (k : nat) (e : bool) (evs : seq (bool * seq (result Q))) : seq detail :=
+  if evals_zero evs || (evals_pos evs && (evals_agree evs != e)) then
+    let l := indexed evs in
+    if [seq ir <- l | ir.2.1.2 || ~~ ir.2.2] ++ l is ir :: _ then [:: mk_detail k ir]
+    else [::]
+  else [::].
+
+Definition case_details (k : nat) (c : formula_case) : seq detail :=
+  if formula_ok k c then details_of k (fc_expected c) (fc_evals c) else [::].
+
+Fixpoint details_from (k : nat) (fs : seq formula_case) : seq detail :=
+  if fs is c :: fs' then case_details k c ++ details_from k.+1 fs' else [::].
+
+(* The details of the failing formula cases, in case order (the same six arguments as
+   [corpus_failures]). *)
+Definition formula_details (version : nat) (counts : nat * nat * nat)
+    (controls : seq (nat * nat)) (ds : seq dsep_case) (ics : seq id_case)
+    (fs : seq formula_case) : seq detail :=
+  details_from 0 fs.
 
 (* The answers are those of R2 and R6. *)
 Theorem dsep_answerP i n es L X Y Z e :
@@ -176,6 +270,39 @@ Lemma id_entry_key k c f : f \in id_entry k c -> entry_key f = (1, k).
 Proof.
 rewrite /id_entry; case: (id_ok k c); last by rewrite mem_seq1 => /eqP ->.
 by case: (_ == _); rewrite ?in_nil // mem_seq1 => /eqP ->.
+Qed.
+
+Lemma formula_entry_nil k c :
+  formula_entry k c = [::] ->
+  [/\ formula_ok k c, ~~ evals_zero (fc_evals c), evals_pos (fc_evals c)
+     & formula_answer c = fc_expected c].
+Proof.
+rewrite /formula_entry /entry_of /formula_answer; case: (formula_ok k c) => //.
+case: (evals_zero _) => //; case: (evals_pos _) => //=; by case: eqP.
+Qed.
+
+Lemma formula_entry_key k c f : f \in formula_entry k c -> entry_key f = (2, k).
+Proof.
+rewrite /formula_entry /entry_of; case: (formula_ok k c); last by rewrite mem_seq1 => /eqP ->.
+case: (evals_zero _); first by rewrite mem_seq1 => /eqP ->.
+case: (evals_pos _) => /=; last by rewrite mem_seq1 => /eqP ->.
+by case: (_ == _); rewrite ?in_nil // mem_seq1 => /eqP ->.
+Qed.
+
+Lemma formula_fails_cons m c fs :
+  formula_fails m (c :: fs) = formula_entry m c ++ formula_fails m.+1 fs.
+Proof. by []. Qed.
+
+Lemma mem_formula_fails (fc : formula_case) m fs k f : k < size fs ->
+  f \in formula_entry (m + k) (nth fc fs k) -> f \in formula_fails m fs.
+Proof.
+elim: fs m k => [|c fs IH] m k; first by rewrite /= ?ltn0.
+rewrite formula_fails_cons mem_cat; case: k => [|k] kS fin.
+  change (is_true (f \in formula_entry (m + 0) c)) in fin.
+  by rewrite addn0 in fin; rewrite fin.
+change (is_true (f \in formula_entry (m + k.+1) (nth fc fs k))) in fin.
+rewrite -addSnnS in fin.
+by rewrite (IH m.+1 k kS fin) orbT.
 Qed.
 
 Lemma dsep_fails_cons m c ds : dsep_fails m (c :: ds) = dsep_entry m c ++ dsep_fails m.+1 ds.
@@ -234,6 +361,25 @@ have fin : f \in corpus_failures v cn ctl ds ics fs.
   rewrite /corpus_failures !mem_cat; apply/orP; right; apply/orP; left.
   by apply: (mem_id_fails ic 0 ics k f kS); rewrite add0n E mem_head.
 have Kf : entry_key f = (1, k) by apply: (id_entry_key k (nth ic ics k)); rewrite E mem_head.
+case/negP: nc; rewrite -K -Kf; exact: (map_f entry_key fin).
+Qed.
+
+(* Likewise for the formula cases: every formula case that is not a control is
+   well-formed, met no zero denominator, has positive models only, and its computed answer
+   (over Q) is its expected answer. *)
+Theorem corpus_ok_formula (fc : formula_case) v cn ctl ds ics fs k :
+  corpus_ok v cn ctl ds ics fs -> k < size fs -> (2, k) \notin ctl ->
+  [/\ formula_ok k (nth fc fs k), ~~ evals_zero (fc_evals (nth fc fs k)),
+     evals_pos (fc_evals (nth fc fs k))
+     & formula_answer (nth fc fs k) = fc_expected (nth fc fs k)].
+Proof.
+move=> /andP[/eqP K _] kS nc; apply: formula_entry_nil.
+case E: (formula_entry k (nth fc fs k)) => [//|f fs'].
+have fin : f \in corpus_failures v cn ctl ds ics fs.
+  rewrite /corpus_failures !mem_cat; apply/orP; right; apply/orP; right; apply/orP; left.
+  by apply: (mem_formula_fails fc 0 fs k f kS); rewrite add0n E mem_head.
+have Kf : entry_key f = (2, k).
+  by apply: (formula_entry_key k (nth fc fs k)); rewrite E mem_head.
 case/negP: nc; rewrite -K -Kf; exact: (map_f entry_key fin).
 Qed.
 
