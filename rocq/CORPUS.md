@@ -155,8 +155,15 @@ to observed vertices:
   inner `fSum` may thus rebind a vertex bound outside it).
 
 Division by zero gives 0 (`q / 0 = 0`, in both `fP` and `fDiv`). Arithmetic is exact
-(rational). A formula is **closed for** a set `F` of vertices when every vertex in every
-`fP` term has a value: it is in `F` or bound by an enclosing `fSum`.
+(rational). A vertex is **free** in a formula when it occurs in an `fP` term and no
+enclosing `fSum` binds it (unit R8; this replaces "closed for", see "Changes"). An
+environment for a formula gives a value to each of its free vertices.
+
+A **zero denominator** is met when the evaluation divides by 0: in an `fP` term whose
+`P_{σ(Xs)}(σ(Zs))` is 0, or in an `fDiv` whose second argument has the value 0, at any
+environment reached (inside an `fSum`, at any of its assignments). In a positive model no
+zero denominator is ever met (every `P_x(w)` is then positive, and so is every value of a
+formula), so a zero denominator signals a model that is not positive.
 
 ### 5.4 The case
 
@@ -168,13 +175,36 @@ A formula case is `(id, g, X, Y, f, models, expected)`:
 | `g` | graph | the graph |
 | `X` | vertex set | observed vertices, the intervention set; may be empty |
 | `Y` | vertex set | observed vertices, the outcome set; nonempty, disjoint from `X` |
-| `f` | formula | the formula, closed for `X ∪ Y` |
+| `f` | formula | the formula; its free vertices are observed, and may lie outside `X ∪ Y` |
 | `models` | list of models | nonempty; every model is a model of `g` and positive |
 | `expected` | `bool` | the expected answer |
 
-`expected` is `true` exactly when, for every model in `models` and all values `x` of `X`
-and `y` of `Y`, the value of `f` at the environment `(x, y)` equals `P_x(y)` in that
-model.
+Let `W` be the set of free vertices of `f` that are not in `X ∪ Y`. `expected` is `true`
+exactly when, for every model in `models`, all values `x` of `X`, `y` of `Y` and `w` of
+`W`, the value of `f` at the environment `(x, y, w)` equals `P_x(y)` in that model. This is
+the stronger reading: the equality must hold at every `w`, not at one chosen `w`. (For
+example the napkin formula, with `W = {W2}`.)
+
+The checker evaluates a well-formed formula case in every model, and reports it as
+**zero denominator** when a zero denominator is met in any model, at any of these
+environments, whatever the values; otherwise as **malformed** when a model is not
+positive; otherwise as `agree` or `disagree`. A case with a zero denominator never
+passes, not even as a control.
+
+**Details.** For every well-formed formula case that disagrees or meets a zero
+denominator, the checker prints one entry (`formula_details`, in case order):
+
+```
+(case number, model index, [:: values of X, then of Y, then of W], (num, den), (num, den))
+```
+
+The values of each of `X`, `Y` and `W` are listed in increasing order of the vertex; the
+first pair is the value of `f`, the second `P_x(y)`, both in lowest terms. The
+environment is the first one, in the order of the models and then of the values (`x`,
+then `y`, then `w`, each in mixed-radix order), at which a zero denominator is met or the
+two values differ; for a control that agrees everywhere, it is the first environment of
+the first model. All numbers of an entry are printed as integers (Rocq's `Z`, with
+`Z_scope` open), so that they appear as plain numbers.
 
 ## 6. The file (Rocq rendering)
 
@@ -219,7 +249,8 @@ malformed).
 
 The checker reports, for every case, `agree` when the case is well-formed (every condition
 above, its number field included) and its computed answer equals `expected`, and
-`disagree` or `malformed` otherwise. The corpus passes when the version is 2, the counts
+`disagree`, `malformed` or (for a formula case, section 5.4) `zero denominator`
+otherwise. The corpus passes when the version is 2, the counts
 equal the lengths of the lists, every case is well-formed, and the cases that disagree
 are exactly the controls. A malformed case never passes, not even as a control.
 
@@ -263,3 +294,11 @@ now requires that the disagreeing cases be exactly the controls, and every case 
 well-formed; at most 3000 cases per list (was 2000); graphs of at most 12 vertices
 (new). Sections 1–5 and 7 are unchanged; the formula list may be empty, but the file
 still defines `formula_cases`.
+
+Unit R8 (format version 2, unchanged) amends sections 5.3 and 5.4, by decision of the
+main session: a formula need no longer be **closed for** `X ∪ Y`. Its free vertices must be
+observed and may lie outside `X ∪ Y`; for those, `W`, the expected answer is about every
+value `w` of `W` (the stronger reading). Section 5.4 now also fixes how a zero denominator
+is reported (it makes the case fail, before positivity is looked at), and the details
+printed for a failing formula case. The file of section 6 is unchanged; `corpus/Run.v`
+prints the details after the failure list.

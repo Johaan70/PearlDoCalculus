@@ -76,8 +76,8 @@ Proof.
 elim: cs vs => [|c cs IH] [|a t] //= /andP [ac tA].
 have mrlt : mr cs t < size (assigns cs) by rewrite size_assigns; exact: mr_lt.
 rewrite -size_assigns (@nth_flatten_map _ [::] _ _ (size (assigns cs))) ?size_iota //.
-- by rewrite (nth_map [::]) // nth_iota // add0n IH.
-- by move=> i; rewrite size_map.
+- by rewrite /= (nth_map [::]) // nth_iota // add0n IH.
+- by move=> i /=; rewrite size_map.
 Qed.
 
 Lemma nth_map_assigns {T : Type} (d : T) (g : seq nat -> T) (cs vs : seq nat) :

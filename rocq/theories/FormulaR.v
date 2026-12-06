@@ -80,7 +80,7 @@ Lemma fdivR (a b : R) : fdiv (Rops R) a b = a / b. Proof. by []. Qed.
 Lemma fis0R (a : R) : fis0 (Rops R) a = (a == 0). Proof. by []. Qed.
 
 Lemma lawvalR (q : rational) : lawval (Rops R) q = ratR q.
-Proof. by rewrite /lawval /= !toR_nat. Qed.
+Proof. by rewrite /lawval fratR !toR_nat. Qed.
 
 (* ---------------------------------------------------------------------------- *)
 (* Laws.                                                                        *)
@@ -97,10 +97,15 @@ rewrite in_cons => /orP [/eqP -> | qin].
 exact: N.divide_trans (IH qin) (N.divide_lcm_r _ _).
 Qed.
 
+Lemma law_den_cons (q : rational) (law : seq rational) :
+  law_den (q :: law) = N.lcm (N.of_nat q.2) (law_den law).
+Proof. by []. Qed.
+
 Lemma law_den_neq0 (law : seq rational) :
   all (fun q => (0 < q.2)%nat) law -> law_den law <> N0.
 Proof.
-elim: law => [|q law IH] //= /andP [q0 /IH H] /N.lcm_eq_0 [] //.
+elim: law => [|q law IH]; first by [].
+rewrite law_den_cons => /andP [q0 /IH H] /N.lcm_eq_0 [] //.
 exact: of_nat_neq0.
 Qed.
 
@@ -114,8 +119,8 @@ Theorem ratR_wt (law : seq rational) (q : rational) :
 Proof.
 move=> pos qin.
 have q0 : (0 < q.2)%nat := allP pos q qin.
-have D0 := law_den_neq0 pos.
-case: (law_den_div qin) => k Dk.
+have D0 := law_den_neq0 law pos.
+case: (law_den_div law q qin) => k Dk.
 have k0 : toR k != 0 :> R by apply: toR_neq0 => E; apply: D0; rewrite Dk E.
 rewrite /law_wt Dk N.div_mul; last exact: of_nat_neq0.
 rewrite !toR_mul !toR_nat /ratR.
@@ -127,7 +132,7 @@ Theorem law_sum1 (k : nat) (law : seq rational) :
   law_ok k law -> \sum_(q <- law) ratR q = 1 :> R.
 Proof.
 case/and3P=> _ pos /N.eqb_eq S.
-rewrite (eq_big_seq _ (fun q qin => ratR_wt pos qin)) -mulr_suml.
+rewrite (eq_big_seq _ (fun q qin => ratR_wt law q pos qin)) -mulr_suml.
 have -> : \sum_(q <- law) toR (law_wt (law_den law) q) = toR (sumN (law_wts law)) :> R.
   by rewrite toR_sum big_map.
 by rewrite S divff //; apply: toR_neq0; exact: law_den_neq0.
