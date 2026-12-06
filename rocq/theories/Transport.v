@@ -114,7 +114,8 @@ Lemma corresp_transport_sym {M1 M2 : pcm R G} (E : same_observed_values M1 M2) a
   corresp E (transport (same_observed_values_sym E) a1 b2) b2.
 Proof. by move=> v h; rewrite (transport_obs _ a1 b2 v h); exact: vcastKV. Qed.
 
-Lemma transport_agree {M1 M2 : pcm R G} {E : same_observed_values M1 M2} {D a1 a2 b1} :
+Lemma transport_agree {M1 M2 : pcm R G} {E : same_observed_values M1 M2}
+    {D : {set 'I_n}} {a1 : assignment M1} {a2 : assignment M2} {b1 : assignment M1} :
   corresp E a1 a2 -> agree D b1 a1 -> agree D (transport E a2 b1) a2.
 Proof.
 move=> Ha /forall_inP Hb; apply/forall_inP => v vD.
@@ -123,7 +124,8 @@ case: (boolP (v \in observed G)) => [h | nh].
 by rewrite (transport_lat E a2 b1 v nh) eqxx.
 Qed.
 
-Lemma transport_K {M1 M2 : pcm R G} {E : same_observed_values M1 M2} {D a1 a2 b1} :
+Lemma transport_K {M1 M2 : pcm R G} {E : same_observed_values M1 M2}
+    {D : {set 'I_n}} {a1 : assignment M1} {a2 : assignment M2} {b1 : assignment M1} :
   latent G \subset D -> agree D b1 a1 ->
   transport (same_observed_values_sym E) a1 (transport E a2 b1) = b1.
 Proof.
@@ -134,7 +136,8 @@ have vL : v \in latent G by rewrite -not_observed.
 by rewrite (transport_lat _ _ _ v nh) (eqP (Hb v (subsetP LD v vL))).
 Qed.
 
-Lemma transport_KV {M1 M2 : pcm R G} {E : same_observed_values M1 M2} {D a1 a2 b2} :
+Lemma transport_KV {M1 M2 : pcm R G} {E : same_observed_values M1 M2}
+    {D : {set 'I_n}} {a1 : assignment M1} {a2 : assignment M2} {b2 : assignment M2} :
   latent G \subset D -> agree D b2 a2 ->
   transport E a2 (transport (same_observed_values_sym E) a1 b2) = b2.
 Proof.
