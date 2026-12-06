@@ -241,7 +241,6 @@ Qed.
 Theorem corpus_ok_header v cn ctl ds ics fs :
   corpus_ok v cn ctl ds ics fs -> v = 2 /\ cn = (size ds, size ics, size fs).
 Proof.
-move=> /andP[_]; rewrite /corpus_failures !all_cat => /and4P[_ _ _ H].
-move: H; rewrite /header_fails all_cat.
+move=> /andP[_]; rewrite /corpus_failures /header_fails !all_cat => /and5P[_ _ _].
 by case: eqP => [-> | _]; case: eqP => [-> | _].
 Qed.
