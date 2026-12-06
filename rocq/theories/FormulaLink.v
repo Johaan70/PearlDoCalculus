@@ -375,7 +375,13 @@ have term s : s \in assigns (bgcards cm) ->
   by rewrite /Gs -(Pu_fin _ UL Ln LO sA).
 transitivity (\sum_(s <- assigns [seq (bgc v).+1 | v <- iota 0 n]) Gs s)%R.
   by rewrite /px_def fsumR big_map big_filter big_mkcond.
-rewrite /Pdo /prob big_mkcond -(sum_tolist n bgc Gs); apply: eq_bigr => u _.
+rewrite /Pdo /prob big_mkcond.
+change ((\sum_(s <- assigns [seq (bgc v).+1 | v <- iota 0 n]) Gs s)%R =
+  (\sum_(u : {dffun forall v : 'I_n, 'I_(bgc v).+1})
+     (if agree [set v : 'I_n | nat_of_ord v \in W]
+           (sol (submodel cpcm [set v : 'I_n | nat_of_ord v \in Xs] (afin x)) u) (afin w)
+      then Pu (submodel cpcm [set v : 'I_n | nat_of_ord v \in Xs] (afin x)) u else 0))%R).
+rewrite -(sum_tolist n bgc Gs); apply: eq_bigr => u _.
 by have := term _ (tolist_assigns n bgc u); rewrite /ufin ofl_tolist => <-.
 Qed.
 
