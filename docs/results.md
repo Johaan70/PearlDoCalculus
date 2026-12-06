@@ -31,6 +31,7 @@ rounds of the development.
 - [Kernel replay with leanchecker](#kernel-replay-with-leanchecker)
 - [External kernel check with nanoda](#external-kernel-check-with-nanoda)
 - [Third kernel check with Lean4Lean](#third-kernel-check-with-lean4lean)
+- [Third independent kernel check with Gruszka](#third-independent-kernel-check-with-gruszka)
 - [Cross-check of the computable procedures](#cross-check-of-the-computable-procedures)
 - [Proof architecture of d-separation soundness](#proof-architecture-of-d-separation-soundness)
 - [Negative results](#negative-results)
@@ -1328,13 +1329,8 @@ kernel's algorithms, so a design fault in them could be repeated. It is also com
 Lean's own compiler. So it is a third kernel check, but not a third independent one in
 the sense of the Aanderaa Architecture.
 
-**A more independent candidate** (not chosen, pending the owner's decision): the arena
-lists several checkers written from scratch that accept all of Mathlib with no wrong
-answer on its tests. One is [gruszka](https://github.com/jasisz/gruszka) (Rust), which
-"implements Lean's type theory independently and decides definitional equality by
-normalization by evaluation", a different algorithm from both Lean's kernel and nanoda.
-It reads lean4export's NDJSON after conversion to a binary form by `susz pack`. Whether
-it reads exports of Lean 4.33.0 has not been tried.
+**A more independent checker,** written from scratch, was added beside it at the owner's
+request in v4.389: Gruszka, in the next section.
 
 **What is exported.** The same as for nanoda: the workflow lists the library's
 declarations with `verification/ExportNames.lean`, exports them with their dependency
@@ -1364,6 +1360,73 @@ Lean's compiler; it says nothing about the statements or the definitions. Lean4L
 `unsafe` and `partial` constants silently, so the coverage check's refusal of them is what
 guarantees that none is left out. The metatheory in `Lean4Lean.Theory` and
 `Lean4Lean.Verify` (which still has `sorry`s) is not built or used: only the checker.
+
+## Third independent kernel check with Gruszka
+
+*Phase V, unit V1c (v4.389). Run on every tag and by hand, in GitHub Actions
+(`.github/workflows/gruszka.yml`); the result is in the job summary and in three
+annotations of the run.*
+
+**The checker.** [Gruszka](https://github.com/jasisz/gruszka) (repository
+`jasisz/gruszka`), version 0.2.7, commit
+`1eb4f7e219bf32b8c5189f9ca0781f8775bbc1ae` of 30 November 2026, the source the Lean
+Kernel Arena lists for its entry. It is a Lean 4 kernel written from scratch in Rust; in
+its own words it "checks Lean proofs with its own implementation of Lean's type theory
+... without involving Lean itself in the check". Its only input is Susz, a binary form of
+lean4export's NDJSON made by the `susz` converter (crate `susz` 0.5.0, the version
+Gruszka's `Cargo.lock` pins), by the same author. Both are built from source in the
+workflow, with `cargo --locked`.
+
+**How independent it is.** As independent as nanoda, and in one respect more: it is
+another implementation, in another language than Lean's kernel, by another author, and it
+decides definitional equality by normalization by evaluation, an algorithm different from
+both Lean's kernel's and nanoda's. It follows Lean's rules (its README says it follows the
+reference kernel "rule by rule"), so a fault in the *rules* of Lean's type theory would not
+be caught; a fault in an implementation would have to be repeated in it. It builds every
+recursor and the quotient package itself and compares them with the file, and treats the
+whole file, the prelude included, as untrusted. The arena lists it with no wrong answer on
+its tests and all of Mathlib accepted. Its knowledge of which work to skip comes from
+Pestka, another kernel by the same author; that is about speed, and Gruszka's README says
+the races between strategies change "the time taken, never the verdict".
+
+**A 4.33.0 export is read.** The exporter's format here is 3.1.0, without the inductive
+flags of lean4export 3.2; Gruszka checks such an export "by the old rules". The first trial
+packed and accepted it without change.
+
+**What the workflow requires.**
+* Every step succeeds: building Gruszka and `susz`, the build of the library, the list, the
+  export (the same as for nanoda and Lean4Lean, made again in this workflow), the coverage
+  check.
+* The export's axioms are exactly `propext`, `Classical.choice` and `Quot.sound`. Gruszka
+  checks the types of axioms but assumes them, so this is checked on the export, from the
+  coverage script's list.
+* `susz pack --no-index` converts the export without error.
+* Gruszka, on all of the runner's cores, exits with code 0 and its last line is
+  `accepted`. This is a full check: every declaration of the file, in file order, each
+  against the environment before it. (Its subset mode, `--only`, which admits earlier
+  declarations unchecked, is not used.) Gruszka prints no count; that every declaration
+  is in the file is the coverage check's part.
+* **A negative control:** `verification/tamper_export.py` copies the export, replacing the
+  proof of `Hedge.idCheck_iff` (the completeness of ID) by the proof of the nearest
+  earlier library theorem with another statement. Gruszka must reject the copy, with exit
+  code 1 and the last line `rejected: Hedge.idCheck_iff: ...`. So the run shows that
+  Gruszka reads and checks the library's proofs, not only the file's form.
+
+**The first runs** (branch `v1c-wip`, the library at `v4.388`): the export had 26 765
+declarations (165.9 MiB), with the three standard axioms only. Gruszka accepted it in
+3.4 to 4.4 s of wall time with at most 0.7 GB of memory, on the runner's four cores. On
+the tampered copy it answered `rejected: Hedge.idCheck_iff: value's type does not match
+the declared type`. The whole job, mostly the Lean build and compiling Gruszka, took about
+8 minutes. (A first form of the control swapped two proofs; `susz pack` refused that copy,
+since the earlier theorem then used an expression defined only later in the file. The
+control now changes only the later theorem.)
+
+**What it does not check.** It trusts the exporter, which reads the build output with
+Lean's own code, as nanoda and Lean4Lean do: so all three checks of the export share that
+one link. It trusts `susz`, its own code and the Rust compiler. It says nothing about the
+statements or the definitions. The 43 `partial` compiler helpers left out of the export
+for nanoda (section "External kernel check with nanoda") are left out here too; no
+theorem may use them.
 
 ## Cross-check of the computable procedures
 

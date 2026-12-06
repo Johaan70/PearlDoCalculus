@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.388` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.389` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1001,6 +1001,24 @@ v4.388, phase V, unit V1b: a third kernel check, by Lean4Lean.
 * **Independence:** Lean4Lean is derived from the C++ kernel, and says so, so it is a third
   kernel check but not a third independent one. A checker written from scratch (for
   example gruszka, Rust, normalization by evaluation) is left to the owner's decision.
+* **Owner's review:** good. Keep Lean4Lean, described as derived from the C++ kernel; try
+  Gruszka beside it (unit V1c).
+
+v4.389, phase V, unit V1c: a third independent kernel check, by Gruszka.
+* **The checker:** Gruszka 0.2.7 (commit `1eb4f7e`), a Lean 4 kernel written from scratch
+  in Rust (normalization by evaluation), on the same export as V1, converted by `susz
+  pack` (crate `susz` 0.5.0). Both built from source, `cargo --locked`.
+* **The workflow:** `.github/workflows/gruszka.yml`, on every tag and by hand. It requires
+  exactly the three standard axioms in the export, the last line `accepted` of a full
+  check, and a negative control: `verification/tamper_export.py` replaces the proof of
+  `Hedge.idCheck_iff` in a copy of the export by an earlier theorem's proof, and Gruszka
+  must reject the copy at `Hedge.idCheck_iff`.
+* **The first runs** (branch `v1c-wip`): the export (26 765 declarations) accepted in 3.4
+  to 4.4 s, with at most 0.7 GB; the copy rejected, "value's type does not match the
+  declared type". A first control swapped two proofs, which `susz pack` refused (an
+  expression used before its definition).
+* **So:** three independent kernel checks of every proof (Lean, nanoda, Gruszka), all
+  three behind the same exporter; Lean4Lean a fourth, not counted as independent.
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,
@@ -2056,9 +2074,10 @@ them.
   `KernelCheckCount.lean`, output `kernel_check_output.txt`), the external kernel check
   by nanoda (phase V, unit V1: `ExportNames.lean`, the list of library constants to export,
   and `export_coverage.py`, which checks that the export contains them; both run by
-  `.github/workflows/external-kernel.yml`, and by `.github/workflows/lean4lean.yml` for the
-  third kernel check by Lean4Lean, unit V1b, for which `export_coverage.py` also counts the
-  kernel additions), the cross-check of the computable procedures
+  `.github/workflows/external-kernel.yml`, by `.github/workflows/lean4lean.yml` for the
+  kernel check by Lean4Lean, unit V1b, for which `export_coverage.py` also counts the
+  kernel additions, and by `.github/workflows/gruszka.yml` for the kernel check by Gruszka,
+  unit V1c, with the negative control `tamper_export.py`), the cross-check of the computable procedures
   against references from the papers (phase V, unit V2: `cross_check.py`, run by
   `.github/workflows/cross-check.yml`), the outputs of all earlier audits
   (`audit_v*_output.txt`), and the Python checks (`h4_checks.py` with

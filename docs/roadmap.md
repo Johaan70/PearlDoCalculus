@@ -236,11 +236,21 @@ Lean4Lean"). Set up, and run on every tag and by hand.
   (`.github/workflows/lean4lean.yml`).
 * **The first run:** all 25 461 kernel additions of the export checked, in 1 min 37 s.
 * **Independence:** partial. Lean4Lean is derived from the C++ kernel, and says so. So
-  every proof now has three kernel checks, but only two that are clearly independent.
-* **Open, for the owner:** a checker written from scratch in place of, or beside,
-  Lean4Lean, such as gruszka (Rust, normalization by evaluation), which the Lean Kernel
-  Arena lists with no wrong answer and all of Mathlib accepted; not yet tried on a 4.33.0
-  export.
+  it is kept, described as such, but not counted as an independent check (owner's
+  decision after review). The checker written from scratch is unit V1c.
+
+**Unit V1c: a third independent kernel check** (v4.389; `docs/results.md`, "Third
+independent kernel check with Gruszka"). Asked for by the owner after the review of V1b.
+Set up, and run on every tag and by hand, beside Lean4Lean.
+* **The checker:** Gruszka 0.2.7 (commit `1eb4f7e`), a Lean 4 kernel written from scratch
+  in Rust, with normalization by evaluation for definitional equality; the same export as
+  V1, converted by `susz pack` (crate `susz` 0.5.0), in its own workflow
+  (`.github/workflows/gruszka.yml`).
+* **The first runs:** the whole export accepted in about 4 s; a negative control, the proof
+  of `Hedge.idCheck_iff` replaced by another theorem's (`verification/tamper_export.py`),
+  rejected at that theorem.
+* **So:** every proof has three independent kernel checks (Lean, nanoda, Gruszka), all
+  three behind the same exporter.
 
 **Unit V2: a cross-check of the computable procedures** (v4.370; `docs/results.md`,
 "Cross-check of the computable procedures").
@@ -336,9 +346,9 @@ holds without it.
 
 ## Throughout
 
-- **Kernel checks** on every tag after phase 0: the external kernel nanoda (phase V, unit
-  V1) and Lean4Lean (unit V1b) on the export of the tag, in GitHub Actions; `leanchecker`
-  by hand.
+- **Kernel checks** on every tag after phase 0: the external kernels nanoda (phase V, unit
+  V1) and Gruszka (unit V1c), and Lean4Lean (unit V1b), on the export of the tag, in
+  GitHub Actions; `leanchecker` by hand.
 - **Restatement in a second system.** The key definitions and statements are restated in
   Rocq (formerly Coq), so that a reader can check that the definitions mean what they
   should without trusting Lean's elaboration. Now phase V, unit V5 (above).

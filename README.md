@@ -3,6 +3,7 @@
 [![Build](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/build.yml)
 [![External kernel check](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/external-kernel.yml/badge.svg)](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/external-kernel.yml)
 [![Cross-check](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/cross-check.yml/badge.svg)](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/cross-check.yml)
+[![Gruszka kernel check](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/gruszka.yml/badge.svg)](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/gruszka.yml)
 [![Lean4Lean kernel check](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/lean4lean.yml/badge.svg)](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/lean4lean.yml)
 [![Rocq](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/rocq.yml/badge.svg?branch=main)](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/rocq.yml)
 
@@ -12,7 +13,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.388. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.389. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 ## The Aanderaa Architecture
@@ -22,13 +23,14 @@ and theorem is to be confirmed by at least three mutually independent checks, ea
 the best technology available at the time. Two checks are independent when a fault in one
 would have to be repeated, in a different implementation, to pass the other.
 
-**Where it stands today.** Every proof has **two** independent kernel checks: Lean's own
-kernel, when the library is built, and nanoda, an independent kernel written in Rust, on
-every tag. Since v4.388 a third kernel, Lean4Lean, checks every proof on every tag too,
-but it is derived from Lean's C++ kernel, as its authors say, so it is not counted as
-independent; a checker written from scratch is open (unit V1b of
-[the roadmap](docs/roadmap.md)). `leanchecker` does not count either: it replays the
-proofs with Lean's own kernel. The
+**Where it stands today.** Every proof has **three** independent kernel checks: Lean's
+own kernel, when the library is built, and on every tag two kernels written from scratch in
+Rust by other authors, nanoda and, since v4.389, Gruszka, which decides definitional
+equality by another method (normalization by evaluation). A fourth kernel, Lean4Lean,
+checks every proof on every tag too, but it is derived from Lean's C++ kernel, as its
+authors say, so it is not counted as independent. `leanchecker` does not count either: it
+replays the proofs with Lean's own kernel. All three independent kernels trust the same
+exporter, which reads Lean's build output with Lean's own code (see the table). The
 definitions, which no kernel can check, have their own layers: a definitions sheet beside
 the sources, a cross-check of the computed answers against references written from the
 papers, and a second formalization in Rocq, still in progress.
@@ -38,6 +40,7 @@ papers, and a second formalization in Rocq, still in progress.
 | **Lean's kernel**, no `sorry`, three axioms (`scripts/check.sh`) | the first check, against which the others count | every proof of the library type-checks in Lean's kernel; no `sorry`, `axiom`, `admit`, `native_decide`, `implemented_by`, `extern` or `unsafe` in the code; the public results use only `propext`, `Classical.choice` and `Quot.sound` (the other main results: [AxiomCheck.lean](verification/AxiomCheck.lean)) | a bug in the kernel itself; whether the definitions mean what the literature means | every commit; every push to `main` (Build) |
 | **leanchecker** ([kernel_check.sh](verification/kernel_check.sh)) | **no**: it replays with Lean's own kernel | every constant stored in the build output, and in the fresh mode all 404 054 constants of the import closure (Lean core, Mathlib, the library) replayed into an empty environment; catches a declaration that bypassed the kernel, or a corrupted `.olean` | a bug in the kernel itself | by hand on the server; last run at v4.286 |
 | **nanoda** (External kernel check) | **yes**: another implementation of Lean's type theory, in Rust, by another author | every declaration of the library (except 43 compiler helpers of `partial` definitions, which no theorem may use) and every declaration of Lean core and Mathlib they depend on; only the three standard axioms are permitted | it trusts the exporter `lean4export`, which reads the build output through Lean's own code, and its own Rust code; nothing about statements or definitions | every tag |
+| **Gruszka** (Gruszka kernel check) | **yes**: another implementation of Lean's type theory, in Rust, by another author, with another algorithm for definitional equality (normalization by evaluation) | the same export as nanoda's, converted to Susz by `susz pack`, every declaration checked in full, including Lean core and Mathlib's part; the workflow requires exactly the three standard axioms; a negative control: the same export with the proof of `Hedge.idCheck_iff` replaced by another theorem's must be rejected there | as for nanoda: it trusts the exporter, and here also the converter `susz` (by Gruszka's author), and its own code; nothing about statements or definitions | every tag |
 | **Lean4Lean** (Lean4Lean kernel check) | **partly**: another implementation, in Lean, but derived from the C++ kernel, whose algorithms it follows | the same export as nanoda's, every declaration replayed into an empty environment by Lean4Lean's own type checker; the workflow requires exactly the three standard axioms in the export | as for nanoda; also a design fault shared with the C++ kernel; it is compiled by Lean's own compiler | every tag |
 | **Cross-check** against Python references ([cross_check.py](verification/cross_check.py)) | **yes**, for the references written from the papers; [docs/results.md](docs/results.md#cross-check-of-the-computable-procedures) says which are only partly independent | the library's computable procedures (d- and m-separation, ID, IDC, fixing, the formulas, the hedge witness, the counterfactual checks) give the references' answers on about 2 000 random small graphs; formulas by their value in random positive models | not a proof; graphs of at most 7 vertices; the counterfactual references use binary values; IDC\* is checked for soundness only | every tag |
 | **Definitions sheet** ([docs/definitions.md](docs/definitions.md)), every equivalence it argued proved in Lean | **yes**: a human reading, beside the sources | each core definition in plain words, beside the source's text with page; the choices that differ from the literature; the six equivalences the sheet first argued in prose are theorems (unit V3b) | it is a reading, not a machine check; no outside expert has done it yet | updated by hand |
