@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.392` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.393` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1048,6 +1048,14 @@ earlier theorem's, and must reject it. Lean4Lean names the declaration: it must 
 the copy differs from the export nanoda accepted in the same job in that one proof only, the
 rejection is of that theorem. Trial run on branch `kc-wip`: Lean4Lean rejected with
 "(kernel) declaration type mismatch" (exit code 1), nanoda with that panic (exit code 101).
+
+v4.393, unit V5, R7: the corpus of d-separation and ID cases, exported from Lean
+(`verification/RocqCorpus.lean`, 2 497 d-separation and 2 902 ID cases from a fixed seed,
+with two negative controls) and checked by `vm_compute` in Rocq
+(`rocq/theories/CorpusCheck.v` and the fast checks `DSepFast.v`, `IdFast.v`, proved equal to
+R2's and R6's), in the new workflow `.github/workflows/rocq-corpus.yml` on every tag, with
+the glue `rocq/corpus_check.sh` and `rocq/corpus/report.py`. First run: every case agrees,
+and both controls disagree. Details in `docs/design-rocq.md`, section 8.
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,
@@ -2109,7 +2117,8 @@ them.
   unit V1c, with the negative control `tamper_export.py`, which the nanoda and Lean4Lean
   workflows run too since v4.392), the cross-check of the computable procedures
   against references from the papers (phase V, unit V2: `cross_check.py`, run by
-  `.github/workflows/cross-check.yml`), the outputs of all earlier audits
+  `.github/workflows/cross-check.yml`), the exporter of the corpus for the Rocq check (phase V, unit V5, R7:
+  `RocqCorpus.lean`, run by `.github/workflows/rocq-corpus.yml`), the outputs of all earlier audits
   (`audit_v*_output.txt`), and the Python checks (`h4_checks.py` with
   `h4_checks_output.txt`, the rule 3 searches `rule3_*.py`, and the exhaustive search for
   the monotonicity of the IDC moves, `idc_monotone_check.py` with

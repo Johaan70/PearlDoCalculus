@@ -543,3 +543,41 @@ digest.
 * The owner reviewed R6 (good): reading 57 stays a reading. Next, R7 and R8, with a stop
   after the first full corpus run, or at once if Rocq and Lean disagree on any case. The
   owner's review of the Rocq definitions (V4) is not needed before that run.
+* `v4.393`, **R7, the corpus: d-separation and ID cases.**
+  * **The Lean side** (main session): `verification/RocqCorpus.lean` writes `CorpusData.v`
+    in CORPUS.md's format, version 2, from a fixed seed (20261206), in 17 s. Every graph is
+    built in a canonical topological form and relabelled by a random permutation of all its
+    vertices, latent ones included; the rank that the library's `DAG` needs is carried
+    along, and the program checks that every listed edge increases it, so Lean decides
+    exactly the exported graph.
+    * 2 497 d-separation cases (`Computable.dsepSetB`; 1 092 separated): 16 textbook
+      cases; every graph on 2 and 3 vertices with every triple of disjoint sets; every
+      graph on 4 vertices with every pair of single vertices and every `Z` among the other
+      two; 400 random graphs with 5 to 7 observed and up to 3 latent vertices.
+    * 2 902 ID cases (`IdAlgo.idCheck`; 2 594 identifiable): 8 textbook queries (bow,
+      front door, back door, napkin, Verma); every graph with at most 3 observed vertices
+      and at most 2 latents with two children (distinct pairs) with every query; every
+      such graph with 4 observed vertices with one random query; 400 random graphs with 5
+      to 7 observed vertices and up to 3 latents with 2 or 3 children.
+    * Two negative controls, the last case of each list: the chain open given ∅, and the
+      bow, with their answers flipped.
+    * The design's "all graphs with at most 4 observed vertices" is kept for the graphs;
+      with 4 observed vertices each graph gets one query, not all 65, to stay within
+      CORPUS.md's 3 000 cases per list.
+    * As a test of the exporter, the V2 Python references (`cross_check.py`) were run on the
+      exported file: they agree with Lean's answers on every case except the two controls.
+  * **The Rocq side** (writer agent, 9 CI rounds): `Reach.v`, `DSepFast.v` (a walk search
+    proved to reflect R2's `dsep` and equal to `dsepb`), `CorpusGraph.v`, `IdFast.v` (proved
+    equal to R6's `id_case_check`), `CorpusFormat.v`, `CorpusCheck.v` (well-formedness, the
+    failure list and the pass rule, with theorems that in a passing corpus every
+    non-control case is well formed and agrees), `CorpusSample.v` (a sample from the papers
+    with two controls and malformed cases), `corpus/Run.v`; 26 theorems added to
+    `audit.txt`; CORPUS.md version 2 (the controls list, 3 000 cases per list, 12
+    vertices); readings 59–66. The writer did not see the Lean corpus.
+  * **The run** (`.github/workflows/rocq-corpus.yml`: a Lean job exports the corpus as an
+    artifact; a Rocq job runs `rocq/corpus_check.sh`, which compiles it and `Run.v` in the
+    pinned image, and `rocq/corpus/report.py`, which writes the summary and annotations).
+    First run, branch `corpus-wip`, before this tag: **ROCQ-LEAN AGREEMENT OK**, all 5 397
+    cases that are not controls agree, both controls disagree; `corpus_agrees` proved by
+    `vm_compute` and closed under the global context; 26 s to load the data, 36 s to check.
+    The export in CI had the same SHA-256 as the one made on the server.

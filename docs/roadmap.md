@@ -317,6 +317,9 @@ approved with the owner's decisions in its section 7, v4.380).
 * **Agreement:** a corpus of graphs, ID answers and formulas exported from Lean, checked
   by computation in Rocq, in GitHub Actions.
 * **Not done:** the completeness theorems are not reproved.
+* **R7** (v4.393): the d-separation and ID cases of the corpus (2 497 and 2 902), exported
+  from Lean and checked in Rocq on every tag (`.github/workflows/rocq-corpus.yml`); first
+  run: every case agrees, and the negative controls disagree. R8, the formula cases, next.
 
 ## Phase 5: transportability and selection bias (autumn 2027)
 
