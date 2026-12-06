@@ -15,7 +15,9 @@ and recursors), and checks:
 * that the export has no definition marked unsafe or partial, which nanoda refuses;
 * that the format version is 3.1.x.
 Prints the exporter's metadata, the size, the declarations by kind and the axioms in the
-export. Exit code 0 when every check passes, 1 otherwise.
+export, and the number of kernel additions that a replay makes (unit V1b: Lean4Lean counts
+one per addition, an inductive block with its constructors and recursors once, and the
+quotient constants once). Exit code 0 when every check passes, 1 otherwise.
 
 This checks only that the export contains the declarations; whether they type-check is the
 external kernel's job.
@@ -41,6 +43,7 @@ def main():
     names = {0: ''}
     declared = set()
     kinds = {}
+    blocks = 0
     axioms = []
     not_safe = []
     meta = None
@@ -68,6 +71,7 @@ def main():
             meta = o['meta']
         elif 'inductive' in o:
             v = o['inductive']
+            blocks += 1
             for t in v['types']:
                 add('inductive', t['name'])
             for c in v['ctors']:
@@ -88,6 +92,9 @@ def main():
           f'{len(declared)} declarations')
     print('by kind:', ', '.join(f'{k} {v}' for k, v in sorted(kinds.items())))
     print('axioms in the export:', ', '.join(sorted(axioms)) or 'none')
+    adds = sum(kinds.get(k, 0) for k in ('axiom', 'def', 'thm', 'opaque'))
+    adds += blocks + (1 if kinds.get('quot') else 0)
+    print(f'kernel additions: {adds} ({blocks} inductive blocks)')
     missing = [n for n in listed if n not in declared]
     print(f'library constants listed: {len(listed)}, in the export: '
           f'{len(listed) - len(missing)}, missing: {len(missing)}')
