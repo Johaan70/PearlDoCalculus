@@ -42,6 +42,7 @@ Proof. exact: mem_filter. Qed.
 
 Section Closure.
 Variables (V : seq nat) (r : rel nat).
+Implicit Types (S T p : seq nat) (a b c u v : nat).
 
 (* The edges of r between vertices of V: the induced subgraph G_V (SP08 p. 1947: "the
    subgraph of G containing all vertices in X, and edges between these vertices"; RERS
