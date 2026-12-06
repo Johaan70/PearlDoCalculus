@@ -920,11 +920,20 @@ them has been checked against published errata.
     2, 6) follows the paper's run on {Y_1} (line 2, then line 7 on Fig. 5 (a), line 2,
     line 1), and makes two calls, for {W_2} (line 2, line 1) and for {Y_2} (line 2, line
     6), where the text has one, for {W_2, Y_2} (line 2, then line 1 on G_{W_2, Y_2}). The
-    answer, identifiable, is the same either way; with the arc W_2 ↔ Y_2 added the
-    computed run would be 3, 4, 2, 7, 2, 1, 2, 1, the paper's. Reading taken (to check
-    against the printed figure, which could not be rendered here): the transcription of
-    Fig. 3 (a) is kept, and the grouping "{Y_1, W_2 → Y_2}" is recorded as a difference
-    between the text and the transcribed figure, not as a finding about the paper.
+    answer, identifiable, is the same either way: W_2 → Y_2 is unconfounded in
+    G \ {X, W_1}, so the factors for {W_2} and {Y_2} multiply to P(w_2, y_2), the paper's
+    P_{w,x,y_1}(w_2, y_2); with an arc W_2 ↔ Y_2 added the computed run would be
+    3, 4, 2, 7, 2, 1, 2, 1, the paper's. The figure has been checked against the drawing:
+    the main session read the vector drawing of SP08 p. 1951 (PDF page index 10) with
+    pypdf 7.2.0 (node and label positions, path operators and their dash state, of
+    panel (a)), and found the solid arrows W_1 → X, X → Y_1, W_2 → Y_2, the dashed
+    two-headed arcs W_1 ↔ Y_1, X ↔ W_2, W_1 ↔ W_2, W_1 ↔ Y_2, and no arc between W_2 and
+    Y_2. So the transcription in `SOURCES.md` R6.6 matches the drawn figure, and the
+    computed run is the run of Fig. 4 on the figure as drawn. Reading taken: the
+    transcription stands; the walk-through's "{Y_1, W_2 → Y_2}" groups W_2 and Y_2
+    loosely, although no bidirected arc joins them, and its final answer is the same. It
+    stays a reading, not a claimed erratum, until it is checked against published
+    errata.
 
 58. **SP08 p. 1952, caption of Fig. 4: "FAIL propagates through recursive calls like an
     exception"; line 4: "∏_i ID(s_i, v \ s_i, P, G)".** Reading taken: line 4 returns
