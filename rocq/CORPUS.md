@@ -1,4 +1,4 @@
-# The corpus format (unit R1)
+# The corpus format (unit R1; format version 2, unit R7)
 
 The corpus is a set of test cases that the Lean side exports as Rocq source, and that the
 Rocq checker (units R7–R8) evaluates with the Rocq definitions of units R2–R6. Each case
@@ -197,23 +197,30 @@ Lists are written with MathComp's notation `[:: a; b; c]` (and `[::]` for the em
 Booleans as `true` and `false`, numbers in decimal. The file contains, in this order:
 
 1. `From PearlRocq Require Import CorpusFormat.` (and the MathComp imports it needs);
-2. `Definition corpus_version : nat := 1.`
+2. `Definition corpus_version : nat := 2.`
 3. `Definition corpus_counts : nat * nat * nat := (Nd, Ni, Nf).` — the number of
    d-separation, ID and formula cases;
-4. the chunks: `Definition dsep_chunk_0 : seq dsep_case := [:: ...].`,
+4. `Definition corpus_controls : seq (nat * nat) := [:: ...].` — the negative controls,
+   as pairs `(kind, number)` with kind `0` for a d-separation case, `1` for an ID case
+   and `2` for a formula case, in increasing lexicographic order, without repetitions. A
+   control is a well-formed case whose `expected` is deliberately wrong;
+5. the chunks: `Definition dsep_chunk_0 : seq dsep_case := [:: ...].`,
    `dsep_chunk_1`, ..., each with at most 100 cases, in case order; likewise
    `id_chunk_k` and `formula_chunk_k`;
-5. `Definition dsep_cases : seq dsep_case := dsep_chunk_0 ++ dsep_chunk_1 ++ ... .`
+6. `Definition dsep_cases : seq dsep_case := dsep_chunk_0 ++ dsep_chunk_1 ++ ... .`
    (or `[::]` with no case), and likewise `id_cases` and `formula_cases`.
 
 Rocq comments `(* ... *)` may appear anywhere (for instance the names of the vertices of a
 graph from a paper); the checker ignores them. Rocq's `nat` is unary, so the exporter
-keeps numbers small: every numerator and denominator at most 1000, at most 2000 cases in
-each list.
+keeps numbers small: every numerator and denominator at most 1000, at most 3000 cases in
+each list, graphs of at most 12 vertices (`n ≤ 12`; the checker reports a larger graph as
+malformed).
 
 The checker reports, for every case, `agree` when the case is well-formed (every condition
-above) and its computed answer equals `expected`, and `disagree` or `malformed` otherwise;
-the corpus passes when every case agrees and the counts match the lengths of the lists.
+above, its number field included) and its computed answer equals `expected`, and
+`disagree` or `malformed` otherwise. The corpus passes when the version is 2, the counts
+equal the lengths of the lists, every case is well-formed, and the cases that disagree
+are exactly the controls. A malformed case never passes, not even as a control.
 
 ## 7. Examples
 
@@ -246,3 +253,12 @@ observed vertices have the tables `0: [:: 0; 1]` (X copies the latent), `1: [:: 
 copies X), `2: [:: 0; 1; 1; 0]` (Y = Z xor latent, parents 1 < 3). It is not positive (Z
 always equals X), so a formula case would use a softened model with latent error terms,
 for example a latent vertex 4 with law (1/4, 3/4) as a second parent of Z.
+
+## Changes
+
+Format version 2 (unit R7) differs from version 1 (unit R1) in section 6 only: the
+version line is `2`; a new item `corpus_controls` follows `corpus_counts`; the pass rule
+now requires that the disagreeing cases be exactly the controls, and every case to be
+well-formed; at most 3000 cases per list (was 2000); graphs of at most 12 vertices
+(new). Sections 1–5 and 7 are unchanged; the formula list may be empty, but the file
+still defines `formula_cases`.

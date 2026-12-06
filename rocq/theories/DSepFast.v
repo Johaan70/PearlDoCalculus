@@ -338,7 +338,7 @@ apply/(reach_toP _ _ (mem_steps n)); exists (last (d, v) p').
   have -> : (last (d, v) p').2 = y by rewrite -L -(last_map snd).
   by rewrite yY yx.
 apply/connectP; exists p' => //.
-rewrite path_bb W'; exact: O.
+rewrite path_bb; apply/andP; split; [exact: W' | exact: O].
 Qed.
 
 (* Conversely, such a state gives an open walk. *)
