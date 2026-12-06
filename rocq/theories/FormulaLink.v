@@ -298,7 +298,7 @@ Theorem csol_sol : acyclic G -> afin (csol cm Xs x s) = sol Mx (ufin s).
 Proof.
 move=> AG; have ra := csol_inr; move: ra; rewrite /csol.
 case T: (c_topo cm) => ra; last first.
-  by rewrite -(iter_step_sol _ _ (afin s) AG) -(afin_iter n).2.
+  by rewrite -(iter_step_sol Mx (ufin s) (afin s) AG) -(afin_iter n).2.
 have /and4P [U On Oall C] : topo_ok n (c_pl cm) (c_ord cm) by exact: T.
 have fixa v : (v < n)%nat -> nth 0 (one_pass Fv (c_ord cm) s) v
                              = Fv (one_pass Fv (c_ord cm) s) v.
@@ -375,7 +375,7 @@ have term s : s \in assigns (bgcards cm) ->
 transitivity (\sum_(s <- assigns [seq (bgc v).+1 | v <- iota 0 n]) Gs s)%R.
   by rewrite /px_def fsumR big_map big_filter big_mkcond.
 rewrite /Pdo /prob big_mkcond -(sum_tolist n bgc Gs); apply: eq_bigr => u _.
-by have := term _ (tolist_assigns n bgc u); rewrite /ufin ofl_tolist => ->.
+by have := term _ (tolist_assigns n bgc u); rewrite /ufin ofl_tolist => <-.
 Qed.
 
 End CorpusPCM.
