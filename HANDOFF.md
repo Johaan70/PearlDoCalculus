@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.386` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.387` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -969,6 +969,23 @@ front-door graph, P_x(y) = Σ_z P(z | x) Σ_{x'} P(y | z, x') P(x'), each in eve
 a positive observed law, for every number field and all finite value sets. The formulas
 are proved on these two graphs only; a general "criterion implies formula" would need the
 global Markov property. Four CI rounds. Work stops here for the owner's review.
+
+v4.387, the README unit, as the owner asked after reviewing R4 and R5:
+* **The Aanderaa Architecture:** the README names the project's verification standard
+  (every lemma and theorem confirmed by at least three mutually independent checks, each
+  with the best technology available at the time) and gives a table of its layers: Lean's
+  kernel with the gate, leanchecker, nanoda, the cross-check, the definitions sheet, the
+  Rocq formalization and the frozen statements, each with whether it is independent and
+  what it does and does not check. It says that today every proof has two independent
+  kernel checks, since leanchecker replays Lean's own kernel.
+* **Badges** for the four workflows (Build, External kernel check, Cross-check, Rocq).
+* **Contributions:** what is new (the tails-gap repair, the Verma converse for any latent
+  type, A8 and its counterexample for infinite types, the conditioning set of IDC\* line 4,
+  the positivity finding in Causalean, `ovG`), apart from the verification of known theory
+  and from the tool.
+* **`docs/auditing.md`:** a guide for a mathematician who wants to audit the library.
+* The README's scope line "Interventions only. No counterfactuals" was out of date since
+  phase 4 and is corrected.
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,
@@ -2075,6 +2092,7 @@ them.
   (phase V, unit V5), v4.379;
   `rocq/`, the independent formalization in Rocq (phase V, unit V5; its README lists the
   files and the gate `rocq/check.sh`), since v4.381;
+  `auditing.md`, a guide for a mathematician who wants to audit the library, v4.387;
   `docs/history/CLEANUP.md`, the finished cleanup plan with its progress log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
   short overview), `EXPLAINER.md` (plain language), `CLAUDE.md` and this file.
 

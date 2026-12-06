@@ -271,6 +271,11 @@ with nanoda"). Set up, and run on every tag and by hand.
 * README states near the top that "identifiable" means among models with a positive
   observed law (v4.378).
 
+**The README unit** (v4.387). The README names the verification standard the *Aanderaa
+Architecture* (every lemma and theorem confirmed by at least three mutually independent
+checks) and tabulates its layers; today every proof has two independent kernel checks.
+`docs/auditing.md` is a guide for an auditor.
+
 **Unit V4: review of the definitions by other model families.** The owner runs it, with
 Gemini and GPT, on the definitions (`docs/definitions.md`) and on the Rocq definitions of
 V5. It is not needed before V5's first corpus run, but V5 is not done until it has

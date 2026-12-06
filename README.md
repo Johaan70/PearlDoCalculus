@@ -1,6 +1,9 @@
 # PearlDoCalculus
 
 [![Build](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/build.yml)
+[![External kernel check](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/external-kernel.yml/badge.svg)](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/external-kernel.yml)
+[![Cross-check](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/cross-check.yml/badge.svg)](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/cross-check.yml)
+[![Rocq](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/rocq.yml/badge.svg?branch=main)](https://github.com/Johaan70/PearlDoCalculus/actions/workflows/rocq.yml)
 
 A Lean 4 formalization, on Mathlib, of Pearl's causal identification theory for finite
 graphs: from d-separation to the completeness of the ID algorithm and of the do-calculus
@@ -8,8 +11,35 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.386. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.387. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
+
+## The Aanderaa Architecture
+
+The project's verification standard is called the **Aanderaa Architecture**: every lemma
+and theorem is to be confirmed by at least three mutually independent checks, each using
+the best technology available at the time. Two checks are independent when a fault in one
+would have to be repeated, in a different implementation, to pass the other.
+
+**Where it stands today.** Every proof has **two** independent kernel checks: Lean's own
+kernel, when the library is built, and nanoda, an independent kernel written in Rust, on
+every tag. `leanchecker` does not count as a third: it replays the proofs with Lean's own
+kernel. A third independent kernel is unit V1b of [the roadmap](docs/roadmap.md). The
+definitions, which no kernel can check, have their own layers: a definitions sheet beside
+the sources, a cross-check of the computed answers against references written from the
+papers, and a second formalization in Rocq, still in progress.
+
+| layer | independent? | what it checks | what it does not check | when |
+|---|---|---|---|---|
+| **Lean's kernel**, no `sorry`, three axioms (`scripts/check.sh`) | the first check, against which the others count | every proof of the library type-checks in Lean's kernel; no `sorry`, `axiom`, `admit`, `native_decide`, `implemented_by`, `extern` or `unsafe` in the code; the public results use only `propext`, `Classical.choice` and `Quot.sound` (the other main results: [AxiomCheck.lean](verification/AxiomCheck.lean)) | a bug in the kernel itself; whether the definitions mean what the literature means | every commit; every push to `main` (Build) |
+| **leanchecker** ([kernel_check.sh](verification/kernel_check.sh)) | **no**: it replays with Lean's own kernel | every constant stored in the build output, and in the fresh mode all 404 054 constants of the import closure (Lean core, Mathlib, the library) replayed into an empty environment; catches a declaration that bypassed the kernel, or a corrupted `.olean` | a bug in the kernel itself | by hand on the server; last run at v4.286 |
+| **nanoda** (External kernel check) | **yes**: another implementation of Lean's type theory, in Rust, by another author | every declaration of the library (except 43 compiler helpers of `partial` definitions, which no theorem may use) and every declaration of Lean core and Mathlib they depend on; only the three standard axioms are permitted | it trusts the exporter `lean4export`, which reads the build output through Lean's own code, and its own Rust code; nothing about statements or definitions | every tag |
+| **Cross-check** against Python references ([cross_check.py](verification/cross_check.py)) | **yes**, for the references written from the papers; [docs/results.md](docs/results.md#cross-check-of-the-computable-procedures) says which are only partly independent | the library's computable procedures (d- and m-separation, ID, IDC, fixing, the formulas, the hedge witness, the counterfactual checks) give the references' answers on about 2 000 random small graphs; formulas by their value in random positive models | not a proof; graphs of at most 7 vertices; the counterfactual references use binary values; IDC\* is checked for soundness only | every tag |
+| **Definitions sheet** ([docs/definitions.md](docs/definitions.md)), every equivalence it argued proved in Lean | **yes**: a human reading, beside the sources | each core definition in plain words, beside the source's text with page; the choices that differ from the literature; the six equivalences the sheet first argued in prose are theorems (unit V3b) | it is a reading, not a machine check; no outside expert has done it yet | updated by hand |
+| **Rocq formalization**, in progress ([rocq/](rocq/README.md)) | **yes, partly**: another system, kernel and library, written from the papers by an agent that does not read the Lean files; but the same model family writes both sides | so far (R2–R5): d-separation, SP08's causal models, the factorization, `Identifiable`, the bow not identifiable, the back-door and front-door formulas, each proved in Rocq with no assumption | not yet: the ID check (R6) and the comparison with Lean on a corpus (R7–R8); never: the completeness theorems, and no theorem links the Lean and Rocq definitions | pushes that touch `rocq/`, and every tag |
+| **Frozen statements** per phase ([public_statements.txt](verification/public_statements.txt), [phases.txt](verification/phases.txt)) | **no**: Lean prints them | the printed statements, definitions and axioms of the public results and of phases 1, 2, 3, 3b and 4 are unchanged, line for line, so no theorem can be weakened to make its proof pass | that the frozen statements are the right ones | every commit; every push to `main` |
+
+How to audit the library with these layers, step by step: [docs/auditing.md](docs/auditing.md).
 
 **What "identifiable" means here.** In this library a quantity is *identifiable* when it
 takes the same value in any two models on the graph that agree on the observed data and
@@ -31,6 +61,64 @@ completeness theorems below are the stronger for it. See
 - **Graphoid axioms:** `Graphoid.condIndep_intersection`, `Graphoid.dsep_intersection` (`PearlDoCalculus/Graphoid/`).
 - **Counterfactual identification (phase 4):** the counterfactual check decides identifiability from all interventional laws, `Ctf.ctfCheck_iff`, `Ctf.ctfCheck_iff_exo`; ID\* as formalized is equivalent to it, `Ctf.idStar_iff`; IDC\* as formalized is sound, `Ctf.idcStar_sound` (`PearlDoCalculus/Ctf/`).
 - **Identifying formulas:** `Formula.idFormula_derives`, `Formula.idcFormula_derives`, and simplified by proved steps, `Formula.idFormulaS_derives`, `Formula.idcFormulaS_derives` (`PearlDoCalculus/Formula/`).
+
+## Contributions
+
+Most of the library verifies known theory. This section separates what is new from that,
+and from the tool. "New" means: not found in the literature we searched. No outside expert
+has reviewed any of it yet.
+
+**New.**
+- **The tails-gap repair.** One step of the published proof that a hedge blocks
+  identification (Shpitser and Pearl, JMLR 2008, proof of Theorem 17, and the technical
+  report's Lemma 12) does not work as written, as we read it: the bit that separates the
+  two models at the roots of the hedge must travel to `Y`, and a path that passes back
+  through the hedge does not carry it. The theorem holds; the library proves it with a
+  repaired construction (`Hedge.idCheck_iff`). The gap, a small graph where it happens,
+  and the repair: [notes/tails-gap.md](notes/tails-gap.md).
+- **The Verma converse for a latent of any type** (`VermaConverse.verma_converse`): a
+  positive law on four binary variables has every conditional independence of the Verma
+  ADMG, but no model on the Verma graph has it as its observed law, whatever the type of
+  the latent. So the Verma constraint does not follow from the independences.
+- **A8, and its failure for infinite value types.** Every model on a DAG whose latents
+  have parents is represented on the exogenous form, where the latents are roots, with
+  the same observed laws with and without interventions (`ADMG.exo_represent`, for finite
+  value types). For countably infinite value types this is false: a counterexample on
+  paper, not in Lean ([docs/results.md](docs/results.md#negative-results)).
+- **The conditioning set of IDC\* line 4.** As we read SP08's IDC\* (Fig. 7), the test of
+  line 4 is printed without the conditioning set. On `Z ↔ C ↔ Y` that test passes but a
+  positive model gives `P(y | z, c) = 9/16` and `P(y | c) = 1/2`
+  (`Examples.IdcStarG4.g4_witness`); with the conditioning set, IDC\* is sound
+  (`Ctf.idcStar_sound`). A suspected erratum until the adversarial review
+  ([docs/review-phase4.md](docs/review-phase4.md)) and a check against published errata.
+- **The positivity finding in Causalean.** In Causalean's structural models an observed
+  node without a latent parent is a function of its parents, so a positive observed law
+  forces it to have a single value. The completeness of Causalean's `idAlgorithm` in its
+  own sense therefore needs the hypothesis that every observed node has a latent parent,
+  and fails without it, with a three-node counterexample. Pull request
+  [Jiyuan-Tan/CausalSmith#17](https://github.com/Jiyuan-Tan/CausalSmith/pull/17) proves
+  that completeness under this hypothesis and gives the argument for the counterexample,
+  which is on paper, not in Lean.
+- **`ovG`: the IDC check on overlapping queries.** When `Y` meets `X` or `W`, the IDC
+  check run on the query as given can say no where the effect is identifiable
+  (`Examples.Overlap.idcCheck_overlap_incomplete`, on the four-vertex graph `ovG`); run on
+  the normalized query it is complete for any overlap (`ADMG.idcCheckN_iff`).
+
+**Verification of known theory.** The rest of the results above are known theorems, here
+proved in Lean with every hypothesis explicit: the completeness of ID (Shpitser and Pearl
+2006, Huang and Valtorta 2006), of the do-calculus for identification and of IDC; the
+soundness and completeness of d-separation and of m-separation; the graphoid axioms; the
+back-door and front-door formulas; Tian's c-factors; fixing and the nested Markov property
+(Richardson, Evans, Robins and Shpitser 2023); the Galles–Pearl axioms, the counterfactual
+check of Correa, Lee and Bareinboim (2021), ID\* and IDC\* (SP08), and nested
+counterfactuals. Some are stated here with weaker hypotheses than in the sources we
+followed (latents with parents, overlapping sets); we do not claim these extensions as
+new.
+
+**The tool.** `lake exe idcheck` evaluates the proved checks on a graph from a text file,
+prints the identifying formula (simplified by proved steps) or the hedge that blocks
+identification, and writes a certificate that Lean's kernel checks
+([below](#running-the-check-on-your-own-graph)).
 
 ## What is proved
 
@@ -268,7 +356,7 @@ numbering of the vertices so that it can be read against the input.
 ## Scope limits
 
 - **Finite and discrete.** Finite graphs and finite value types; no continuous variables.
-- **Interventions only.** No counterfactuals, transportability or selection bias.
+- **Interventions and counterfactuals.** No transportability or selection bias (phase 5 of the roadmap).
 - **Latents with parents.** The completeness of the ID and IDC checks holds for latents
   anywhere in the DAG (A6 `ADMG.idCheck_iff_general`, A7 `ADMG.idcCheck_iff_general`, for
   a vertex type in `Type`; `docs/design-admg.md`). `Hedge.idCheck_iff` and
@@ -327,6 +415,8 @@ numbering of the vertices so that it can be read against the input.
 
 - [EXPLAINER.md](EXPLAINER.md): the project in plain language, for a non-specialist reader.
 - [docs/results.md](docs/results.md): the results in detail, scope, related work.
+- [docs/auditing.md](docs/auditing.md): how to audit the library, step by step, for a
+  mathematician who is not a specialist in causal inference.
 - [docs/definitions.md](docs/definitions.md): each core definition in plain words, beside
   the textbook formula (with source and page) and the Lean text, with the choices to check.
 - [docs/roadmap.md](docs/roadmap.md): what comes next, phase by phase, with the rules every
