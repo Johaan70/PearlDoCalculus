@@ -87,7 +87,7 @@ Lemma mu_lt_size {V X V' X' : seq nat} : size V' < size V -> mu V' X' < mu V X.
 Proof.
 move=> lt; rewrite /mu.
 apply: (@leq_trans (size V * size V)); last exact: leq_addr.
-apply: (@leq_trans ((size V').+1 * (size V').+1)); last exact: leq_mul lt lt.
+apply: (@leq_trans ((size V').+1 * (size V').+1)); last exact: (leq_mul lt lt).
 rewrite mulSS ltnS -addnA leq_add2l.
 exact: leq_trans (count_size _ _) (leq_addr _ _).
 Qed.
