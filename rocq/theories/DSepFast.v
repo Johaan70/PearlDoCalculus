@@ -113,8 +113,9 @@ Lemma ow_join h x p1 e p2 :
   steps_ok G x (rcons p1 (e, x)) -> ow Dp Sp h x (rcons p1 (e, x)) -> ow Dp Sp e x p2 ->
   ow Dp Sp h x p2.
 Proof.
-case: p2 => [|[d' v'] p2] // W1 O1 /andP[Oj O2] /=.
-by rewrite O2 andbT (junction _ _ _ _ _ W1 O1 Oj).
+case: p2 => [|[d' v'] p2] // W1 O1 /andP[Oj O2].
+apply/andP; split; last exact: O2.
+exact: (junction _ _ _ _ _ W1 O1 Oj).
 Qed.
 
 (* A walk from x, entered with arrowhead h, shortens to one without repeated vertices,
