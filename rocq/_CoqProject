@@ -24,5 +24,3 @@ theories/IdFast.v
 theories/CorpusFormat.v
 theories/CorpusCheck.v
 theories/CorpusSample.v
-theories/ProbeData.v
-theories/CorpusProbe.v
