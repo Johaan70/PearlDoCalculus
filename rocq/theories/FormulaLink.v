@@ -47,8 +47,14 @@ Definition tolist (u : {dffun forall v : 'I_k, 'I_(c v).+1}) : seq nat :=
 Definition ofl (s : seq nat) : {dffun forall v : 'I_k, 'I_(c v).+1} :=
   finfun (fun v : 'I_k => inord (nth 0 s v)).
 
+Lemma size_enum_k : size (enum 'I_k) = k.
+Proof. exact: size_enum_ord. Qed.
+
+Lemma size_tolist u : size (tolist u) = k.
+Proof. by rewrite /tolist size_map size_enum_k. Qed.
+
 Lemma tolist_nth u (v : 'I_k) : nth 0 (tolist u) v = u v.
-Proof. by rewrite /tolist (nth_map v) ?size_enum_ord ?ltn_ord // nth_ord_enum. Qed.
+Proof. by rewrite /tolist (nth_map v) ?size_enum_k ?ltn_ord // nth_ord_enum. Qed.
 
 Lemma ofl_tolist u : ofl (tolist u) = u.
 Proof. by apply/ffunP => v; rewrite /ofl ffunE tolist_nth inord_val. Qed.
@@ -65,7 +71,7 @@ Qed.
 Lemma tolist_assigns u : tolist u \in assigns [seq (c v).+1 | v <- iota 0 k].
 Proof.
 rewrite mem_assigns; apply/all2_ltP; split.
-  by rewrite /tolist !size_map size_enum_ord size_iota.
+  by rewrite size_tolist size_map size_iota.
 move=> i; rewrite size_map size_iota => ik.
 rewrite (nth_map 0) ?size_iota // nth_iota // add0n.
 by rewrite -[i]/(nat_of_ord (Ordinal ik)) tolist_nth ltn_ord.
@@ -75,9 +81,9 @@ Lemma tolist_ofl s : s \in assigns [seq (c v).+1 | v <- iota 0 k] -> tolist (ofl
 Proof.
 move=> sA; have /all2_ltP [S _] : all2 (fun a b => a < b)%nat s [seq (c v).+1 | v <- iota 0 k].
   by rewrite -mem_assigns.
-apply: (@eq_from_nth _ 0); first by rewrite /tolist size_map size_enum_ord S size_map size_iota.
-move=> i; rewrite /tolist size_map size_enum_ord => ik.
-by rewrite -[i]/(nat_of_ord (Ordinal ik)) -/(tolist _) tolist_nth ofl_val.
+apply: (@eq_from_nth _ 0); first by rewrite size_tolist S size_map size_iota.
+move=> i; rewrite size_tolist => ik.
+by rewrite -[i]/(nat_of_ord (Ordinal ik)) tolist_nth ofl_val.
 Qed.
 
 (* The sum over all dependent assignments is the sum over the value lists. *)
