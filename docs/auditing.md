@@ -1,7 +1,7 @@
 # Auditing the library
 
 *A guide for a mathematician who wants to audit PearlDoCalculus, written from the state
-of the repository at tag `v4.389` (December 2026).*
+of the repository at tag `v4.390` (December 2026).*
 
 You do not need to read the proofs. Lean's kernel checks them, and two more kernels,
 written from scratch by other authors, check them again (step 4). What a machine cannot
@@ -222,8 +222,8 @@ vertices so that you can compare it with the input by eye.
 The directory `rocq/` holds a formalization of the core written again in Rocq, from the
 papers, by an agent that does not read the Lean files: graphs and d-separation by paths,
 SP08's structural causal models with the factorization proved as a theorem,
-`Identifiable` after Pearl (2009) Def. 2, the bow not identifiable, and the back-door and
-front-door formulas. [rocq/README.md](../rocq/README.md) lists the files;
+`Identifiable` after Pearl (2009) Def. 2, the bow not identifiable, the back-door and
+front-door formulas, and the front-door effect identifiable. [rocq/README.md](../rocq/README.md) lists the files;
 `rocq/DEFINITIONS.md` sets each Rocq definition beside its source quote
 (`rocq/SOURCES.md`) and records every reading of an ambiguous sentence. It builds in
 GitHub Actions (the Rocq badge), where its gate `rocq/check.sh` also prints the
