@@ -32,6 +32,8 @@ progress are in [`docs/design-rocq.md`](../docs/design-rocq.md).
 | `theories/Adjustment.v` | R5: general lemmas for the formulas: sums over the values of vertices, locality and normalization of the kernels, positivity of marginals, P_x(y) as a sum of truncated products |
 | `theories/BackDoor.v` | R5: the back-door graph Z → X, Z → Y, X → Y; {Z} satisfies the back-door criterion; the back-door formula (Pearl09 eq. (25)) in every model on it with a positive observed law |
 | `theories/FrontDoor.v` | R5: the front-door graph (SP08 Fig. 2 (e)); {Z} satisfies the front-door criterion and no set the back-door criterion; the front-door formula in every model on it with a positive observed law |
+| `theories/Transport.v` | R5b: two models with identified observed value sets and equal observed laws have equal marginals and conditionals on observed vertices at corresponding assignments (sums carried along the identification) |
+| `theories/FrontDoorId.v` | R5b: the front-door effect is identifiable (Pearl09 Def. 2), derived from the front-door formula, for every number field |
 | `SOURCES.md` | R1: the source text (quoted, with paper and page) of every concept of R2–R6 |
 | `CORPUS.md` | R1: the format of the corpus the Lean side exports for the checker (R7–R8) |
 | `DEFINITIONS.md` | each concept, its source and its Rocq definition; the readings taken |

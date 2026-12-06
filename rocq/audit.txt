@@ -69,3 +69,8 @@ FrontDoor fdG_frontdoor_paths
 FrontDoor fdG_no_backdoor
 FrontDoor frontdoor_formula
 FrontDoor frontdoor_formula_xy
+Transport sum_reindex
+Transport sum_corresp
+Transport prob_corresp
+Transport cond_corresp
+FrontDoorId frontdoor_identifiable
