@@ -14,3 +14,6 @@ theories/BackDoor.v
 theories/FrontDoor.v
 theories/Transport.v
 theories/FrontDoorId.v
+theories/MixedGraph.v
+theories/IdAlgorithm.v
+theories/IdExamples.v

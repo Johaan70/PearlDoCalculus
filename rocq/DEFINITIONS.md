@@ -299,39 +299,96 @@ ambiguous sentence of the sources, the reading taken, and why.
 
 ## R6. The ID algorithm
 
+R6 works on vertices that are natural numbers and on sets that are lists (`seq nat`), not
+on R2's graphs over `'I_n`: everything must reduce under `vm_compute`, and the corpus
+(`CORPUS.md`, section 4) gives its graphs and sets in that form (reading 39 for the same
+choice in R2's check). The definitions are stated with reflection lemmas against the
+papers' sentences.
+
 ### Induced subgraph, G \ X, G_{X̄}
 
-* Source: `SOURCES.md` R6.1 (SP08 p. 1947; SP06 p. 2; RERS Suppl. p. 2). Reading 24.
-* Rocq: (R6)
+* Source: `SOURCES.md` R6.1 (SP08 p. 1947; SP06 p. 2; RERS Suppl. p. 2). Readings 24, 53.
+* Rocq: `theories/MixedGraph.v`: `mgraph` (a directed mixed graph: `dir G a b` is
+  a → b, `bi G a b` is a ↔ b; RERS Suppl. p. 1); an induced subgraph G_V is the pair
+  (G, V) (reading 53), its edges `rin V r` (both ends in V); `diff V X` (V \ X, so
+  G \ X is (G, `diff V X`)); `bar G X` (G_{X̄}: the arrows into X removed, and the arcs
+  at X, reading 24).
+
+### Latent projection (the mixed graph of a corpus graph)
+
+* Source: `SOURCES.md` R3.9 (RERS p. 344; Def. A.2, Suppl. p. 3); `CORPUS.md` section 2.
+  Reading 54.
+* Rocq: `theories/MixedGraph.v`: `projection es L` (a → b for each edge between observed
+  vertices, a ↔ b for distinct observed vertices with a common latent parent),
+  `observed_of n L` (the observed vertices 0 ≤ v < n, v ∉ L).
 
 ### Ancestors in a subgraph
 
-* Source: `SOURCES.md` R2.3 and R6.1 (SP08 p. 1947, p. 1952). Readings 3, 24.
-* Rocq: (R6)
+* Source: `SOURCES.md` R2.3 and R6.1 (RERS Suppl. pp. 1–2, p. 344; SP08 p. 1947,
+  p. 1952). Readings 3, 24.
+* Rocq: `theories/MixedGraph.v`: `An G V Y` (An(Y)_{G_V}, computed by `closure`);
+  theorem `AnP`: a ∈ `An G V Y` exactly when a = y or there is a directed path
+  a → ··· → y in G_V with distinct vertices, for some y ∈ Y (`reach`, RERS's sentence).
+  The general computation: `closure V r S` iterates `cl_step` |V| times; theorem
+  `closureP` (it is the set of vertices of V that reach S along r inside V, by a path
+  with distinct vertices); helpers `iter_filter`, `iter_walk`, `walk_iter`, `iter_leq`,
+  `walk_reach` (a walk shortens to a path, MathComp's `shortenP`), `closure_size`.
 
 ### C-components and C(G)
 
 * Source: `SOURCES.md` R6.2 (SP08 Defs. 8–9, p. 1947, p. 1948; SP06 Def. 3, p. 3; RERS
-  Def. 3, p. 346, Suppl. p. 2). Reading 25.
-* Rocq: (R6)
+  Def. 3, p. 346, Suppl. p. 2). Readings 25, 56.
+* Rocq: `theories/MixedGraph.v`: `sib G` (a ↔ b in either order, RERS's sibling);
+  `district G V v` (the district of v in G_V, RERS Suppl. p. 2), theorem `districtP`
+  (a is in it exactly when a bidirected path with distinct vertices in G_V joins a to v,
+  or a = v); theorem `district_eq` (a vertex of the district of v has the same
+  district: the districts partition V); `C G V` (C(G_V): the districts of the vertices
+  of V, each listed once), theorem `CP` (S ∈ C(G_V) exactly when S is the district of a
+  vertex of V); `C_in`, `C_size`, theorem `C_proper` (with two c-components or more, none
+  is all of V), `C_lt`. The general forms: `ccomps`, `closure1_eq`, `ccomps_proper`.
 
 ### Topological ordering
 
-* Source: `SOURCES.md` R6.3 (RERS p. 344; SP08 p. 1952).
-* Rocq: (R6)
+* Source: `SOURCES.md` R6.3 (RERS p. 344; SP08 p. 1952). Reading 32.
+* Rocq: not formalized. The order π occurs only in the expressions that lines 6 and 7
+  return; the ID check returns a Boolean, so it never uses π (reading 32).
 
 ### The ID check (SP08 Fig. 4, lines 1–7)
 
 * Source: `SOURCES.md` R6.4 (SP08 Fig. 4, p. 1952, and pp. 1951–1952; SP06 Fig. 2,
   p. 4), R6.5 (SP08 Theorems 18, 19, p. 1953; Theorem 38, p. 1970). Readings 26, 28,
-  29, 30, 31, 32.
-* Rocq: (R6)
+  29, 30, 31, 32, 53, 55, 56, 58.
+* Rocq: `theories/IdAlgorithm.v`: `outcome` (`Returns`, `Fails`, `Calls` of the
+  recursive calls (V', X', Y'), each standing for ID(y', x', P', G_{V'})); `id_step G V X
+  Y` (one step of ID on G_V: the line of Fig. 4 that applies, and its outcome, lines 1–7
+  in order; `W_of` is W of line 3, `S_of` the S of "C(G \ X) = {S}", `above` and
+  `S'_of` the S′ of line 7); `all_some` (line 4: every call returns); `ID k G V X Y`
+  (the recursion, with fuel k: `Some true` when ID returns an expression, `Some false`
+  when it throws FAIL, `None` only when the fuel runs out); `ID_lines` (the lines that
+  fire, a trace); `mu V X = |V|² + |V \ X|` (the measure); `fuel V = |V|² + |V| + 1`;
+  `id_check G V X Y` (`ID (fuel V) G V X Y == Some true`); `id_case_check g X Y` (the
+  check on a corpus graph g = (n, edges, latent), `CORPUS.md` section 4: `id_check` on
+  `projection` and `observed_of`). Theorems: `id_step_dec` (every recursive call
+  decreases `mu`), `ID_total` (with fuel above `mu V X`, ID returns or fails),
+  `ID_terminates` (the fuel of `id_check` suffices), `id_check_false` (a false check is a
+  FAIL at line 5, not a lack of fuel). Helpers: `mu_lt_size`, `mu_line3`, `mu_line4`,
+  `mu_line7`, `count_lt`, `count_lt_size`, `count_le`.
 
 ### Examples from the figures
 
 * Source: `SOURCES.md` R6.6 (SP08 Figs. 1, 2, 3, 5, 6, pp. 1946–1954; SP06 Fig. 1,
-  pp. 1–2). Readings 33, 34.
-* Rocq: (R6)
+  pp. 1–2). Readings 33, 34, 57.
+* Rocq: `theories/IdExamples.v`, by `vm_compute`, each graph in the corpus format with a
+  latent vertex per bidirected arc: `bow_id` (Fig. 1 (a), false; p. 1946, Theorem 10
+  p. 1949); `fig1_id` (all eight graphs of Fig. 1, false; p. 1946); `frontdoor_id`
+  (Fig. 2 (e), true; pp. 1948–1949); `fig2_id` (all seven graphs of Fig. 2, true;
+  p. 1948, p. 1949 for (f), (g)); `backdoor_id` (R5's back-door graph, true; Pearl09
+  p. 115); `fig3a_id` (Fig. 3 (a), P(y1, y2 | do(x)), true; p. 1950, pp. 1952–1953);
+  `fig3b_id` (Fig. 3 (b), false; p. 1951); `fig6_id` (Fig. 6 (a) false, (b) true;
+  p. 1953); the run on Fig. 3 (a): `fig3a_lines` (the lines 3, 4, 2, 7, 2, 1, 2, 1, 2, 6),
+  `fig3a_line3` (the first step, line 3 with W = {W1}), `fig5a_line7` (on Fig. 5 (a),
+  line 7 with S′ = {W1, Y1}). Every computed answer agrees with the paper's statement;
+  the trace differs from the paper's text in one c-component (reading 57).
 
 ## Readings taken
 
@@ -340,8 +397,9 @@ and why. "Provisional" marks a reading the unit named will confirm or revise.
 
 Some readings treat a printed sentence as an apparent misprint (readings 1, 23, 33, 34),
 or note that a sentence, read literally, does not fit the paper's own example (reading
-22). These are readings taken for this formalization, not claims about errors in the
-literature; none of them has been checked against published errata.
+22), or that a sentence does not fit a figure as transcribed (reading 57). These are
+readings taken for this formalization, not claims about errors in the literature; none of
+them has been checked against published errata.
 
 1. **Pearl09 Def. 2, p. 109, eq. (10): "P(M_1) = P(M_1) ⇒ Q(M_1) = Q(M_2)".** The
    left-hand side, read literally, compares M_1 with itself, which would make the
@@ -608,7 +666,8 @@ literature; none of them has been checked against published errata.
     lines 1–7 on (G, X, Y): it is true when every recursive call ends in line 1 or line 6,
     and false when one reaches line 5 (FAIL). The tests of lines 1–7 depend only on G, X
     and Y, never on P, so P is dropped. G is the mixed graph (latent projection) of the
-    hidden-variable DAG; G_{An(Y)} and G_{S′} are induced subgraphs of it.
+    hidden-variable DAG; G_{An(Y)} and G_{S′} are induced subgraphs of it. Confirmed in
+    R6 (`id_step`, `ID`, `id_check`): ID returns `Some true` or `Some false` (FAIL).
 
 29. **SP08 Fig. 4, line 5: "throw FAIL(G, G ∩ S)"; SP06 Fig. 2, line 5: "throw FAIL(G,
     S)".** The two printings differ in the second component of the hedge. Reading taken:
@@ -809,3 +868,77 @@ literature; none of them has been checked against published errata.
     of the formula over the values of Z and of X are carried along E (`sum_vcast`).
     Positivity is used only through `frontdoor_formula` (reading 51); the transport of
     marginals and conditionals holds without it.
+
+53. **SP08 Fig. 4, lines 2, 4, 7: "G_{An(Y)}", "C(G \ X)", "G_{S′}"; SP08 p. 1947: "We
+    denote G_X to be the subgraph of G containing all vertices in X, and edges between
+    these vertices".** Reading taken: the graph of each recursive call is an induced
+    subgraph of the mixed graph of the original query, so it is written as a pair (G, V):
+    the mixed graph G of the query, fixed through the recursion, and the vertex set V of
+    the current subgraph; an edge of G_V is an edge of G with both ends in V (`rin`).
+    G \ X is (G, V \ X), G_{An(Y)} is (G, An(Y)), G_{S′} is (G, S′); lines 3 and 4 call
+    ID on the same G_V. G_{X̄} (line 3) changes the edges, not V (`bar`, reading 24).
+
+54. **RERS Def. A.2, Suppl. p. 3 (latent projection), and SP08 Def. 1, p. 1943 (U).**
+    Reading taken: as `CORPUS.md` section 2 states, the latent vertices of a corpus graph
+    are SP08's background variables U and have no parents; its observed vertices are V.
+    Under that condition the projection is computed directly (`projection`): a → b for an
+    edge between observed vertices, a ↔ b for distinct observed vertices with a common
+    latent parent. Why: a path whose inner vertices are latent has at its first inner
+    vertex l a latent vertex without parents, so both its edges leave l; the path is
+    a ← l → b (a bidirected arc), and a directed path with latent inner vertices is a
+    single edge. Not proved in Rocq; the general projection is not formalized.
+
+55. **Termination of ID (SP08 Fig. 4 does not state it).** Lines 3 and 4 call ID on the
+    same graph, so the number of vertices does not decrease on every call. Reading taken:
+    the recursion is by fuel, and the fuel is proved sufficient, not argued. The measure
+    `mu V X = |V|² + |V \ X|` decreases on every call (`id_step_dec`): line 2 (V \ An(Y)
+    ≠ ∅) and line 7 (S′ ≠ V, since C(G) has two c-components or more) shrink V, and
+    |V′|² + |V′| < |V|² when |V′| < |V|; line 3 adds W ≠ ∅, W ⊆ V \ X, to X; line 4
+    (k ≥ 2) replaces V \ X by one c-component S_i of G \ X, a proper subset since there
+    is another one (`C_proper`). With fuel |V|² + |V| + 1 > `mu V X`, ID never runs out
+    (`ID_total`, `ID_terminates`). The fuel is quadratic in the number of vertices, not
+    linear, because of lines 3 and 4.
+
+56. **SP08 Fig. 4, lines 5–7: "C(G) = {G}", "S ∈ C(G)", "(∃S′) S ⊂ S′ ∈ C(G)".**
+    Reading taken: C(G) is the list of the districts of the vertices of G (RERS: "Tian
+    and Pearl (2002) refer to districts in ADMGs as “c-components”", reading 25), each
+    listed as the subsequence of V of its vertices. "C(G) = {G}" is read as "G has one
+    c-component" (`size (C G V) <= 1`; V is nonempty since it contains Y). "S ∈ C(G)" is
+    list membership: S, a c-component of G \ X, is a subsequence of V \ X and so of V,
+    and two subsequences of V with the same vertices are equal. S′ is the first element of
+    C(G) that contains S (`above`), the unique one by `district_eq` (reading 30). Line 4
+    applies when C(G \ X) has two elements or more (reading 26); its c-components are
+    taken in the order of their first vertex in V.
+
+57. **SP08 pp. 1952–1953, ID on Fig. 3 (a): "Now C(G \ {X, W}) = {Y_1, W_2 → Y_2}, so
+    we invoke line 4. Thus the original problem reduces to identifying
+    ∑_{w_2} P_{x,w_1,w_2,y_2}(y_1)P_{w,x,y_1}(w_2, y_2)."** With the edges of Fig. 3 (a)
+    as transcribed in `SOURCES.md` R6.6 (W_1 → X, X → Y_1, W_2 → Y_2, W_1 ↔ Y_1,
+    W_1 ↔ W_2, X ↔ W_2, W_1 ↔ Y_2), G \ {X, W_1} has no bidirected arc, so C(G \ {X, W})
+    has three c-components, {Y_1}, {W_2}, {Y_2}, not two; the text groups W_2 and Y_2,
+    which needs an arc W_2 ↔ Y_2. The computed run (`fig3a_lines`: 3, 4, 2, 7, 2, 1, 2, 1,
+    2, 6) follows the paper's run on {Y_1} (line 2, then line 7 on Fig. 5 (a), line 2,
+    line 1), and makes two calls, for {W_2} (line 2, line 1) and for {Y_2} (line 2, line
+    6), where the text has one, for {W_2, Y_2} (line 2, then line 1 on G_{W_2, Y_2}). The
+    answer, identifiable, is the same either way: W_2 → Y_2 is unconfounded in
+    G \ {X, W_1}, so the factors for {W_2} and {Y_2} multiply to P(w_2, y_2), the paper's
+    P_{w,x,y_1}(w_2, y_2); with an arc W_2 ↔ Y_2 added the computed run would be
+    3, 4, 2, 7, 2, 1, 2, 1, the paper's. The figure has been checked against the drawing:
+    the main session read the vector drawing of SP08 p. 1951 (PDF page index 10) with
+    pypdf 7.2.0 (node and label positions, path operators and their dash state, of
+    panel (a)), and found the solid arrows W_1 → X, X → Y_1, W_2 → Y_2, the dashed
+    two-headed arcs W_1 ↔ Y_1, X ↔ W_2, W_1 ↔ W_2, W_1 ↔ Y_2, and no arc between W_2 and
+    Y_2. So the transcription in `SOURCES.md` R6.6 matches the drawn figure, and the
+    computed run is the run of Fig. 4 on the figure as drawn. Reading taken: the
+    transcription stands; the walk-through's "{Y_1, W_2 → Y_2}" groups W_2 and Y_2
+    loosely, although no bidirected arc joins them, and its final answer is the same. It
+    stays a reading, not a claimed erratum, until it is checked against published
+    errata.
+
+58. **SP08 p. 1952, caption of Fig. 4: "FAIL propagates through recursive calls like an
+    exception"; line 4: "∏_i ID(s_i, v \ s_i, P, G)".** Reading taken: line 4 returns
+    exactly when every call returns; the check evaluates all the calls (`all_some`) and
+    answers false when one fails, which is the same Boolean as stopping at the first
+    FAIL. The check does not test its input conditions (X and Y observed, disjoint, Y
+    nonempty, reading 31); `id_case_check` assumes them, as the corpus guarantees, and
+    the corpus checker (R7) tests well-formedness.
