@@ -323,7 +323,10 @@ approved with the owner's decisions in its section 7, v4.380).
 * **R8** (v4.394): the formula cases (100, each Lean's formula in three positive models),
   evaluated exactly in Rocq by code proved equal to the Rocq model's probability under
   do. First full run: all 5 499 cases agree, with three negative controls, which
-  disagree; no zero denominator. R9, the documents, next; then V4.
+  disagree; no zero denominator.
+* **R9** (v4.395): the documents: `rocq/DEFINITIONS.md` final, a section in
+  `docs/results.md`, and `docs/review-rocq.md`, the material for V4. V5 is done when the
+  owner's review (V4) has happened.
 
 ## Phase 5: transportability and selection bias (autumn 2027)
 

@@ -1,9 +1,49 @@
 # Definitions of the Rocq formalization
 
-For every concept that units R2–R6 state: where its source text is (the section of
-`SOURCES.md`, with paper and page), and the Rocq definition that states it (file and name,
-filled in by the unit that writes it). The last section, "Readings taken", records each
-ambiguous sentence of the sources, the reading taken, and why.
+For every concept that units R2–R8 state: where its source text is (the section of
+`SOURCES.md`, with paper and page, or the section of `CORPUS.md` for the corpus checker of
+R7–R8), and the Rocq definition that states it (file and name). Units R2–R6 state the
+theory; R7 and R8 add the corpus checker, whose fast computations are proved equal to the
+definitions of R2–R6 and to R3's probabilities. The last section, "Readings taken",
+records each ambiguous sentence of the sources, the reading taken, and why; all readings
+are settled (R9 pass, "Status of the readings" below).
+
+## Index
+
+| concept | file and Rocq name(s) | readings |
+|---|---|---|
+| graph with latent vertices, DAG | `Graph.v`: `graph`, `observed`, `adjacent`, `acyclic` | 36 |
+| parents, children | `Graph.v`: `pa`, `ch` | — |
+| ancestors, descendants (reflexive) | `Graph.v`: `ancestor`, `an`, `de`, `an_set`, `de_set`, `ancestorP` | 3, 4 |
+| paths, directed paths | `Graph.v`: `directed_path`; `DSep.v`: `steps_ok`, `simple_path` | 5, 37 |
+| colliders, non-colliders | `DSep.v`: `node`, `interior`, `collider` | 6 |
+| blocking, d-separation | `DSep.v`: `blocks`, `dsep_vertices`, `dsep`, `dconnected`; `DSepCheck.v`: `dsepb`, `dsepP` | 4, 6, 7, 8, 38, 39 |
+| probabilistic causal model on a graph | `Model.v`: `pcm`, `assignment`, `background`, `Pu`, `step`, `sol` | 9, 10, 40, 42 |
+| semi-Markovian assumptions, hidden-variable DAG | `Model.v`: `latent_exogenous`, `latent_background` | 11, 12, 27, 40 |
+| probability of an event, observed law | `Model.v`: `prob`, `joint`, `observed_law`; `DepFun.v`: `agree`, `upd` | 13, 41 |
+| submodel M_x, do(x), P_x(y) | `Model.v`: `do_mech`, `submodel`, `Pdo` | 14, 44, 46 |
+| conditional (interventional) distribution | `Model.v`: `cond`, `Pdo_cond` | 15 |
+| factorization eq. (15), truncated eq. (17) | `Model.v`: `kernel`; `Factorization.v`: `factorization`, `kernel_cond`, `truncated_factorization` | 16, 43, 45 |
+| identifiability | `Identifiable.v`: `Identifiable`, `same_observed_values`, `vcast`, `corresp` | 1, 2, 17, 47 |
+| positivity | `Identifiable.v`: `positive_law` | 18 |
+| the bow is not identifiable | `Bow.v`: `bow`, `bow_model`, `bow_not_identifiable` | 19, 48 |
+| back-door path, back-door criterion | `Criteria.v`: `backdoor_path`, `backdoor_blocked`, `backdoor_criterion` | 20, 21 |
+| back-door formula | `BackDoor.v`: `bdG`, `backdoor_formula`; `Adjustment.v` | 21, 49, 50, 51 |
+| front-door criterion and formula | `Criteria.v`: `intercepts`, `frontdoor_criterion`, `frontdoor_blocked`; `FrontDoor.v`: `fdG`, `frontdoor_formula` | 22, 23, 49, 50, 51 |
+| the front-door effect is identifiable | `FrontDoorId.v`: `frontdoor_identifiable`; `Transport.v` | 47, 52 |
+| mixed graph, induced subgraph, G \ X, G_{X̄} | `MixedGraph.v`: `mgraph`, `rin`, `diff`, `bar` | 24, 53 |
+| latent projection | `MixedGraph.v`: `projection`, `observed_of` | 54 |
+| ancestors in a subgraph | `MixedGraph.v`: `closure`, `An`, `AnP` | 3, 24 |
+| c-components, C(G) | `MixedGraph.v`: `sib`, `district`, `C`, `districtP`, `CP` | 25, 56 |
+| topological ordering | not formalized | 32 |
+| the ID algorithm, lines 1–7, and the check | `IdAlgorithm.v`: `id_step`, `ID`, `id_check`, `id_case_check` | 26, 28–32, 53, 55, 56, 58 |
+| ID on the papers' figures | `IdExamples.v`: `fig1_id`, `fig2_id`, `fig3a_id`, `fig3b_id`, `fig6_id`, `fig3a_lines` | 33, 34, 57 |
+| fast d-separation and ID checks | `Reach.v`, `DSepFast.v`: `dsepf`, `dsepfP`; `IdFast.v`: `id_case_fastE` | 59, 60, 61 |
+| corpus graphs, format and checker | `CorpusGraph.v`: `cgraph`; `CorpusFormat.v`; `CorpusCheck.v`: `corpus_failures`, `corpus_ok` | 62–66 |
+| field operations of the formula check | `FormulaSem.v`: `fops`; `FormulaQ.v`: `Qops`; `FormulaR.v`: `Rops` | 67, 69 |
+| corpus models, M_x, P_x(w) | `FormulaSem.v`: `cm_of`, `cval`, `csol`, `PuF`, `px_def`; `FormulaLink.v`: `cpcm`, `px_def_Pdo` | 68–71 |
+| value of a formula | `FormulaSem.v`: `feval`, `free_vs`, `dpt`; `VTree.v`; `FormulaFast.v`: `dpt_spec`, `model_eval_spec` | 72, 77 |
+| the check of the formula cases | `FormulaSem.v`: `model_eval`; `CorpusCheck.v`: `formula_entry`, `formula_details` | 72–76 |
 
 ## R2. Graphs and d-separation
 
@@ -62,10 +102,13 @@ ambiguous sentence of the sources, the reading taken, and why.
 * Rocq: `theories/DSep.v`: `dsep G X Y S` (every path between a vertex of X and a vertex
   of Y is blocked), `dconnected G X Y S` (its negation, SP08 p. 1945).
   `theories/DSepCheck.v`: the computable check `dsepb G xs ys ss` (sets as sequences;
-  enumeration of all step lists of fewer than n steps) and the reflection lemma
+  enumeration of all step lists of fewer than n steps: `verts`, `seqs`, `steps`; the
+  computable blocking `blocksb` and ancestors `ancb`) and the reflection lemma
   `dsepP : reflect (dsep G [set x in xs] [set y in ys] [set s in ss]) (dsepb G xs ys ss)`,
   with `ancb_ancestor` for the computable ancestors (reading 39).
-  `theories/DSepExamples.v`: the check on the chain, fork and colliders by `vm_compute`.
+  `theories/DSepExamples.v`: the check on the chain, fork and colliders by `vm_compute`
+  (graphs `chain3`, `fork3`, `collider3`, `collider4`, built by `graph_of` from edge
+  lists; vertex names `t0`–`t2`, `f0`–`f3`).
 
 ## R3. Causal models, interventions, factorization
 
@@ -79,9 +122,10 @@ ambiguous sentence of the sources, the reading taken, and why.
   function f_v of the values of all vertices and of the background value of v;
   `mech_local`: f_v reads only the parents of v); notations `assignment M` (a value of
   V ∪ L) and `background M` (a value u of U); `Pu M u` (P(u) = ∏ P(u_i)); the solution
-  `sol M u` (n rounds of `step` from `default_assignment`). Theorems `sol_eq` (it solves
-  the equations), `sol_unique` (the only solution), `sol_local` (its value at v depends
-  only on the backgrounds of the ancestors of v), all for acyclic G.
+  `sol M u` (n rounds of `step` from `default_assignment`, built with `default_of`).
+  Theorems `sol_eq` (it solves the equations), `sol_unique` (the only solution),
+  `sol_local` (its value at v depends only on the backgrounds of the ancestors of v),
+  all for acyclic G.
 
 ### Causal diagram of a model (a model on a graph)
 
@@ -101,18 +145,18 @@ ambiguous sentence of the sources, the reading taken, and why.
 ### Hidden-variable DAG; latent vertices and SP08's U
 
 * Source: `SOURCES.md` R3.9 (RERS p. 344, Suppl. pp. 1–3, p. 365). Readings 11, 12, 27.
-* Relation to SP08's U (fixed in R3): the graph is a DAG on the vertices `'I_n` with a
-  set L of latent vertices. Latent vertices have no parents (`latent_exogenous G`); they
-  are the shared background variables U of SP08 Def. 1, each with its own law, mutually
-  independent (SP08 p. 1944, P(u) = ∏ P(u_i)). The observed vertices are SP08's V. Each
-  observed vertex also has a private background variable of its own, which is not a vertex
-  of the graph (Pearl09 pp. 112, 114: "Error terms are not shown explicitly"). In the
-  Rocq model every vertex, latent or observed, has a private background variable, and a
-  latent vertex without parents takes the value f_l(u_l) of its own background only
-  (reading 40): its value is a background variable, with the image law. A latent vertex
-  with children a and b is the bidirected arc a ↔ b of SP08's semi-Markovian graph
-  (SP08 p. 1946); with more children it stands for the arcs between each pair (RERS
-  Suppl. p. 3, Def. A.2 (ii)).
+* Relation to SP08's U (fixed in R3; see "Status of the readings"): the graph is a DAG on
+  the vertices `'I_n` with a set L of latent vertices. Latent vertices have no parents
+  (`latent_exogenous G`); they are the shared background variables U of SP08 Def. 1,
+  each with its own law, mutually independent (SP08 p. 1944, P(u) = ∏ P(u_i)). The
+  observed vertices are SP08's V. Each observed vertex also has a private background
+  variable of its own, which is not a vertex of the graph (Pearl09 pp. 112, 114: "Error
+  terms are not shown explicitly"). In the Rocq model every vertex, latent or observed,
+  has a private background variable, and a latent vertex without parents takes the value
+  f_l(u_l) of its own background only (reading 40): its value is a background variable,
+  with the image law. A latent vertex with children a and b is the bidirected arc a ↔ b
+  of SP08's semi-Markovian graph (SP08 p. 1946); with more children it stands for the
+  arcs between each pair (RERS Suppl. p. 3, Def. A.2 (ii)).
 * Rocq: `theories/Model.v`: `latent_exogenous G` (every latent vertex has no parent),
   lemma `latent_background` (the mechanism of such a vertex reads only its background).
   R3's theorems hold for every acyclic graph; R4 assumes `latent_exogenous` of its
@@ -194,9 +238,10 @@ ambiguous sentence of the sources, the reading taken, and why.
 * Source: `SOURCES.md` R4.4 (SP08 Theorem 10, p. 1949, proof p. 1967; SP06 Lemma 1,
   p. 3). Readings 19, 48.
 * Rocq: `theories/Bow.v`: the graph `bow` on 'I_3 (`vU` latent, `vX`, `vY`; edges
-  U → X, U → Y, X → Y), `acyclic_rank` (a graph whose edges increase the vertex number is
-  acyclic), theorems `bow_acyclic`, `bow_latent_exogenous`; the models `bow_model R k`
-  (k = true: SP08's M¹, k = false: M², both made positive), with theorems
+  U → X, U → Y, X → Y, `bow_edge`), `acyclic_rank` (a graph whose edges increase the
+  vertex number is acyclic), theorems `bow_acyclic`, `bow_latent_exogenous`; the models
+  `bow_model R k` (k = true: SP08's M¹, k = false: M², both made positive; functions
+  `bow_mech`, every background variable a fair coin with law `half`), with theorems
   `bow_same_observed_law` (P¹(X, Y) = P²(X, Y)), `bow_positive` (both observed laws are
   positive), `bow_effects_differ` (P¹_x(Y = 0) < P²_x(Y = 0), for every x) and
   `bow_not_identifiable` (`~ Identifiable R bow [set vX] [set vY]`, for every number
@@ -232,8 +277,8 @@ ambiguous sentence of the sources, the reading taken, and why.
 * Source: `SOURCES.md` R5.3 (Pearl09 eq. (25), p. 115; eq. (24), p. 113), R5.4
   (Pearl09 Fig. 4, pp. 114–115). Readings 21, 49, 50, 51.
 * Rocq: `theories/BackDoor.v`: the graph `bdG` on 'I_3 (Z = `bZ` = 0, X = `bX` = 1,
-  Y = `bY` = 2, edges Z → X, Z → Y, X → Y, no latent vertex), `bdG_acyclic`; theorem
-  `backdoor_formula`: for every number field R, every model M on `bdG` with
+  Y = `bY` = 2, edges Z → X, Z → Y, X → Y, `bd_edge`, no latent vertex), `bdG_acyclic`;
+  theorem `backdoor_formula`: for every number field R, every model M on `bdG` with
   `positive_law M` and every assignment a,
   `Pdo M [set bX] a [set bY] a = ∑_(z : value M bZ) cond M [set bY] [set bX; bZ]
   (upd a bZ z) * prob M [set bZ] (upd a bZ z)`, i.e. P_x(y) = ∑_z P(y | x, z) P(z);
@@ -261,7 +306,7 @@ ambiguous sentence of the sources, the reading taken, and why.
   front-door path from X to Y); computable `interceptb` with `interceptP`, and
   `frontdoor_blockedP`.
   `theories/FrontDoor.v`: the graph `fdG` on 'I_4 (U = `fU` = 0 latent, X = `fX` = 1,
-  Z = `fZ` = 2, Y = `fY` = 3; edges U → X, U → Y, X → Z, Z → Y), `fdG_acyclic`,
+  Z = `fZ` = 2, Y = `fY` = 3; edges U → X, U → Y, X → Z, Z → Y, `fd_edge`), `fdG_acyclic`,
   `fdG_latent_exogenous`; `fdG_frontdoor` ({Z} satisfies the front-door criterion),
   `fdG_frontdoor_paths` ({Z} also blocks every front-door path from X to Y),
   `fdG_no_backdoor` (no set satisfies the back-door criterion relative to (X, Y): the
@@ -326,7 +371,8 @@ papers' sentences.
 
 * Source: `SOURCES.md` R2.3 and R6.1 (RERS Suppl. pp. 1–2, p. 344; SP08 p. 1947,
   p. 1952). Readings 3, 24.
-* Rocq: `theories/MixedGraph.v`: `An G V Y` (An(Y)_{G_V}, computed by `closure`);
+* Rocq: `theories/MixedGraph.v`: `An G V Y` (An(Y)_{G_V}, computed by `closure`; `walk`
+  is `reach` without distinct vertices, a helper);
   theorem `AnP`: a ∈ `An G V Y` exactly when a = y or there is a directed path
   a → ··· → y in G_V with distinct vertices, for some y ∈ Y (`reach`, RERS's sentence).
   The general computation: `closure V r S` iterates `cl_step` |V| times; theorem
@@ -362,7 +408,8 @@ papers' sentences.
   recursive calls (V', X', Y'), each standing for ID(y', x', P', G_{V'})); `id_step G V X
   Y` (one step of ID on G_V: the line of Fig. 4 that applies, and its outcome, lines 1–7
   in order; `W_of` is W of line 3, `S_of` the S of "C(G \ X) = {S}", `above` and
-  `S'_of` the S′ of line 7); `all_some` (line 4: every call returns); `ID k G V X Y`
+  `S'_of` the S′ of line 7); `all_some` (line 4: every call returns; `defined` says
+  that a result is not `None`); `ID k G V X Y`
   (the recursion, with fuel k: `Some true` when ID returns an expression, `Some false`
   when it throws FAIL, `None` only when the fuel runs out); `ID_lines` (the lines that
   fire, a trace); `mu V X = |V|² + |V \ X|` (the measure); `fuel V = |V|² + |V| + 1`;
@@ -379,16 +426,18 @@ papers' sentences.
 * Source: `SOURCES.md` R6.6 (SP08 Figs. 1, 2, 3, 5, 6, pp. 1946–1954; SP06 Fig. 1,
   pp. 1–2). Readings 33, 34, 57.
 * Rocq: `theories/IdExamples.v`, by `vm_compute`, each graph in the corpus format with a
-  latent vertex per bidirected arc: `bow_id` (Fig. 1 (a), false; p. 1946, Theorem 10
-  p. 1949); `fig1_id` (all eight graphs of Fig. 1, false; p. 1946); `frontdoor_id`
-  (Fig. 2 (e), true; pp. 1948–1949); `fig2_id` (all seven graphs of Fig. 2, true;
-  p. 1948, p. 1949 for (f), (g)); `backdoor_id` (R5's back-door graph, true; Pearl09
+  latent vertex per bidirected arc (type `cgraph`, a local name; graphs `fig1a`–`fig1h`,
+  `fig2a`–`fig2g`, `fig3a`, `fig3b`, `fig6a`, `fig6b`, `bd_graph`; `G3a`, `V3a` the mixed
+  graph and observed vertices of Fig. 3 (a)): `bow_id` (Fig. 1 (a), false; p. 1946,
+  Theorem 10 p. 1949); `fig1_id` (all eight graphs of Fig. 1, false; p. 1946);
+  `frontdoor_id` (Fig. 2 (e), true; pp. 1948–1949); `fig2_id` (all seven graphs of Fig. 2,
+  true; p. 1948, p. 1949 for (f), (g)); `backdoor_id` (R5's back-door graph, true; Pearl09
   p. 115); `fig3a_id` (Fig. 3 (a), P(y1, y2 | do(x)), true; p. 1950, pp. 1952–1953);
   `fig3b_id` (Fig. 3 (b), false; p. 1951); `fig6_id` (Fig. 6 (a) false, (b) true;
   p. 1953); the run on Fig. 3 (a): `fig3a_lines` (the lines 3, 4, 2, 7, 2, 1, 2, 1, 2, 6),
   `fig3a_line3` (the first step, line 3 with W = {W1}), `fig5a_line7` (on Fig. 5 (a),
-  line 7 with S′ = {W1, Y1}). Every computed answer agrees with the paper's statement;
-  the trace differs from the paper's text in one c-component (reading 57).
+  line 7 with S′ = {W1, Y1}). Every computed answer agrees with the paper's statement; the
+  trace differs from the paper's text in one c-component (reading 57).
 
 ## R7. The corpus checker (d-separation and ID cases)
 
@@ -422,16 +471,18 @@ checker's answers are those of the reviewed definitions.
   equals R2's `dsepb`); `acyclicb`, theorem `acyclicbP` (it reflects Graph.v's
   `acyclic`). Helpers: `ow_cat`, `ow_interior`, `topenE`, `split_at`, `descend`,
   `junction`, `ow_join`, `shorten_ctx`, `path_bb`, `open_reach`, `reach_open`,
-  `op_gen`, `op_blocks`.
+  `op_gen`, `op_blocks`; the parts of the search `first_ok`, `goal_states`, `from_ok`,
+  `dsep_core`, `dsep_rel`, `bbl`, and `no_back` (no edge back into a vertex from its
+  descendants, for `acyclicb`).
 
 ### Corpus graphs
 
 * Source: `CORPUS.md` sections 2–3 (RERS p. 344). Readings 63, 64.
-* Rocq: `theories/CorpusGraph.v`: `cgraph n es L` (the R2 graph on 'I_n of a corpus
-  graph, its edges tabulated once), theorem `cgraph_edge` (its edge relation is
-  membership in es); `ords n s` (a corpus vertex set as a list of 'I_n);
-  `corpus_dsep`, theorem `corpus_dsepP` (it reflects R2's `dsep` on `cgraph`, with the
-  sets {v | v ∈ X} and so on); `corpus_acyclic`, theorem `corpus_acyclicP`.
+* Rocq: `theories/CorpusGraph.v`: `cgraph n es L` (the R2 graph on 'I_n of a corpus graph,
+  its edges tabulated once by `adj_table` and read by `adj_rel`), theorem `cgraph_edge`
+  (its edge relation is membership in es); `ords n s` (a corpus vertex set as a list of
+  'I_n); `corpus_dsep`, theorem `corpus_dsepP` (it reflects R2's `dsep` on `cgraph`, with
+  the sets {v | v ∈ X} and so on); `corpus_acyclic`, theorem `corpus_acyclicP`.
 
 ### Fast ID check
 
@@ -450,9 +501,13 @@ checker's answers are those of the reviewed definitions.
   `formula_case` (the shapes of `CORPUS.md` section 6). `theories/CorpusCheck.v`:
   `vset_ok` (a vertex set), `edge_lt`, `disjoint_sets`, `graph_ok` (a well-formed graph,
   n ≤ 12 included), `dsep_ok`, `id_ok` (well-formed cases at a position), `dsep_answer`,
-  `id_answer` (the computed answers), `dsep_entry`, `id_entry`, `formula_entry`,
-  `header_fails`, `corpus_failures` (the failure list: entries (kind, number, reason,
-  expected, computed) in case order, kinds 0, 1, 2, then the header as kind 3; the list
+  `id_answer` (the computed answers), `dsep_entry`, `id_entry`, `formula_entry`; the
+  projections of the tuples `graph_n`, `graph_edges`, `graph_latent`, `graph_okb`,
+  `dsep_id`, ..., `dsep_expected`, `id_id`, ..., `id_expected`; the failure entries
+  (notation `failure`) with `entry_key`, `entry_keys`, `entry_reason`; the lists per
+  kind `dsep_fails`, `id_fails`, `formula_fails`; `header_fails`,
+  `corpus_failures` (the failure list: entries (kind, number, reason, expected, computed)
+  in case order, kinds 0, 1, 2, then the header as kind 3; the list
   of ID cases is the parameter `ics`, since `is` is a keyword of Rocq), `failures_ok`,
   `corpus_ok` (the pass rule). Theorems: `dsep_answerP` (the d-separation answer reflects
   R2's `dsep`), `dsep_answer_dsepb` (it equals R2's `dsepb`), `id_answer_check` (the ID
@@ -469,11 +524,14 @@ checker's answers are those of the reviewed definitions.
 * Rocq: `theories/CorpusSample.v`: 27 d-separation and 22 ID cases in the file format
   (module `Sample`), with two negative controls (d-separation case 4, ID case 12), by
   `vm_compute`: `sample_failures` (the failures are exactly the two controls),
-  `sample_ok`, `sample_flipped_not_ok` (one more wrong answer fails),
-  `malformed_dsep_failures`, `malformed_id_failures` (one malformed case per condition,
-  each reported malformed), `malformed_not_ok` (malformed cases never pass, even as
-  controls), `header_failures` (a wrong version and wrong counts are reported; since R8
-  the formula case there meets a zero denominator, section R8 below).
+  `sample_ok`, `sample_flipped_not_ok` (one more wrong answer fails: `flip_dsep`,
+  `flipped_dsep`), `malformed_dsep_failures`, `malformed_id_failures` (`malformed_dsep`,
+  `malformed_id`: one malformed case per condition, each reported malformed),
+  `malformed_not_ok` (malformed cases never pass, even as controls), `header_failures`
+  (a wrong version and wrong counts are reported; since R8 the formula case there meets
+  a zero denominator, section R8 below). Since R8 the sample has 6 formula cases and a
+  third control (formula case 3): `corpus_counts` is (27, 22, 6), `corpus_controls` is
+  [(0, 4); (1, 12); (2, 3)].
 
 ## R8. The formula cases
 
@@ -498,7 +556,8 @@ computed P_x(w) is proved equal to R3's `Pdo` of the model seen as an R3 model.
   `law_sum1` (a law that passes `law_ok` sums to exactly 1 in R); helpers `toR_add`,
   `toR_mul`, `toR_sum`, `toR_prod`, `toR_eq0`, `toR_gt0`, `fsumR`, `fprodR`, `fratR`,
   `lawvalR`, `law_den_div`, `law_den_neq0`, `law_den_R0`, `sum_ord_iota`,
-  `prod_ord_iota`, `div_div_same`.
+  `prod_ord_iota`, `div_div_same`. `theories/FormulaQ.v` also defines `Q0`, `Q1`, and
+  the integers of the printed details: `qnum`, `znum`, `z_of_nat`.
 
 ### Models and their solutions
 
@@ -508,11 +567,13 @@ computed P_x(w) is proved equal to R3's `Pdo` of the model seen as an R3 model.
   section 5.2. Readings 68–71.
 * Rocq: `theories/FormulaSem.v`: `assigns cs` (all value lists in mixed-radix order),
   `mr` (the mixed-radix index), `upd_env`, `restr`, `agreel`, `cv`, `cards`, `clamp`,
-  `parents`, `observed_vs`, `law_den`, `law_wt`, `law_wts`, `law_ok` (a well-formed law:
-  its length, positive denominators, weights summing to the least common denominator),
+  `N1` (the binary 1), `parents`, `observed_vs`, `law_den`, `law_wt`, `law_wts`,
+  `law_ok` (a well-formed law: its length, positive denominators, weights summing to the
+  least common denominator),
   `chk`, `topo_ok` (a topological order), `kahn_round`, `kahn`, `cmodel` and `cm_of` (a
   corpus model prepared for computation: parents, tables, laws, the common denominator D
   of the background law, the order, and the background assignments with their weights),
+  `pars`, `tabv`, `ccards` (the parents, table and cardinalities read from a `cmodel`),
   `bgcards` (the background assignments: a value for each latent vertex), `cval` (the
   value of a vertex in M_x from its parents' values), `one_pass`, `jstep`, `csol` (the
   solution of M_x), `PuF` (P(u)), `px_def` (P_x(w), the direct definition), and the
@@ -550,17 +611,18 @@ computed P_x(w) is proved equal to R3's `Pdo` of the model seen as an R3 model.
 * Source: `CORPUS.md` 5.1 and 5.3; SP08 p. 1953 and SP06 p. 3 ("P(y | z, do(x)) =
   P_x(y, z) / P_x(z)"); SP08 p. 1952 (the expressions ID returns); Pearl09 eq. (25),
   p. 115. Readings 72, 73.
-* Rocq: `theories/FormulaSem.v`: `feval` (the value of a formula at an environment, with
-  a flag for a zero denominator; the direct definition), `fp_keys`, `free_vs` (the free
+* Rocq: `theories/FormulaSem.v`: `feval` (the value of a formula at an environment, with a
+  flag for a zero denominator; the direct definition), `fp_keys`, `free_vs` (the free
   vertices), `fvs`, `formula_eqb`, `memo_find`, `dflt`, `zenv`, and the shortcut: the
-  table of every subformula over its free vertices, as a value tree, made from the
-  tables of its parts, each distinct subformula once (`fp_tree`, `node2`, `mulr`,
-  `divr`, `nodesum`, `dpt`), `py_tree` (the weights of M_x on Y for every x); `obs_set`,
-  `disj`, `formula_wf` (`CORPUS.md` 5.1),
-  `extra` (the free vertices outside X ∪ Y), `dsof`, `xys`, `env_of` (the environment
-  (x, y, w)), `result_at`, `results_with`, `model_eval` (the evaluation of a case in a
-  model: positivity, and at every environment the values of X, Y and W, the formula's
-  value, P_x(y), the zero-denominator flag, and whether the two values are equal).
+  table of every subformula over its free vertices, as a value tree, made from the tables
+  of its parts, each distinct subformula once (`fp_tree`, `node2`, `mulr`, `divr`,
+  `nodesum`, `dpt`; `fp_key` and the notation `memo` for the memo of subformulas),
+  `py_tree` (the weights of M_x on Y for every x); `obs_set`, `disj`, `formula_wf`
+  (`CORPUS.md` 5.1), `extra` (the free vertices outside X ∪ Y), `dsof`, `xys`, `env_of`
+  (the environment (x, y, w)), the notation `result`, `result_at`, `results_with`,
+  `model_eval` (the evaluation of a case in a model: positivity, and at every environment
+  the values of X, Y and W, the formula's value, P_x(y), the zero-denominator flag, and
+  whether the two values are equal).
 * `theories/FormulaFast.v`: theorems `px_fast_def` (the shortcut P_x(w) is `px_def`, for
   W observed), `ptab_ofE` (the memo tables are `ptab`), `dpt_spec` (the table of a
   formula, `fspec`: at every environment in range it gives the value and the flag of
@@ -582,10 +644,12 @@ computed P_x(w) is proved equal to R3's `Pdo` of the model seen as an R3 model.
   model evaluated over Q), `evals_zero`, `evals_pos`, `evals_agree`, `formula_answer`,
   `entry_of`, `formula_entry` (reasons 0, 1 and 2), `indexed`, `mk_detail`, `details_of`,
   `case_details`, `details_from`, `formula_details` (the details of the failing formula
-  cases); theorem `corpus_ok_formula` (in a passing corpus every formula case that is not
-  a control is well-formed, meets no zero denominator, has positive models only, and its
-  computed answer is its expected answer). `rocq/corpus/Run.v` prints
-  `formula_details` last, with `Z_scope` open.
+  cases, entries of the notation `detail`); theorem `corpus_ok_formula` (in a passing
+  corpus every formula case that is not a control is well-formed, meets no zero
+  denominator, has positive models only, and its computed answer is its expected answer).
+  `rocq/corpus/Run.v` prints the failure list, then `formula_details` with `Z_scope` open,
+  before the theorem `corpus_agrees` (`corpus_ok ... = true`, by `vm_compute`), so that
+  the details appear when it fails.
 * `theories/CorpusSample.v` (R8 part): the back-door formula (Pearl09 eq. (25), p. 115)
   and the front-door formula (SP08 p. 1949; `CORPUS.md` section 7), each in two positive
   models of our own; the napkin formula on Pearl's napkin graph (W1 → W2 → X → Y, latent
@@ -596,12 +660,38 @@ computed P_x(w) is proved equal to R3's `Pdo` of the model seen as an R3 model.
   formula control), `malformed_formula_failures` (ten malformed formula cases, among them
   a non-positive model), `zero_formula_failures` (the front-door formula in the model of
   `CORPUS.md` section 7, and the back-door formula in a non-positive model: reason 2),
-  `sample_details`, `zero_formula_details` (the printed details).
+  `sample_details`, `zero_formula_details` (the printed details). The data: in module
+  `Sample`, with the names of the exported file, `corpus_version`, `corpus_counts`,
+  `corpus_controls`, `dsep_chunk_0`, `dsep_cases`, `id_chunk_0`, `id_cases`, `bd_graph`,
+  `bd_model1`, `bd_model2`, `bd_formula`, `fd_graph`, `fd_model1`, `fd_model2`,
+  `fd_formula`, `np_graph`, `np_model`, `np_formula`, `formula_cases`; after it,
+  `frontdoor_model`, `frontdoor_case`, `bd_model0`, `malformed_formula`, `zero_formula`.
 
 ## Readings taken
 
 Each entry: the sentence (with paper and page), the readings it admits, the reading taken,
-and why. "Provisional" marks a reading the unit named will confirm or revise.
+and why. In R1 some readings were marked "provisional", to be confirmed or revised by the
+unit named; all of them are now settled, as the table below records. No reading is
+provisional after R8.
+
+### Status of the readings (R9)
+
+The readings first taken as provisional (in R1), the unit that settled each, and the
+page the settlement rests on. Only reading 21 changed in substance, and the change cites
+the source's own text, not a corpus case; the first corpus run (R8) changed no reading.
+
+| reading | settled in | outcome | page |
+|---|---|---|---|
+| "Hidden-variable DAG; latent vertices and SP08's U" (section R3 above) | R3 | fixed as stated there | RERS p. 344; SP08 p. 1943, p. 1944 |
+| 2 (assumptions A, P(M), Q(M) of Def. 2) | R4 | confirmed (`Identifiable`) | Pearl09 p. 109; SP08 p. 1945 |
+| 11 (independent backgrounds; a latent vertex may have any number of children) | R3 | confirmed | SP08 p. 1944, footnote 1; RERS Suppl. p. 3, Def. A.2 (ii) |
+| 12 (latent vertices have no parents) | R3 | confirmed (`latent_exogenous`) | RERS p. 344; SP08 Def. 1, p. 1943 |
+| 16 (eqs. (15), (17) on the hidden-variable DAG, factors as kernels) | R3 | confirmed (`factorization`, `truncated_factorization`) | SP08 pp. 1945–1946; SP06 p. 3 |
+| 19 (the positive models of the bow) | R4 | confirmed (`bow_model`) | SP08 p. 1967 |
+| 20 (back-door path; blocking a separate condition) | R5 | confirmed (`backdoor_path`) | Pearl09 p. 114; SP08 p. 1947 |
+| 21 (back-door criterion for sets) | R5 | revised: pairwise disjointness of X, Y, S dropped from the definition, since Def. 3 states only its two conditions | Pearl09 Def. 3, p. 114 |
+| 22 (front-door criterion, condition (b)) | R5 | confirmed (`frontdoor_criterion`) | SP08 p. 1949 |
+| 28 (the ID check as the control flow of lines 1–7) | R6 | confirmed (`id_step`, `ID`, `id_check`) | SP08 Fig. 4, p. 1952 |
 
 Some readings treat a printed sentence as an apparent misprint (readings 1, 23, 33, 34),
 or note that a sentence, read literally, does not fit the paper's own example (reading
@@ -870,12 +960,12 @@ them has been checked against published errata.
 
 28. **SP08 Fig. 4, INPUT: "x,y value assignments, P a probability distribution, G a
     causal diagram."** ID manipulates expressions; the question of R6 is whether it
-    returns or fails. Reading taken (provisional, R6): the ID check is the control flow of
+    returns or fails. Reading taken (confirmed in R6): the ID check is the control flow of
     lines 1–7 on (G, X, Y): it is true when every recursive call ends in line 1 or line 6,
     and false when one reaches line 5 (FAIL). The tests of lines 1–7 depend only on G, X
     and Y, never on P, so P is dropped. G is the mixed graph (latent projection) of the
-    hidden-variable DAG; G_{An(Y)} and G_{S′} are induced subgraphs of it. Confirmed in
-    R6 (`id_step`, `ID`, `id_check`): ID returns `Some true` or `Some false` (FAIL).
+    hidden-variable DAG; G_{An(Y)} and G_{S′} are induced subgraphs of it. In R6
+    (`id_step`, `ID`, `id_check`) ID returns `Some true` or `Some false` (FAIL).
 
 29. **SP08 Fig. 4, line 5: "throw FAIL(G, G ∩ S)"; SP06 Fig. 2, line 5: "throw FAIL(G,
     S)".** The two printings differ in the second component of the hedge. Reading taken:

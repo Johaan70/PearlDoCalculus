@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.394` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.395` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1065,6 +1065,12 @@ dropped. Rocq evaluates each formula and `P_x(y)` exactly in `Q` (`rocq/theories
 R3's model (`px_def_Pdo`, `model_eval_spec`). First full run: all 5 499 cases (2 497
 d-separation, 2 902 ID, 100 formula) agree except the three negative controls, which
 disagree; no zero denominator. Details in `docs/design-rocq.md`, section 8.
+
+v4.395, unit V5, R9: the documents. `rocq/DEFINITIONS.md` is final for R2–R8 (an index of
+the concepts, every final name, and the status of the readings: none is provisional), and
+`docs/results.md` has a section on the core restated in Rocq. `docs/review-rocq.md` is
+the material for the owner's review of the Rocq definitions by other model families
+(unit V4), which V5 needs before it is done.
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,
@@ -2177,6 +2183,9 @@ them.
   `rocq/`, the independent formalization in Rocq (phase V, unit V5; its README lists the
   files and the gate `rocq/check.sh`), since v4.381;
   `auditing.md`, a guide for a mathematician who wants to audit the library, v4.387;
+  `review-rocq.md`, the material for the outside review of the Rocq definitions (phase V,
+  unit V4): each definition's source quote, its Rocq code and the readings taken,
+  self-contained, v4.395;
   `docs/history/CLEANUP.md`, the finished cleanup plan with its progress log), `notes/` (`tails-gap.md`, the gap in the published hedge argument), `README.md` (the
   short overview), `EXPLAINER.md` (plain language), `CLAUDE.md` and this file.
 

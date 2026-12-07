@@ -635,3 +635,26 @@ digest.
     `vm_compute` and closed under the global context; 28 s to load the data, 65 s to
     check; 7.5 minutes for the Lean job and 4 for the Rocq job. The export in CI had the
     same SHA-256 as the one made on the server.
+* The owner reviewed R8 and the full corpus run (good), and decided that the stop rule
+  stays in the writer's instructions too.
+* `v4.395`, **R9, the documents.**
+  * **The writer** (1 CI round): `rocq/DEFINITIONS.md` covers R2–R8, with an index of the
+    32 concepts (file, Rocq names, readings), every final name, and a table of the
+    readings that were provisional in R1, with the unit that settled each and its page.
+    Reading 21 had been revised in R5 (pairwise disjointness dropped, Pearl09 Def. 3,
+    p. 114); no reading changed in substance after the first corpus run. It also drafted
+    the review file below, outside the repository (its worktree has no `docs/`).
+  * **`docs/review-rocq.md`** (1 250 lines): the material for unit V4, self-contained for
+    a reviewer of another model family: a preamble with the sources and a primer on the
+    notation, instructions with an answer format, 15 items (each with the source quotes,
+    the Rocq code, the readings condensed and the statements of the sanity theorems), and
+    the readings that read a printed sentence against its letter. The main session
+    checked that all 454 lines of code occur verbatim in `rocq/theories/` and all 83
+    quoted fragments in `rocq/SOURCES.md` or `rocq/CORPUS.md`, and compared several
+    condensed readings with the sheet. It is longer than the 600–900 lines planned
+    because the verbatim code and quotes take about 750; the checker's internals,
+    readings 59–66, 73, 74, 76 and 77, and code comments are left out.
+  * **`docs/results.md`**: a section "The core restated in Rocq": how it was written, the
+    different formulations, what is proved, the corpus and its result, what it shows and
+    what it does not.
+  * V5 is done when the owner's review (V4) has happened.
