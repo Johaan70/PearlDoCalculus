@@ -33,6 +33,7 @@ rounds of the development.
 - [Third kernel check with Lean4Lean](#third-kernel-check-with-lean4lean)
 - [Third independent kernel check with Gruszka](#third-independent-kernel-check-with-gruszka)
 - [Cross-check of the computable procedures](#cross-check-of-the-computable-procedures)
+- [The core restated in Rocq](#the-core-restated-in-rocq)
 - [Proof architecture of d-separation soundness](#proof-architecture-of-d-separation-soundness)
 - [Negative results](#negative-results)
 - [Other verified results](#other-verified-results)
@@ -1550,6 +1551,116 @@ now searches for the root set, and the self-test includes that case's lesson.
   are compared as expressions, printed by a small printer in the generated file.
 
 ---
+
+## The core restated in Rocq
+
+*Phase V, unit V5 (v4.379–v4.395; design note `docs/design-rocq.md`). The Rocq files build
+in GitHub Actions on pushes that touch `rocq/` and on every tag (`.github/workflows/rocq.yml`);
+the corpus is checked on every tag (`.github/workflows/rocq-corpus.yml`).*
+
+The core definitions of the library are written again in Rocq, from the published sources,
+and the textbook facts about them are proved there. A corpus of answers and formulas
+computed by Lean is then checked against the Rocq definitions by computation.
+
+**How it was written.**
+* **Toolchain:** Rocq 9.3.0, MathComp 2.6.0 and Rocq's Stdlib 9.2.0, from the official image,
+  pinned by digest. Probabilities are in a general MathComp number field (`numFieldType`),
+  so the rationals and the reals are both instances.
+* **The clean room:** a separate agent (`rocq-writer`) wrote the Rocq side in a sparse
+  worktree that holds only `rocq/` and `.github/`, from four papers: Pearl (2009),
+  Shpitser and Pearl (2006, 2008) and Richardson, Evans, Robins and Shpitser (2023). It
+  did not read the Lean files, the design notes or `docs/definitions.md`. This is a rule
+  kept by the agent's instructions, not a lock (design note, section 8, R0).
+* **The source pack:** `rocq/SOURCES.md` quotes each definition from the papers, with
+  page; `rocq/DEFINITIONS.md` sets each Rocq definition beside its source and records 77
+  readings of ambiguous sentences, each with its reason.
+* **Size:** 6 621 lines in 32 files; 143 theorems are listed in `rocq/audit.txt`, and the
+  gate `rocq/check.sh` requires each to be closed under the global context. No
+  `Admitted`, `Axiom`, `native_compute` or other escape hatch (`rocq/scan.py`).
+
+**Different formulations, by design**, so that a shared slip would have to happen twice in
+different shapes:
+
+| concept | Lean | Rocq |
+|---|---|---|
+| acyclicity | a rank that increases along edges | no directed cycle |
+| d-separation | walks, proved equal to paths | simple paths, Pearl (2009) Def. 1 |
+| causal model | a kernel per vertex; the joint law by recursion on the rank | SP08 Def. 1: functions and independent noise; the joint law is the law of the solution |
+| factorization | a lemma | a theorem, Pearl (2009) eq. (15) |
+| ID check | Tian's non-recursive form | SP08 Fig. 4, lines 1–7, recursively |
+
+**Proved in Rocq**, for every number field, with no assumption:
+* d-separation: chain, fork and collider (`chain_dsep`, `fork_dsep`, `collider_dsep`,
+  `collider_dconnected_given_child`, ...); a computable check that reflects the
+  definition (`dsepP`);
+* the factorization of the law of a structural model, Pearl (2009) eq. (15), and the
+  truncated factorization under `do`, eq. (17) (`factorization`,
+  `truncated_factorization`);
+* the bow is not identifiable: two positive models with the same observed law and
+  different effects (`bow_not_identifiable`);
+* the back-door formula on the back-door graph and the front-door formula on the
+  front-door graph, in every model with a positive observed law (`backdoor_formula`,
+  `frontdoor_formula`), and the front-door effect identifiable (`frontdoor_identifiable`);
+* the ID algorithm of SP08 Fig. 4 as a computable function, proved to terminate
+  (`ID_total`, `ID_terminates`), with the answers SP08 states for its Figs. 1, 2, 3 and 6
+  (`fig1_id`, ..., `fig6_id`) and the lines that fire on Fig. 3 (a) and Fig. 5 (a);
+* for the corpus: fast d-separation and ID checks proved equal to the definitions
+  (`dsepf_dsepb`, `id_case_fastE`), and an exact evaluator of formulas over `Q` whose
+  `P_x(w)` is proved equal, over every number field, to the probability under `do` of the
+  structural model (`px_def_Pdo`, `model_eval_spec`).
+
+**The corpus** (`verification/RocqCorpus.lean`, from a fixed seed; it is not committed,
+its seed and sizes are):
+
+| kind | cases | what Rocq checks |
+|---|---|---|
+| d-separation | 2 497 | the answer of `Computable.dsepSetB` equals Rocq's d-separation |
+| ID | 2 902 | the answer of `IdAlgo.idCheck` equals Rocq's ID check (SP08 Fig. 4) |
+| formula | 100, each in three positive models | Lean's formula `Formula.idFormulaS`, evaluated exactly in `Q`, equals `P_x(y)` computed in the Rocq model, at every value of `X`, `Y` and of the formula's other free vertices |
+
+The graphs: the textbook graphs; for d-separation, every graph on 2 and 3 vertices with
+every triple of disjoint sets and every graph on 4 vertices with single-vertex pairs; for
+ID, every graph with at most 3 observed vertices and at most 2 latents with every query,
+and every such graph with 4 observed vertices with one query; for both, 400 random graphs
+with 5 to 7 observed vertices; for formulas, random graphs with 2 to 5 observed vertices.
+Every graph is relabelled by a random permutation. Three negative controls, made wrong on
+purpose (a flipped d-separation answer, the bow with its ID answer flipped, the
+front-door formula with a factor dropped), must disagree; any zero denominator fails a
+case.
+
+**Result** (first full run, before v4.394, and again on that tag): **all 5 499 cases agree, except
+the three negative controls, which disagree; no zero denominator.** The Rocq check takes
+about a minute (`vm_compute`). No case needed triage, so no definition on either side was
+changed after the comparison.
+
+**What this shows.**
+* A second formal reading of the core definitions, from the sources, in another system,
+  logic and library, in different formulations.
+* The textbook facts hold for that reading: if a Rocq definition were wrong, the bow, the
+  front-door formula or SP08's figures would most likely fail there.
+* On 5 499 cases, Lean's d-separation, ID answers and identifying formulas agree with the
+  Rocq definitions and with SP08's algorithm as transcribed in Rocq. Since Lean proves
+  `idCheck` equivalent to its `Identifiable`, a disagreement on an ID case would have
+  meant that Lean's `Identifiable` is not what SP08's algorithm decides, or a fault in the
+  transcription or the exporter. None occurred.
+
+**What it does not show.**
+* No theorem connects Lean's definitions with Rocq's; the link is by cases, and by SP08's
+  paper proof that its algorithm decides identifiability.
+* Rocq's ID check is not proved to decide Rocq's `Identifiable`; the completeness theorems
+  are not proved again.
+* One model family wrote both sides. The clean room prevents copying, not the same
+  misreading of the same sentence. The defence is the review of the Rocq definitions by
+  models of other families (unit V4, `docs/review-rocq.md`), which unit V5 needs before it
+  is done.
+* Nothing about IDC, the do-calculus, nested models, counterfactuals, or graphs larger
+  than the corpus's.
+
+**Readings, not findings.** Some readings in `rocq/DEFINITIONS.md` treat a printed sentence
+of Pearl (2009) or SP08 as an apparent misprint, or note that a sentence or a figure, read
+literally, does not fit the paper's own example (for instance reading 57, on SP08's
+walk-through of Fig. 3 (a)). They are readings taken for the formalization; none has been
+checked against published errata, and none is claimed here as an error in the literature.
 
 ## Proof architecture of d-separation soundness
 
