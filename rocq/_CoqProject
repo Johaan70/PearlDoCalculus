@@ -31,6 +31,3 @@ theories/FormulaLink.v
 theories/FormulaFast.v
 theories/CorpusCheck.v
 theories/CorpusSample.v
-theories/ProbeData.v
-theories/ProbeR.v
-theories/ProbeTime.v
