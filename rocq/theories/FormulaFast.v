@@ -4,15 +4,16 @@
    * [px_fast_def]: P_x(w) read from the aggregated table of the solutions of M_x
      ([ptab]) is the direct P_x(w) ([px_def]), for every set W of observed vertices.
    * [ptab_ofE]: the memo tables of the do-sets give the same tables.
-   * [ceval_compile]: the value of the compiled formula ([ceval], with every fP read from
-     its table) is the direct value of the formula ([feval], CORPUS.md 5.3), with the
-     same zero-denominator flag, at every environment in range.
+   * [dpt_spec]: the table of a formula over its free vertices, made from the tables of its
+     subformulas (each distinct subformula once), gives at every environment in range the
+     direct value of the formula ([feval], CORPUS.md 5.3) and its zero-denominator flag.
+   * [model_positive_spec]: the positivity check is P(v) > 0 for every v (CORPUS.md 5.2).
    * [px_fast_Pdo]: the shortcut P_x(w) is R3's [Pdo] (with FormulaLink.v).
    * [model_eval_spec]: every result of the evaluation of a formula case in a model
      ([model_eval] over R) is, at its environment s, the direct value of the formula, its
      zero-denominator flag, and R3's P_x(y) = [Pdo] of the model as an R3 model. *)
 From Stdlib Require Import BinNat.
-From PearlRocq Require Import Graph Model CorpusGraph CorpusFormat FormulaSem FormulaList.
+From PearlRocq Require Import Graph Model CorpusGraph CorpusFormat VTree FormulaSem FormulaList.
 From PearlRocq Require Import FormulaR FormulaLink.
 (* MathComp last: CorpusFormat re-exports ssrbool, whose [inE] would hide finset's. *)
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq.
@@ -44,58 +45,6 @@ Lemma feval_fSum {F} (o : fops F) c t Vs f :
   feval c o t (fSum Vs f)
   = (fsum o (unzip1 [seq feval c o (upd_env t Vs vals) f | vals <- assigns (ccards c Vs)]),
      has snd [seq feval c o (upd_env t Vs vals) f | vals <- assigns (ccards c Vs)]).
-Proof. by []. Qed.
-
-Lemma ceval_cP {F} (o : fops F) c t vs tb :
-  ceval o c t (cP vs tb) = nth (fzero o, true) tb (mr (ccards c vs) (restr t vs)).
-Proof. by []. Qed.
-
-Lemma ceval_cMul {F} (o : fops F) c t f1 f2 :
-  ceval o c t (cMul f1 f2)
-  = (fmul o (ceval o c t f1).1 (ceval o c t f2).1, (ceval o c t f1).2 || (ceval o c t f2).2).
-Proof. by []. Qed.
-
-Lemma ceval_cDiv {F} (o : fops F) c t f1 f2 :
-  ceval o c t (cDiv f1 f2)
-  = (fdiv o (ceval o c t f1).1 (ceval o c t f2).1,
-     [|| (ceval o c t f1).2, (ceval o c t f2).2 | fis0 o (ceval o c t f2).1]).
-Proof. by []. Qed.
-
-Lemma ceval_cSum {F} (o : fops F) c t Vs f :
-  ceval o c t (cSum Vs f)
-  = (fsum o (unzip1 [seq ceval o c (upd_env t Vs vals) f | vals <- assigns (ccards c Vs)]),
-     has snd [seq ceval o c (upd_env t Vs vals) f | vals <- assigns (ccards c Vs)]).
-Proof. by []. Qed.
-
-Lemma compile_fP {F} (o : fops F) c ds pm ks ts Ys Zs Xs :
-  compile_with o c ds pm ks ts (fP Ys Zs Xs)
-  = cP (Ys ++ Zs ++ Xs) (lookup ks ts (Ys, Zs, Xs) [::] (fp_table o c ds pm)).
-Proof. by []. Qed.
-
-Lemma compile_fMul {F} (o : fops F) c ds pm ks ts f1 f2 :
-  compile_with o c ds pm ks ts (fMul f1 f2)
-  = cMul (compile_with o c ds pm ks ts f1) (compile_with o c ds pm ks ts f2).
-Proof. by []. Qed.
-
-Lemma compile_fDiv {F} (o : fops F) c ds pm ks ts f1 f2 :
-  compile_with o c ds pm ks ts (fDiv f1 f2)
-  = cDiv (compile_with o c ds pm ks ts f1) (compile_with o c ds pm ks ts f2).
-Proof. by []. Qed.
-
-Lemma compile_fSum {F} (o : fops F) c ds pm ks ts Vs f :
-  compile_with o c ds pm ks ts (fSum Vs f) = cSum Vs (compile_with o c ds pm ks ts f).
-Proof. by []. Qed.
-
-Lemma fp_entryE {F} (o : fops F) c ds pm Ys Zs Xs s :
-  fp_entry o c ds pm Ys Zs Xs s
-  = (frat o (wq (ptab_of c ds pm Xs s) (Ys ++ Zs) s) (wq (ptab_of c ds pm Xs s) Zs s),
-     N.eqb (wq (ptab_of c ds pm Xs s) Zs s) N0).
-Proof. by []. Qed.
-
-Lemma fp_tableE {F} (o : fops F) c ds pm Ys Zs Xs :
-  fp_table o c ds pm (Ys, Zs, Xs)
-  = [seq fp_entry o c ds pm Ys Zs Xs (upd_env (nseq (c_n c) 0%nat) (Ys ++ Zs ++ Xs) vals)
-    | vals <- assigns (ccards c (Ys ++ Zs ++ Xs))].
 Proof. by []. Qed.
 
 Lemma formula_wf_fP n L Ys Zs Xs :
@@ -244,74 +193,167 @@ rewrite (nth_map_assigns _ _ _ _ rA).
 by apply: ptab_ext => v vX; rewrite /restr upd_env_restr vX.
 Qed.
 
-Lemma wq_ext pt W s t : {in W, forall v, nth 0%nat s v = nth 0%nat t v} ->
-  wq pt W s = wq pt W t.
+Lemma restr_lt s vs : inr card s -> all2 (fun a b => (a < b)%nat) (restr s vs) (ccards c vs).
+Proof. by move=> rs; rewrite /ccards c_card_E -mem_assigns; exact: restr_assigns. Qed.
+
+Lemma upd_restr_inr Xs s : inr card s -> inr card (upd_env (zenv c) Xs (restr s Xs)).
 Proof.
-move=> H; rewrite /wq; congr (sumN _); congr (map _ _); apply: eq_filter => kw.
-by apply: agreel_ext.
+move=> rs; apply: upd_env_inr; first exact: zeros_inr.
+by rewrite -mem_assigns; exact: restr_assigns.
 Qed.
 
-(* The entry of an fP table at the values of an environment is the direct value of the
-   fP term there (SP08 p. 1953). *)
-Lemma ceval_fP ds Ys Zs Xs t : inr card t ->
-  formula_wf n L (fP Ys Zs Xs) ->
-  ceval (Rops R) c t (cP (Ys ++ Zs ++ Xs) (fp_table (Rops R) c ds (pmemo c ds) (Ys, Zs, Xs)))
-  = feval c (Rops R) t (fP Ys Zs Xs).
+Lemma upd_restr_agree Xs s :
+  {in Xs, forall v, nth 0%nat (upd_env (zenv c) Xs (restr s Xs)) v = nth 0%nat s v}.
+Proof. by move=> v vX; rewrite /restr upd_env_restr vX. Qed.
+
+(* The table of M_x read at the values of s on Xs, from the memo, is that of M_x at s. *)
+Lemma ptab_of_restr ds Xs s : inr card s ->
+  ptab_of c ds (pmemo c ds) Xs (upd_env (zenv c) Xs (restr s Xs)) = ptab c Xs s.
 Proof.
-move=> rt; rewrite formula_wf_fP => /and5P [/andP [_ Yo] /andP [_ Zo] _ _ _].
+move=> rs; rewrite (ptab_ofE _ _ _ (upd_restr_inr Xs s rs)).
+exact: (ptab_ext _ _ _ (upd_restr_agree Xs s)).
+Qed.
+
+(* ---------------------------------------------------------------------------- *)
+(* The tables of the subformulas.                                               *)
+
+Local Notation o := (Rops R).
+
+(* A table of the formula f over its free vertices: at the values of every environment s
+   in range, the value of f and its zero-denominator flag ([feval], CORPUS.md 5.3). *)
+Definition fspec (f : formula) (t : vtree (R * bool)) : Prop :=
+  forall s, inr card s -> vget (dflt o) (restr s (fvs f)) t = feval c o s f.
+
+(* The table of an fP term (SP08 p. 1953: P_x(y, z) / P_x(z)). *)
+Lemma fp_tree_spec ds Ys Zs Xs : formula_wf n L (fP Ys Zs Xs) ->
+  fspec (fP Ys Zs Xs) (fp_tree o c ds (pmemo c ds) Ys Zs Xs).
+Proof.
+rewrite formula_wf_fP => /and5P [/andP [_ Yo] /andP [_ Zo] _ _ _] s rs.
 have Wo : all (fun v => (v < n)%nat && (v \notin L)) (Ys ++ Zs) by rewrite all_cat Yo Zo.
-rewrite ceval_cP fp_tableE.
-have rA : all2 (fun a b => (a < b)%nat) (restr t (Ys ++ Zs ++ Xs)) (ccards c (Ys ++ Zs ++ Xs)).
-  by rewrite /ccards c_card_E -mem_assigns; exact: restr_assigns.
-rewrite (nth_map_assigns _ _ _ _ rA).
-set t' := upd_env _ (Ys ++ Zs ++ Xs) _.
-have agr v : v \in Ys ++ Zs ++ Xs -> nth 0%nat t' v = nth 0%nat t v.
-  by move=> vv; rewrite /t' /restr upd_env_restr vv.
-have s1 : {in Ys ++ Zs, forall v, nth 0%nat t' v = nth 0%nat t v}.
-  by move=> v vYZ; apply: agr; rewrite catA mem_cat vYZ.
-have s2 : {in Zs, forall v, nth 0%nat t' v = nth 0%nat t v}.
-  by move=> v vZ; apply: agr; rewrite !mem_cat vZ orbT.
-have s3 : {in Xs, forall v, nth 0%nat t' v = nth 0%nat t v}.
-  by move=> v vX; apply: agr; rewrite !mem_cat vX !orbT.
-have rt' : inr card t'.
-  apply: upd_env_inr; first exact: zeros_inr.
-  by rewrite -mem_assigns; exact: restr_assigns.
-rewrite fp_entryE (ptab_ofE _ _ _ rt') (ptab_ext _ _ _ s3).
-rewrite (wq_ext _ _ _ _ s1) (wq_ext _ _ _ _ s2).
-rewrite feval_fP fdivR fis0R -(px_fast_def Xs t _ t Wo) -(px_fast_def Xs t _ t Zo).
+rewrite /fp_tree; cbv zeta.
+rewrite vget_build; last exact: restr_lt.
+cbv beta zeta.
+set s' := upd_env (zenv c) (undup (Ys ++ Zs ++ Xs)) _.
+have agr v : v \in Ys ++ Zs ++ Xs -> nth 0%nat s' v = nth 0%nat s v.
+  by move=> vv; rewrite /s' /restr upd_env_restr mem_undup vv.
+have r1 : restr s' Xs = restr s Xs.
+  by apply/eq_in_map => v vX; apply: agr; rewrite !mem_cat vX !orbT.
+have r2 : restr s' (Ys ++ Zs) = restr s (Ys ++ Zs).
+  by apply/eq_in_map => v vYZ; apply: agr; rewrite catA mem_cat vYZ.
+have r3 : restr s' Zs = restr s Zs.
+  by apply/eq_in_map => v vZ; apply: agr; rewrite !mem_cat vZ /= orbT.
+rewrite r1 r2 r3 !vget_build; try exact: restr_lt.
+cbv beta.
+rewrite !marg_wq; try exact: restr_lt.
+rewrite (ptab_of_restr _ _ _ rs).
+rewrite feval_fP fdivR fis0R -(px_fast_def Xs s _ s Wo) -(px_fast_def Xs s _ s Zo).
 rewrite /px_fast !fratR div_div_same ?D_neq0 //.
 by rewrite mulf_eq0 invr_eq0 (negbTE D_neq0) orbF toR_eq0.
 Qed.
 
-Lemma ceval_with ds ks f t : formula_wf n L f -> inr card t ->
-  ceval (Rops R) c t
-    (compile_with (Rops R) c ds (pmemo c ds) ks (map (fp_table (Rops R) c ds (pmemo c ds)) ks) f)
-  = feval c (Rops R) t f.
+(* The table of a product or a quotient. *)
+Lemma node2_spec op f f1 f2 t1 t2 :
+  fspec f1 t1 -> fspec f2 t2 -> {subset fvs f1 <= fvs f} -> {subset fvs f2 <= fvs f} ->
+  (forall s, op (feval c o s f1) (feval c o s f2) = feval c o s f) ->
+  fspec f (node2 o c op (fvs f) (fvs f1) (fvs f2) t1 t2).
 Proof.
-elim: f t => [|Ys Zs Xs|f1 IH1 f2 IH2|f1 IH1 f2 IH2|Vs f1 IH] t wf rt.
-- by [].
-- by rewrite compile_fP lookupE ceval_fP.
-- move: wf; rewrite formula_wf_fMul => /andP [w1 w2].
-  by rewrite compile_fMul ceval_cMul feval_fMul (IH1 t w1 rt) (IH2 t w2 rt).
-- move: wf; rewrite formula_wf_fDiv => /andP [w1 w2].
-  by rewrite compile_fDiv ceval_cDiv feval_fDiv (IH1 t w1 rt) (IH2 t w2 rt).
-- move: wf; rewrite formula_wf_fSum => /andP [_ w1].
-  rewrite compile_fSum ceval_cSum feval_fSum.
-  have E : [seq ceval (Rops R) c (upd_env t Vs vals)
-                  (compile_with (Rops R) c ds (pmemo c ds) ks
-                     (map (fp_table (Rops R) c ds (pmemo c ds)) ks) f1)
-           | vals <- assigns (ccards c Vs)]
-         = [seq feval c (Rops R) (upd_env t Vs vals) f1 | vals <- assigns (ccards c Vs)].
-    apply/eq_in_map => vals vA; apply: IH => //; apply: upd_env_inr => //.
-    by rewrite -mem_assigns -c_card_E.
-  by rewrite E.
+move=> S1 S2 sub1 sub2 E s rs.
+rewrite /node2 vget_build; last exact: restr_lt.
+cbv beta zeta.
+rewrite !restr_upd_sub //.
+by rewrite (S1 s rs) (S2 s rs); exact: E.
 Qed.
 
-(* The compiled formula has the direct value of the formula (CORPUS.md 5.3), with the same
-   zero-denominator flag, at every environment in range. *)
-Theorem ceval_compile ds f t : formula_wf n L f -> inr card t ->
-  ceval (Rops R) c t (compile (Rops R) c ds (pmemo c ds) f) = feval c (Rops R) t f.
-Proof. by move=> wf rt; exact: (ceval_with ds (undup (fp_keys f)) f t wf rt). Qed.
+(* The table of a sum: the inner sum may rebind a vertex free outside it. *)
+Lemma nodesum_spec Vs f1 t1 : fspec f1 t1 ->
+  fspec (fSum Vs f1) (nodesum o c (fvs (fSum Vs f1)) Vs (fvs f1) t1).
+Proof.
+move=> S1 s rs.
+rewrite /nodesum vget_build; last exact: restr_lt.
+cbv beta zeta; rewrite feval_fSum.
+set s' := upd_env (zenv c) (fvs (fSum Vs f1)) _.
+have -> : [seq vget (dflt o) (restr (upd_env s' Vs ws) (fvs f1)) t1 | ws <- assigns (ccards c Vs)]
+        = [seq feval c o (upd_env s Vs ws) f1 | ws <- assigns (ccards c Vs)].
+  apply/eq_in_map => ws wsA.
+  have wr : all2 (fun a b => (a < b)%nat) ws (cards card Vs).
+    by rewrite -mem_assigns -c_card_E.
+  have Sw : size ws = size Vs by case/all2_ltP: wr => -> _; rewrite /cards size_map.
+  have rs' : inr card (upd_env s Vs ws) by apply: upd_env_inr.
+  rewrite -(S1 _ rs'); congr (vget _ _ _); rewrite /restr; apply/eq_in_map => v vf.
+  apply: upd_env_congr => // vV.
+  have vin : v \in fvs (fSum Vs f1) by rewrite /fvs mem_undup /= mem_filter vV -mem_undup.
+  by rewrite /s' /restr upd_env_restr vin.
+by [].
+Qed.
+
+(* The table of f, with every subformula tabulated once, is the value of f at every
+   environment in range (CORPUS.md 5.3), with its zero-denominator flag. *)
+Theorem dpt_spec ds f m : formula_wf n L f -> memo_ok fspec m ->
+  fspec f (dpt o c ds (pmemo c ds) f m).1 /\ memo_ok fspec (dpt o c ds (pmemo c ds) f m).2.
+Proof.
+elim: f m => [|Ys Zs Xs|f1 IH1 f2 IH2|f1 IH1 f2 IH2|Vs f1 IH] m wf Hm /=;
+  (case E: (memo_find _ m) => [t|] /=;
+   [by split => //; exact: (memo_find_ok fspec _ _ _ Hm E) | ]).
+- have N : fspec fOne (VLeaf (fone o, false)) by move=> s _; exact: erefl.
+  by split => //; split.
+- have N := fp_tree_spec ds Ys Zs Xs wf.
+  by split => //; split.
+- move: wf; rewrite formula_wf_fMul => /andP [w1 w2].
+  have [S1 M1] := IH1 m w1 Hm.
+  have [S2 M2] := IH2 _ w2 M1.
+  have sub1 : {subset fvs f1 <= fvs (fMul f1 f2)}.
+    by move=> v; rewrite /fvs !mem_undup /= mem_cat => ->.
+  have sub2 : {subset fvs f2 <= fvs (fMul f1 f2)}.
+    by move=> v; rewrite /fvs !mem_undup /= mem_cat => ->; rewrite orbT.
+  have N := node2_spec (mulr o) (fMul f1 f2) f1 f2 _ _ S1 S2 sub1 sub2 (fun s => erefl).
+  by split => //; split.
+- move: wf; rewrite formula_wf_fDiv => /andP [w1 w2].
+  have [S1 M1] := IH1 m w1 Hm.
+  have [S2 M2] := IH2 _ w2 M1.
+  have sub1 : {subset fvs f1 <= fvs (fDiv f1 f2)}.
+    by move=> v; rewrite /fvs !mem_undup /= mem_cat => ->.
+  have sub2 : {subset fvs f2 <= fvs (fDiv f1 f2)}.
+    by move=> v; rewrite /fvs !mem_undup /= mem_cat => ->; rewrite orbT.
+  have N := node2_spec (divr o) (fDiv f1 f2) f1 f2 _ _ S1 S2 sub1 sub2 (fun s => erefl).
+  by split => //; split.
+- move: wf; rewrite formula_wf_fSum => /andP [_ w1].
+  have [S1 M1] := IH m w1 Hm.
+  have N := nodesum_spec Vs f1 _ S1.
+  by split => //; split.
+Qed.
+
+(* The weights of M_x on Y, read at the values of s, give P_x(y). *)
+Lemma py_tree_px ds X Y s : inr card s ->
+  frat o (vget N0 (restr s Y) (vget vnil (restr s X) (py_tree c ds (pmemo c ds) X Y))) (c_D c)
+  = px_fast c o (ptab c X s) Y s.
+Proof.
+move=> rs; rewrite /py_tree vget_build; last exact: restr_lt.
+cbv beta; rewrite marg_wq; last exact: restr_lt.
+by rewrite (ptab_of_restr _ _ _ rs).
+Qed.
+
+(* The model is positive exactly when P(v) > 0 for every assignment v of the observed
+   vertices (CORPUS.md 5.2; P(v) is P_x(v) with X empty, SP08 p. 1944). *)
+Theorem model_positive_spec :
+  model_positive c =
+  all (fun vals => 0 < px_def c o [::] (zenv c) (observed_vs n L)
+                         (upd_env (zenv c) (observed_vs n L) vals))
+      (assigns (ccards c (observed_vs n L))).
+Proof.
+rewrite /model_positive; cbv zeta; rewrite c_n_E c_L_E.
+apply: eq_in_all => vals vA.
+set obs := observed_vs n L.
+have Uo : uniq obs by rewrite /obs /observed_vs; apply: filter_uniq; exact: iota_uniq.
+have Oo : all (fun v => (v < n)%nat && (v \notin L)) obs.
+  apply/allP => v; rewrite /obs /observed_vs mem_filter mem_iota leq0n add0n /= andbC.
+  exact: id.
+have vr : all2 (fun a b => (a < b)%nat) vals (ccards c obs) by rewrite -mem_assigns.
+have Sv : size vals = size obs by case/all2_ltP: vr => -> _; rewrite /ccards /cards size_map.
+have E : restr (upd_env (zenv c) obs vals) obs = vals by rewrite restr_upd_uniq.
+have Dp : 0 < toR (c_D c) :> R by rewrite lt0r D_neq0 /toR ler0n.
+rewrite -[X in vget _ X _]E marg_wq ?E // -px_fast_def // /px_fast fratR.
+by rewrite pmulr_lgt0 ?invr_gt0 // toR_gt0.
+Qed.
 
 (* ---------------------------------------------------------------------------- *)
 (* The check computes R3's probabilities.                                       *)
@@ -330,23 +372,27 @@ apply: px_def_Pdo => //; apply/allP => v vW.
 by have/andP [vn _] := allP Wo v vW.
 Qed.
 
-Lemma model_eval_2 {F} (o : fops F) X Y f :
-  (model_eval o (n, es, L) X Y f (card, laws, tables)).2
-  = results_with o c X Y (extra n X Y f) (dsof X f) (pmemo c (dsof X f))
-      (compile o c (dsof X f) (pmemo c (dsof X f)) f).
+Lemma model_eval_2 {F} (o' : fops F) X Y f :
+  (model_eval o' (n, es, L) X Y f (card, laws, tables)).2
+  = results_with o' c X Y (extra n X Y f) (fvs f)
+      (dpt o' c (dsof X f) (pmemo c (dsof X f)) f [::]).1
+      (py_tree c (dsof X f) (pmemo c (dsof X f)) X Y).
 Proof. by rewrite Hc. Qed.
 
-Lemma result_at_val {F} (o : fops F) ds pm cf X Y E xy ev :
-  (result_at o c ds pm cf X Y E xy ev).1.1.1.2 = (ceval o c (env_of c X Y E xy ev) cf).1.
+Lemma result_at_val {F} (o' : fops F) fv rt pyt X Y E xy ev :
+  (result_at o' c fv rt pyt X Y E xy ev).1.1.1.2
+  = (vget (dflt o') (restr (env_of c X Y E xy ev) fv) rt).1.
 Proof. by []. Qed.
 
-Lemma result_at_flag {F} (o : fops F) ds pm cf X Y E xy ev :
-  (result_at o c ds pm cf X Y E xy ev).1.2 = (ceval o c (env_of c X Y E xy ev) cf).2.
+Lemma result_at_flag {F} (o' : fops F) fv rt pyt X Y E xy ev :
+  (result_at o' c fv rt pyt X Y E xy ev).1.2
+  = (vget (dflt o') (restr (env_of c X Y E xy ev) fv) rt).2.
 Proof. by []. Qed.
 
-Lemma result_at_px {F} (o : fops F) ds pm cf X Y E xy ev :
-  (result_at o c ds pm cf X Y E xy ev).1.1.2
-  = px_fast c o (ptab_of c ds pm X (env_of c X Y E xy ev)) Y (env_of c X Y E xy ev).
+Lemma result_at_px {F} (o' : fops F) fv rt pyt X Y E xy ev :
+  (result_at o' c fv rt pyt X Y E xy ev).1.1.2
+  = frat o' (vget N0 (restr (env_of c X Y E xy ev) Y)
+               (vget vnil (restr (env_of c X Y E xy ev) X) pyt)) (c_D c).
 Proof. by []. Qed.
 
 (* Every result of the evaluation of a formula case in a model, over R, is at its
@@ -372,10 +418,11 @@ have rs : inr card (env_of c X Y (extra n X Y f) p.1 p.2).
   apply: upd_env_inr; last by rewrite -c_card_E -mem_assigns.
   exact: zeros_inr.
 have Yo : all (fun v => (v < n)%nat && (v \notin L)) Y by case/andP: OY.
+have [Sf _] := dpt_spec (dsof X f) f [::] wf I.
 exists (env_of c X Y (extra n X Y f) p.1 p.2); split => //.
-- by rewrite result_at_val ceval_compile.
-- by rewrite result_at_flag ceval_compile.
-- by rewrite result_at_px ptab_ofE // px_fast_Pdo.
+- by rewrite result_at_val (Sf _ rs).
+- by rewrite result_at_flag (Sf _ rs).
+- by rewrite result_at_px py_tree_px // px_fast_Pdo.
 Qed.
 
 End Fast.

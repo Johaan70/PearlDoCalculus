@@ -3,11 +3,13 @@
    ([assigns_uniq]), and [mr] is the position of a value list in it ([nth_assigns_mr]);
    updates of environments ([upd_env_restr], [upd_env_inr]); one pass of the equations
    along a topological order gives a solution ([one_pass_fix]); the aggregation of
-   weights keeps every sum ([aggregate_sum]); memo tables ([lookupE]). Lemmas of finite
-   combinatorics, not readings of a source. *)
+   weights keeps every sum ([aggregate_sum]); a marginal read from its value tree is the
+   sum of the weights that agree ([marg_wq]); a table found in the memo of subformulas
+   is that of the formula ([memo_find_ok]). Lemmas of finite combinatorics, not readings
+   of a source. *)
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq.
 From Stdlib Require Import BinNat Lia.
-From PearlRocq Require Import CorpusFormat FormulaSem.
+From PearlRocq Require Import CorpusFormat VTree FormulaSem.
 
 Unset Printing Implicit Defensive.
 
@@ -202,9 +204,93 @@ elim: l => [|kw l IH] //=.
 by rewrite ins_sum IH; case: (Pk kw.1); rewrite ?sumN_cons.
 Qed.
 
-Lemma lookupE {K : eqType} {V : Type} (ks : seq K) (mk : K -> V) (k : K) (d : V) :
-  lookup ks (map mk ks) k d mk = mk k.
+(* ---------------------------------------------------------------------------- *)
+(* Environments, value trees and marginals.                                     *)
+
+Lemma upd_env_notin (t Vs vals : seq nat) v :
+  v \notin Vs -> nth 0 (upd_env t Vs vals) v = nth 0 t v.
 Proof.
-rewrite /lookup; case: ifP => // kin.
-by rewrite (nth_map k) ?index_mem // nth_index.
+elim: Vs vals t => [|u Vs IH] vals t; first by rewrite /upd_env.
+case: vals => [|a vals]; first by rewrite /upd_env.
+rewrite in_cons negb_or => /andP [vu vV].
+by rewrite upd_env_cons IH // nth_set_nth /= (negbTE vu).
+Qed.
+
+(* Setting the values vals on the vertices vs, then reading them back. *)
+Lemma restr_upd_uniq (t vs vals : seq nat) :
+  uniq vs -> size vals = size vs -> restr (upd_env t vs vals) vs = vals.
+Proof.
+elim: vs vals t => [|u vs IH] [|a vals] t //= /andP [uv U] /succn_inj S.
+rewrite upd_env_cons; congr (_ :: _); last exact: IH.
+by rewrite upd_env_notin // nth_set_nth /= eqxx.
+Qed.
+
+(* An environment set from the values of s on vs agrees with s on every part of vs. *)
+Lemma restr_upd_sub (t s vs A : seq nat) : {subset A <= vs} ->
+  restr (upd_env t vs (restr s vs)) A = restr s A.
+Proof.
+move=> H; apply/eq_in_map => v vA.
+by rewrite /restr upd_env_restr (H v vA).
+Qed.
+
+(* Two environments that agree at v outside Vs agree at v after setting Vs. *)
+Lemma upd_env_congr (t t' Vs ws : seq nat) v : size ws = size Vs ->
+  (v \notin Vs -> nth 0 t v = nth 0 t' v) ->
+  nth 0 (upd_env t Vs ws) v = nth 0 (upd_env t' Vs ws) v.
+Proof.
+elim: Vs ws t t' => [|u Vs IH] ws t t' S H.
+  by case: ws S => // _; apply: H.
+case: ws S => [|a ws] // /succn_inj S.
+rewrite !upd_env_cons; apply: IH => // vV.
+rewrite !nth_set_nth /=; case: eqP => // vu.
+by apply: H; rewrite in_cons negb_or vV andbT; apply/eqP.
+Qed.
+
+Lemma agreel_restr (W a w : seq nat) : agreel W a w = (restr a W == restr w W).
+Proof.
+apply/allP/eqP => [H | H v vW].
+  by apply/eq_in_map => v vW; apply/eqP; exact: H.
+apply/eqP; move/eq_in_map: H; apply.
+exact: vW.
+Qed.
+
+(* The marginal of a table of weights at the values of w on vs is the sum of the
+   weights that agree with w on vs. *)
+Theorem marg_wq (cs vs : seq nat) (pt : seq (seq nat * N)) (w : seq nat) :
+  all2 (fun a b => a < b) (restr w vs) cs -> vget N0 (restr w vs) (marg cs vs pt) = wq pt vs w.
+Proof.
+move=> Hp; rewrite /marg /wq.
+have Sk k : size (restr k vs) = size (restr w vs) by rewrite /restr !size_map.
+suff -> : forall t, vget N0 (restr w vs)
+      (foldl (fun t kw => vupd N0 (N.add kw.2) (restr kw.1 vs) t) t pt)
+    = N.add (vget N0 (restr w vs) t) (sumN [seq kw.2 | kw <- pt & agreel vs kw.1 w]).
+  by rewrite vget_build.
+elim: pt => [|kw pt IH] t /=; first by rewrite /sumN /=; lia.
+rewrite IH vget_upd ?Sk // -agreel_restr.
+by case: (agreel vs kw.1 w) => /=; rewrite ?sumN_cons; lia.
+Qed.
+
+(* ---------------------------------------------------------------------------- *)
+(* Tables of subformulas made once.                                             *)
+
+Lemma formula_eqbP (f g : formula) : formula_eqb f g -> f = g.
+Proof.
+elim: f g => [|a b c|f1 IH1 f2 IH2|f1 IH1 f2 IH2|a f1 IH]
+             [|a' b' c'|g1 g2|g1 g2|a' g1] //=.
+- by case/and3P => /eqP -> /eqP -> /eqP ->.
+- by case/andP => /IH1 -> /IH2 ->.
+- by case/andP => /IH1 -> /IH2 ->.
+- by case/andP => /eqP -> /IH ->.
+Qed.
+
+(* Every table of the memo has the property P. *)
+Fixpoint memo_ok {A} (P : formula -> vtree A -> Prop) (m : seq (formula * vtree A)) : Prop :=
+  if m is p :: m' then P p.1 p.2 /\ memo_ok P m' else True.
+
+Lemma memo_find_ok {A} (P : formula -> vtree A -> Prop) f m t :
+  memo_ok P m -> memo_find f m = Some t -> P f t.
+Proof.
+elim: m => [|p m IH] //= [Pp Hm].
+case: ifP => [/formula_eqbP E [<-] | _ /(IH Hm)] //.
+by rewrite -E.
 Qed.

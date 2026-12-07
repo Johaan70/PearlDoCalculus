@@ -12,11 +12,14 @@
      eq. (7), p. 108): [px_def], the direct definition.
    * The formula's value at an environment (CORPUS.md 5.3; SP08 p. 1953 for
      P(y | z, do(x)) = P_x(y, z) / P_x(z)): [feval], the direct definition.
-   The shortcuts used by the check ([ptab], [ptab_of], [compile], [ceval]) are proved equal
-   to the direct definitions in FormulaFast.v. Readings 67-76 in rocq/DEFINITIONS.md. *)
+   The shortcuts used by the check are proved equal to the direct definitions in
+   FormulaFast.v: the observed solutions of M_x with their weights added ([ptab], made once
+   per do-set and value, [pmemo]); their marginals as value trees ([marg]); the table of
+   every subformula over its free vertices, each distinct subformula made once ([dpt]).
+   Readings 67-77 in rocq/DEFINITIONS.md. *)
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path.
 From Stdlib Require Import BinNat.
-From PearlRocq Require Import CorpusFormat.
+From PearlRocq Require Import CorpusFormat VTree.
 
 Unset Printing Implicit Defensive.
 
@@ -240,17 +243,6 @@ Fixpoint feval {F} (o : fops F) (s : seq nat) (f : formula) : F * bool :=
 
 End Semantics.
 
-(* A formula whose fP terms carry their tables of values, indexed by the values of their
-   vertices. *)
-Inductive cform (F : Type) : Type :=
-| cOne : cform F
-| cP : seq nat -> seq (F * bool) -> cform F
-| cMul : cform F -> cform F -> cform F
-| cDiv : cform F -> cform F -> cform F
-| cSum : seq nat -> cform F -> cform F.
-Arguments cOne {F}. Arguments cP {F}. Arguments cMul {F}. Arguments cDiv {F}.
-Arguments cSum {F}.
-
 Notation fp_key := (seq nat * seq nat * seq nat)%type.
 
 Fixpoint fp_keys (f : formula) : seq fp_key :=
@@ -270,57 +262,90 @@ Fixpoint free_vs (f : formula) : seq nat :=
   | fSum Vs f1 => [seq v <- free_vs f1 | v \notin Vs]
   end.
 
-(* A value from a list of values computed for the keys ks, or computed now. *)
-Definition lookup {K : eqType} {V : Type} (ks : seq K) (vs : seq V) (k : K) (d : V)
-    (mk : K -> V) : V :=
-  if k \in ks then nth d vs (index k ks) else mk k.
+(* The free vertices of f without repetition: the vertices of the table of f. *)
+Definition fvs (f : formula) : seq nat := undup (free_vs f).
 
-Section Compile.
+(* Equality of formulas, to find a subformula already tabulated. *)
+Fixpoint formula_eqb (f g : formula) : bool :=
+  match f, g with
+  | fOne, fOne => true
+  | fP a b c, fP a' b' c' => [&& a == a', b == b' & c == c']
+  | fMul f1 f2, fMul g1 g2 => formula_eqb f1 g1 && formula_eqb f2 g2
+  | fDiv f1 f2, fDiv g1 g2 => formula_eqb f1 g1 && formula_eqb f2 g2
+  | fSum a f1, fSum b g1 => (a == b) && formula_eqb f1 g1
+  | _, _ => false
+  end.
+
+(* The weights of the table pt added up by their values on vs (a marginal), as a value
+   tree over the cardinalities cs of vs: one pass over pt. *)
+Definition marg (cs vs : seq nat) (pt : seq (seq nat * N)) : vtree N :=
+  foldl (fun t kw => vupd N0 (N.add kw.2) (restr kw.1 vs) t) (vbuild cs (fun _ => N0)) pt.
+
+Notation memo F := (seq (formula * vtree (F * bool))) (only parsing).
+
+(* A table already made for the formula f. *)
+Fixpoint memo_find {F} (f : formula) (m : memo F) : option (vtree (F * bool)) :=
+  if m is p :: m' then (if formula_eqb p.1 f then Some p.2 else memo_find f m') else None.
+
+Section Tables.
 Context {F : Type} (o : fops F) (c : cmodel).
 Variables (ds : seq (seq nat)) (pm : seq (seq (seq (seq nat * N)))).
 
-(* The value of fP Ys Zs Xs at the environment s, and whether its denominator is 0, from
-   the tables of P_x (SP08 p. 1953: P_x(y, z) / P_x(z); the common denominator D of the
-   two cancels). *)
-Definition fp_entry (Ys Zs Xs s : seq nat) : F * bool :=
-  let pt := ptab_of c ds pm Xs s in
-  let b := wq pt Zs s in (frat o (wq pt (Ys ++ Zs) s) b, N.eqb b N0).
+Definition dflt : F * bool := (fzero o, true).
+Definition zenv : seq nat := nseq (c_n c) 0.
 
-(* The table of fP Ys Zs Xs: its entries for all values of Ys ++ Zs ++ Xs. *)
-Definition fp_table3 (Ys Zs Xs : seq nat) : seq (F * bool) :=
-  [seq fp_entry Ys Zs Xs (upd_env (nseq (c_n c) 0) (Ys ++ Zs ++ Xs) vals)
-  | vals <- assigns (ccards c (Ys ++ Zs ++ Xs))].
+(* The table of fP Ys Zs Xs over its vertices: at the values of an environment s,
+   P_x(y, z) / P_x(z) (SP08 p. 1953) as the quotient of the weights of the solutions of
+   M_x that agree with s on Ys ++ Zs and on Zs (the common denominator D cancels), and
+   whether the denominator is 0. The weights are read from the marginals of the table of
+   M_x, made once for each value x of Xs. *)
+Definition fp_tree (Ys Zs Xs : seq nat) : vtree (F * bool) :=
+  let mtn := vbuild (ccards c Xs) (fun xv =>
+    marg (ccards c (Ys ++ Zs)) (Ys ++ Zs) (ptab_of c ds pm Xs (upd_env zenv Xs xv))) in
+  let mtd := vbuild (ccards c Xs) (fun xv =>
+    marg (ccards c Zs) Zs (ptab_of c ds pm Xs (upd_env zenv Xs xv))) in
+  vbuild (ccards c (undup (Ys ++ Zs ++ Xs))) (fun vals =>
+    let s := upd_env zenv (undup (Ys ++ Zs ++ Xs)) vals in
+    let b := vget N0 (restr s Zs) (vget vnil (restr s Xs) mtd) in
+    (frat o (vget N0 (restr s (Ys ++ Zs)) (vget vnil (restr s Xs) mtn)) b, N.eqb b N0)).
 
-Definition fp_table (k : fp_key) : seq (F * bool) := fp_table3 k.1.1 k.1.2 k.2.
+(* The table of a product or quotient over vs, from the tables of its two parts. *)
+Definition node2 (op : F * bool -> F * bool -> F * bool) (vs vs1 vs2 : seq nat)
+    (t1 t2 : vtree (F * bool)) : vtree (F * bool) :=
+  vbuild (ccards c vs) (fun vals =>
+    let s := upd_env zenv vs vals in op (vget dflt (restr s vs1) t1) (vget dflt (restr s vs2) t2)).
 
-Fixpoint compile_with (ks : seq fp_key) (ts : seq (seq (F * bool))) (f : formula) : cform F :=
-  match f with
-  | fOne => cOne
-  | fP Ys Zs Xs => cP (Ys ++ Zs ++ Xs) (lookup ks ts (Ys, Zs, Xs) [::] fp_table)
-  | fMul f1 f2 => cMul (compile_with ks ts f1) (compile_with ks ts f2)
-  | fDiv f1 f2 => cDiv (compile_with ks ts f1) (compile_with ks ts f2)
-  | fSum Vs f1 => cSum Vs (compile_with ks ts f1)
-  end.
+Definition mulr (r1 r2 : F * bool) : F * bool := (fmul o r1.1 r2.1, r1.2 || r2.2).
+Definition divr (r1 r2 : F * bool) : F * bool :=
+  (fdiv o r1.1 r2.1, [|| r1.2, r2.2 | fis0 o r2.1]).
 
-Definition compile (f : formula) : cform F :=
-  let ks := undup (fp_keys f) in compile_with ks (map fp_table ks) f.
+(* The table of a sum over Vs over vs, from the table of its body. *)
+Definition nodesum (vs Vs vs1 : seq nat) (t1 : vtree (F * bool)) : vtree (F * bool) :=
+  vbuild (ccards c vs) (fun vals =>
+    let s := upd_env zenv vs vals in
+    let rs := [seq vget dflt (restr (upd_env s Vs ws) vs1) t1 | ws <- assigns (ccards c Vs)] in
+    (fsum o (unzip1 rs), has snd rs)).
 
-(* The value of a compiled formula: [feval] with the fP values read from their tables. *)
-Fixpoint ceval (s : seq nat) (f : cform F) : F * bool :=
-  match f with
-  | cOne => (fone o, false)
-  | cP vs t => nth (fzero o, true) t (mr (ccards c vs) (restr s vs))
-  | cMul f1 f2 =>
-      let r1 := ceval s f1 in let r2 := ceval s f2 in (fmul o r1.1 r2.1, r1.2 || r2.2)
-  | cDiv f1 f2 =>
-      let r1 := ceval s f1 in let r2 := ceval s f2 in
-      (fdiv o r1.1 r2.1, [|| r1.2, r2.2 | fis0 o r2.1])
-  | cSum Vs f1 =>
-      let rs := [seq ceval (upd_env s Vs vals) f1 | vals <- assigns (ccards c Vs)] in
-      (fsum o (unzip1 rs), has snd rs)
-  end.
+(* The table of f over its free vertices, each subformula tabulated once (the memo m):
+   at every environment s, the value of the formula (CORPUS.md 5.3) and its
+   zero-denominator flag, as [feval] gives them ([dpt_spec], FormulaFast.v). *)
+Fixpoint dpt (f : formula) (m : memo F) {struct f} : vtree (F * bool) * memo F :=
+  if memo_find f m is Some t then (t, m) else
+  let r :=
+    match f with
+    | fOne => (VLeaf (fone o, false), m)
+    | fP Ys Zs Xs => (fp_tree Ys Zs Xs, m)
+    | fMul f1 f2 =>
+        let r1 := dpt f1 m in let r2 := dpt f2 r1.2 in
+        (node2 mulr (fvs f) (fvs f1) (fvs f2) r1.1 r2.1, r2.2)
+    | fDiv f1 f2 =>
+        let r1 := dpt f1 m in let r2 := dpt f2 r1.2 in
+        (node2 divr (fvs f) (fvs f1) (fvs f2) r1.1 r2.1, r2.2)
+    | fSum Vs f1 => let r1 := dpt f1 m in (nodesum (fvs f) Vs (fvs f1) r1.1, r1.2)
+    end in
+  (r.1, (f, r.1) :: r.2).
 
-End Compile.
+End Tables.
 
 (* ---------------------------------------------------------------------------- *)
 (* Well-formedness of models and formulas, and the evaluation of a model.       *)
@@ -366,12 +391,12 @@ Definition extra (n : nat) (X Y : seq nat) (f : formula) : seq nat :=
 Notation result F := (seq nat * F * F * bool * bool)%type.
 
 (* The model is positive: P(v) > 0 for every assignment v of the observed vertices
-   (CORPUS.md 5.2). *)
+   (CORPUS.md 5.2), read from the marginal of the table of M (no intervention) on the
+   observed vertices. *)
 Definition model_positive (c : cmodel) : bool :=
-  let z := nseq (c_n c) 0 in
   let obs := observed_vs (c_n c) (c_L c) in
-  let pt0 := ptab c [::] z in
-  all (fun vals => N.ltb N0 (wq pt0 obs (upd_env z obs vals))) (assigns (ccards c obs)).
+  let t := marg (ccards c obs) obs (ptab c [::] (zenv c)) in
+  all (fun vals => N.ltb N0 (vget N0 vals t)) (assigns (ccards c obs)).
 
 (* The do-sets of a case: X and the sets Xs of the fP terms of f. *)
 Definition dsof (X : seq nat) (f : formula) : seq (seq nat) :=
@@ -383,18 +408,28 @@ Definition xys (c : cmodel) (X Y : seq nat) : seq (seq nat * seq nat) :=
 
 (* The environment (x, y, w) (CORPUS.md 5.4, as amended for R8). *)
 Definition env_of (c : cmodel) (X Y E : seq nat) (xy : seq nat * seq nat) (ev : seq nat) :=
-  upd_env (upd_env (upd_env (nseq (c_n c) 0) X xy.1) Y xy.2) E ev.
+  upd_env (upd_env (upd_env (zenv c) X xy.1) Y xy.2) E ev.
 
-(* The result at one environment. *)
-Definition result_at {F} (o : fops F) (c : cmodel) ds pm (cf : cform F) (X Y E : seq nat)
-    (xy : seq nat * seq nat) (ev : seq nat) : result F :=
+(* The weights of the solutions of M_x on Y, for every value x of X: P_x(y) is the weight
+   of y over D (SP08 p. 1944). *)
+Definition py_tree (c : cmodel) ds pm (X Y : seq nat) : vtree (vtree N) :=
+  vbuild (ccards c X) (fun xv =>
+    marg (ccards c Y) Y (ptab_of c ds pm X (upd_env (zenv c) X xv))).
+
+(* The result at one environment: the values of X, Y and E; the value of the formula
+   (from its table rt over its free vertices fv); P_x(y); whether a zero denominator was
+   met; whether the two values are equal. *)
+Definition result_at {F} (o : fops F) (c : cmodel) (fv : seq nat) (rt : vtree (F * bool))
+    (pyt : vtree (vtree N)) (X Y E : seq nat) (xy : seq nat * seq nat) (ev : seq nat)
+    : result F :=
   let s := env_of c X Y E xy ev in
-  let r := ceval o c s cf in
-  let t := px_fast c o (ptab_of c ds pm X s) Y s in
+  let r := vget (dflt o) (restr s fv) rt in
+  let t := frat o (vget N0 (restr s Y) (vget vnil (restr s X) pyt)) (c_D c) in
   (xy.1 ++ xy.2 ++ ev, r.1, t, r.2, feq o r.1 t).
 
-Definition results_with {F} (o : fops F) (c : cmodel) (X Y E : seq nat) ds pm (cf : cform F) :=
-  [seq result_at o c ds pm cf X Y E xy ev | xy <- xys c X Y, ev <- assigns (ccards c E)].
+Definition results_with {F} (o : fops F) (c : cmodel) (X Y E fv : seq nat)
+    (rt : vtree (F * bool)) (pyt : vtree (vtree N)) :=
+  [seq result_at o c fv rt pyt X Y E xy ev | xy <- xys c X Y, ev <- assigns (ccards c E)].
 
 (* The evaluation of a formula case (X, Y, f) in a model of g: whether the model is
    positive, and the results at all values x of X, y of Y and w of the extra free
@@ -404,4 +439,6 @@ Definition model_eval {F} (o : fops F) (g : graph) (X Y : seq nat) (f : formula)
   let c := cm_of g m in
   let ds := dsof X f in
   let pm := pmemo c ds in
-  (model_positive c, results_with o c X Y (extra (c_n c) X Y f) ds pm (compile o c ds pm f)).
+  (model_positive c,
+   results_with o c X Y (extra (c_n c) X Y f) (fvs f) (dpt o c ds pm f [::]).1
+     (py_tree c ds pm X Y)).

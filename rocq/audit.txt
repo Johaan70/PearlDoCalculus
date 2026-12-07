@@ -122,10 +122,13 @@ CorpusSample malformed_dsep_failures
 CorpusSample malformed_id_failures
 CorpusSample malformed_not_ok
 CorpusSample header_failures
+VTree vget_build
+VTree vget_upd
 FormulaList mem_assigns
 FormulaList nth_assigns_mr
 FormulaList one_pass_fix
 FormulaList aggregate_sum
+FormulaList marg_wq
 FormulaR ratR_wt
 FormulaR law_sum1
 FormulaLink sum_tolist
@@ -133,7 +136,8 @@ FormulaLink csol_sol
 FormulaLink px_def_Pdo
 FormulaFast px_fast_def
 FormulaFast ptab_ofE
-FormulaFast ceval_compile
+FormulaFast dpt_spec
+FormulaFast model_positive_spec
 FormulaFast px_fast_Pdo
 FormulaFast model_eval_spec
 CorpusSample malformed_formula_failures
