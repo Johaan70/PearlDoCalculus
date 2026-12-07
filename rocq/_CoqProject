@@ -32,12 +32,5 @@ theories/FormulaFast.v
 theories/CorpusCheck.v
 theories/CorpusSample.v
 theories/ProbeData.v
-theories/ProbeQ.v
 theories/ProbeR.v
-theories/ProbeS0.v
-theories/ProbeS1.v
-theories/ProbeS2.v
-theories/ProbeS3.v
-theories/ProbeS4.v
-theories/ProbeS5.v
-theories/ProbeT.v
+theories/ProbeTime.v
