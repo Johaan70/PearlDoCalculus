@@ -56,4 +56,4 @@ progress are in [`docs/design-rocq.md`](../docs/design-rocq.md).
 | `corpus/report.py` | R7, R8: turns the printed failure list into the job summary and annotations, with the text of each failing case; reports every zero denominator (written by the main session) |
 | `SOURCES.md` | R1: the source text (quoted, with paper and page) of every concept of R2–R6 |
 | `CORPUS.md` | R1, R7: the format of the corpus the Lean side exports for the checker (R7–R8), format version 2 |
-| `DEFINITIONS.md` | each concept, its source and its Rocq definition; the readings taken |
+| `DEFINITIONS.md` | an index, then each concept of R2–R8, its source and its Rocq definition; the readings taken and their status |
