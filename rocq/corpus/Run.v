@@ -11,6 +11,3 @@ Eval vm_compute in formula_details corpus_version corpus_counts corpus_controls 
 Theorem corpus_agrees : corpus_ok corpus_version corpus_counts corpus_controls dsep_cases id_cases formula_cases = true.
 Proof. vm_compute. reflexivity. Qed.
 Print Assumptions corpus_agrees.
-From Stdlib Require Import ZArith.
-Open Scope Z_scope.
-Eval vm_compute in formula_details corpus_version corpus_counts corpus_controls dsep_cases id_cases formula_cases.
