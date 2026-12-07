@@ -210,8 +210,7 @@ Qed.
 Lemma upd_env_notin (t Vs vals : seq nat) v :
   v \notin Vs -> nth 0 (upd_env t Vs vals) v = nth 0 t v.
 Proof.
-elim: Vs vals t => [|u Vs IH] vals t; first by rewrite /upd_env.
-case: vals => [|a vals]; first by rewrite /upd_env.
+elim: Vs vals t => [|u Vs IH] [|a vals] t; try by move=> _; rewrite /upd_env.
 rewrite in_cons negb_or => /andP [vu vV].
 by rewrite upd_env_cons IH // nth_set_nth /= (negbTE vu).
 Qed.
@@ -220,8 +219,11 @@ Qed.
 Lemma restr_upd_uniq (t vs vals : seq nat) :
   uniq vs -> size vals = size vs -> restr (upd_env t vs vals) vs = vals.
 Proof.
-elim: vs vals t => [|u vs IH] [|a vals] t //= /andP [uv U] /succn_inj S.
-rewrite upd_env_cons; congr (_ :: _); last exact: IH.
+elim: vs vals t => [|u vs IH] vals t U S.
+  by case: vals S.
+case: vals S => [|a vals] // /succn_inj S.
+case/andP: U => uv U.
+rewrite /restr /= upd_env_cons; congr (_ :: _); last exact: IH.
 by rewrite upd_env_notin // nth_set_nth /= eqxx.
 Qed.
 
@@ -229,8 +231,8 @@ Qed.
 Lemma restr_upd_sub (t s vs A : seq nat) : {subset A <= vs} ->
   restr (upd_env t vs (restr s vs)) A = restr s A.
 Proof.
-move=> H; apply/eq_in_map => v vA.
-by rewrite /restr upd_env_restr (H v vA).
+move=> H; rewrite /restr; apply/eq_in_map => v vA.
+by rewrite upd_env_restr (H v vA).
 Qed.
 
 (* Two environments that agree at v outside Vs agree at v after setting Vs. *)
@@ -239,7 +241,7 @@ Lemma upd_env_congr (t t' Vs ws : seq nat) v : size ws = size Vs ->
   nth 0 (upd_env t Vs ws) v = nth 0 (upd_env t' Vs ws) v.
 Proof.
 elim: Vs ws t t' => [|u Vs IH] ws t t' S H.
-  by case: ws S => // _; apply: H.
+  by case: ws S H => // _ H; apply: H.
 case: ws S => [|a ws] // /succn_inj S.
 rewrite !upd_env_cons; apply: IH => // vV.
 rewrite !nth_set_nth /=; case: eqP => // vu.
@@ -248,7 +250,7 @@ Qed.
 
 Lemma agreel_restr (W a w : seq nat) : agreel W a w = (restr a W == restr w W).
 Proof.
-apply/allP/eqP => [H | H v vW].
+rewrite /agreel /restr; apply/allP/eqP => [H | H v vW].
   by apply/eq_in_map => v vW; apply/eqP; exact: H.
 apply/eqP; move/eq_in_map: H; apply.
 exact: vW.
@@ -267,7 +269,7 @@ suff -> : forall t, vget N0 (restr w vs)
   by rewrite vget_build.
 elim: pt => [|kw pt IH] t /=; first by rewrite /sumN /=; lia.
 rewrite IH vget_upd ?Sk // -agreel_restr.
-by case: (agreel vs kw.1 w) => /=; rewrite ?sumN_cons; lia.
+by case: (agreel vs kw.1 w); rewrite /sumN /=; lia.
 Qed.
 
 (* ---------------------------------------------------------------------------- *)

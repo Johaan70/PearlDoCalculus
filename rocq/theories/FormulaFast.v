@@ -229,6 +229,7 @@ Lemma fp_tree_spec ds Ys Zs Xs : formula_wf n L (fP Ys Zs Xs) ->
   fspec (fP Ys Zs Xs) (fp_tree o c ds (pmemo c ds) Ys Zs Xs).
 Proof.
 rewrite formula_wf_fP => /and5P [/andP [_ Yo] /andP [_ Zo] _ _ _] s rs.
+have -> : fvs (fP Ys Zs Xs) = undup (Ys ++ Zs ++ Xs) by [].
 have Wo : all (fun v => (v < n)%nat && (v \notin L)) (Ys ++ Zs) by rewrite all_cat Yo Zo.
 rewrite /fp_tree; cbv zeta.
 rewrite vget_build; last exact: restr_lt.
@@ -237,11 +238,11 @@ set s' := upd_env (zenv c) (undup (Ys ++ Zs ++ Xs)) _.
 have agr v : v \in Ys ++ Zs ++ Xs -> nth 0%nat s' v = nth 0%nat s v.
   by move=> vv; rewrite /s' /restr upd_env_restr mem_undup vv.
 have r1 : restr s' Xs = restr s Xs.
-  by apply/eq_in_map => v vX; apply: agr; rewrite !mem_cat vX !orbT.
+  by rewrite /restr; apply/eq_in_map => v vX; apply: agr; rewrite !mem_cat vX !orbT.
 have r2 : restr s' (Ys ++ Zs) = restr s (Ys ++ Zs).
-  by apply/eq_in_map => v vYZ; apply: agr; rewrite catA mem_cat vYZ.
+  by rewrite /restr; apply/eq_in_map => v vYZ; apply: agr; rewrite catA mem_cat vYZ.
 have r3 : restr s' Zs = restr s Zs.
-  by apply/eq_in_map => v vZ; apply: agr; rewrite !mem_cat vZ /= orbT.
+  by rewrite /restr; apply/eq_in_map => v vZ; apply: agr; rewrite !mem_cat vZ /= orbT.
 rewrite r1 r2 r3 !vget_build; try exact: restr_lt.
 cbv beta.
 rewrite !marg_wq; try exact: restr_lt.
@@ -341,7 +342,7 @@ Theorem model_positive_spec :
       (assigns (ccards c (observed_vs n L))).
 Proof.
 rewrite /model_positive; cbv zeta; rewrite c_n_E c_L_E.
-apply: eq_in_all => vals vA.
+apply: eq_in_all => vals vA; cbv beta.
 set obs := observed_vs n L.
 have Uo : uniq obs by rewrite /obs /observed_vs; apply: filter_uniq; exact: iota_uniq.
 have Oo : all (fun v => (v < n)%nat && (v \notin L)) obs.
