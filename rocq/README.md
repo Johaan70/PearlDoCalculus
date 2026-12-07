@@ -42,12 +42,13 @@ progress are in [`docs/design-rocq.md`](../docs/design-rocq.md).
 | `theories/CorpusGraph.v` | R7: a corpus graph as an R2 graph (`cgraph`), its d-separation and acyclicity checks with reflection lemmas |
 | `theories/IdFast.v` | R7: the ID check with tabulated relations and each set computed once, `id_case_fastE` (it equals R6's `id_case_check`) |
 | `theories/CorpusFormat.v` | R7: the types of the corpus format (`CORPUS.md` section 6) |
-| `theories/FormulaSem.v` | R8: the semantics of the formula cases over a record of field operations: models (SP08 Def. 1), their solutions under do(x), P_x(w) (SP08 p. 1944), the value of a formula (`CORPUS.md` 5.3), the shortcuts of the check, and the evaluation of a case in a model |
+| `theories/VTree.v` | R8: value trees, the tables of the formula check (`vget_build`, `vget_upd`) |
+| `theories/FormulaSem.v` | R8: the semantics of the formula cases over a record of field operations: models (SP08 Def. 1), their solutions under do(x), P_x(w) (SP08 p. 1944), the value of a formula (`CORPUS.md` 5.3), the shortcuts of the check (tables of M_x, their marginals, a table per subformula), and the evaluation of a case in a model |
 | `theories/FormulaQ.v` | R8: the field operations on Stdlib's rationals `Q`, used by the check |
-| `theories/FormulaList.v` | R8: lemmas on value lists, environments, one pass along a topological order, aggregated weights |
+| `theories/FormulaList.v` | R8: lemmas on value lists, environments, one pass along a topological order, aggregated weights, marginals (`marg_wq`), the memo of subformulas |
 | `theories/FormulaR.v` | R8: the field operations in a MathComp number field; laws over a common denominator (`law_sum1`) |
 | `theories/FormulaLink.v` | R8: a corpus model as an R3 model (`cpcm`); the computed solution is R3's (`csol_sol`) and the computed P_x(w) is R3's `Pdo` (`px_def_Pdo`) |
-| `theories/FormulaFast.v` | R8: the shortcuts equal the direct definitions (`px_fast_def`, `ptab_ofE`, `ceval_compile`); every result of the evaluation of a case over R is the formula's value and R3's P_x(y) (`model_eval_spec`) |
+| `theories/FormulaFast.v` | R8: the shortcuts equal the direct definitions (`px_fast_def`, `ptab_ofE`, `dpt_spec`, `model_positive_spec`); every result of the evaluation of a case over R is the formula's value and R3's P_x(y) (`model_eval_spec`) |
 | `theories/CorpusCheck.v` | R7, R8: well-formedness of the cases, the formula check (reasons 0, 1, 2) and its details (`formula_details`), the failure list `corpus_failures`, the pass rule `corpus_ok`, and what a passing corpus guarantees |
 | `theories/CorpusSample.v` | R7, R8: a sample corpus from the papers with negative controls (one of them a formula case), the back-door, front-door and napkin formulas in positive models, malformed cases, zero denominators, and the checker on them, by `vm_compute` |
 | `corpus/Run.v` | R7, R8: the runner for the exported corpus `CorpusData.v` (logical path `PearlCorpus`; not in `_CoqProject`); prints the failure list and, last, the details of the failing formula cases |

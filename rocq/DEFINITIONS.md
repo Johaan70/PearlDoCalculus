@@ -516,17 +516,24 @@ computed P_x(w) is proved equal to R3's `Pdo` of the model seen as an R3 model.
   `bgcards` (the background assignments: a value for each latent vertex), `cval` (the
   value of a vertex in M_x from its parents' values), `one_pass`, `jstep`, `csol` (the
   solution of M_x), `PuF` (P(u)), `px_def` (P_x(w), the direct definition), and the
-  shortcut: `mask`, `ins`, `aggregate`, `ptab` (the observed parts of the solutions of
+  shortcut: `omask`, `ins`, `aggregate`, `ptab` (the observed parts of the solutions of
   M_x with their weights, equal solutions merged), `wq`, `px_fast`, `pmemo`, `ptab_of`
-  (the tables of every do-set, computed once), `model_positive` (P(v) > 0 for every
-  assignment v of the observed vertices), `model_okb` (a model of the graph, `CORPUS.md`
-  5.2).
+  (the tables of every do-set, computed once), `marg` (the marginal of such a table on a
+  vertex list, as a value tree), `model_positive` (P(v) > 0 for every assignment v of
+  the observed vertices, read from the marginal on the observed vertices), `model_okb`
+  (a model of the graph, `CORPUS.md` 5.2). Reading 77.
+* `theories/VTree.v` (no source): `vtree` (a table of values indexed by value lists, one
+  level per vertex), `vnil`, `vleaf`, `vkids`, `vget`, `vbuild`, `vupd`; theorems
+  `vget_build`, `vget_upd`, and `vget_vnil`.
 * `theories/FormulaList.v` (lemmas of finite combinatorics, no source): `all2_ltP`,
   `mem_assigns`, `assigns_uniq`, `size_assigns`, `mr_lt`, `nth_assigns_mr`,
   `nth_map_assigns`, `inr` (an environment in range), `upd_env_restr`, `upd_env_inr`,
   `restr_assigns`, `zeros_inr`, `agreel_ext`, `one_pass_fix` (one pass along a
   topological order solves every equation), `one_pass_lt`, `one_pass_ext`, `ins_sum`,
-  `aggregate_sum`, `lookupE`.
+  `aggregate_sum`, `upd_env_notin`, `restr_upd_uniq`, `restr_upd_sub`, `upd_env_congr`,
+  `agreel_restr`, `marg_wq` (a marginal read from its value tree is the sum of the
+  weights that agree), `formula_eqbP`, `memo_ok`, `memo_find_ok` (a table found in the
+  memo of subformulas has the property of every table in it).
 * `theories/FormulaLink.v` (the link to R3): `iter_step_sol` (n rounds of the equations
   from any start give R3's `sol`, in an acyclic graph); `tolist`, `ofl`, theorem
   `sum_tolist` (a sum over R3's dependent assignments is a sum over value lists);
@@ -544,22 +551,28 @@ computed P_x(w) is proved equal to R3's `Pdo` of the model seen as an R3 model.
   P_x(y, z) / P_x(z)"); SP08 p. 1952 (the expressions ID returns); Pearl09 eq. (25),
   p. 115. Readings 72, 73.
 * Rocq: `theories/FormulaSem.v`: `feval` (the value of a formula at an environment, with
-  a flag for a zero denominator; the direct definition), `cform` (a formula whose fP
-  terms carry tables of values), `fp_keys`, `free_vs` (the free vertices), `lookup`,
-  `fp_entry`, `fp_table3`, `fp_table`, `compile_with`, `compile`, `ceval` (the shortcut:
-  every fP read from its table), `obs_set`, `disj`, `formula_wf` (`CORPUS.md` 5.1),
+  a flag for a zero denominator; the direct definition), `fp_keys`, `free_vs` (the free
+  vertices), `fvs`, `formula_eqb`, `memo_find`, `dflt`, `zenv`, and the shortcut: the
+  table of every subformula over its free vertices, as a value tree, made from the
+  tables of its parts, each distinct subformula once (`fp_tree`, `node2`, `mulr`,
+  `divr`, `nodesum`, `dpt`), `py_tree` (the weights of M_x on Y for every x); `obs_set`,
+  `disj`, `formula_wf` (`CORPUS.md` 5.1),
   `extra` (the free vertices outside X ∪ Y), `dsof`, `xys`, `env_of` (the environment
   (x, y, w)), `result_at`, `results_with`, `model_eval` (the evaluation of a case in a
   model: positivity, and at every environment the values of X, Y and W, the formula's
   value, P_x(y), the zero-denominator flag, and whether the two values are equal).
 * `theories/FormulaFast.v`: theorems `px_fast_def` (the shortcut P_x(w) is `px_def`, for
-  W observed), `ptab_ofE` (the memo tables are `ptab`), `ceval_compile` (the compiled
-  formula has the value and the flag of `feval` at every environment in range),
-  `px_fast_Pdo` (the shortcut P_x(w) is R3's `Pdo`), `model_eval_spec` (every result of
-  `model_eval` over R is, at its environment s in range, `feval` of the formula at s,
-  its flag, and R3's P_x(y) of `cpcm`); helpers `weight`, `weight_PuF`, `agree_mask`,
-  `aggregate_wq`, `wq_ptab`, `cval_ext`, `csol_ext`, `ptab_ext`, `wq_ext`, `ceval_fP`,
-  `ceval_with`, and one equation per constructor (`feval_fP`, ..., `compile_fSum`).
+  W observed), `ptab_ofE` (the memo tables are `ptab`), `dpt_spec` (the table of a
+  formula, `fspec`: at every environment in range it gives the value and the flag of
+  `feval`), `model_positive_spec` (the positivity check is P(v) > 0, with P(v) =
+  `px_def` with X empty, for every v), `px_fast_Pdo` (the shortcut P_x(w) is R3's
+  `Pdo`), `model_eval_spec` (every result of `model_eval` over R is, at its environment
+  s in range, `feval` of the formula at s, its flag, and R3's P_x(y) of `cpcm`); helpers
+  `weight`, `weight_PuF`, `omask_nth`, `agree_mask`, `aggregate_wq`, `wq_ptab`,
+  `cval_ext`, `csol_ext`, `ptab_ext`, `restr_lt`, `upd_restr_inr`, `upd_restr_agree`,
+  `ptab_of_restr`, `fp_tree_spec`, `node2_spec`, `nodesum_spec`, `py_tree_px`,
+  `result_at_val`, `result_at_flag`, `result_at_px`, and one equation per constructor
+  (`feval_fP`, ..., `formula_wf_fSum`).
 
 ### The check of the formula cases
 
@@ -1285,3 +1298,16 @@ them has been checked against published errata.
     vertices".** Reading taken: "set" means a vertex set of section 1 (strictly
     increasing, below n), so an unsorted set in a formula is malformed, as in the other
     case kinds; `fSum` with an empty set sums over the single empty assignment.
+
+77. **Unit R8 brief: "the whole check must take a few minutes under vm_compute; prove
+    any shortcut equal to the direct definition".** Evaluating `feval` at every
+    environment repeats the inner sums of nested formulas once per outer value, and the
+    exact rational arithmetic dominates the cost. Reading taken: the check computes, for
+    every subformula, its table over its free vertices (`dpt`): an fP term from the
+    marginals of the table of M_x for each value x of its do-set; a product or quotient
+    from the tables of its two parts; a sum from the table of its body. Identical
+    subformulas (as terms: `formula_eqb`) are tabulated once. The tables are value trees
+    (`VTree.v`), read along one branch per vertex. The flag of a table entry is the flag
+    of `feval`, so zero denominators met inside a sum at any value of its bound vertices
+    are reported as before. `dpt_spec` proves every entry, at every environment in
+    range, equal to `feval` and its flag; `model_eval_spec` is stated for the tables.
