@@ -70,6 +70,9 @@ copied or paraphrased from Lean would make the comparison worthless.
 * English in code, comments and documents. Every definition has a comment that cites its
   source and page.
 * New files go into `rocq/theories/` and into `rocq/_CoqProject`, in dependency order.
+* **Stop rule** (owner's decision, v4.394): when a unit grows past twice its estimate
+  (`docs/design-rocq.md`, section 6, as your brief gives it), stop and report before
+  going on. The rule applies to the whole unit, not only to a part of it.
 
 ## Building: only in CI
 
