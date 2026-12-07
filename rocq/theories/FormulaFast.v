@@ -232,7 +232,7 @@ rewrite formula_wf_fP => /and5P [/andP [_ Yo] /andP [_ Zo] _ _ _] s rs.
 have -> : fvs (fP Ys Zs Xs) = undup (Ys ++ Zs ++ Xs) by [].
 have Wo : all (fun v => (v < n)%nat && (v \notin L)) (Ys ++ Zs) by rewrite all_cat Yo Zo.
 rewrite /fp_tree; cbv zeta.
-rewrite (vget_build _ _ _ (restr_lt s (undup (Ys ++ Zs ++ Xs)) rs)).
+rewrite (vget_build _ _ _ _ (restr_lt s (undup (Ys ++ Zs ++ Xs)) rs)).
 cbv beta zeta.
 set s' := upd_env (zenv c) (undup (Ys ++ Zs ++ Xs)) _.
 have agr v : v \in Ys ++ Zs ++ Xs -> nth 0%nat s' v = nth 0%nat s v.
@@ -243,7 +243,7 @@ have r2 : restr s' (Ys ++ Zs) = restr s (Ys ++ Zs).
   by rewrite /restr; apply/eq_in_map => v vYZ; apply: agr; rewrite catA mem_cat vYZ.
 have r3 : restr s' Zs = restr s Zs.
   by rewrite /restr; apply/eq_in_map => v vZ; apply: agr; rewrite !mem_cat vZ /= orbT.
-rewrite r1 r2 r3 (vget_build _ _ _ (restr_lt s Xs rs)) (vget_build _ _ _ (restr_lt s Xs rs)).
+rewrite r1 r2 r3 (vget_build _ _ _ _ (restr_lt s Xs rs)) (vget_build _ _ _ _ (restr_lt s Xs rs)).
 cbv beta.
 rewrite (marg_wq _ _ _ _ (restr_lt s (Ys ++ Zs) rs)) (marg_wq _ _ _ _ (restr_lt s Zs rs)).
 rewrite (ptab_of_restr _ _ _ rs).
@@ -259,7 +259,7 @@ Lemma node2_spec op f f1 f2 t1 t2 :
   fspec f (node2 o c op (fvs f) (fvs f1) (fvs f2) t1 t2).
 Proof.
 move=> S1 S2 sub1 sub2 E s rs.
-rewrite /node2 (vget_build _ _ _ (restr_lt s (fvs f) rs)).
+rewrite /node2 (vget_build _ _ _ _ (restr_lt s (fvs f) rs)).
 cbv beta zeta.
 rewrite !restr_upd_sub //.
 by rewrite (S1 s rs) (S2 s rs); exact: E.
@@ -270,7 +270,7 @@ Lemma nodesum_spec Vs f1 t1 : fspec f1 t1 ->
   fspec (fSum Vs f1) (nodesum o c (fvs (fSum Vs f1)) Vs (fvs f1) t1).
 Proof.
 move=> S1 s rs.
-rewrite /nodesum (vget_build _ _ _ (restr_lt s (fvs (fSum Vs f1)) rs)).
+rewrite /nodesum (vget_build _ _ _ _ (restr_lt s (fvs (fSum Vs f1)) rs)).
 cbv beta zeta; rewrite feval_fSum.
 set s' := upd_env (zenv c) (fvs (fSum Vs f1)) _.
 have -> : [seq vget (dflt o) (restr (upd_env s' Vs ws) (fvs f1)) t1 | ws <- assigns (ccards c Vs)]
@@ -328,7 +328,7 @@ Lemma py_tree_px ds X Y s : inr card s ->
   frat o (vget N0 (restr s Y) (vget vnil (restr s X) (py_tree c ds (pmemo c ds) X Y))) (c_D c)
   = px_fast c o (ptab c X s) Y s.
 Proof.
-move=> rs; rewrite /py_tree (vget_build _ _ _ (restr_lt s X rs)).
+move=> rs; rewrite /py_tree (vget_build _ _ _ _ (restr_lt s X rs)).
 cbv beta; rewrite (marg_wq _ _ _ _ (restr_lt s Y rs)).
 by rewrite (ptab_of_restr _ _ _ rs).
 Qed.
