@@ -4,7 +4,7 @@ From Stdlib Require Import QArith Qreduction.
 Definition xa : Q := Qmake (Zpos 34359738337%positive) 34359738319%positive.
 Definition xb : Q := Qmake (Zpos 34359738307%positive) 34359738299%positive.
 Fixpoint rep (k : nat) (acc : Q) : Q :=
-  match k with 0 => acc | S k' => rep k' (Qred (Qplus (Qred (Qmult xa xb)) acc)) end.
+  match k with O => acc | S k1 => rep k1 (Qred (Qplus (Qred (Qmult xa xb)) acc)) end.
 Fail Timeout 1 Eval vm_compute in Qden (rep 10000 (Qmake 0 1)).
 Fail Timeout 2 Eval vm_compute in Qden (rep 10000 (Qmake 0 1)).
 Fail Timeout 4 Eval vm_compute in Qden (rep 10000 (Qmake 0 1)).
