@@ -184,10 +184,10 @@ Definition PuF {F} (o : fops F) (s : seq nat) : F :=
 Definition px_def {F} (o : fops F) (Xs x W w : seq nat) : F :=
   fsum o [seq PuF o s | s <- assigns bgcards & agreel W (csol Xs x s) w].
 
-(* The shortcut: the observed part of the solution of M_x at every background, with the
-   weights of equal solutions added ([ptab]); P_x(w) is the sum of the weights that agree
-   with w, over D ([px_fast]). *)
-Definition mask (a : seq nat) : seq nat :=
+(* The shortcut: the observed part of the solution of M_x at every background ([omask]),
+   with the weights of equal solutions added ([ptab]); P_x(w) is the sum of the weights
+   that agree with w, over D ([px_fast]). *)
+Definition omask (a : seq nat) : seq nat :=
   [seq (if v \in c_L c then 0 else nth 0 a v) | v <- iota 0 (c_n c)].
 
 Fixpoint ins (k : seq nat) (w : N) (t : seq (seq nat * N)) : seq (seq nat * N) :=
@@ -199,7 +199,7 @@ Definition aggregate (l : seq (seq nat * N)) : seq (seq nat * N) :=
   foldr (fun kw t => ins kw.1 kw.2 t) [::] l.
 
 Definition ptab (Xs x : seq nat) : seq (seq nat * N) :=
-  aggregate [seq (mask (csol Xs x sw.1), sw.2) | sw <- c_bgw c].
+  aggregate [seq (omask (csol Xs x sw.1), sw.2) | sw <- c_bgw c].
 
 Definition wq (t : seq (seq nat * N)) (W w : seq nat) : N :=
   sumN [seq kw.2 | kw <- t & agreel W kw.1 w].

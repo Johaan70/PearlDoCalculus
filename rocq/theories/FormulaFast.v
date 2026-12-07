@@ -176,11 +176,17 @@ have qin : nth (0, 1)%nat (lawl l) (nth 0%nat s l) \in lawl l.
 by rewrite (ratR_wt R _ _ pos qin).
 Qed.
 
+Lemma omask_nth a v : (v < n)%nat -> v \notin L -> nth 0%nat (omask c a) v = nth 0%nat a v.
+Proof.
+move=> vn vL; rewrite /omask c_L_E c_n_E (nth_map 0%nat) ?size_iota //; cbv beta.
+by rewrite nth_iota // add0n (negbTE vL).
+Qed.
+
 Lemma agree_mask a W w : all (fun v => (v < n)%nat && (v \notin L)) W ->
-  agreel W (mask c a) w = agreel W a w.
+  agreel W (omask c a) w = agreel W a w.
 Proof.
 move=> Wo; rewrite /agreel; apply: eq_in_all => v vW; have/andP [vn vL] := allP Wo v vW.
-by rewrite /mask c_L_E c_n_E (nth_map 0%nat) ?size_iota // nth_iota // add0n (negbTE vL).
+by rewrite omask_nth.
 Qed.
 
 Lemma aggregate_wq (l : seq (seq nat * N)) W w : wq (aggregate l) W w = wq l W w.
@@ -201,7 +207,7 @@ Theorem px_fast_def Xs x W w : all (fun v => (v < n)%nat && (v \notin L)) W ->
   px_fast c (Rops R) (ptab c Xs x) W w = px_def c (Rops R) Xs x W w.
 Proof.
 move=> Wo; rewrite /px_fast fratR wq_ptab // toR_sum big_map big_filter mulr_suml.
-rewrite /px_def fsumR big_map big_filter !big_seq_cond.
+rewrite /px_def fsumR big_map big_filter [LHS]big_seq_cond [RHS]big_seq_cond.
 by apply: eq_bigr => s /andP [sA _]; exact: weight_PuF.
 Qed.
 
@@ -305,7 +311,7 @@ Qed.
    zero-denominator flag, at every environment in range. *)
 Theorem ceval_compile ds f t : formula_wf n L f -> inr card t ->
   ceval (Rops R) c t (compile (Rops R) c ds (pmemo c ds) f) = feval c (Rops R) t f.
-Proof. exact: ceval_with. Qed.
+Proof. by move=> wf rt; exact: (ceval_with ds (undup (fp_keys f)) f t wf rt). Qed.
 
 (* ---------------------------------------------------------------------------- *)
 (* The check computes R3's probabilities.                                       *)
