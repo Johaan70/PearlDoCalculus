@@ -375,8 +375,7 @@ have Yo : all (fun v => (v < n)%nat && (v \notin L)) Y by case/andP: OY.
 exists (env_of c X Y (extra n X Y f) p.1 p.2); split => //.
 - by rewrite result_at_val ceval_compile.
 - by rewrite result_at_flag ceval_compile.
-- rewrite result_at_px ptab_ofE // px_fast_Pdo //.
-  by move=> v _; exact: rs.
+- by rewrite result_at_px ptab_ofE // px_fast_Pdo.
 Qed.
 
 End Fast.
