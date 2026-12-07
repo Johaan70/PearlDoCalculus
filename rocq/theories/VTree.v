@@ -50,11 +50,10 @@ Lemma vget_upd {A} (d : A) (h : A -> A) p q t :
   size q = size p -> vget d p (vupd d h q t) = if q == p then h (vget d p t) else vget d p t.
 Proof.
 elim: p q t => [|i p IH] [|j q] t /=.
-- by rewrite eqxx.
+- by move=> _ /=; rewrite ?eqxx.
 - by [].
 - by [].
-- move=> /succn_inj S; rewrite nth_set_nth /= eqseq_cons.
-  case: (i =P j) => [<- | ij] /=; first by rewrite eqxx /= IH.
-  have -> : (j == i) = false by apply/negbTE/eqP => E; apply: ij; rewrite E.
+- move=> /succn_inj S; rewrite nth_set_nth /= ?eqseq_cons.
+  case: (eqVneq i j) => [<- | ij] /=; first by rewrite IH.
   by [].
 Qed.
