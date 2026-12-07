@@ -303,8 +303,9 @@ green `rocq.yml` run on the branch and `rocq/check.sh`. `scripts/check.sh` and
 | R8 | formula cases: the expression type, the evaluator over `Q` | 400 lines |
 | R9 | `rocq/DEFINITIONS.md`; `docs/results.md` section; roadmap, HANDOFF, README | prose |
 
-In all, about 4 000 to 5 000 lines of Rocq. **Stop rule:** if R3 or R5 grows past twice its
-estimate, stop and ask the owner. The fallback for R3 is Pearl09's eq. (15) as the
+In all, about 4 000 to 5 000 lines of Rocq. **Stop rule:** if a unit grows past twice its
+estimate, stop and ask the owner. The rule applies to the whole unit, not only to a part of
+it, and to every unit, not only R3 and R5 (owner's decision, v4.394; section 7). The fallback for R3 is Pearl09's eq. (15) as the
 definition of the joint law, which is simpler and less independent.
 
 **Risks, largest first.**
@@ -343,6 +344,12 @@ The owner approved the note on 5 December 2026, with these answers:
 * **Q4. The owner runs the review, with Gemini and GPT.** It is unit V4 of phase V
   (`docs/roadmap.md`). It is not needed before the first corpus run, but V5 is not done
   until it has happened.
+
+**The stop rule (v4.394).** After R8, the owner ruled that the stop rule at twice the
+estimate (section 6) applies to the whole unit, not only to a part of it: when a unit
+grows past twice its estimate, the writer stops and asks the owner before going on. R8
+went past it: about 2 100 lines of Rocq against 400, because its brief applied the rule to
+the link theorem only.
 
 **Stops.** Work goes on from R0, one commit and tag per unit, and stops for the owner's
 review after R3 and after R5, or earlier if a corpus run disagrees with Lean.
@@ -581,3 +588,50 @@ digest.
     cases that are not controls agree, both controls disagree; `corpus_agrees` proved by
     `vm_compute` and closed under the global context; 26 s to load the data, 36 s to check.
     The export in CI had the same SHA-256 as the one made on the server.
+* `v4.394`, **R8, the corpus: formula cases.**
+  * **The Lean side** (main session): `verification/RocqCorpus.lean` adds 100 formula cases
+    after the other two lists, which stay byte-identical to R7's. Each is a query that
+    `IdAlgo.idCheck` accepts, Lean's formula `Formula.idFormulaS`, and three random models
+    in SP08's form: the identifiable textbook queries, then random queries
+    (`|X ∪ Y| ≤ 3`) on graphs with 2 to 5 observed vertices and up to 2 shared latent
+    vertices. Every observed vertex has a private latent parent and the function
+    `(r(other parents) + private value) mod |v|`, so every model is positive; 2 or 3
+    values per vertex, at most 512 background assignments. The last case is the control:
+    the front-door formula with its first product replaced by its left factor. An
+    optional count gives a timing slice: the first cases of the full list and the control
+    (the workflow's input `formula_cases`).
+    * **A format change** (main session, during R8): 27 of Lean's formulas leave an observed
+      vertex free outside `X ∪ Y` (the napkin formula leaves `W2` free), because the effect
+      does not depend on its value. `CORPUS.md` 5.3 and 5.4 now allow such free vertices
+      `W` and require the equality at every value of `W` (the stronger reading).
+    * As a test of the exporter, an exact Python evaluation (`fractions`) of every formula
+      case agrees with `P_x(y)` in every model, except for the control; no zero
+      denominator.
+  * **The Rocq side** (writer agent, in two sessions; the first stopped at the usage limit
+    after 16 CI rounds, the second took 12): `FormulaSem.v` (the semantics over a record
+    of field operations: background law, solution of `M_x`, `P_x(w)`, the formula's value
+    and its zero-denominator flag), `FormulaQ.v` (Stdlib's `Q`), `FormulaR.v` (any
+    `numFieldType`), `FormulaList.v`, `VTree.v`, `FormulaLink.v` (the corpus model as an
+    R3 `pcm`; `px_def_Pdo`: the computed `P_x(w)` is R3's `Pdo`), `FormulaFast.v` (one
+    table per subformula, each distinct subformula once; `dpt_spec`, `model_eval_spec`:
+    every value the check computes is the direct definition's, with its flag, and R3's
+    probability under do); the formula check with reasons 0, 1 and 2 and
+    `formula_details` in `CorpusCheck.v`; formula cases in `CorpusSample.v` (back door,
+    front door, the napkin with `W2` free, a control, a non-positive model, a zero
+    denominator); 23 theorems added to `audit.txt`; readings 67–77. The link theorem is
+    proved in full; not proved is only that the `Q` instance computes what the field
+    instance does, which rests on both running the same code (reading 67). About 1 800
+    lines in new files and 330 added to the check and the sample, against an estimate of
+    400 (see the stop rule, section 7). `vm_compute` only; the writer did not see the
+    Lean corpus.
+  * **One change by the main session** to `rocq/corpus/Run.v`: `formula_details` is printed
+    before the theorem `corpus_agrees`, so that the details appear when the theorem fails
+    (in the order of the R8 brief, a failure would have stopped `coqc` before them).
+  * **The runs**, branch `corpus-wip`, before this tag. A slice of 20 formula cases first,
+    at the owner's request, to measure the time: OK, 42 s to check (R7's lists alone took
+    36 s), so about 0.3 s per formula case. Then the full corpus: **ROCQ-LEAN AGREEMENT
+    OK**, all 5 499 cases (2 497 d-separation, 2 902 ID, 100 formula) agree except the
+    three negative controls, which disagree; no zero denominator; `corpus_agrees` proved by
+    `vm_compute` and closed under the global context; 28 s to load the data, 65 s to
+    check; 7.5 minutes for the Lean job and 4 for the Rocq job. The export in CI had the
+    same SHA-256 as the one made on the server.

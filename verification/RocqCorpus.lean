@@ -13,7 +13,14 @@ section 4), as one Rocq source file in the format of `rocq/CORPUS.md`, version 2
   `Computable.dsepSetB`;
 * **ID cases:** a graph with latent vertices, a query `(X, Y)`, and the answer of
   `IdAlgo.idCheck`;
-* **negative controls:** one case of each kind whose answer is flipped on purpose, listed
+* **formula cases** (R8): a query that `IdAlgo.idCheck` accepts, Lean's formula
+  `Formula.idFormulaS` for it, and three random positive models in SP08's form; the
+  expected answer is `true`: the formula's value is `P_x(y)` in each model, at all values of
+  `X`, `Y` and of the formula's other free vertices (`Formula.idFormulaS` may leave an
+  observed vertex free when the effect does not depend on its value, as in the napkin
+  formula);
+* **negative controls:** one case of each kind made wrong on purpose (a flipped answer for
+  d-separation and ID; for formulas the front-door formula with a factor dropped), listed
   in `corpus_controls`; the Rocq check passes only if exactly these cases disagree.
 
 The corpus is not committed. It is determined by this file: the seed and the sizes below.
@@ -36,6 +43,15 @@ every listed edge increases it, so the graph that Lean decides is exactly the ex
   latent vertices with two children each (on distinct pairs), with every query; every such
   graph with 4 observed vertices, with one random query; 400 random graphs with 5 to 7
   observed vertices and up to 3 latent vertices with 2 or 3 children.
+* formulas: the identifiable textbook queries, then random queries (`|X ∪ Y| ≤ 3`) on
+  random graphs with 2 to 5 observed vertices and up to 2 shared latent vertices, each
+  observed vertex with a private latent parent (a latent with that single child, which
+  adds no confounding), until there are 100 cases with the control. A model gives each
+  vertex 2 or 3 values, the latent vertices laws with positive integer weights up to 9,
+  and each observed vertex `v` the function `(r(other parents) + private value) mod |v|`
+  for a random table `r`, so its observed law is positive; at most 512 background
+  assignments. The random draws of the formula list come after those of the other two
+  lists, which are unchanged from R7.
 -/
 
 open PearlDoCalculus
@@ -378,6 +394,170 @@ def idCases : ExceptT String RandM Cases := do
   c ← c.addId g.plain [0] [1] s!"NEGATIVE CONTROL, answer flipped: {nm}" (flip := true)
   return c
 
+/-! ## Formula cases (R8) -/
+
+/-- Formula cases, the formula negative control included. A smaller count can be given on
+the command line for a timing slice: its random cases are the first ones of the full list,
+and its last case is the control. -/
+def formulaCount : Nat := 100
+
+/-- The largest number of background assignments of a model. -/
+def maxBackground : Nat := 512
+
+/-- The members of a finite set of vertices, in increasing order. -/
+def setList {n : Nat} (S : Finset (Fin n)) : List Nat :=
+  ((List.finRange n).filter fun v => decide (v ∈ S)).map (·.val)
+
+/-- A formula in the Rocq rendering of `rocq/CORPUS.md`, section 5.1. -/
+def rExpr {n : Nat} : DoCalc.Expr (Fin n) → String
+  | .prob Y Z X => s!"(fP {rSet (setList Y)} {rSet (setList Z)} {rSet (setList X)})"
+  | .one => "fOne"
+  | .mul a b => s!"(fMul {rExpr a} {rExpr b})"
+  | .div a b => s!"(fDiv {rExpr a} {rExpr b})"
+  | .sum S e => s!"(fSum {rSet (setList S)} {rExpr e})"
+
+/-- The number of nodes of a formula. -/
+def exprSize {n : Nat} : DoCalc.Expr (Fin n) → Nat
+  | .prob .. => 1
+  | .one => 1
+  | .mul a b => exprSize a + exprSize b + 1
+  | .div a b => exprSize a + exprSize b + 1
+  | .sum _ e => exprSize e + 1
+
+/-- The vertices of a formula. -/
+def exprVars {n : Nat} : DoCalc.Expr (Fin n) → List Nat
+  | .prob Y Z X => setList Y ++ setList Z ++ setList X
+  | .one => []
+  | .mul a b => exprVars a ++ exprVars b
+  | .div a b => exprVars a ++ exprVars b
+  | .sum S e => setList S ++ exprVars e
+
+/-- The formula with one factor dropped: the first product, in preorder, replaced by its
+left factor (the negative control of `docs/design-rocq.md`, section 4). -/
+def dropFactor {n : Nat} : DoCalc.Expr (Fin n) → Option (DoCalc.Expr (Fin n))
+  | .mul a _ => some a
+  | .div a b => match dropFactor a with
+    | some a' => some (.div a' b)
+    | none => (dropFactor b).map (.div a ·)
+  | .sum S e => (dropFactor e).map (.sum S ·)
+  | _ => none
+
+/-- Lean's formula for `P(Y | do(X))`, `Formula.idFormulaS`, with the latent vertices of the
+graph. -/
+def CGraph.formula (g : CGraph) (X Y : List Nat) : DoCalc.Expr (Fin g.n) :=
+  Formula.idFormulaS g.dag (fset g.n g.latent) (fset g.n X) (fset g.n Y)
+
+def CGraph.parents (g : CGraph) (v : Nat) : List Nat :=
+  sortNat ((g.edges.filter fun (_, b) => b == v).map (·.1))
+
+/-- The mixed-radix index of `vals` with the radices `cards` (the last varies fastest). -/
+def mixedIndex (cards vals : List Nat) : Nat :=
+  (cards.zip vals).foldl (fun acc (c, a) => acc * c + a) 0
+
+/-- The digits of `idx` in the mixed radix `cards` (the last varies fastest). -/
+def mixedDigits (cards : List Nat) (idx : Nat) : List Nat :=
+  (cards.foldr (fun c (acc, r) => (r % c :: acc, r / c)) ([], idx)).1
+
+/-- A random model of `g` in SP08's form (`rocq/CORPUS.md`, section 5.2), positive by
+construction: every observed vertex `v` has a private latent parent `priv v` with the
+values of `v` and a law with no zero, and the function of `v` is
+`(r(other parents) + private value) mod card(v)` for a random table `r`. So every value of
+`v` has positive probability given any values of its other parents. Values: 2 for each
+vertex, or 3 with probability 1/4; at most `maxBackground` background assignments.
+Laws: positive integers up to 9, divided by their sum. -/
+def randModel (g : CGraph) (obs : List Nat) (priv : Nat → Nat) : RandM String := do
+  let mut cards : Array Nat := Array.replicate g.n 2
+  for _ in [0:20] do
+    let mut cs := Array.replicate g.n 2
+    for v in [0:g.n] do
+      if ← chance 1 4 then cs := cs.set! v 3
+    for v in obs do
+      cs := cs.set! (priv v) cs[v]!
+    let bg := g.latent.foldl (fun acc l => acc * cs[l]!) 1
+    if bg ≤ maxBackground then
+      cards := cs
+      break
+  let mut laws : List String := []
+  for l in g.latent do
+    let ws ← (List.range cards[l]!).mapM fun _ => do return 1 + (← below 9)
+    let tot := ws.foldl (· + ·) 0
+    laws := laws ++ [rList (ws.map fun w => s!"({w}, {tot})")]
+  let mut tables : List String := []
+  for v in obs do
+    let ps := g.parents v
+    let pc := ps.map (cards[·]!)
+    let others := ps.filter (· != priv v)
+    let oc := others.map (cards[·]!)
+    let rs ← (List.range (oc.foldl (· * ·) 1)).mapM fun _ => below cards[v]!
+    let len := pc.foldl (· * ·) 1
+    let entries := (List.range len).map fun idx =>
+      let ds := mixedDigits pc idx
+      let e := ((ps.zip ds).find? fun (p, _) => p == priv v).map (·.2) |>.getD 0
+      let key := mixedIndex oc ((ps.zip ds).filter (fun (p, _) => p != priv v) |>.map (·.2))
+      (rs.getD key 0 + e) % cards[v]!
+    tables := tables ++ [rSet entries]
+  return s!"({rList (cards.toList.map toString)}, {rList laws}, {rList tables})"
+
+/-- A formula case: the canonical graph `c` with a private latent parent for each observed
+vertex added, relabelled at random (or not, for textbook graphs), the query, Lean's
+formula and three random models. Returns `none` if `idCheck` refuses the query, if the
+formula is too large, or (for a control) has no product to drop. -/
+def formulaCase (num : Nat) (c : Canon) (X Y : List Nat) (relabel : Bool) (note : String)
+    (control : Bool) : ExceptT String RandM (Option String) := do
+  let s := c.groups.length
+  let c' : Canon := { c with groups := c.groups ++ (List.range c.k).map fun v => [v] }
+  let π ← if relabel then perm c'.n else pure (Array.range c'.n)
+  let g := c'.relabel π
+  unless g.wellFormed do throw s!"formula case {num}: graph not well formed"
+  let X' := mapSet π X
+  let Y' := mapSet π Y
+  unless g.idc X' Y' do return none
+  let f := g.formula X' Y'
+  unless (exprVars f).all fun v => !g.latent.contains v do
+    throw s!"formula case {num}: the formula mentions a latent vertex"
+  if exprSize f > 400 then return none
+  let f' ← if control then
+      match dropFactor f with
+      | some f' => pure f'
+      | none => return none
+    else pure f
+  let obs := sortNat ((List.range c.k).map (π[·]!))
+  let priv : Nat → Nat := fun w =>
+    match (List.range c.k).find? fun v => π[v]! == w with
+    | some v => π[c.k + s + v]!
+    | none => 0
+  let m1 ← randModel g obs priv
+  let m2 ← randModel g obs priv
+  let m3 ← randModel g obs priv
+  let com := if note.isEmpty then "" else s!"(* {note} *) "
+  return some (s!"{com}({num}, {rGraph g}, {rSet X'}, {rSet Y'}, {rExpr f'}, " ++
+    s!"{rList [m1, m2, m3]}, true)")
+
+/-- The formula list: the identifiable textbook queries, then random queries on graphs with
+2 to 5 observed vertices and up to 2 shared latent vertices (`|X ∪ Y| ≤ 3`), then the
+negative control: the front-door formula with a factor dropped. -/
+def formulaCases (count : Nat := formulaCount) : ExceptT String RandM Cases := do
+  let mut c : Cases := {}
+  for (i, X, Y) in textbookId do
+    let (nm, g) := note textbook i
+    if let some t ← formulaCase c.next g X Y false nm false then
+      c := { c with items := c.items.push t, yes := c.yes + 1 }
+  let mut tries := 0
+  while c.next + 1 < count && tries < 20 * count do
+    tries := tries + 1
+    let k := [2, 3, 3, 4, 4, 4, 5].getD (← below 7) 3
+    let g0 ← randCanon k 2
+    let Y ← randSubset (List.range k) 1 2
+    let X ← randSubset ((List.range k).filter fun v => !Y.contains v) 0 (3 - Y.length)
+    if let some t ← formulaCase c.next g0 X Y true "" false then
+      c := { c with items := c.items.push t, yes := c.yes + 1 }
+  let (nm, g) := note textbook 5
+  match ← formulaCase c.next g [0] [2] false
+      s!"NEGATIVE CONTROL, a factor dropped: {nm}" true with
+  | some t => c := { c with items := c.items.push t, controls := c.controls ++ [c.next] }
+  | none => throw "the formula control could not be made"
+  return c
+
 def header : String :=
   "(* The corpus of the Rocq check (phase V, unit V5), written by\n" ++
   "   verification/RocqCorpus.lean in the format of rocq/CORPUS.md, version 2.\n" ++
@@ -390,27 +570,32 @@ end RocqCorpus
 
 open RocqCorpus in
 def main (args : List String) : IO UInt32 := do
-  let [out] := args
-    | IO.eprintln "usage: RocqCorpus <out.v>"; return 2
-  let run : ExceptT String RandM (Cases × Cases) := do
+  let (out, count) ← match args with
+    | [out] => pure (out, formulaCount)
+    | [out, k] => match k.toNat? with
+      | some k => pure (out, k)
+      | none => IO.eprintln "usage: RocqCorpus <out.v> [formula cases]"; return 2
+    | _ => IO.eprintln "usage: RocqCorpus <out.v> [formula cases]"; return 2
+  let run : ExceptT String RandM (Cases × Cases × Cases) := do
     let d ← dsepCases
     let i ← idCases
-    return (d, i)
+    let f ← formulaCases count
+    return (d, i, f)
   let (r, _) := Id.run ((run.run).run seed)
   match r with
   | .error e => IO.eprintln s!"corpus not written: {e}"; return 1
-  | .ok (d, i) =>
-    let controls := d.controls.map (0, ·) ++ i.controls.map (1, ·)
+  | .ok (d, i, f) =>
+    let controls := d.controls.map (0, ·) ++ i.controls.map (1, ·) ++ f.controls.map (2, ·)
     let text := header ++
-      s!"Definition corpus_counts : nat * nat * nat := ({d.items.size}, {i.items.size}, 0).\n\n" ++
+      s!"Definition corpus_counts : nat * nat * nat := ({d.items.size}, {i.items.size}, {f.items.size}).\n\n" ++
       s!"Definition corpus_controls : seq (nat * nat) := " ++
         rList (controls.map fun (a, b) => s!"({a}, {b})") ++ ".\n\n" ++
       renderList "dsep" "dsep_case" d.items ++
       renderList "id" "id_case" i.items ++
-      renderList "formula" "formula_case" #[]
+      renderList "formula" "formula_case" f.items
     IO.FS.writeFile out text
     IO.println s!"d-separation cases: {d.items.size} ({d.yes} separated, {d.items.size - d.yes} not)"
     IO.println s!"ID cases: {i.items.size} ({i.yes} identifiable, {i.items.size - i.yes} not)"
-    IO.println s!"formula cases: 0"
+    IO.println s!"formula cases: {f.items.size} (each with 3 positive models)"
     IO.println s!"controls: {controls}"
     return 0

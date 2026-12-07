@@ -22,5 +22,12 @@ theories/DSepFast.v
 theories/CorpusGraph.v
 theories/IdFast.v
 theories/CorpusFormat.v
+theories/VTree.v
+theories/FormulaSem.v
+theories/FormulaQ.v
+theories/FormulaList.v
+theories/FormulaR.v
+theories/FormulaLink.v
+theories/FormulaFast.v
 theories/CorpusCheck.v
 theories/CorpusSample.v

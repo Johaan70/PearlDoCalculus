@@ -11,7 +11,9 @@ which prints, by `Eval vm_compute`, three values in this order:
   * `failures`, one entry `(kind, number, reason, expected, computed)` for every case that
     does not agree (kind 0 d-separation, 1 ID, 2 formula, 3 the header; reason 0 disagrees,
     1 malformed, 2 zero denominator);
-then the assumptions of `corpus_agrees`.
+and, from R8 on, a fourth, `formula_details`: for each failing formula case, the case
+number, the model's index, the environment's values and the two values (the formula's and
+P_x(y)); then the assumptions of `corpus_agrees`.
 
 The corpus passes when the failures are exactly the controls, each with reason 0, Run.v
 compiled (so `corpus_agrees` was proved by `vm_compute`), and `corpus_agrees` is closed
@@ -47,6 +49,29 @@ def blocks(text):
         else:
             cur.append(line.strip())
     return out
+
+
+def top_items(s):
+    """The top-level items of a printed list `[:: a; b; ...]`."""
+    s = s.strip()
+    if not s.startswith('[::'):
+        return []
+    body, items, depth, cur = s[3:].rstrip(), [], 0, ''
+    if body.endswith(']'):
+        body = body[:-1]
+    for ch in body:
+        if ch in '([':
+            depth += 1
+        elif ch in ')]':
+            depth -= 1
+        if ch == ';' and depth == 0:
+            items.append(cur.strip())
+            cur = ''
+        else:
+            cur += ch
+    if cur.strip():
+        items.append(cur.strip())
+    return items
 
 
 def ints(s):
@@ -101,6 +126,13 @@ def main():
         problems.append('no case counts')
     total = sum(counts) if counts else 0
 
+    details = {}
+    if len(bs) >= 4:
+        for it in top_items(bs[3]):
+            m = re.match(r'^\(+\s*(\d+)', it)
+            if m:
+                details.setdefault(int(m.group(1)), []).append(' '.join(it.split()))
+
     cset = set(controls)
     expected_fail = [f for f in failures if (f[0], f[1]) in cset and f[2] == 0]
     unexpected = [f for f in failures if not ((f[0], f[1]) in cset and f[2] == 0)]
@@ -118,7 +150,9 @@ def main():
         k, i, r, e, v = f
         t = texts.get((k, i), '')
         return (f'{KIND.get(k, k)} case {i}: {REASON.get(r, r)}; Lean {str(e).lower()}, '
-                f'Rocq {str(v).lower()}' + (f'; case: {t[:600]}' if t else ''))
+                f'Rocq {str(v).lower()}'
+                + (f'; details: {" | ".join(details[i])[:400]}' if k == 2 and i in details else '')
+                + (f'; case: {t[:600]}' if t else ''))
 
     timing = ', '.join(f'{k} {v} s' for k, v in times.items())
     with open(summary, 'a', encoding='utf-8') as s:

@@ -319,7 +319,11 @@ approved with the owner's decisions in its section 7, v4.380).
 * **Not done:** the completeness theorems are not reproved.
 * **R7** (v4.393): the d-separation and ID cases of the corpus (2 497 and 2 902), exported
   from Lean and checked in Rocq on every tag (`.github/workflows/rocq-corpus.yml`); first
-  run: every case agrees, and the negative controls disagree. R8, the formula cases, next.
+  run: every case agrees, and the negative controls disagree.
+* **R8** (v4.394): the formula cases (100, each Lean's formula in three positive models),
+  evaluated exactly in Rocq by code proved equal to the Rocq model's probability under
+  do. First full run: all 5 499 cases agree, with three negative controls, which
+  disagree; no zero denominator. R9, the documents, next; then V4.
 
 ## Phase 5: transportability and selection bias (autumn 2027)
 

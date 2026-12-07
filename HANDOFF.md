@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.393` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.394` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1056,6 +1056,15 @@ with two negative controls) and checked by `vm_compute` in Rocq
 R2's and R6's), in the new workflow `.github/workflows/rocq-corpus.yml` on every tag, with
 the glue `rocq/corpus_check.sh` and `rocq/corpus/report.py`. First run: every case agrees,
 and both controls disagree. Details in `docs/design-rocq.md`, section 8.
+
+v4.394, unit V5, R8: the formula cases of the corpus. The exporter adds 100 formula cases,
+each Lean's formula `Formula.idFormulaS` for an identifiable query with three random
+positive models in SP08's form; the control is the front-door formula with a factor
+dropped. Rocq evaluates each formula and `P_x(y)` exactly in `Q` (`rocq/theories/Formula*.v`,
+`VTree.v`), by code proved equal, over every number field, to the probability under do of
+R3's model (`px_def_Pdo`, `model_eval_spec`). First full run: all 5 499 cases (2 497
+d-separation, 2 902 ID, 100 formula) agree except the three negative controls, which
+disagree; no zero denominator. Details in `docs/design-rocq.md`, section 8.
 
 The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,
@@ -2117,7 +2126,7 @@ them.
   unit V1c, with the negative control `tamper_export.py`, which the nanoda and Lean4Lean
   workflows run too since v4.392), the cross-check of the computable procedures
   against references from the papers (phase V, unit V2: `cross_check.py`, run by
-  `.github/workflows/cross-check.yml`), the exporter of the corpus for the Rocq check (phase V, unit V5, R7:
+  `.github/workflows/cross-check.yml`), the exporter of the corpus for the Rocq check (phase V, unit V5, R7–R8:
   `RocqCorpus.lean`, run by `.github/workflows/rocq-corpus.yml`), the outputs of all earlier audits
   (`audit_v*_output.txt`), and the Python checks (`h4_checks.py` with
   `h4_checks_output.txt`, the rule 3 searches `rule3_*.py`, and the exhaustive search for
