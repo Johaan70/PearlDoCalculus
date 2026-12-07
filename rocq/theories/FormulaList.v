@@ -289,7 +289,7 @@ Qed.
 Fixpoint memo_ok {A} (P : formula -> vtree A -> Prop) (m : seq (formula * vtree A)) : Prop :=
   if m is p :: m' then P p.1 p.2 /\ memo_ok P m' else True.
 
-Lemma memo_find_ok {A} (P : formula -> vtree A -> Prop) f m t :
+Lemma memo_find_ok {F} (P : formula -> vtree (F * bool) -> Prop) f (m : memo F) t :
   memo_ok P m -> memo_find f m = Some t -> P f t.
 Proof.
 elim: m => [|p m IH] //= [Pp Hm].
