@@ -193,6 +193,13 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
   queries; on 3 of them D9's implementation of it returns wrong values). Two witness
   generators were added to close the corpus: larger value sets (W1+) and latent swaps
   (W4).
+* **Check D13** (v4.406, `verification/phase4b_binary.py`): of the 57 queries that needed a
+  third value, 34 are identifiable when every value set has two values, 15 have a binary
+  witness, and 8 are open for two values. A suspected finding on the binary question:
+  identifiability for every set of values and with binary values differ, already for
+  single queries (`V0 → V1`, `P(V1 = 0, V1_{v0=0} = 1, V1_{v0=1} = 1)` is 0 with binary
+  `V0` and not identifiable by `ctfCheck_complete`). W4's construction was not found in
+  the literature.
 
 Background: check D9 (`verification/phase4_idc_reference.py`, design note Progress
 v4.360).

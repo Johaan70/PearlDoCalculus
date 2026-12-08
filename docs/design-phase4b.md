@@ -859,3 +859,68 @@ do, and prints the following.
     routes stand; W4's pattern is a third candidate to try first on paper.
   * Stopped for the owner's review: D12 has run. B2–B4 (the Lean of lemmas N, T, L1, L2
     and the amended IDC\*) come next.
+* `v4.406`: **check D13, the binary question on D12's queries**
+  (`verification/phase4b_binary.py`, output `phase4b_binary_output.txt`; about 11 minutes),
+  asked by the owner after the review of D12. Every query that needed W1+ (a third value)
+  is decided with every value set of size exactly two.
+  * **The list.** D12 is replayed with the same random stream, so each NO query gets the
+    witness it got in D12's run: 57 queries needed W1+ (4 of D9, 53 of the three-vertex
+    corpus).
+  * **The certificates for two values** [checked]:
+    * *binary YES*, by a case split on at most three variables `S` (actual-world vertices
+      or variables of the check). With two values, `P(q)` is the sum over the values `s` of
+      `S` of `P(q ∧ S = s)`. Each case is 0 (zeroQ), γ follows from it (S2), or the check
+      passes on it; or exactly one case is not zeroQ, and then `P(γ | δ) = P(γ | δ ∧ S = s)`
+      in every binary model and `decide` says YES on that case. Both the check and `decide`
+      are sound for every set of values, so for two values too. Every YES value, computed
+      from P\*, agrees with the direct conditional in random binary models.
+    * *binary NO*: W1 with every value set `{0, 1}`, verified as in D12.
+  * **The result on the 57:**
+
+    | binary YES | binary NO (witness) | open for two values |
+    |---|---|---|
+    | 34 | 15 | 8 |
+
+    So 34 queries are identifiable when every value set has two values, and not
+    identifiable with three (D12's witness).
+  * **Suspected finding on the binary question** [checked; hand].
+    * **Claimed problem.** Identifiability for every set of values (the reading of phase
+      4's `ctfCheck_iff` and of 4b) and identifiability with binary values differ, for
+      conditional queries and already for single queries. The mechanism is the one of
+      D11's (15, 3): when the labels of a vertex use both of its values, a case split over
+      that vertex is exhaustive, and δ can force the vertex to the other value. With a
+      third value, neither holds.
+    * **Smallest example among the 57**: `V0 → V1`, `V0 ↔ V2`,
+      `P(V2 = 0 | V1 = 0, V1_{v0=0} = 1)`, residual in D12. With binary `V0` [hand], δ
+      forces `V0 = 1`, so δ is `V0 = 1, V1_{v0=1} = 0, V1_{v0=0} = 1`. `V1`'s response
+      function is independent of `(V0, V2)`, so its factor cancels and the query is
+      `P(V2 = 0 | V0 = 1)`. With three values δ allows `V0 ∈ {1, 2}`, weighted by the
+      response-function probabilities at two arguments, which P\* does not determine; D12
+      has the witness.
+    * **Smallest example among all NO queries of D12** (part (c)): `V0 → V1`, no latents,
+      the query `P(V1 = 0, V1_{v0=0} = 1 | V1_{v0=1} = 1)`. With binary `V0` its
+      numerator is 0 in every model [hand]: `V1 = V1_{v0=V0}` is one of the two conditioned
+      copies, with the other value. So the conditional is 0. With three values the check
+      fails on the numerator `P(V1 = 0, V1_{v0=0} = 1, V1_{v0=1} = 1)`, so by the Lean
+      theorem `ctfCheck_complete` that single query is not identifiable for some sets of
+      values, while it is 0 with binary values. This does not use conjecture R.
+    * **What is checked.** Every YES certificate is a proof from sound steps, and its value
+      agrees with the direct conditional in random binary models; every three-value NO has
+      D12's exactly verified witness.
+    * **Strongest argument that this is not a finding.** The sources state their
+      theorems for arbitrary finite domains, so nothing in them is contradicted. That
+      restricting the domains changes identifiability is a plausible folklore fact. What
+      is new here, if anything, is only how common it is: part (c) finds a binary-YES
+      certificate for 660 of D12's 25 161 NO queries (177 L1, 483 residual, none L2),
+      every value confirmed.
+  * **Open for two values:** 8 of the 57 have neither certificate. W3 and W4 need a third
+    value, so they do not apply.
+  * **W4 in the literature** [source search, not exhaustive]. The non-identifiability
+    constructions found are bit-parity models (SP08's hedge proof and the work that cites
+    it), changes of the coupling of response functions (Balke–Pearl response functions,
+    canonical SCMs, twin networks) and the chain models of CLB21. None has W4's pattern:
+    a latent bit shared by a parent and its child, the parent permuting its values other
+    than the one the child reads, and the child reading the bit at that one argument. So
+    W4's construction was not found in the literature; this does not show that it is new.
+  * Nothing here contradicts R: R is about every set of values, and D12's witnesses stand.
+    B2 starts next.

@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.405` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.406` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1169,6 +1169,17 @@ witness, and on 3 of them D9's implementation of it returns wrong values. The fi
 sets two larger than the labels (W1+), and latent swaps (W4). No Lean yet. Work stops
 here for the owner's review.
 
+v4.406, check D13, the binary question (`verification/phase4b_binary.py`; asked by the
+owner after the review of D12). Of the 57 queries whose witness needed a third value, 34
+are identifiable when every value set has two values (a case split over a vertex whose
+two values both occur as labels, each step sound for every set of values, every value
+checked), 15 have a binary witness, and 8 are open for two values. This is recorded as a
+suspected finding on the binary question: identifiability for every set of values and
+with binary values differ, already for single queries. The smallest: `V0 → V1`,
+`P(V1 = 0, V1_{v0=0} = 1, V1_{v0=1} = 1)` is 0 with binary `V0`, and not identifiable for
+some sets of values by `ctfCheck_complete`. W4's construction (latent swaps) was not found
+in the literature. Nothing contradicts conjecture R, which is about every set of values.
+
 The project now has 190 Lean files, 189 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 59 500 lines (v4.403). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2268,7 +2279,8 @@ them.
   `phase4_twin_check.py` (D8), `phase4_idc_reference.py` (D9, with the Lean cache
   `phase4_idc_reference_lean.txt`) and `phase4_review_checks.py` (D10, the numbers of
   `docs/review-phase4.md`); and of phase 4b: `phase4b_open_split.py` (D11) and
-  `phase4b_oracle.py` (D12, the oracle of unit B1); each with its
+  `phase4b_oracle.py` (D12, the oracle of unit B1) and `phase4b_binary.py` (D13, the
+  binary question); each with its
   `_output.txt`).
 - Outside `PearlDoCalculus/`: `PearlDoCalculus.lean` (imports every module; `lake build`
   builds exactly what it imports, and the tool), `Tool/IdCheck.lean` (the command-line
