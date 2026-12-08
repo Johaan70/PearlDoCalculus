@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.403` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.404` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1147,6 +1147,15 @@ renaming the vertices of the projection (`ADMG.idCheckF_map`), and applies
 and two on the other (`fdu_effect_eq`). A latent DAG on another vertex type is in this form
 after renaming its vertices; that renaming is not a Lean theorem. Work stops here for the
 owner's review.
+
+v4.404 closes phase V (verification), after the owner's review of the V4 responses
+(v4.396–v4.403). Every proof has three independent kernel checks and Lean4Lean; the
+computable procedures are cross-checked against Python on every tag; the definitions have
+a sheet, an independent Rocq restatement that agrees with Lean on 5 499 cases, and a review
+by two model families. Deferred, as phase V6 in `docs/roadmap.md`: the general back-door
+and front-door formulas and the soundness of ID, proved in Rocq. Phase 4b starts next, as
+approved in `docs/design-phase4b.md`, with the oracle D12. The goal from here is new,
+verified mathematics.
 
 The project now has 190 Lean files, 189 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 59 500 lines (v4.403). The largest file, `ADMG/MSep.lean`,

@@ -173,7 +173,8 @@ witnesses of the suspected errata G1, G2 and G4.
 
 Design note: `docs/design-phase4b.md` (v4.366), approved by the owner with the answers
 recorded in its section 10 (v4.367). G6 is retired as a claim; E2 and (198, 2) stay as
-sanity examples. No 4b code before phase V (verification).
+sanity examples. No 4b code before phase V (verification); phase V closed at v4.404, and
+4b starts with the oracle D12 (unit B1).
 * **The reading.** Identifiability of the value `P(γ | δ)`, as frozen in
   `Ctf.CtfIdentifiableCond`; the conditional distribution is a corollary.
 * **The procedure.** An exact decision procedure, built from steps that keep the
@@ -205,9 +206,20 @@ v4.360).
 - Adversarial review of G6 and G7 (material: `docs/review-phase4.md`) before either is
   stated in `docs/results.md`.
 
-## Phase V: verification (December 2026, before any 4b code)
+## Phase V: verification (done, v4.368–v4.403; closed at v4.404)
 
-The owner put this phase before phase 4b's code (v4.367).
+The owner put this phase before phase 4b's code (v4.367). It is closed (v4.404), after the
+owner's review of the V4 responses:
+* **Kernels:** every proof is checked by three independent kernels (Lean, nanoda, Gruszka)
+  and by Lean4Lean, on every tag (V1, V1c, V1b).
+* **Procedures:** the computable procedures are cross-checked against Python references on
+  every tag (V2).
+* **Definitions:** a definitions sheet for the non-specialist (V3), its arguments proved
+  (V3b), an independent Rocq restatement of the core that agrees with Lean on a corpus of
+  5 499 cases (V5), and a review by two model families with its responses (V4).
+* **Not done, and deferred:** the general formulas and the soundness of ID in Rocq (phase
+  V6, below). Phase V's Lean theorems (V3b, the V4 responses) are not in a phase statement
+  file; whether to freeze them is the owner's decision.
 
 **Unit V1: an external kernel check** (v4.368, fixed in v4.369; `docs/results.md`, "External kernel check
 with nanoda"). Set up, and run on every tag and by hand.
@@ -345,6 +357,21 @@ approved with the owner's decisions in its section 7, v4.380).
 * **R9** (v4.395): the documents: `rocq/DEFINITIONS.md` final, a section in
   `docs/results.md`, and `docs/review-rocq.md`, the material for V4. V5 is done when the
   owner's review (V4) has happened.
+
+## Phase V6: the general formulas and the soundness of ID in Rocq (deferred)
+
+Not planned now (owner's decision, v4.404). Phase V's Rocq restatement proves the back-door
+and front-door formulas on the example graphs of the papers, and decides ID by computation;
+the V4 review (Gemini) named this scope. V6 would prove in Rocq, from the sources:
+* the back-door formula for every graph and every set that satisfies the back-door
+  criterion (Pearl09 Def. 3, eq. (25));
+* the front-door formula for every graph and every set that satisfies the front-door
+  criterion (reading 22);
+* the soundness of ID: when ID returns an expression, it equals `P_x(y)` in every positive
+  model on the graph (SP08 Thm 38, p. 1970).
+
+The completeness theorems would still not be reproved. V6 would follow phase V's rules: the
+writer works from the sources only, without reading the Lean library.
 
 ## Phase 5: transportability and selection bias (autumn 2027)
 
