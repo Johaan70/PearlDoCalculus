@@ -275,8 +275,8 @@ Definition goal_states ys (x : 'I_n) : seq (bool * 'I_n) :=
 Definition from_ok G (x : 'I_n) (Rx : seq (bool * 'I_n)) : bool :=
   all (fun s => ~~ first_ok G x s || (s \notin Rx)) (steps n).
 
-(* The states from which R reaches ys are computed once (Rall); for x in ys (never in a
-   well-formed corpus) the goal excludes x itself. *)
+(* The states from which R reaches ys are computed once (Rall); for x in ys (never when
+   the sets are disjoint, as [dsepf] requires) the goal excludes x itself. *)
 Definition dsep_core G (R : rel (bool * 'I_n)) xs ys (Rall : seq (bool * 'I_n)) : bool :=
   all (fun x => from_ok G x (if x \in ys then reach_to (steps n) R (goal_states ys x)
                              else Rall)) xs.
@@ -286,9 +286,11 @@ Definition dsep_rel G (R : rel (bool * 'I_n)) xs ys : bool :=
 
 Definition bbl G Dl ss : rel (bool * 'I_n) := bb G (fun v => v \in Dl) (fun v => v \in ss).
 
-(* The fast check: X and Y are d-separated by Z (Pearl09 Def. 1, p. 106; SP08 Def. 4,
-   p. 1945). The ancestors of ss are computed once, as an argument. *)
-Definition dsepf G xs ys ss : bool := dsep_rel G (bbl G (anc_of G ss) ss) xs ys.
+(* The fast check: X, Y, Z are pairwise disjoint and X and Y are d-separated by Z
+   (Pearl09 Def. 1, p. 106; SP08 Def. 4, p. 1945; reading 8). The ancestors of ss are
+   computed once, as an argument. *)
+Definition dsepf G xs ys ss : bool :=
+  disjoint3b xs ys ss && dsep_rel G (bbl G (anc_of G ss) ss) xs ys.
 
 Lemma from_okP G x Rx : reflect (forall s, first_ok G x s -> s \notin Rx) (from_ok G x Rx).
 Proof.
@@ -358,14 +360,15 @@ exists ((d, v) :: p'); split.
 - by move: tg; rewrite /goal_states mem_filter Lv => /andP[/andP[_ yx] _].
 Qed.
 
-(* The reflection lemma: the fast check decides d-separation, for every graph. *)
-Theorem dsepfP G xs ys ss :
-  reflect (dsep G [set x in xs] [set y in ys] [set s in ss]) (dsepf G xs ys ss).
+(* The search decides whether ss blocks every path from xs to ys, for every graph. *)
+Lemma blocks_all_relP G xs ys ss :
+  reflect (blocks_all G [set x in xs] [set y in ys] [set s in ss])
+          (dsep_rel G (bbl G (anc_of G ss) ss) xs ys).
 Proof.
 have Dup : forall u v, edge G u v ->
     (fun w => w \in anc_of G ss) v -> (fun w => w \in anc_of G ss) u.
   by move=> u v e; exact: (anc_up G ss u v e).
-rewrite /dsepf /dsep_rel /dsep_core /bbl.
+rewrite /dsep_rel /dsep_core /bbl.
 apply: (iffP allP) => [H x y | H x xX].
 - rewrite !inE => xX yY p sp; apply: contraT; rewrite -topen_blocks => O.
   case/and4P: sp => ne W U /eqP L.
@@ -381,6 +384,13 @@ apply: (iffP allP) => [H x y | H x xX].
   have yY' : last x (map snd p) \in [set y in ys] by rewrite inE.
   move: Oq; rewrite topen_blocks => /negP; apply.
   exact: (H x _ xX' yY' q sq).
+Qed.
+
+(* The reflection lemma: the fast check decides d-separation, for every graph. *)
+Theorem dsepfP G xs ys ss :
+  reflect (dsep G [set x in xs] [set y in ys] [set s in ss]) (dsepf G xs ys ss).
+Proof.
+rewrite /dsepf -disjoint3_seqE; exact: (andPP idP (blocks_all_relP G xs ys ss)).
 Qed.
 
 (* The fast check equals R2's check (DSepCheck.v), for every graph. *)

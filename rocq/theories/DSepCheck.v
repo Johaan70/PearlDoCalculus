@@ -1,5 +1,6 @@
 (* Phase V, unit V5, R2: a computable d-separation check, by enumeration of the
-   candidate paths, and its reflection lemma [dsepP] against [dsep] (DSep.v).
+   candidate paths, and its reflection lemma [dsepP] against [dsep] (DSep.v); since V4
+   the check also tests that the three sets are pairwise disjoint ([disjoint3b]).
    MathComp's enumeration of 'I_n and its finite sets go through [insub], whose
    decision [idP] is opaque, so they do not reduce under [vm_compute]. The check
    therefore lists the vertices itself ([verts]) and takes its sets as sequences;
@@ -116,15 +117,33 @@ rewrite /blocksb /blocks; congr (_ || _); apply: eq_has => t /=.
 by rewrite inE de_setI_seq.
 Qed.
 
-(* The check: every candidate path from xs to ys that is a path is blocked by ss. *)
-Definition dsepb G xs ys ss : bool :=
+(* Disjointness of two sets given as sequences, computed. *)
+Definition disjointb xs ys : bool := all (fun x => x \notin ys) xs.
+
+Definition disjoint3b xs ys ss : bool :=
+  [&& disjointb xs ys, disjointb xs ss & disjointb ys ss].
+
+Lemma disjoint_seqE xs ys : [disjoint [set x in xs] & [set y in ys]] = disjointb xs ys.
+Proof.
+rewrite /disjointb; apply/idP/allP => [D x xX | H].
+  have xX' : x \in [set x in xs] by rewrite inE.
+  by move: (disjointFr D xX'); rewrite inE /= => ->.
+rewrite disjoints_subset; apply/subsetP => v; rewrite in_setC !inE => vX.
+exact: H v vX.
+Qed.
+
+Lemma disjoint3_seqE xs ys ss :
+  disjoint3 [set x in xs] [set y in ys] [set s in ss] = disjoint3b xs ys ss.
+Proof. by rewrite /disjoint3 /disjoint3b !disjoint_seqE. Qed.
+
+(* Every candidate path from xs to ys that is a path is blocked by ss. *)
+Definition blocks_allb G xs ys ss : bool :=
   all (fun x => all (fun y => all (fun k =>
     all (fun p => simple_path G x y p ==> blocksb G ss p) (seqs (steps n) k))
     (iota 0 n)) ys) xs.
 
-(* The reflection lemma: the check decides d-separation, for every graph. *)
-Theorem dsepP G xs ys ss :
-  reflect (dsep G [set x in xs] [set y in ys] [set s in ss]) (dsepb G xs ys ss).
+Lemma blocks_allP G xs ys ss :
+  reflect (blocks_all G [set x in xs] [set y in ys] [set s in ss]) (blocks_allb G xs ys ss).
 Proof.
 apply: (iffP idP) => [H x y | H].
   rewrite !inE => xX yY p sp; rewrite -blocksb_blocks.
@@ -136,6 +155,26 @@ apply/implyP => sp; rewrite blocksb_blocks.
 have xX' : x \in [set x in xs] by rewrite inE.
 have yY' : y \in [set y in ys] by rewrite inE.
 exact: H x y xX' yY' p sp.
+Qed.
+
+(* The check: xs, ys, ss are pairwise disjoint, and every candidate path from xs to ys
+   is blocked by ss. *)
+Definition dsepb G xs ys ss : bool := disjoint3b xs ys ss && blocks_allb G xs ys ss.
+
+(* The reflection lemma: the check decides d-separation, for every graph. *)
+Theorem dsepP G xs ys ss :
+  reflect (dsep G [set x in xs] [set y in ys] [set s in ss]) (dsepb G xs ys ss).
+Proof.
+rewrite /dsepb -disjoint3_seqE; exact: (andPP idP (blocks_allP G xs ys ss)).
+Qed.
+
+(* d-connection, from the check: disjoint sets that the check does not separate. *)
+Lemma dconnected_seq G xs ys ss :
+  disjoint3b xs ys ss -> ~~ dsepb G xs ys ss ->
+  dconnected G [set x in xs] [set y in ys] [set s in ss].
+Proof.
+rewrite -disjoint3_seqE => D /dsepP N.
+by split => // H; apply: N; split.
 Qed.
 
 End Check.

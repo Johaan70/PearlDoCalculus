@@ -11,8 +11,13 @@ DSep collider_dsep
 DSep collider_dconnected
 DSep collider_dconnected_given_b
 DSep collider_dconnected_given_child
+DSep dconnected_dsep
+DSep overlap_neither
 DSepCheck ancb_ancestor
+DSepCheck disjoint3_seqE
+DSepCheck blocks_allP
 DSepCheck dsepP
+DSepCheck dconnected_seq
 DSepExamples chain3_check
 DSepExamples fork3_check
 DSepExamples collider3_check
@@ -20,6 +25,8 @@ DSepExamples collider4_check
 DSepExamples adjacent_check
 DSepExamples chain3_dsep
 DSepExamples chain3_dconnected
+DSepExamples overlap_check
+DSepExamples overlap_neither_collider3
 DepFun sum_dffun_prod
 DepFun sum_merge
 Model sol_eq
@@ -99,6 +106,7 @@ Reach iter_fixE
 Reach reach_toP
 DSepFast shorten_top
 DSepFast topen_blocks
+DSepFast blocks_all_relP
 DSepFast dsepfP
 DSepFast dsepf_dsepb
 DSepFast acyclicbP
