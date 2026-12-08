@@ -680,3 +680,25 @@ digest.
   * **The corpus** (a trial run of the same `rocq/` tree, since a tag runs it only after
     the commit): all 5 499 cases agree, the three negative controls disagree. The corpus
     asks disjoint sets of its d-separation cases already, so no answer could change.
+* `v4.398`, **V4 response 3, latents without parents are checked** (about 196 changed Rocq
+  lines; estimate 120). The reviewers (Gemini; Copilot noted the specialization) found
+  that the projection and `id_case_check` assume that latent vertices have no parents,
+  without checking it.
+  * **The writer** (2 CI rounds: a missing import, then green): `id_case_check` returns
+    `option bool`, `None` exactly when an edge ends in a latent vertex
+    (`latent_exogenousb`; `id_case_check_rejected`), so a rejection cannot be read as
+    "not identifiable"; `id_case_fast` likewise, with its equality theorem. The corpus
+    checker uses the same test for well-formed graphs and compares with
+    `Some expected`; a well-formed case is never rejected (`graph_ok_accepted`,
+    `id_ok_accepted`). `CorpusSample.latent_parent_graph` (X → L → Y, X ← U → Y, L and U
+    latent) is rejected, and on it the unguarded check would say "identifiable" although
+    the true latent projection is the bow (`latent_parent_rejected`, by `vm_compute`).
+    New reading 79.
+  * **The `idcheck` tool** (main session): a latent comes from an arc `a <-> b` and has
+    edges to `a` and `b` only, so the input cannot give it a parent; the tool checks it
+    anyway before writing the Lean file and rejects the graph otherwise, and every
+    generated file proves `latents_roots` by `decide` before anything is evaluated. The
+    three example certificates check; a certificate edited to give a latent a parent
+    fails at `latents_roots`.
+  * **The corpus** (trial run of the same tree): all 5 499 cases agree, the three negative
+    controls disagree.

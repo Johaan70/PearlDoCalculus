@@ -14,7 +14,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.397. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.398. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 ## The Aanderaa Architecture
@@ -363,6 +363,12 @@ by `decide`, and for a query without `W` that it blocks identification on its ow
 `lake env lean examples/frontdoor.lean` checks it with Lean's kernel. The
 translation from the text file to the graph is not verified; the certificate lists the
 numbering of the vertices so that it can be read against the input.
+
+Each `a <-> b` becomes a latent vertex with edges to `a` and `b` only, so a latent has no
+parents, the hypothesis under which it stands for the arc and under which the
+certificates use `Hedge.idCheck_iff`. The tool checks it before writing the Lean file and
+rejects the graph otherwise, and every generated file proves it first
+(`latents_roots : ∀ u ∈ U, ∀ w, ¬ G.edge w u`, by `decide`).
 
 ## Scope limits
 

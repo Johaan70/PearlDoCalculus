@@ -14,9 +14,10 @@
    back-door graph (correctly expected false), and P(y | do(x)) itself; and formula cases
    that are malformed, among them a non-positive model ([malformed_formula_failures]), or
    meet a zero denominator ([zero_formula_failures]), with their details
-   ([sample_details], [zero_formula_details]). *)
+   ([sample_details], [zero_formula_details]). V4 response 3: a graph whose latent vertex
+   has a parent is rejected by the ID entry point ([latent_parent_rejected]). *)
 From Stdlib Require Import BinInt.
-From PearlRocq Require Import CorpusFormat CorpusCheck.
+From PearlRocq Require Import MixedGraph IdAlgorithm IdFast CorpusFormat CorpusCheck.
 
 Unset Printing Implicit Defensive.
 
@@ -348,6 +349,25 @@ Theorem zero_formula_failures :
   = [:: (2, 0, 2, true, false); (2, 1, 2, true, false)]
   /\ corpus_ok 2 (0, 0, 2) [:: (2, 0); (2, 1)] [::] [::] zero_formula = false.
 Proof. split; vm_compute; reflexivity. Qed.
+
+(* A graph whose latent vertex has a parent, which CORPUS.md, section 2, excludes:
+   X = 0, Y = 1, latent L = 2 with X → L → Y, latent U = 3 with X ← U → Y. Its latent
+   projection (RERS Def. A.2, Suppl. p. 3) is the bow X → Y, X ↔ Y, where P(y|do(x)) is
+   not identifiable (IdExamples.v [bow_id]); [projection], which assumes parentless
+   latent vertices, drops X → L → Y and leaves X ↔ Y alone, where ID answers
+   "identifiable". The ID entry point rejects the graph (None, not the answer "not
+   identifiable"; reading 79), and an ID case on it is reported as malformed. *)
+Definition latent_parent_graph : graph := (4, [:: (0, 2); (2, 1); (3, 0); (3, 1)], [:: 2; 3]).
+
+Theorem latent_parent_rejected :
+  [/\ id_case_check latent_parent_graph [:: 0] [:: 1] = None,
+      id_case_fast latent_parent_graph [:: 0] [:: 1] = None,
+      graph_okb latent_parent_graph = false,
+      id_entry 0 (0, latent_parent_graph, [:: 0], [:: 1], false)
+      = [:: (1, 0, 1, false, false)]
+    & id_check (projection [:: (0, 2); (2, 1); (3, 0); (3, 1)] [:: 2; 3])
+        (observed_of 4 [:: 2; 3]) [:: 0] [:: 1] = true].
+Proof. by split; vm_compute. Qed.
 
 (* The details of the failing formula cases: (case, model, values of X, Y and the other
    free vertices, value of the formula, P_x(y)), the rationals as (numerator,
