@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.404` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.405` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1157,6 +1157,18 @@ and front-door formulas and the soundness of ID, proved in Rocq. Phase 4b starts
 approved in `docs/design-phase4b.md`, with the oracle D12. The goal from here is new,
 verified mathematics.
 
+v4.405, phase 4b, unit B1: check D12, the oracle (`verification/phase4b_oracle.py`; the
+design note's Progress has the numbers). The procedure `decide` (the amended IDC\* with
+line 4 as T1) runs on D9's 1 209 queries and on 37 608 queries on three observed vertices.
+Every NO has an explicit pair of models, checked in exact arithmetic (the same P\*,
+positive observed laws, δ possible in both, different conditionals), the 8 219 residual
+queries included. So conjecture R holds on the corpus and no query is open. Every YES
+value agrees with the direct conditional in random models, and the order of the steps
+never matters. The merged-graph test T2 is unsound: it says YES on 4 queries that have a
+witness, and on 3 of them D9's implementation of it returns wrong values. The first run left 27 residual queries open; two generators closed them: value
+sets two larger than the labels (W1+), and latent swaps (W4). No Lean yet. Work stops
+here for the owner's review.
+
 The project now has 190 Lean files, 189 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 59 500 lines (v4.403). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2255,7 +2267,8 @@ them.
   of phase 4: `phase4_checks.py` (D1–D7), `phase4_symbolic.py`, `phase4_complete.py`,
   `phase4_twin_check.py` (D8), `phase4_idc_reference.py` (D9, with the Lean cache
   `phase4_idc_reference_lean.txt`) and `phase4_review_checks.py` (D10, the numbers of
-  `docs/review-phase4.md`); and of phase 4b: `phase4b_open_split.py` (D11); each with its
+  `docs/review-phase4.md`); and of phase 4b: `phase4b_open_split.py` (D11) and
+  `phase4b_oracle.py` (D12, the oracle of unit B1); each with its
   `_output.txt`).
 - Outside `PearlDoCalculus/`: `PearlDoCalculus.lean` (imports every module; `lake build`
   builds exactly what it imports, and the tool), `Tool/IdCheck.lean` (the command-line

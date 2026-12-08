@@ -186,6 +186,13 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
   * 26 residual, one of them identifiable with binary values only.
 * **The units.** First an exact oracle (D12), then the amended IDC\* as `idcStarA`, sound and
   exact outside the residual. M12 only after D12 is clean and R has a proof on paper.
+* **Check D12** (unit B1, v4.405, `verification/phase4b_oracle.py`): on D9's 1 209 queries
+  and 37 608 queries on three observed vertices, every NO has an exactly verified pair of
+  models, the 8 219 residual queries included, and every YES value is right. So R holds on
+  the corpus and no query is open. The merged-graph test T2 is unsound (YES on 4 witnessed
+  queries; on 3 of them D9's implementation of it returns wrong values). Two witness
+  generators were added to close the corpus: larger value sets (W1+) and latent swaps
+  (W4).
 
 Background: check D9 (`verification/phase4_idc_reference.py`, design note Progress
 v4.360).

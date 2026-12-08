@@ -799,3 +799,63 @@ do, and prints the following.
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
   output). Stopped for the owner's approval.
 * `v4.367`: the owner's answers to section 10 recorded. Phase V comes before any 4b code.
+* `v4.405`, unit B1: **check D12**, the oracle of section 3.6
+  (`verification/phase4b_oracle.py`, output `phase4b_oracle_output.txt`; about 10 minutes).
+  Phase V was closed at v4.404.
+  * **The corpus:**
+    * D9's 1 209 queries;
+    * 37 608 queries on three observed vertices: every ADMG, two or three events, at most
+      two subscript vertices per event, labels in `{0, 1}`, up to renaming vertices and
+      swapping the labels at a vertex.
+  * **The verdicts of `decide`** (section 3.5, line 4 as T1) [checked]:
+
+    | corpus | YES: line 5 | value 1 | value 0 | vacuous | NO: L1 | L2 | residual |
+    |---|---|---|---|---|---|---|---|
+    | D9 | 464 | 144 | 343 | 0 | 165 | 7 | 86 |
+    | three vertices | 3 337 | 2 172 | 5 778 | 1 418 | 16 614 | 156 | 8 133 |
+
+  * **No query is open.** Every NO, residual or not, has an explicit pair of models,
+    checked in exact arithmetic on the original query: the same P\* (every intervention on
+    observed vertices, every value), positive observed laws, δ possible in both, different
+    conditionals. So R holds on the corpus, and every verdict of L1 and L2 is confirmed
+    by a witness too.
+  * **Every YES value is right:** 25 146 comparisons with the direct conditional in random
+    binary models, through the final pair (1 215 more where δ has probability 0 in the
+    model).
+  * **The order of S2 and S4** never changes the verdict (four random orders per query).
+    **T3** never moves a set where no single event moves.
+  * **The line-4 candidates of section 4** [checked]:
+    * T0 (no S2) differs from T1 on one D9 query, where S2 is needed (as E2);
+    * T2 (the merged graph, with the conditioning set) says NO on 201 queries where T1
+      says YES, and **YES on 4 queries that have a witness**. So T2 is not only unproved
+      but unsound. The smallest: the chain `V0 → V1 → V2` without latents,
+      `P(V0 = 0 | V1 = 0, V2_{v0=0} = 0)`. On 3 of the 4, D9's own implementation of
+      reading m (`phase4_checks.idcstar`) returns a wrong value in some of 20 random
+      models;
+    * T2′ (without the conditioning set) says YES on 313 queries that have a witness, as
+      `g4_witness` predicts.
+
+    This confirms T1 (question 3).
+  * **The generators.** The first run, with W1 (value sets one larger than the labels) and
+    W3, left 27 residual queries of the three-vertex corpus open. Two additions closed
+    them. Both only propose models; every witness is verified exactly.
+    * **W1+**, value sets two larger than the labels. δ can force a vertex away from its
+      only label, as in D11's (0, 3): `V1 = 0` and `V1_{v0=0} = 1` force `V0 ≠ 0`. With
+      `V0` binary that is `V0 = 1`, and the query is identifiable; the witness needs a
+      third value.
+    * **W4, latent swaps** (`w4_models`). A uniform latent bit `U` on the edge between `v`
+      and its parent `w`. `v`'s response at one argument `x` reads `U`, and `w`'s response
+      permutes its values other than `x_w` when `U = 1`. The second model swaps `v`'s two
+      laws at `x`. P\* is kept: every term of P\* in which `v` reads `x` has `w = x_w` or
+      `w` intervened on. 18 residual queries need it, among them the smallest open one,
+      `P(V2 = 0 | V0 = 0, V1_{v0=1} = 0)` on `V0 → V1`, `V0 ↔ V1`, `V0 ↔ V2`. Couplings
+      at one vertex (W1) cannot reach these, and the chain models (W3) are degenerate on
+      them, since γ does not read the chain.
+
+    W2 was not needed.
+  * **For M12** [analysis]. The witnesses that W4 finds use a third value of the parent
+    and the latent it shares with its child. The chain construction of route 1 (section
+    6) has neither, so a proof of R along that route must add both. Section 6's two
+    routes stand; W4's pattern is a third candidate to try first on paper.
+  * Stopped for the owner's review: D12 has run. B2–B4 (the Lean of lemmas N, T, L1, L2
+    and the amended IDC\*) come next.
