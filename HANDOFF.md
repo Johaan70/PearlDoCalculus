@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.411` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.412` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1223,6 +1223,14 @@ conditional is then a positive value identified from P\*). The suspected finding
 binary question now rests on the 31 only. The single-query example recorded at v4.406
 (`V0 → V1`, `P(V1 = 0, V1_{v0=0} = 1, V1_{v0=1} = 1)`) is trivial, and the claim that the
 two notions differ already for single queries is withdrawn.
+
+v4.412, W4-A: lemma W4 on paper (`docs/design-phase4b.md`, section "W4-A"). The hypotheses
+are an edge `w → v`, a uniform latent bit shared by `w` and `v`, an argument `x` of `v`, and
+`w` with at least two values other than `x_w`. The two W4 models (`v`'s two laws at `x`
+swapped) agree on P\*: for each term of P\*, flipping the bit, or leaving it, maps one
+model's integrand to the other's and keeps the law of the latents. The last hypothesis is
+shown necessary for the swap to change any counterfactual. No Lean; work stops here for
+the owner's adversarial review.
 
 The project now has 194 Lean files, 193 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 61 400 lines (v4.409). The largest file, `ADMG/MSep.lean`,

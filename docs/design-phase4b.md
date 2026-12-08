@@ -794,6 +794,179 @@ do, and prints the following.
 * the owner runs `scripts/check_phases.sh --baseline phase4b`;
 * the freezing commit is tagged, and `check_phases.sh` is run again after the tag.
 
+## W4-A: lemma W4, the latent swap keeps P\*
+
+Asked by the owner after C2 (v4.412): state lemma W4 exactly, and prove on paper that its
+two models agree on P\*, by an involution of the latent bit. Paper only, for adversarial
+review; there is no Lean for W4. In this section, **[proved]** marks a step argued in full
+here, **[proved in Lean: …]** a step that is a Lean definition or theorem, and
+**[argued]** a step that is not a full proof.
+
+### The setting
+
+Everything is as in the rest of 4b [proved in Lean: definitions].
+* `G` is a latent DAG with observed vertices `O` and latent vertices `L`. Every latent is
+  a root (`hroot`), and every vertex `z` has a finite set of values `dom(z)`.
+* A model (`SCM`) gives each vertex `z` a law on its response functions
+  `R_z : dom(pa(z)) → dom(z)`, independently across vertices. For a latent root this is
+  a law `π_z` on `dom(z)`. Write `pa_O(z)` and `pa_L(z)` for the observed and the latent
+  parents of `z`.
+* The kernel of `z` at a parent value `p` is `K_z(p)(y) = P(R_z(p) = y)` (`SCM.toCM`).
+* P\* is the family of interventional laws of the observed vertices, under every
+  intervention `do(X = a_X)` on observed vertices (`AgreeStar`). Write `P^M_X(a)` for its
+  value at a full assignment `a` of `O` that agrees with the intervention on `X`.
+* Two models with the same latent laws and the same kernels agree on P\*: `AgreeStar` is
+  a statement about `toCM`, which keeps only the kernels. At an `a` that disagrees with
+  the intervention, both laws are 0. So it is enough to compare `P^M_X(a)` at the `a`
+  that agree with it.
+
+### The two models
+
+**Data.**
+* **(H1)** Two observed vertices `w`, `v` with an edge `w → v`.
+* **(H2)** A latent `ℓ` whose children are exactly `v` and `w`. In D12, this is the latent
+  of a bidirected edge `v ↔ w`. Its values are `{0, 1}` and its law is uniform. The other
+  latents have any laws.
+* **(H3)** An argument `x` of `v`: a value of `pa_O(v)`. Write `x_w` for its value at `w`.
+* **(H4)** `w` has at least two values other than `x_w`. `σ_w` is a permutation of
+  `dom(w)` that fixes `x_w` and has no other fixed point, for example a cycle through the
+  other values.
+* For every observed `z`, a law on base functions `t_z(p, u′)`, where `p` is a value of
+  `pa_O(z)` and `u′` a value of the latent parents other than `ℓ`. These functions **do
+  not read `ℓ`**. For `v`, the law is on pairs `(t_v, t′_v)`, where `t′_v(u′) ∈ dom(v)`
+  is an alternative value at the argument `x`.
+* A noise level `ε ∈ [0, 1]`.
+
+**The responses** in model `m ∈ {1, 2}`. Write `s_1 = 0`, `s_2 = 1`; `b` is the value of
+`ℓ`, `u′` the values of the other latent parents, and `⊕` is addition mod 2.
+* `z ∉ {v, w}`: `R_z(p, u) = t_z(p, u′)`.
+* `w`: `R_w(p, u) = σ_w^b(t_w(p, u′))`. With `b = 1`, the values other than `x_w` are
+  permuted.
+* `v`, at `p ≠ x`: `R_v(p, u) = t_v(p, u′)`.
+* `v`, at `p = x`: `R^m_v(x, u) = t′_v(u′)` if `b ⊕ s_m = 1`, and `t_v(x, u′)` otherwise.
+  This is the only place where the two models differ: model 2 swaps `v`'s two laws at
+  `x`.
+* **Noise.** With probability `ε`, independently for each observed `z` and of everything
+  else, `R_z` is replaced by a uniformly random function from `dom(pa(z))` to `dom(z)`.
+
+This is D12's `w4_models` (`verification/phase4b_oracle.py`), which draws the base laws
+at random. There `ℓ` is the uniform bit `U`, `t′_v` is `tabx`, and `σ_w` is the cycle
+`perm` [checked against the code by reading].
+
+### Lemma W4
+
+Assume (H1)–(H3). Then, for every `ε`, the models `M_1` and `M_2` agree on P\*. If
+`ε > 0`, both have a positive observed law.
+
+(H4) is not used here. It is what lets the swap change a counterfactual (the remarks
+below).
+
+### Proof
+
+**Step 1, truncated factorization** [proved in Lean: `doModel_fullJoint`, summed over the
+latents]. For every model `M`, every `X ⊆ O` and every `a`:
+
+`P^M_X(a) = Σ_u π(u) · I^M_{X,a}(u)`, where `I^M_{X,a}(u) = Π_{z ∈ O∖X} K_z(a_{pa_O(z)}, u_{pa_L(z)})(a_z)`.
+
+Here `u` ranges over the values of all latents, and `π(u) = Π_{l ∈ L} π_l(u_l)`. The
+latents are not intervened on, since `X ⊆ O`.
+
+**Step 2, the kernels** [proved]. Write `u = (b, u′)` and `K°` for a kernel without
+noise. Noise turns every observed kernel into `K_z = (1 − ε) K°_z + ε / |dom(z)|`: a
+uniformly random function takes a uniform value at each single argument. The same affine
+map is applied to every kernel, so each of (a)–(d) below holds for `K` as for `K°`.
+* **(a)** `z ∉ {v, w}`: `K°_z(p, u)(y) = P(t_z(p, u′) = y)`. It depends on neither `b`
+  nor `m`.
+* **(b)** `w`: `K°_w(p, (b, u′))(y) = P(t_w(p, u′) = σ_w^{−b}(y))`. It does not depend on
+  `m`. At `y = x_w` it does not depend on `b` either, since `σ_w` fixes `x_w`:
+  `K°_w(p, (b, u′))(x_w) = P(t_w(p, u′) = x_w)`.
+* **(c)** `v` at `p ≠ x`: `K°_v(p, u)(y) = P(t_v(p, u′) = y)`. It depends on neither `b`
+  nor `m`.
+* **(d)** `v` at `p = x`: `K°^m_v(x, (b, u′)) = λ_{b ⊕ s_m}(u′)`, where
+  `λ_0(u′)(y) = P(t_v(x, u′) = y)` and `λ_1(u′)(y) = P(t′_v(u′) = y)`. Hence
+  **`K^2_v(x, (b, u′)) = K^1_v(x, (1 − b, u′))`**.
+
+By (H2), no other kernel reads `b`. Every other latent's law, and `ℓ`'s, is the same in
+both models.
+
+**Step 3, an involution for each term** [proved]. Fix `X` and `a`. Let `τ` be an
+involution of the values of the latents:
+* `τ` flips `b` and keeps `u′` if `v ∉ X` and `a_{pa_O(v)} = x`;
+* `τ` is the identity otherwise.
+
+Claim: `I^2_{X,a}(u) = I^1_{X,a}(τ u)` for every `u`. Compare the two products factor by
+factor:
+* *Case `τ` = identity.* Either `v ∈ X`, and `v` has no factor; or `v ∉ X` and
+  `a_{pa_O(v)} ≠ x`, and `v`'s factor is the same kernel in both models, by (c). Every
+  other factor is the same kernel in both models, by (a) and (b). So the products agree at
+  the same `u`.
+* *Case `τ` = flip.* Here `v ∉ X` and `a_{pa_O(v)} = x`. By (H1), `w ∈ pa_O(v)`, so
+  `a_w = x_w`.
+  * `v`'s factor: `K^2_v(x, u)(a_v) = K^1_v(x, τu)(a_v)`, by (d).
+  * `w`'s factor: absent if `w ∈ X`; otherwise it is `K_w(a_{pa_O(w)}, u)(x_w)`. That does
+    not depend on `b`, by (b), so it takes the same value at `u` and at `τu`, and it is
+    the same in both models.
+  * Every factor of `z ∉ {v, w}` does not read `b` and is the same in both models, by (a).
+
+  So the products agree, `I^2` at `u` and `I^1` at `τu`.
+
+**Step 4, `τ` keeps the law of the latents** [proved]. `ℓ` is uniform and independent of
+the other latents, so `π(b, u′) = ½ · π′(u′)`, where `π′` is the law of the others. Hence
+`π(τu) = π(u)` for both choices of `τ`. Since `τ` is a bijection:
+
+`P^{M_2}_X(a) = Σ_u π(u) I^1(τu) = Σ_u π(τu) I^1(τu) = Σ_u π(u) I^1(u) = P^{M_1}_X(a)`.
+
+This holds for every `X ⊆ O` and every `a`, so `M_1` and `M_2` agree on P\* ∎.
+
+**Step 5, positivity** [proved]. For `ε > 0`, every observed kernel is at least
+`ε / |dom(z)| > 0`. So `P_∅(a) ≥ Σ_u π(u) Π_{z ∈ O} ε / |dom(z)| = Π_{z ∈ O} ε / |dom(z)| > 0`
+for every `a`.
+
+**What each hypothesis does.**
+* (H1) is used in Step 3: an intervention-free term that reads `v` at `x` has `w = x_w`.
+* (H2) is used in Steps 2 and 4: only `v` and `w` read `ℓ`, and `ℓ` is a root,
+  independent of the others.
+* That `ℓ` is uniform is used in Step 4. With another law, the flip does not keep `π`.
+* (H4), the other latents' laws and the base laws are not used.
+
+**A single involution for all terms?** None works pointwise for every term [proved].
+Where `v ∈ X`, `w ∉ X` and `a_w ≠ x_w`, `w`'s factor depends on `b`, so `I^1(τu) ≠ I^1(u)`
+in general, while `I^2(u) = I^1(u)`. The flip still works there after summing, by the
+re-indexing of Step 4. So "the flip for every term" is also a correct proof, provided the
+pointwise step is made only in the case `v ∉ X`, `a_{pa_O(v)} = x`. The proof above keeps
+the two cases apart.
+
+### Remarks: what the swap changes
+
+* **(H4) is necessary for the swap to change anything** [proved]. Suppose `σ_w` is the
+  identity (as when `w` has only one value other than `x_w`). Then only `R_v` at `x` reads
+  `b`, apart from the noise.
+  * Describe a unit by `b`, `u′`, the base functions, and the noise draws. Map a unit of
+    `M_1` to the unit of `M_2` with `b` flipped and everything else the same, except that
+    each function drawn by the noise is composed with the flip of `b`.
+  * Every observed potential response, under every intervention on observed vertices, is
+    the same at the two units:
+    * `v` reads `b` at `x` through `b ⊕ s_m`, and the flip and the change of model cancel;
+    * a noise function sees the same arguments;
+    * nothing else reads `b`.
+  * The map keeps the law of the units: `ℓ` is uniform, and composing a uniformly random
+    function with a bijection of its arguments keeps it uniform.
+
+  So the two models give every counterfactual query the same probability.
+* **With (H4) the swap can change a counterfactual** [argued]. Take a world in which `w`
+  is not `x_w`, and another in which `v` is read at `x`. In D12's smallest W4 query,
+  `P(V2 = 0 | V0 = 0, V1_{v0=1} = 0)` on `V0 → V1`, `V0 ↔ V1`, `V0 ↔ V2`, `w` is `V0`,
+  `v` is `V1` and `x` is `v0 = 1`. There:
+  * the actual `w = σ_w^b(t_w)` carries information about `b`;
+  * `v` at `x` has the law `λ_{b ⊕ s_m}`, which differs between the models for each `b`.
+
+  So the joint law of the two can differ. No term of P\* holds both (Step 3): there `v` is
+  read at `x` only with `w = x_w` or `w` intervened on. That it does differ is not
+  proved here. D12 verifies it with exact arithmetic on its 18 W4 witnesses.
+* **Why a third value appears in W4's witnesses.** (H4) needs `|dom(w)| ≥ 3`, so W4's
+  witnesses use at least three values at the parent `w` [proved, from the previous two
+  remarks]. This agrees with D13: W4 does not apply with binary values.
+
 ## Progress
 
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
@@ -1091,3 +1264,20 @@ do, and prints the following.
     sorted, and not counted.
   * Nothing here contradicts R: the 31 are not identifiable with three values (D12's
     witnesses), as R says of residual queries.
+* `v4.412`, **W4-A, lemma W4 on paper** (asked by the owner; section "W4-A" above). Lemma
+  W4 is stated, with hypotheses (H1)–(H4):
+  * an edge `w → v`;
+  * a uniform latent bit `ℓ` whose children are `v` and `w`;
+  * an argument `x` of `v`;
+  * `w` with at least two values other than `x_w`.
+
+  It is proved that the two W4 models agree on P\*, for every noise level, and that with
+  noise both have a positive observed law. The proof uses an involution of `ℓ`, chosen for
+  each term of P\* (the flip when `v` is read at `x`, else the identity), which keeps the
+  law of the latents and maps one model's integrand to the other's.
+  * Every step is [proved], except the truncated factorization, which is [proved in
+    Lean: `doModel_fullJoint`].
+  * Proved too: (H4) is necessary for the swap to change any counterfactual.
+  * [Argued] only: that with (H4) the swap does change one. D12's 18 W4 witnesses show
+    it exactly for them.
+  * No Lean. Stopped for the owner's adversarial review, as asked.
