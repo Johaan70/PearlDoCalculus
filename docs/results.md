@@ -731,6 +731,20 @@ whose interior is latent; its latents are roots (`ADMG.exo_root`).
   with `Idc.idcCheck_iff` on `exo G U` and A4 for conditional effects
   (`ADMG.identifiableCond_exo_of_embed`) this gives the completeness of IDC for latents
   with parents (A7, `ADMG.idcCheck_iff_general`).
+- **Identification depends only on the diagram** (`ADMG/Diagram`, phase V, v4.396, after
+  the V4 review). `Identification.Identifiable` compares models on one latent DAG, while
+  SP08 Def. 2 compares all models that induce the causal diagram. On two latent DAGs with
+  the same latents whose projections have the same edges and arcs, the ID check gives the
+  same answer (`ADMG.idCheck_eq_of_proj`: both are the fixing check of the projection,
+  which does not read the rank, `ADMG.idCheckF_congr`). When each latent has edges in at
+  most one of the two graphs and the check says yes, any two models on them with the same
+  positive observed law give the same effect (`ADMG.effect_eq_of_proj`). The proof merges
+  the two graphs into one with the edges of both and the same projection
+  (`ADMG.mergeDAG`, `ADMG.latReach_merge`), on which both models live with their laws
+  unchanged (`ADMG.liftModel`), and applies `IdAlgo.idCheck_sound` there.
+  `Examples/Diagram` has two latent DAGs with the front-door diagram that satisfy the
+  hypotheses (`Examples.DiagramExamples.fd_effect_eq`). `docs/definitions.md`, section 8,
+  discusses the reading.
 - **Overlapping queries** (`ADMG/Overlap`, phase 2). Under `do(X = x)` the marginal on `Y`
   is the one on `Y \ X` (`ADMG.marginal_doModel_sdiff`), so identifiability and the ID
   check do not see `X ∩ Y` (`ADMG.identifiable_sdiff_iff`, `ADMG.idCheck_sdiff`), and the

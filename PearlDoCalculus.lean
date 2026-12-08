@@ -145,6 +145,8 @@ public import PearlDoCalculus.Nested.Permute
 public import PearlDoCalculus.Nested.Invariance
 public import PearlDoCalculus.Nested.Separator
 public import PearlDoCalculus.Nested.General
+public import PearlDoCalculus.ADMG.Diagram
+public import PearlDoCalculus.Examples.Diagram
 public import PearlDoCalculus.Nested.Verma
 public import PearlDoCalculus.Examples.Nested
 public import PearlDoCalculus.Examples.Nested3b
@@ -295,7 +297,9 @@ themselves print no axioms).
   (`ADMG.proj`, `ADMG/Projection`) is that of RERS Definition A.2, stated with paths
   (`ADMG.projLit_eq`, `ADMG/ProjLiteral`). m-separation is defined by
   walks (`ADMG.MSep`, `ADMG/MSep`); by paths it is the same (`ADMG.msepPath_iff_msep`,
-  `ADMG/MSepPath`).
+  `ADMG/MSepPath`). When the ID check says yes, two models on different latent DAGs with
+  the same projection and the same positive observed law give the same effect
+  (`ADMG.effect_eq_of_proj`, `ADMG/Diagram`; an instance in `Examples/Diagram`).
 
 * Counterfactuals (phase 4, `docs/design-phase4.md`): `Ctf/*`. Structural models with
   response functions (`Ctf.SCM`), potential responses (`Ctf.eval`) and the probability of
