@@ -309,6 +309,13 @@ V5. It is not needed before V5's first corpus run, but V5 is not done until it h
 happened. Done by the owner, with Gemini, Copilot and GPT; the responses are one unit
 each. The first (v4.396): `Identifiable` is per latent DAG, and the ID check and the
 effect it identifies depend only on the latent projection (`ADMG.effect_eq_of_proj`).
+The second (v4.397): the pairwise disjointness of the sets in Rocq's d-separation and
+back-door and front-door criteria. The third (v4.398): Rocq's ID entry point and the
+`idcheck` tool reject latents with parents instead of assuming none. The fourth (v4.399):
+reading 22 justifies the front-door criterion against Pearl09 p. 116 and compares it
+with SP08's wording, with examples where the two differ. The fifth (v4.400): line 5's test
+`size (C G V) <= 1` is shown to state SP08's C(G) = {G} under the recursion's invariant. The sixth
+(v4.401): seven readings give their alternatives and an example where the choice matters.
 
 **Unit V5: the core restated in Rocq** (design note `docs/design-rocq.md`, v4.379,
 approved with the owner's decisions in its section 7, v4.380).

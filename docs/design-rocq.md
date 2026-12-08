@@ -658,3 +658,99 @@ digest.
     different formulations, what is proved, the corpus and its result, what it shows and
     what it does not.
   * V5 is done when the owner's review (V4) has happened.
+* `v4.397`, **V4 response 2, disjointness** (about 264 changed Rocq lines; estimate 200).
+  The reviewers (Gemini) found that d-separation of sets and the back-door and front-door
+  criteria lacked the disjointness conditions under which the sources use them.
+  * **The writer** (1 CI round): `dsep` is now `disjoint3 X Y S` (X, Y, S pairwise
+    disjoint) together with `blocks_all`, its old body; `dconnected` is `disjoint3` with
+    the negation of `blocks_all`, so overlapping sets are neither d-separated nor
+    d-connected (new reading 78, `overlap_neither`, `dconnected_dsep`).
+    `backdoor_criterion` and `frontdoor_criterion` require the pairwise disjointness of
+    their three sets. The computable checks (`dsepb`, `dsepf`) test it too, with their
+    reflection lemmas.
+  * **Where the sources state it.** No definition states it (Pearl09 Def. 1, SP08 Def. 4,
+    SP06 Def. 1, RERS Suppl. pp. 2–3); the set form is used for disjoint sets in RERS
+    p. 344 (Proposition 1), p. 351 (Def. 13) and SP06 Def. 2, p. 3. For the back-door
+    criterion no page states it, and for the front-door criterion SP08 p. 1949 states it
+    only for Z ("downstream of X but upstream of Y"); there it is recorded as the owner's
+    decision (readings 8, 21, 22 revised).
+  * The sanity theorems gained the hypotheses the definitions now need (`a ∉ S`,
+    `uniq [:: a; b; c]`; without the second, `fork_dsep` and `collider_dsep` would be
+    false for a = c).
+  * **The corpus** (a trial run of the same `rocq/` tree, since a tag runs it only after
+    the commit): all 5 499 cases agree, the three negative controls disagree. The corpus
+    asks disjoint sets of its d-separation cases already, so no answer could change.
+* `v4.398`, **V4 response 3, latents without parents are checked** (about 196 changed Rocq
+  lines; estimate 120). The reviewers (Gemini; Copilot noted the specialization) found
+  that the projection and `id_case_check` assume that latent vertices have no parents,
+  without checking it.
+  * **The writer** (2 CI rounds: a missing import, then green): `id_case_check` returns
+    `option bool`, `None` exactly when an edge ends in a latent vertex
+    (`latent_exogenousb`; `id_case_check_rejected`), so a rejection cannot be read as
+    "not identifiable"; `id_case_fast` likewise, with its equality theorem. The corpus
+    checker uses the same test for well-formed graphs and compares with
+    `Some expected`; a well-formed case is never rejected (`graph_ok_accepted`,
+    `id_ok_accepted`). `CorpusSample.latent_parent_graph` (X → L → Y, X ← U → Y, L and U
+    latent) is rejected, and on it the unguarded check would say "identifiable" although
+    the true latent projection is the bow (`latent_parent_rejected`, by `vm_compute`).
+    New reading 79.
+  * **The `idcheck` tool** (main session): a latent comes from an arc `a <-> b` and has
+    edges to `a` and `b` only, so the input cannot give it a parent; the tool checks it
+    anyway before writing the Lean file and rejects the graph otherwise, and every
+    generated file proves `latents_roots` by `decide` before anything is evaluated. The
+    three example certificates check; a certificate edited to give a latent a parent
+    fails at `latents_roots`.
+  * **The corpus** (trial run of the same tree): all 5 499 cases agree, the three negative
+    controls disagree.
+* `v4.399`, **V4 response 4, the front-door criterion against Pearl09 p. 116** (reading 22
+  about 77 lines longer, estimate 60; a new file of 95 lines). Copilot doubted the
+  criterion against SP08's wording; Gemini found it matches Pearl09.
+  * **No definition changed.** Pearl09 has no named front-door definition: its one
+    front-door passage is the derivation of eq. (26) on p. 116, which SOURCES.md R5.5
+    already quotes. SP08 attributes the criterion to Pearl 1995 and 2000, which are not
+    in the source pack. Reading 22 now ties each of the five conjuncts of
+    `frontdoor_criterion` to that passage, and argues on paper that condition 1 of Def. 3
+    for {X} follows from the conjunct `backdoor_blocked G X Z set0`.
+  * **SP08's wording.** Its three conditions are compared one by one with the
+    definition: (3) coincides; (1) is read as "intercepts every directed path" (reading
+    (b)), not "blocks every front-door path" (a); (2) is read as "no unblocked back-door
+    path", not "no back-door path".
+  * **Examples** (`theories/FrontDoorReadings.v`, by `vm_compute`): SP08's own Fig. 2 (e)
+    has a back-door path from X to Z, so condition (2) read literally fails where SP08
+    says the criterion holds (`fdG_literal_backdoor`); on a graph with two treatments,
+    {Z} satisfies the criterion (`fd2_frontdoor`), fails reading (a)
+    (`fd2_not_frontdoor_paths`), and ID identifies the effect (`fd2_id`). For a single
+    treatment the reading argues, not in Rocq, that (a) and (b) agree once (2) and (3)
+    hold; the writer's search of all DAGs up to 5 vertices, outside the repository,
+    found no counterexample.
+  * **The corpus**: not rerun before the merge, since no definition or checker changed;
+    the tag's run checks it.
+* `v4.400`, **V4 response 5, line 5 of ID** (about 38 lines of reading 56, estimate 30;
+  a new file of 54 lines). Copilot asked that line 5's `size (C G V) <= 1` be documented
+  against SP08's "C(G) = {G}".
+  * **The proofs** (`theories/IdLine5.v`): a single c-component has exactly the vertices
+    of V (`C_single`); C(G_V) is empty only when V is (`C_nonempty`); so on a nonempty V
+    the test `<= 1` is `== 1` (`line5_test`); on V = ∅ with X nonempty, line 5 fires
+    (`line5_empty`).
+  * **The invariant** (argued in reading 56, line by line, not a Rocq theorem; no Rocq
+    proof uses it): Y nonempty, Y ⊆ V and X ∩ Y = ∅ hold at every recursive call, so V is
+    nonempty at every line 5. `<= 1` differs from `== 1` only on V = ∅, outside the
+    invariant, where `== 1` would reach line 7 with a call that does not decrease the
+    measure `mu`.
+  * **The corpus**: not rerun before the merge (no definition or checker changed); the
+    tag's run checks it.
+* `v4.401`, **V4 response 6, alternatives and examples for the readings** (about 104
+  lines of `DEFINITIONS.md`, estimate 120; a new file of 62 lines). GPT advised that each
+  reading be justified by its alternatives and an example where the choice matters.
+  * **Readings 1, 22, 23, 26, 33, 34 and 57** each gained the paragraphs "Alternatives"
+    and "Where it matters"; no reading taken changed. The choice matters in reading 1
+    (the literal Def. 2 would make even the observed law of X → Y unidentifiable), 22
+    (the examples of v4.399), 23 (the literal sum is not a law of Y), 26 (the literal
+    line 4 never ends on the bow, `bow_k1`, and ID could never fail) and 34 (the literal
+    formula does not depend on y_2). It does not matter in 33 (both corrections hold on
+    Fig. 3 (a), `fig3a_C`) and changes only the trace in 57 (`fig3a_C_XW1`; with an arc
+    W_2 ↔ Y_2 the trace is the paper's, `fig3a_arc_lines`, and the answer is the same).
+  * **New file** `theories/IdReadings.v` (by `vm_compute`): `bow_k1`, `fig3a_C`,
+    `fig3a_C_XW1`, `fig3a_arc_lines`.
+  * **The corpus**: not rerun before the merge (no definition or checker changed); the
+    tag's run checks it.

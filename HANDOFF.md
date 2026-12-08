@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.396` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.401` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1097,6 +1097,36 @@ the theorems. The step from two latent DAGs with different latent sets to one ve
 (the disjoint union of the latents) is described there, not proved. The Rocq
 `Identifiable` is per graph too; the theorem is in Lean only. Work stops here for the
 owner's review.
+
+v4.397, phase V, the second response to the V4 review: disjointness in the Rocq
+definitions. d-separation of sets, d-connection, and the back-door and front-door
+criteria require their three sets to be pairwise disjoint, as the sources use them
+(RERS p. 344, SP06 Def. 2; for the two criteria the owner's decision, since no page states
+it). Overlapping sets are neither d-separated nor d-connected. The corpus run on the same
+tree agrees on all 5 499 cases. Details in `docs/design-rocq.md`, section 8.
+
+v4.398, the third response: latents without parents are checked, not assumed. In Rocq,
+`id_case_check` returns `None` when an edge ends in a latent vertex (`option bool`, so a
+rejection is not "not identifiable"), and the corpus checker uses the same test. The
+`idcheck` tool rejects such a graph, and every certificate proves `latents_roots` by
+`decide` first. The corpus run on the same tree agrees on all 5 499 cases.
+
+v4.399, the fourth response: reading 22 (the front-door criterion) justified against
+Pearl09 p. 116, the derivation of eq. (26), conjunct by conjunct, since Pearl09 has no
+named front-door definition. SP08's three conditions are compared with the definition;
+`rocq/theories/FrontDoorReadings.v` shows by `vm_compute` where the literal wording gives
+another answer (SP08's own Fig. 2 (e), and a graph with two treatments). No definition
+changed.
+
+v4.400, the fifth response: line 5's test `size (C G V) <= 1` against SP08's
+C(G) = {G}. `rocq/theories/IdLine5.v` proves that a single c-component has all of V and
+that on a nonempty V the test is `== 1`; reading 56 argues the invariant that keeps V
+nonempty at every line 5, and why `<= 1` rather than `== 1` (the measure decreases on
+every input).
+
+v4.401, the sixth response: readings 1, 22, 23, 26, 33, 34 and 57 of
+`rocq/DEFINITIONS.md` give their alternatives and an example where the choice matters,
+some proved by `vm_compute` in `rocq/theories/IdReadings.v`. No reading taken changed.
 
 The project now has 189 Lean files, 188 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 600 lines (v4.396). The largest file, `ADMG/MSep.lean`,

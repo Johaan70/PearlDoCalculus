@@ -80,8 +80,16 @@ with the value types `Hedge.PM.Val2 U` from the printed hedge alone, by
 (`hedge_case`). The translation from the text file to the graph is not verified; the
 certificate lists the numbering, so a reader can check it.
 
+**Latents have no parents.** Every latent comes from an arc `a <-> b` and gets edges to `a`
+and `b` only, so the input language cannot give a latent a parent. The tool still checks it
+before writing the Lean file, and rejects the graph otherwise; and every generated file
+proves `latents_roots : ∀ u ∈ U, ∀ w, ¬ G.edge w u` by `decide` before anything is
+evaluated, so `lean` fails on a graph whose latents have parents. This is the hypothesis
+under which the latents are read as the bidirected arcs of the input, and the hypothesis of
+`Hedge.idCheck_iff`.
+
 **Errors.** Unreadable lines, unknown or latent names in the query, an outcome `Y` inside
-`X ∪ W`, and cycles of directed edges are reported with exit code 1.
+`X ∪ W`, cycles of directed edges, and a latent with a parent are reported with exit code 1.
 -/
 
 namespace IdCheckTool
@@ -199,7 +207,12 @@ def number (items : List Item) : Except String Numbered := do
   let latEdges := (lat.zipIdx).flatMap fun ((a, b), i) => [(i, idx a), (i, idx b)]
   let dirEdges := dir.map fun (a, b) => (idx a, idx b)
   let latLabels := lat.toArray.map fun (a, b) => s!"latent of {a} <-> {b}"
-  return { label := latLabels ++ order, nLat := k, edges := latEdges ++ dirEdges, index }
+  let edges := latEdges ++ dirEdges
+  -- the latents must have no parents: the projection reads them as bidirected arcs, and the
+  -- completeness theorems assume it (`Hedge.idCheck_iff`)
+  if let some (a, b) := edges.find? fun (_, b) => b < k then
+    .error s!"the latent variable {b} would have the parent {a}; latent variables must have no parents"
+  return { label := latLabels ++ order, nLat := k, edges, index }
 
 /-! ## The Lean file -/
 
@@ -264,6 +277,9 @@ def header (src : String) (g : Numbered) (s : Sets) : String :=
   s!"/-- The names of the vertices, for printing the formula. -/\n" ++
   s!"def names : Array String := #[{", ".intercalate (g.label.toList.map fun l => s!"\"{l}\"")}]\n\n" ++
   s!"/-- The latent variables. -/\ndef U : Finset (Fin {n}) := {lat}\n" ++
+  "/-- The latent variables have no parents, checked by the kernel before anything is\n" ++
+  "evaluated (the hypothesis of `Hedge.idCheck_iff`). -/\n" ++
+  "theorem latents_roots : ∀ u ∈ U, ∀ w, ¬ G.edge w u := by decide\n" ++
   s!"/-- The intervention. -/\ndef X : Finset (Fin {n}) := {finsetLit s.x}\n" ++
   s!"/-- The outcome. -/\ndef Y : Finset (Fin {n}) := {finsetLit s.y}\n" ++
   (match s.w with
