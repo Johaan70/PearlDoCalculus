@@ -9,12 +9,13 @@
    negative controls, each a well-formed case that disagrees. [formula_details] gives,
    for every failing formula case, the values at one environment.
    Theorems: [dsep_answerP], [dsep_answer_dsepb], [id_answer_check] (the answers are
-   those of R2 and R6), [corpus_ok_dsep], [corpus_ok_id], [corpus_ok_formula],
+   those of R2 and R6), [latent_exogenousbP], [graph_ok_accepted], [id_ok_accepted] (a
+   well-formed graph is never rejected by the ID entry point), [corpus_ok_dsep], [corpus_ok_id], [corpus_ok_formula],
    [corpus_ok_header] (what [corpus_ok] guarantees). Readings in rocq/DEFINITIONS.md,
    readings 62-66 and 67-76. *)
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path.
 From mathcomp Require Import fintype finset.
-From PearlRocq Require Import Graph DSep DSepCheck DSepFast CorpusGraph IdAlgorithm IdFast.
+From PearlRocq Require Import Graph Model DSep DSepCheck DSepFast CorpusGraph IdAlgorithm IdFast.
 From PearlRocq Require Import CorpusFormat FormulaSem FormulaQ.
 
 Unset Printing Implicit Defensive.
@@ -41,11 +42,12 @@ Definition disjoint_sets (s t : seq nat) : bool := all (fun v => v \notin t) s.
 
 (* A well-formed graph (n, edges, latent), CORPUS.md, section 2: n >= 1, at most 12
    vertices (section 6, format version 2), every edge between two distinct vertices below
-   n, the edges strictly increasing, latent a vertex set, no edge into a latent vertex,
-   and no directed cycle (Graph.v [acyclic], by [corpus_acyclicP]). *)
+   n, the edges strictly increasing, latent a vertex set, no edge into a latent vertex
+   (IdAlgorithm.v [latent_exogenousb], the condition of the ID entry point), and no
+   directed cycle (Graph.v [acyclic], by [corpus_acyclicP]). *)
 Definition graph_ok (n : nat) (es : seq (nat * nat)) (L : seq nat) : bool :=
   [&& 0 < n, n <= 12, all (fun e => [&& e.1 < n, e.2 < n & e.1 != e.2]) es,
-      sorted edge_lt es, vset_ok n L, all (fun e => e.2 \notin L) es
+      sorted edge_lt es, vset_ok n L, latent_exogenousb es L
     & corpus_acyclic n es L].
 
 Definition graph_n (g : graph) : nat := g.1.1.
@@ -92,8 +94,11 @@ Definition id_ok (k : nat) (c : id_case) : bool :=
       id_Y c != [::], disjoint_sets (id_X c) (graph_latent g),
       disjoint_sets (id_Y c) (graph_latent g) & disjoint_sets (id_X c) (id_Y c)].
 
-(* The computed answer: ID of SP08 Fig. 4 (p. 1952) returns an expression. *)
-Definition id_answer (c : id_case) : bool := id_case_fast (id_graph c) (id_X c) (id_Y c).
+(* The computed answer: Some true when ID of SP08 Fig. 4 (p. 1952) returns an expression,
+   Some false when it fails, None when the graph is rejected (a latent vertex has a
+   parent; reading 79), which a well-formed case excludes ([id_ok_accepted]). *)
+Definition id_answer (c : id_case) : option bool :=
+  id_case_fast (id_graph c) (id_X c) (id_Y c).
 
 (* The entries of one case at position k: none when it is well-formed and agrees. *)
 Definition dsep_entry (k : nat) (c : dsep_case) : seq failure :=
@@ -104,8 +109,8 @@ Definition dsep_entry (k : nat) (c : dsep_case) : seq failure :=
 
 Definition id_entry (k : nat) (c : id_case) : seq failure :=
   if id_ok k c then
-    (if id_answer c == id_expected c then [::]
-     else [:: (1, k, 0, id_expected c, id_answer c)])
+    (if id_answer c == Some (id_expected c) then [::]
+     else [:: (1, k, 0, id_expected c, odflt false (id_answer c))])
   else [:: (1, k, 1, id_expected c, false)].
 
 (* The fields of a formula case (id, g, X, Y, f, models, expected), CORPUS.md 5.4. *)
@@ -250,13 +255,56 @@ Proof. exact: id_case_fastE. Qed.
 Theorem graph_ok_acyclic n es L : graph_ok n es L -> acyclic (cgraph n es L).
 Proof. by case/and5P=> _ _ _ _ /and3P[_ _ /corpus_acyclicP]. Qed.
 
+(* The condition of the ID entry point is R3's [latent_exogenous] (Model.v, reading 12) on
+   the corpus graph, when its edges join vertices below n. *)
+Theorem latent_exogenousbP n es L :
+  all (fun e => (e.1 < n) && (e.2 < n)) es ->
+  reflect (latent_exogenous (cgraph n es L)) (latent_exogenousb es L).
+Proof.
+move=> En; apply: (iffP allP) => [H | H [a b] ees].
+- apply/forall_inP => l; rewrite cgraph_latent => lL.
+  apply/eqP/setP => u; rewrite in_set0 in_pa cgraph_edge.
+  apply/negbTE/negP => ul.
+  by move: (H _ ul); rewrite /= lL.
+- have /andP[an bn] : (a < n) && (b < n) := allP En _ ees.
+  rewrite /=; apply/negP => bL.
+  have lat : Ordinal bn \in latent (cgraph n es L) by rewrite cgraph_latent; exact: bL.
+  have pe : Ordinal an \in pa (cgraph n es L) (Ordinal bn).
+    by rewrite in_pa cgraph_edge; exact: ees.
+  by move/forall_inP/(_ _ lat)/eqP: H => P0; rewrite P0 in_set0 in pe.
+Qed.
+
+(* A well-formed graph is accepted by the ID entry point, and its latent vertices have no
+   parents in the sense of R3. *)
+Theorem graph_ok_accepted n es L X Y :
+  graph_ok n es L ->
+  latent_exogenous (cgraph n es L) /\
+  id_case_check (n, es, L) X Y
+  = Some (id_check (projection es L) (observed_of n L) X Y).
+Proof.
+case/and5P=> _ _ Ee _ /and3P[_ LE _].
+have En : all (fun e => (e.1 < n) && (e.2 < n)) es.
+  apply/allP => e /(allP Ee) /and3P[e1 e2 _].
+  by apply/andP; split; [exact: e1 | exact: e2].
+split; first exact: (elimT (latent_exogenousbP n es L En) LE).
+by rewrite id_case_checkE LE.
+Qed.
+
+Theorem id_ok_accepted k c : id_ok k c -> id_answer c != None.
+Proof.
+case: c => [[[[i [[n es] L]] X] Y] e] /and3P[_ G _].
+have [_ E] := graph_ok_accepted n es L X Y G.
+change (id_case_fast (n, es, L) X Y != None).
+by rewrite id_case_fastE E.
+Qed.
+
 (* What [corpus_ok] guarantees. *)
 Lemma dsep_entry_nil k c :
   dsep_entry k c = [::] -> dsep_ok k c /\ dsep_answer c = dsep_expected c.
 Proof. by rewrite /dsep_entry; case: (dsep_ok k c) => //; case: eqP. Qed.
 
 Lemma id_entry_nil k c :
-  id_entry k c = [::] -> id_ok k c /\ id_answer c = id_expected c.
+  id_entry k c = [::] -> id_ok k c /\ id_answer c = Some (id_expected c).
 Proof. by rewrite /id_entry; case: (id_ok k c) => //; case: eqP. Qed.
 
 Lemma dsep_entry_key k c f : f \in dsep_entry k c -> entry_key f = (0, k).
@@ -352,7 +400,7 @@ Qed.
 (* Likewise for the ID cases. *)
 Theorem corpus_ok_id (ic : id_case) v cn ctl ds ics fs k :
   corpus_ok v cn ctl ds ics fs -> k < size ics -> (1, k) \notin ctl ->
-  id_ok k (nth ic ics k) /\ id_answer (nth ic ics k) = id_expected (nth ic ics k).
+  id_ok k (nth ic ics k) /\ id_answer (nth ic ics k) = Some (id_expected (nth ic ics k)).
 Proof.
 move=> /andP[/eqP K _] kS nc; apply: id_entry_nil.
 case E: (id_entry k (nth ic ics k)) => [//|f fs'].

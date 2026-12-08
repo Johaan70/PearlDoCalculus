@@ -133,18 +133,26 @@ Qed.
 
 End Related.
 
-(* The ID case of the corpus (CORPUS.md, section 4), as R6's [id_case_check]. *)
-Definition id_case_fast (g : nat * seq (nat * nat) * seq nat) (X Y : seq nat) : bool :=
+(* The ID case of the corpus (CORPUS.md, section 4), as R6's [id_case_check]: None when
+   a latent vertex has a parent (reading 79). *)
+Definition id_case_fast (g : nat * seq (nat * nat) * seq nat) (X Y : seq nat)
+    : option bool :=
   let: (n, es, L) := g in
-  ID_f (fuel (observed_of n L)) (fast_mgraph n (projection es L)) (observed_of n L) X Y
-  == Some true.
+  if latent_exogenousb es L then
+    Some (ID_f (fuel (observed_of n L)) (fast_mgraph n (projection es L)) (observed_of n L)
+            X Y == Some true)
+  else None.
 
 Theorem id_case_fastE g X Y : id_case_fast g X Y = id_case_check g X Y.
 Proof.
 case: g => [[n es] L].
-change ((ID_f (fuel (observed_of n L)) (fast_mgraph n (projection es L))
-           (observed_of n L) X Y == Some true)
-        = (ID (fuel (observed_of n L)) (projection es L) (observed_of n L) X Y
-           == Some true)).
+change ((if latent_exogenousb es L then
+           Some (ID_f (fuel (observed_of n L)) (fast_mgraph n (projection es L))
+                   (observed_of n L) X Y == Some true)
+         else None)
+        = (if latent_exogenousb es L then
+             Some (ID (fuel (observed_of n L)) (projection es L) (observed_of n L) X Y
+                     == Some true)
+           else None)).
 by rewrite (ID_fE _ _ (fast_dir n _) (fast_bi n _)).
 Qed.

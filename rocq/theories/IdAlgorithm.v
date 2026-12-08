@@ -2,8 +2,9 @@
    computable decision: one step of the algorithm ([id_step], the seven lines), the
    recursion ([ID], with fuel), the proof that the fuel never runs out ([ID_total],
    [ID_terminates]), the check [id_check], and its form on the corpus graphs of
-   rocq/CORPUS.md, section 4 ([id_case_check]). Sources: rocq/SOURCES.md, sections
-   R6.3-R6.5; readings in rocq/DEFINITIONS.md (readings 26, 28-32, 53, 55, 56, 58). *)
+   rocq/CORPUS.md, section 4 ([id_case_check], which rejects a graph whose latent
+   vertices have parents, [latent_exogenousb]). Sources: rocq/SOURCES.md, sections
+   R6.3-R6.5; readings in rocq/DEFINITIONS.md (readings 26, 28-32, 53, 55, 56, 58, 79). *)
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path.
 From PearlRocq Require Import MixedGraph.
 
@@ -194,7 +195,32 @@ rewrite /id_check; have := ID_terminates G V X Y.
 by case: (ID (fuel V) G V X Y) => [[]|].
 Qed.
 
+(* No latent vertex has a parent: no edge (a, b) of es ends in a vertex of L. This is the
+   condition under which [projection] is the latent projection (MixedGraph.v; RERS
+   Def. A.2, Suppl. p. 3; rocq/CORPUS.md, section 2), and R3's [latent_exogenous] on the
+   corpus graph (Model.v; RERS p. 344, SP08 Def. 1, p. 1943; reading 12; reflection
+   lemma [latent_exogenousbP] in CorpusCheck.v). *)
+Definition latent_exogenousb (es : seq (nat * nat)) (L : seq nat) : bool :=
+  all (fun e => e.2 \notin L) es.
+
 (* The ID case of the corpus (rocq/CORPUS.md, section 4): ID run on the mixed graph of
-   g = (n, edges, latent) (its latent projection, section 2) with the sets Y and X. *)
-Definition id_case_check (g : nat * seq (nat * nat) * seq nat) (X Y : seq nat) : bool :=
-  let: (n, es, L) := g in id_check (projection es L) (observed_of n L) X Y.
+   g = (n, edges, latent) (its latent projection, section 2) with the sets Y and X. The
+   input is rejected (None) when a latent vertex has a parent, since the mixed graph is
+   then not the latent projection; otherwise the answer is Some b, b true when ID returns
+   an expression and false when it fails (reading 79). *)
+Definition id_case_check (g : nat * seq (nat * nat) * seq nat) (X Y : seq nat)
+    : option bool :=
+  let: (n, es, L) := g in
+  if latent_exogenousb es L then Some (id_check (projection es L) (observed_of n L) X Y)
+  else None.
+
+Lemma id_case_checkE n es L X Y :
+  id_case_check (n, es, L) X Y =
+  if latent_exogenousb es L then Some (id_check (projection es L) (observed_of n L) X Y)
+  else None.
+Proof. by []. Qed.
+
+(* A rejection is exactly a latent vertex with a parent. *)
+Theorem id_case_check_rejected n es L X Y :
+  (id_case_check (n, es, L) X Y == None) = ~~ latent_exogenousb es L.
+Proof. by rewrite id_case_checkE; case: (latent_exogenousb es L). Qed.

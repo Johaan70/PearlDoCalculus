@@ -91,6 +91,8 @@ IdAlgorithm id_step_dec
 IdAlgorithm ID_total
 IdAlgorithm ID_terminates
 IdAlgorithm id_check_false
+IdAlgorithm id_case_checkE
+IdAlgorithm id_case_check_rejected
 IdExamples bow_id
 IdExamples fig1_id
 IdExamples frontdoor_id
@@ -119,6 +121,9 @@ CorpusCheck dsep_answerP
 CorpusCheck dsep_answer_dsepb
 CorpusCheck id_answer_check
 CorpusCheck graph_ok_acyclic
+CorpusCheck latent_exogenousbP
+CorpusCheck graph_ok_accepted
+CorpusCheck id_ok_accepted
 CorpusCheck corpus_ok_dsep
 CorpusCheck corpus_ok_id
 CorpusCheck corpus_ok_formula
@@ -130,6 +135,7 @@ CorpusSample malformed_dsep_failures
 CorpusSample malformed_id_failures
 CorpusSample malformed_not_ok
 CorpusSample header_failures
+CorpusSample latent_parent_rejected
 VTree vget_build
 VTree vget_upd
 FormulaList mem_assigns

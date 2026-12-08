@@ -36,7 +36,7 @@ are settled (R9 pass, "Status of the readings" below).
 | ancestors in a subgraph | `MixedGraph.v`: `closure`, `An`, `AnP` | 3, 24 |
 | c-components, C(G) | `MixedGraph.v`: `sib`, `district`, `C`, `districtP`, `CP` | 25, 56 |
 | topological ordering | not formalized | 32 |
-| the ID algorithm, lines 1–7, and the check | `IdAlgorithm.v`: `id_step`, `ID`, `id_check`, `id_case_check` | 26, 28–32, 53, 55, 56, 58 |
+| the ID algorithm, lines 1–7, and the check | `IdAlgorithm.v`: `id_step`, `ID`, `id_check`, `latent_exogenousb`, `id_case_check` | 26, 28–32, 53, 55, 56, 58, 79 |
 | ID on the papers' figures | `IdExamples.v`: `fig1_id`, `fig2_id`, `fig3a_id`, `fig3b_id`, `fig6_id`, `fig3a_lines` | 33, 34, 57 |
 | fast d-separation and ID checks | `Reach.v`, `DSepFast.v`: `dsepf`, `dsepfP`; `IdFast.v`: `id_case_fastE` | 59, 60, 61 |
 | corpus graphs, format and checker | `CorpusGraph.v`: `cgraph`; `CorpusFormat.v`; `CorpusCheck.v`: `corpus_failures`, `corpus_ok` | 62–66 |
@@ -427,9 +427,14 @@ papers' sentences.
   (the recursion, with fuel k: `Some true` when ID returns an expression, `Some false`
   when it throws FAIL, `None` only when the fuel runs out); `ID_lines` (the lines that
   fire, a trace); `mu V X = |V|² + |V \ X|` (the measure); `fuel V = |V|² + |V| + 1`;
-  `id_check G V X Y` (`ID (fuel V) G V X Y == Some true`); `id_case_check g X Y` (the
-  check on a corpus graph g = (n, edges, latent), `CORPUS.md` section 4: `id_check` on
-  `projection` and `observed_of`). Theorems: `id_step_dec` (every recursive call
+  `id_check G V X Y` (`ID (fuel V) G V X Y == Some true`); `latent_exogenousb es L` (no
+  edge of es ends in a latent vertex: no latent vertex has a parent); `id_case_check g X
+  Y` (the check on a corpus graph g = (n, edges, latent), `CORPUS.md` section 4, of type
+  `option bool`: `None` when `latent_exogenousb` fails, the input rejected, since
+  `projection` is then not the latent projection; otherwise `Some` of `id_check` on
+  `projection` and `observed_of`; reading 79), `id_case_checkE` (its unfolding),
+  `id_case_check_rejected` (it is `None` exactly when a latent vertex has a parent).
+  Theorems: `id_step_dec` (every recursive call
   decreases `mu`), `ID_total` (with fuel above `mu V X`, ID returns or fails),
   `ID_terminates` (the fuel of `id_check` suffices), `id_check_false` (a false check is a
   FAIL at line 5, not a lack of fuel). Helpers: `mu_lt_size`, `mu_line3`, `mu_line4`,
@@ -507,7 +512,8 @@ checker's answers are those of the reviewed definitions.
   tabulated), `closure_f` (`closure` stopping at its fixpoint, `closure_fE`), `An_f`,
   `C_f`, `id_step_f` (R6's `id_step`, each set computed once), `ID_f`; theorems
   `id_step_fE`, `ID_fE` (equal to R6's `id_step` and `ID` on a graph with the same
-  relations), `id_case_fastE` (`id_case_fast` equals R6's `id_case_check`).
+  relations), `id_case_fastE` (`id_case_fast` equals R6's `id_case_check`, rejection
+  included).
 
 ### Corpus format and checker
 
@@ -516,8 +522,10 @@ checker's answers are those of the reviewed definitions.
   `model`, `formula` (constructors `fOne`, `fP`, `fMul`, `fDiv`, `fSum`),
   `formula_case` (the shapes of `CORPUS.md` section 6). `theories/CorpusCheck.v`:
   `vset_ok` (a vertex set), `edge_lt`, `disjoint_sets`, `graph_ok` (a well-formed graph,
-  n ≤ 12 included), `dsep_ok`, `id_ok` (well-formed cases at a position), `dsep_answer`,
-  `id_answer` (the computed answers), `dsep_entry`, `id_entry`, `formula_entry`; the
+  n ≤ 12 included; its condition on latent vertices is IdAlgorithm.v's
+  `latent_exogenousb`), `dsep_ok`, `id_ok` (well-formed cases at a position),
+  `dsep_answer`, `id_answer` (the computed answers; `id_answer` is an `option bool`,
+  `None` for a rejected graph, and the failure entry records `odflt false` of it), `dsep_entry`, `id_entry`, `formula_entry`; the
   projections of the tuples `graph_n`, `graph_edges`, `graph_latent`, `graph_okb`,
   `dsep_id`, ..., `dsep_expected`, `id_id`, ..., `id_expected`; the failure entries
   (notation `failure`) with `entry_key`, `entry_keys`, `entry_reason`; the lists per
@@ -527,9 +535,13 @@ checker's answers are those of the reviewed definitions.
   of ID cases is the parameter `ics`, since `is` is a keyword of Rocq), `failures_ok`,
   `corpus_ok` (the pass rule). Theorems: `dsep_answerP` (the d-separation answer reflects
   R2's `dsep`), `dsep_answer_dsepb` (it equals R2's `dsepb`), `id_answer_check` (the ID
-  answer equals R6's `id_case_check`), `graph_ok_acyclic`, `corpus_ok_dsep`,
-  `corpus_ok_id` (in a passing corpus every case that is not a control is well-formed
-  and its computed answer is its expected answer), `corpus_ok_header` (a passing corpus
+  answer equals R6's `id_case_check`), `graph_ok_acyclic`, `latent_exogenousbP`
+  (`latent_exogenousb` reflects R3's `latent_exogenous` on `cgraph`, for edges between
+  vertices below n), `graph_ok_accepted` (a well-formed graph satisfies R3's
+  `latent_exogenous` and is accepted by `id_case_check`), `id_ok_accepted` (the answer of
+  a well-formed ID case is never `None`), `corpus_ok_dsep`, `corpus_ok_id` (in a passing
+  corpus every case that is not a control is well-formed and its computed answer is its
+  expected answer, for ID cases `Some` of it), `corpus_ok_header` (a passing corpus
   has version 2 and the right counts). `rocq/corpus/Run.v` (not in `_CoqProject`) runs
   the checker on the exported `CorpusData.v`, under the logical path `PearlCorpus`.
 
@@ -547,7 +559,12 @@ checker's answers are those of the reviewed definitions.
   (a wrong version and wrong counts are reported; since R8 the formula case there meets
   a zero denominator, section R8 below). Since R8 the sample has 6 formula cases and a
   third control (formula case 3): `corpus_counts` is (27, 22, 6), `corpus_controls` is
-  [(0, 4); (1, 12); (2, 3)].
+  [(0, 4); (1, 12); (2, 3)]. Since V4 response 3, `latent_parent_rejected`: on
+  `latent_parent_graph` (X → L → Y and X ← U → Y, L and U latent, so the latent L has the
+  parent X) the ID entry point answers `None` (`id_case_check` and `id_case_fast`), the
+  graph is not well-formed, an ID case on it is reported as malformed, and the
+  unguarded `id_check` on `projection` would answer "identifiable", although the latent
+  projection of the graph is the bow (reading 79).
 
 ## R8. The formula cases
 
@@ -1287,7 +1304,9 @@ them has been checked against published errata.
     answers false when one fails, which is the same Boolean as stopping at the first
     FAIL. The check does not test its input conditions (X and Y observed, disjoint, Y
     nonempty, reading 31); `id_case_check` assumes them, as the corpus guarantees, and
-    the corpus checker (R7) tests well-formedness.
+    the corpus checker (R7) tests well-formedness. Since V4 response 3, `id_case_check`
+    tests one condition on its graph itself, that no latent vertex has a parent
+    (reading 79).
 
 59. **Pearl09 p. 106, Def. 1: "If S blocks *all* paths from X to Y".** A check that
     enumerates the paths is exponential in the number of vertices. Reading taken:
@@ -1464,3 +1483,26 @@ them has been checked against published errata.
     (`overlap_neither`, `overlap_neither_collider3`), and for disjoint sets d-connection
     is exactly the negation of d-separation (`dconnected_dsep`). For single vertices,
     the sentence applies to paths and `dsep_vertices` as before.
+
+79. **`CORPUS.md` section 2: "Since latent vertices have no parents, this is the latent
+    projection of RERS Def. A.2 (Suppl. p. 3)"; RERS p. 344: "Given a DAG G with vertex
+    set V ∪̇ L"; SP08 Def. 1, p. 1943 (U, the background variables, have no parents).**
+    `projection` (MixedGraph.v) is the latent projection only when no latent vertex has
+    a parent (reading 54); until V4 only the corpus well-formedness (`graph_ok`) checked
+    that, not the ID entry point. On a graph that violates it, `projection` can drop a
+    directed path through a latent vertex, and ID then answers on the wrong mixed graph
+    (`latent_parent_rejected`: "identifiable" on a graph whose latent projection is the
+    bow). Two ways to make the entry point refuse such input: (a) an `option bool`
+    answer, `None` for a rejected input; (b) a separate validity function that every
+    caller must test. Reading taken (V4 response 3): (a). `id_case_check g X Y` (and
+    `id_case_fast`, equal to it) is `None` when `latent_exogenousb es L` fails, and
+    `Some b` otherwise, b being R6's `id_check` (true: ID returns an expression; false:
+    FAIL). Why (a): the rejection is part of the answer's type, so it cannot be read as
+    "not identifiable" (`Some false`), and no caller can forget the test. The condition
+    is R3's `latent_exogenous` on the corpus graph (`latent_exogenousbP`); the corpus
+    excludes such graphs (`graph_ok` uses the same `latent_exogenousb`), so a well-formed
+    case is never rejected (`graph_ok_accepted`, `id_ok_accepted`) and no corpus answer
+    changes; the failure entry records the Boolean answer (`odflt false`), as before.
+    The other input conditions (X and Y observed, disjoint, Y nonempty, reading 31; n,
+    the edges and the vertex sets in range) are still left to the corpus checker
+    (reading 58).
