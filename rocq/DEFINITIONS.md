@@ -29,7 +29,7 @@ are settled (R9 pass, "Status of the readings" below).
 | the bow is not identifiable | `Bow.v`: `bow`, `bow_model`, `bow_not_identifiable` | 19, 48 |
 | back-door path, back-door criterion | `Criteria.v`: `backdoor_path`, `backdoor_blocked`, `backdoor_criterion` | 20, 21 |
 | back-door formula | `BackDoor.v`: `bdG`, `backdoor_formula`; `Adjustment.v` | 21, 49, 50, 51 |
-| front-door criterion and formula | `Criteria.v`: `intercepts`, `frontdoor_criterion`, `frontdoor_blocked`; `FrontDoor.v`: `fdG`, `frontdoor_formula` | 22, 23, 49, 50, 51 |
+| front-door criterion and formula | `Criteria.v`: `intercepts`, `frontdoor_criterion`, `frontdoor_blocked`; `FrontDoor.v`: `fdG`, `frontdoor_formula`; `FrontDoorReadings.v`: `fdG_literal_backdoor`, `fd2_frontdoor`, `fd2_not_frontdoor_paths` | 22, 23, 49, 50, 51 |
 | the front-door effect is identifiable | `FrontDoorId.v`: `frontdoor_identifiable`; `Transport.v` | 47, 52 |
 | mixed graph, induced subgraph, G \ X, G_{X̄} | `MixedGraph.v`: `mgraph`, `rin`, `diff`, `bar` | 24, 53 |
 | latent projection | `MixedGraph.v`: `projection`, `observed_of` | 54 |
@@ -333,6 +333,13 @@ are settled (R9 pass, "Status of the readings" below).
   background variables are arbitrary; corollary `frontdoor_formula_xy`. Helpers:
   `fdS`, `fdT` (the two sums over the values of U), `fd_prob_obs`, `fd_prob_ZX`,
   `fd_cond_YZX`, `fd_sum_x`, `fd_Pdo`.
+  `theories/FrontDoorReadings.v` (V4 response 4, the examples of reading 22, by
+  `vm_compute`): `fdG_literal_backdoor` (Fig. 2 (e) has the back-door path
+  X ← U → Y ← Z from X to Z); the graph `fd2G` (`cgraph` of `fd2_edges`, `fd2_latent`;
+  vertices `tU`, `tX1`, `tX2`, `tZ`, `tY`), `fd2_ok`, `fd2G_acyclic`,
+  `fd2G_latent_exogenous`; theorems `fd2_frontdoor` ({Z} satisfies the criterion
+  relative to ({X_1, X_2}, {Y})), `fd2_not_frontdoor_paths` (but does not block every
+  front-door path), `fd2_id` (ID identifies the effect); helper `set_seq2`.
 
 ### The front-door effect is identifiable (theorem, R5b)
 
@@ -727,7 +734,7 @@ owner's decision; reading 78 was added.
 | 19 (the positive models of the bow) | R4 | confirmed (`bow_model`) | SP08 p. 1967 |
 | 20 (back-door path; blocking a separate condition) | R5 | confirmed (`backdoor_path`) | Pearl09 p. 114; SP08 p. 1947 |
 | 21 (back-door criterion for sets) | R5; V4 | revised in R5: pairwise disjointness of X, Y, S dropped from the definition, since Def. 3 states only its two conditions; revised after V4: added again, by the owner's decision | Pearl09 Def. 3, p. 114 |
-| 22 (front-door criterion, condition (b)) | R5; V4 | confirmed (`frontdoor_criterion`); after V4, X, Y, Z pairwise disjoint added | SP08 p. 1949 |
+| 22 (front-door criterion, condition (b)) | R5; V4 | confirmed (`frontdoor_criterion`); after V4, X, Y, Z pairwise disjoint added; V4 response 4: stated against Pearl09 p. 116 condition by condition, with examples where SP08's literal wording differs | SP08 p. 1949; Pearl09 p. 116 |
 | 28 (the ID check as the control flow of lines 1–7) | R6 | confirmed (`id_step`, `ID`, `id_check`) | SP08 Fig. 4, p. 1952 |
 
 Some readings treat a printed sentence as an apparent misprint (readings 1, 23, 33, 34),
@@ -957,7 +964,7 @@ them has been checked against published errata.
 22. **SP08 p. 1949: "Clearly, in order for this to happen Z must d-separate all
     front-door paths from X to Y."** Two readings: (a) every path from X to Y whose first
     edge points away from X is blocked by Z; (b) every directed path from X to Y contains
-    a vertex of Z (Pearl's original front-door condition, which SP08 cites). (a) implies
+    a vertex of Z (the form of Pearl09's derivation on p. 116, below). (a) implies
     (b): a directed path from X to Y that avoids Z is a front-door path that Z does not
     block. "there are no back-door paths from X to Z": read literally, it does not hold in
     the paper's own example, Fig. 2 (e), which has the back-door path X ↔ Y ← Z (blocked
@@ -973,13 +980,83 @@ them has been checked against published errata.
     in the graph" (Z consists of intermediate variables, neither X nor Y); X disjoint
     from Y is not stated on p. 1949; it is the condition of the effect P(y|do(x)) that
     the criterion identifies (reading 31; SP06 Def. 2, p. 3, "Y, X, Z are disjoint"), and
-    it is recorded as the owner's decision. Pearl09 has no front-door definition; its
-    derivation on p. 116 (eq. (26)) uses W_3, distinct from X and Y. Why (b): it is the weaker of the two, so the formula
-    proved under it also covers (a), and it is what SP08's justification describes ("the
-    downward flow of the effect of X on Y can be decomposed into the flow from X to Z, and
-    the flow from Z to Y"). Reading (a) is defined as well (`frontdoor_blocked`), and the
-    graph of Fig. 2 (e) satisfies both (`fdG_frontdoor`, `fdG_frontdoor_paths`), so the
-    choice does not affect R5's results.
+    it is recorded as the owner's decision. Why (b): it is the weaker of the two, so the
+    formula proved under it also covers (a), and it is what SP08's justification
+    describes ("the downward flow of the effect of X on Y can be decomposed into the flow
+    from X to Z, and the flow from Z to Y"). Reading (a) is defined as well
+    (`frontdoor_blocked`), and the graph of Fig. 2 (e) satisfies both (`fdG_frontdoor`,
+    `fdG_frontdoor_paths`), so the choice does not affect R5's results.
+
+    *Pearl09's form, condition by condition (V4 response 4).* Pearl09 has no definition
+    of the front-door criterion: the word "front-door" does not occur in it, and its one
+    front-door passage is in Section 3.3.2, "General control of confounding" (p. 116), on
+    the model of its Fig. 4 (p. 114) "if W_3 is the only observed covariate": "first we
+    estimate P(w_3|do(x)) = P(w_3|x) (by virtue of the fact that there exists no
+    unblocked back-door path from X to W_3), second we estimate P(y|do(w_3)) (since X
+    constitutes a sufficient set for the effect of W_3 on Y) and, finally, we combine the
+    two effects together and obtain P(y|do(x)) = ∑_{w_3} P(w_3|do(x))P(y|do(w_3)) (26)".
+    SP08 names the criterion "the front-door criterion (Pearl, 1995, 2000)" (p. 1949);
+    those two publications are not in the source pack, and nothing here rests on them.
+    The five conjuncts of `frontdoor_criterion G X Y Z`, with X = {X}, Y = {Y} and
+    Z = {W_3}, against p. 116:
+    * `disjoint3 X Y Z`: W_3 is a covariate other than X and Y; X ≠ Y is the owner's
+      decision (above).
+    * `Z \subset observed G`: W_3 is "the only observed covariate" (p. 116: "no set of
+      observed covariates can block the paths from X to Y through Z_3").
+    * `intercepts G X Y Z`: eq. (26) sums over w_3 alone, which carries the whole effect
+      of X on Y only if every directed path from X to Y passes through W_3; in Fig. 4 the
+      only one is X → W_3 → Y (`SOURCES.md` R5.4). Pearl09 does not state this as a
+      condition; SP08 states it as "the flow from X to Z, and the flow from Z to Y".
+    * `backdoor_blocked G X Z set0`: "there exists no unblocked back-door path from X to
+      W_3", blocked as in Def. 1 by the empty set.
+    * `backdoor_blocked G Z Y X`: "X constitutes a sufficient set for the effect of W_3
+      on Y", i.e. {X} is admissible by Def. 3 (p. 114) relative to (W_3, Y). Its
+      condition 2 is this conjunct. Its condition 1 (no element of X is a descendant of
+      an element of Z) follows from the previous conjunct and disjointness: a directed
+      path z → ··· → x, cut at its last vertex in Z and the first vertex of X after it,
+      read from x, is a back-door path from X to Z without colliders, which the empty set
+      does not block. (R5's `backdoor_criterion G Z Y X` also asks X observed;
+      `frontdoor_criterion` does not, and R4's `Identifiable` takes X observed, reading 2.)
+    On Fig. 4 with W_3 the only observed covariate, {W_3} satisfies all five (argued, not
+    checked in Rocq: R5's enumerating checks are too slow for 8 vertices): X's only child
+    is W_3; W_3's other neighbour Y has no child, so a path from X that reaches W_3
+    through Y has the collider Y; W_3's only parent is X, which is a non-collider on
+    every back-door path from W_3.
+
+    *SP08's wording (p. 1949) against the definition.* (1) "Z must d-separate all
+    front-door paths from X to Y": the literal reading is (a), `frontdoor_blocked`; the
+    definition takes (b), `intercepts`, the form of Pearl09 above; (a) implies (b).
+    (2) "there are no back-door paths from X to Z": literally, no such path at all; the
+    definition takes "none is unblocked given the empty set", Pearl09's "no unblocked
+    back-door path". (3) "all back-door paths from Z to Y are blocked by X": the two
+    coincide (`backdoor_blocked G Z Y X`). Where the wordings give different answers
+    (`theories/FrontDoorReadings.v`):
+    * Condition (2) on SP08's own Fig. 2 (e) (`fdG`): X ← U → Y ← Z is a back-door path
+      from X to Z (`fdG_literal_backdoor`), so the literal wording says that the
+      criterion fails there, where SP08 says "The front-door criterion holds in the graph
+      shown in Fig. 2 (e)"; as taken it holds (`fdG_frontdoor`): the collider Y blocks
+      the path.
+    * Condition (1) for a set X: the graph `fd2G` of our own, Fig. 2 (e) with a second
+      treatment (U latent; U → X_1, U → Y, X_1 → Z, X_2 → Z, Z → Y), X = {X_1, X_2},
+      Y = {Y}, Z = {Z}. Reading (b): the criterion holds (`fd2_frontdoor`). Reading (a):
+      it fails, since {Z} does not block the front-door path X_2 → Z ← X_1 ← U → Y, whose
+      collider Z is in Z and whose non-colliders X_1, U are not
+      (`fd2_not_frontdoor_paths`). ID identifies P(y | do(x_1, x_2)) there (`fd2_id`).
+      The literal condition (2) fails there as well (X_1 ← U → Y ← Z).
+    * Condition (1) for a single vertex X = {x}, in an acyclic graph: once (2) and (3)
+      hold as taken, (b) implies (a), so the two readings give the same criterion (an
+      argument, not a Rocq theorem). Let p be a front-door path from x to y ∈ Y that Z
+      does not block. By (b) p is not directed (a directed one has an interior
+      non-collider in Z), so it has colliders C_1, ..., C_k, in order from x, each an
+      ancestor of a vertex of Z, and p runs x → ··· → C_1. x is a descendant of C_k:
+      otherwise a directed path from C_k to some z ∈ Z, read backwards and continued
+      along p from C_k to y, cut at its first vertex on p, is a back-door path from z to
+      y with no collider and without x, against (3). If x is a descendant of C_j
+      (j ≥ 2), it is one of C_{j−1}: p has a vertex f between them with directed paths
+      f → ··· → C_j → ··· → x and f → ··· → C_{j−1} → ··· → z (z ∈ Z); joined at their
+      last common vertex they give a back-door path from x to z with no collider, against
+      (2), unless that vertex is x, i.e. x is below C_{j−1}. So x is a descendant of
+      C_1, and C_1 of x: a directed cycle.
 
 23. **SP08 p. 1949: "the first term is identifiable by the back-door criterion and equal
     to ∑_z P(y|z, x)P(x)".** The summation index is read as an apparent misprint: the

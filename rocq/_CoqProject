@@ -31,3 +31,4 @@ theories/FormulaLink.v
 theories/FormulaFast.v
 theories/CorpusCheck.v
 theories/CorpusSample.v
+theories/FrontDoorReadings.v
