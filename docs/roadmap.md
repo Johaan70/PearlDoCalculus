@@ -195,11 +195,13 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
   (W4).
 * **Check D13** (v4.406, `verification/phase4b_binary.py`): of the 57 queries that needed a
   third value, 34 are identifiable when every value set has two values, 15 have a binary
-  witness, and 8 are open for two values. A suspected finding on the binary question:
-  identifiability for every set of values and with binary values differ, already for
-  single queries (`V0 → V1`, `P(V1 = 0, V1_{v0=0} = 1, V1_{v0=1} = 1)` is 0 with binary
-  `V0` and not identifiable by `ctfCheck_complete`). W4's construction was not found in
-  the literature.
+  witness, and 8 are open for two values. W4's construction was not found in the
+  literature.
+* **Check C2** (v4.411, `verification/phase4b_binary_sort.py`): of the 34, 3 are trivial
+  (0 in every binary model, by exhaustion of the values) and 31 non-trivial (a positive
+  value, identified from P\*, that depends on the model). The suspected finding on the
+  binary question rests on the 31; the single-query example of v4.406 is trivial and
+  withdrawn.
 * **Unit B2** (v4.407, `Ctf/NoiseTransfer`): lemma N (noise keeps agreement on P\*, gives
   a positive observed law and positive probability to every possible observed event, and
   is continuous at no noise) and lemma E (a witness survives larger value sets,

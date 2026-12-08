@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.410` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.411` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1177,7 +1177,8 @@ checked), 15 have a binary witness, and 8 are open for two values. This is recor
 suspected finding on the binary question: identifiability for every set of values and
 with binary values differ, already for single queries. The smallest: `V0 → V1`,
 `P(V1 = 0, V1_{v0=0} = 1, V1_{v0=1} = 1)` is 0 with binary `V0`, and not identifiable for
-some sets of values by `ctfCheck_complete`. W4's construction (latent swaps) was not found
+some sets of values by `ctfCheck_complete` (trivial by the rule of v4.411, and withdrawn
+there with the claim about single queries). W4's construction (latent swaps) was not found
 in the literature. Nothing contradicts conjecture R, which is about every set of values.
 
 v4.407, phase 4b, unit B2: lemmas N and E in Lean (`Ctf/NoiseTransfer`). The noisy model
@@ -1214,6 +1215,14 @@ in the twin graph's d-separation). A Python port of it, with switches for its fo
 differences from the oracle, gives the oracle's answer and class on all 38 817 queries;
 Lean agrees with the port on 63 of a stratified sample of 64 (one timeout). The check
 runs in `cross-check.yml` with a Lean sample of 8.
+
+v4.411, check C2 (`verification/phase4b_binary_sort.py`): D13's 34 binary-YES queries,
+sorted by the owner's rule. 3 are trivial (0 in every binary model, by exhaustion of the
+values); 31 are non-trivial (δ forces a vertex to one value with binary values, and the
+conditional is then a positive value identified from P\*). The suspected finding on the
+binary question now rests on the 31 only. The single-query example recorded at v4.406
+(`V0 → V1`, `P(V1 = 0, V1_{v0=0} = 1, V1_{v0=1} = 1)`) is trivial, and the claim that the
+two notions differ already for single queries is withdrawn.
 
 The project now has 194 Lean files, 193 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 61 400 lines (v4.409). The largest file, `ADMG/MSep.lean`,
@@ -2331,7 +2340,8 @@ them.
   `phase4_idc_reference_lean.txt`) and `phase4_review_checks.py` (D10, the numbers of
   `docs/review-phase4.md`); and of phase 4b: `phase4b_open_split.py` (D11) and
   `phase4b_oracle.py` (D12, the oracle of unit B1) and `phase4b_binary.py` (D13, the
-  binary question) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
+  binary question) and `phase4b_binary_sort.py` (C2, D13's binary-YES queries sorted)
+  and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with
   `lake env lean`, `#guard` and `#eval`; output `sanity_phase4b_output.txt`); each with its

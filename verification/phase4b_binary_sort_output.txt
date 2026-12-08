@@ -1,0 +1,78 @@
+Output of: python3 -I verification/phase4b_binary_sort.py verification
+Tag v4.411, December 2026.
+--------
+34 queries read from phase4b_binary_output.txt
+    value 0, by every case zero: 3
+    value a formula, by decide (line5): 31
+trivial: 0 in every binary model: 3
+    ('small', [(), (), (0, 1)], [], [(2, ((0, 0),), 0), (2, ((0, 0), (1, 0)), 1)], [(2, ((0, 0), (1, 1)), 1)], 'L1')
+        split on ((1, ()),), every case zero; values in 35 binary models: {'0': 35}
+    ('small', [(), (0,), (0, 1)], [], [(2, ((0, 0), (1, 0)), 0), (2, ((1, 0),), 1)], [(2, ((0, 1), (1, 0)), 0)], 'L1')
+        split on ((0, ()),), every case zero; values in 31 binary models: {'0': 31}
+    ('small', [(), (0,), (0, 1)], [(0, 1)], [(2, ((0, 0),), 0), (2, ((0, 0), (1, 0)), 1)], [(2, ((0, 0), (1, 1)), 1)], 'L1')
+        split on ((1, ((0, 0),)),), every case zero; values in 36 binary models: {'0': 36}
+1 in every binary model: 0
+non-trivial: a formula that depends on the model: 31
+    ('small', [(), (0,), ()], [(0, 2)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 21 binary models: {'(0,1)': 21}
+    ('small', [(), (0,), (0,)], [], [(1, (), 0)], [(2, (), 0), (2, ((0, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 20 binary models: {'(0,1)': 15, '0': 3, '1': 2}
+    ('small', [(), (0,), (1,)], [], [(0, (), 0)], [(2, (), 0), (2, ((1, 0),), 1)], 'residual')
+        split on ((1, ()),), decide (line5); values in 21 binary models: {'(0,1)': 12, '1': 3, '0': 6}
+    ('small', [(), (0,), (0,)], [(0, 1)], [(1, (), 0)], [(2, (), 0), (2, ((0, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 17 binary models: {'(0,1)': 17}
+    ('small', [(), (0,), (0,)], [(0, 1)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 33 binary models: {'(0,1)': 24, '0': 7, '1': 2}
+    ('small', [(), (0,), (1,)], [(0, 1)], [(0, (), 0)], [(2, (), 0), (2, ((1, 0),), 1)], 'residual')
+        split on ((1, ()),), decide (line5); values in 17 binary models: {'(0,1)': 15, '0': 2}
+    ('small', [(), (0,), (1,)], [(0, 1)], [(0, (), 0)], [(2, ((0, 0),), 0), (2, ((1, 0),), 1)], 'residual')
+        split on ((1, ((0, 0),)),), decide (line5); values in 17 binary models: {'(0,1)': 15, '0': 2}
+    ('small', [(), (0,), (1,)], [(0, 2)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 19 binary models: {'(0,1)': 18, '0': 1}
+    ('small', [(), (0,), (1,)], [(0, 2)], [(2, ((0, 0),), 0)], [(1, (), 0), (1, ((0, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 19 binary models: {'(0,1)': 18, '0': 1}
+    ('small', [(), (0,), (1,)], [(0, 2)], [(2, ((1, 0),), 0)], [(1, (), 0), (1, ((0, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 19 binary models: {'(0,1)': 18, '0': 1}
+    ('small', [(), (0,), (1,)], [(0, 2)], [(2, ((1, 0),), 0)], [(1, (), 1), (1, ((0, 0),), 0)], 'residual')
+        split on ((0, ()),), decide (line5); values in 28 binary models: {'(0,1)': 28}
+    ('small', [(), (), (0, 1)], [(0, 1)], [(0, (), 0)], [(2, ((0, 0),), 0), (2, ((0, 0), (1, 0)), 1)], 'residual')
+        split on ((1, ()),), decide (line5); values in 24 binary models: {'(0,1)': 23, '0': 1}
+    ('small', [(), (), (0, 1)], [(0, 1)], [(0, (), 0)], [(2, ((0, 1),), 0), (2, ((0, 1), (1, 0)), 1)], 'residual')
+        split on ((1, ()),), decide (line5); values in 17 binary models: {'(0,1)': 15, '0': 2}
+    ('small', [(), (0,), (0, 1)], [], [(1, (), 0)], [(2, ((0, 0), (1, 0)), 0), (2, ((1, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 19 binary models: {'(0,1)': 16, '1': 2, '0': 1}
+    ('small', [(), (0,), (0, 1)], [], [(1, (), 0)], [(2, ((0, 0), (1, 1)), 0), (2, ((1, 1),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 23 binary models: {'(0,1)': 19, '0': 2, '1': 2}
+    ('small', [(), (0,), (0, 1)], [], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 16 binary models: {'(0,1)': 9, '1': 2, '0': 5}
+    ('small', [(), (0,), (0, 1)], [], [(2, ((1, 0),), 0)], [(1, (), 1), (1, ((0, 0),), 0)], 'residual')
+        split on ((0, ()),), decide (line5); values in 19 binary models: {'(0,1)': 10, '0': 6, '1': 3}
+    ('d9', [(), (0,), (0,), ()], [(0, 1), (1, 3)], [(1, ((2, 1), (3, 1)), 0)], [(2, ((0, 1), (1, 0)), 0), (2, ((1, 1),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 24 binary models: {'(0,1)': 24}
+    ('small', [(), (0,), (0, 1)], [(0, 1)], [(0, (), 0)], [(2, ((0, 0),), 0), (2, ((0, 0), (1, 0)), 1)], 'residual')
+        split on ((1, ((0, 0),)),), decide (line5); values in 23 binary models: {'(0,1)': 23}
+    ('small', [(), (0,), (0, 1)], [(0, 1)], [(1, (), 0)], [(2, ((0, 0), (1, 0)), 0), (2, ((1, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 22 binary models: {'(0,1)': 20, '1': 1, '0': 1}
+    ('small', [(), (0,), (0, 1)], [(0, 1)], [(1, (), 0)], [(2, ((0, 0), (1, 1)), 0), (2, ((1, 1),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 21 binary models: {'(0,1)': 17, '1': 3, '0': 1}
+    ('small', [(), (0,), (0, 1)], [(0, 1)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 33 binary models: {'(0,1)': 26, '1': 6, '0': 1}
+    ('small', [(), (0,), (0, 1)], [(0, 1)], [(2, ((1, 0),), 0)], [(1, (), 0), (1, ((0, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 33 binary models: {'(0,1)': 26, '1': 6, '0': 1}
+    ('small', [(), (0,), (0, 1)], [(0, 1)], [(2, ((1, 0),), 0)], [(1, (), 1), (1, ((0, 0),), 0)], 'residual')
+        split on ((0, ()),), decide (line5); values in 27 binary models: {'(0,1)': 23, '0': 1, '1': 3}
+    ('small', [(), (0,), (0, 1)], [(0, 2)], [(1, (), 0)], [(2, ((0, 0), (1, 0)), 0), (2, ((1, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 32 binary models: {'1': 6, '(0,1)': 24, '0': 2}
+    ('small', [(), (0,), (0, 1)], [(0, 2)], [(1, (), 0)], [(2, ((0, 0), (1, 1)), 0), (2, ((1, 1),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 36 binary models: {'1': 7, '(0,1)': 26, '0': 3}
+    ('small', [(), (0,), (0, 1)], [(0, 2)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 25 binary models: {'(0,1)': 22, '0': 2, '1': 1}
+    ('small', [(), (0,), (0, 1)], [(0, 2)], [(2, ((1, 0),), 0)], [(1, (), 0), (1, ((0, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 25 binary models: {'(0,1)': 22, '0': 2, '1': 1}
+    ('small', [(), (0,), (0, 1)], [(0, 2)], [(2, ((1, 0),), 0)], [(1, (), 1), (1, ((0, 0),), 0)], 'residual')
+        split on ((0, ()),), decide (line5); values in 23 binary models: {'(0,1)': 22, '0': 1}
+    ('d9', [(), (0,), (0,)], [(0, 1)], [(1, (), 0)], [(2, (), 1), (2, ((0, 1), (1, 0)), 0), (2, ((1, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 17 binary models: {'(0,1)': 15, '1': 2}
+    ('d9', [(), (0,), (0, 1), (0,)], [], [(1, ((2, 1),), 1)], [(2, ((1, 0),), 1), (3, ((0, 0),), 0), (3, ((1, 0),), 1)], 'residual')
+        split on ((0, ()),), decide (line5); values in 22 binary models: {'(0,1)': 17, '1': 5}
+every certificate value equals the direct conditional in every model tried

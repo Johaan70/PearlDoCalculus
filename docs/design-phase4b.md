@@ -884,12 +884,18 @@ do, and prints the following.
     So 34 queries are identifiable when every value set has two values, and not
     identifiable with three (D12's witness).
   * **Suspected finding on the binary question** [checked; hand].
+    * *Revised at v4.411 (check C2, the owner's rule).* Only a query with a **positive,
+      identified value** with binary values counts. A query whose conditional is 0 in
+      every binary model, because the values are exhausted, is **trivial** and does not
+      count. C2 sorts the 34: **31 non-trivial, 3 trivial**. The finding below rests on the
+      31.
     * **Claimed problem.** Identifiability for every set of values (the reading of phase
-      4's `ctfCheck_iff` and of 4b) and identifiability with binary values differ, for
-      conditional queries and already for single queries. The mechanism is the one of
-      D11's (15, 3): when the labels of a vertex use both of its values, a case split over
-      that vertex is exhaustive, and δ can force the vertex to the other value. With a
-      third value, neither holds.
+      4's `ctfCheck_iff` and of 4b) and identifiability with binary values differ for
+      conditional queries: 31 of D12's queries have a positive value, identified from P\*,
+      when every value set has two values, and are not identifiable with three. The
+      mechanism is the one of D11's (15, 3): when the labels of a vertex use both of its
+      values, a case split over that vertex is exhaustive, and δ can force the vertex to
+      the other value. With a third value, neither holds.
     * **Smallest example among the 57**: `V0 → V1`, `V0 ↔ V2`,
       `P(V2 = 0 | V1 = 0, V1_{v0=0} = 1)`, residual in D12. With binary `V0` [hand], δ
       forces `V0 = 1`, so δ is `V0 = 1, V1_{v0=1} = 0, V1_{v0=0} = 1`. `V1`'s response
@@ -904,15 +910,19 @@ do, and prints the following.
       fails on the numerator `P(V1 = 0, V1_{v0=0} = 1, V1_{v0=1} = 1)`, so by the Lean
       theorem `ctfCheck_complete` that single query is not identifiable for some sets of
       values, while it is 0 with binary values. This does not use conjecture R.
+      *By the rule of v4.411 this example is **trivial** (the value is 0 by exhaustion) and
+      is not a finding; the earlier claim "already for single queries" rested on it and is
+      withdrawn.*
     * **What is checked.** Every YES certificate is a proof from sound steps, and its value
       agrees with the direct conditional in random binary models; every three-value NO has
       D12's exactly verified witness.
     * **Strongest argument that this is not a finding.** The sources state their
       theorems for arbitrary finite domains, so nothing in them is contradicted. That
       restricting the domains changes identifiability is a plausible folklore fact. What
-      is new here, if anything, is only how common it is: part (c) finds a binary-YES
+      is new here, if anything, is only how common it is. Part (c) finds a binary-YES
       certificate for 660 of D12's 25 161 NO queries (177 L1, 483 residual, none L2),
-      every value confirmed.
+      every value confirmed; *these 660 have not been sorted into trivial and non-trivial
+      (v4.411), so they are not counted as findings.*
   * **Open for two values:** 8 of the 57 have neither certificate. W3 and W4 need a third
     value, so they do not apply.
   * **W4 in the literature** [source search, not exhaustive]. The non-identifiability
@@ -1054,3 +1064,30 @@ do, and prints the following.
     this machine (not yet timed on GitHub's runners). The 64-query sample takes about
     65 minutes and is not in CI.
   * Nothing here contradicts R.
+* `v4.411`, **check C2: D13's 34 binary-YES queries, sorted** (asked by the owner;
+  `verification/phase4b_binary_sort.py`, output `phase4b_binary_sort_output.txt`, about two
+  seconds). The 34 are read from D13's recorded output; each certificate is rebuilt and its
+  value read off, then computed from P\* in 40 random binary models and compared with the
+  direct conditional, exactly [checked].
+
+  | value with binary values | how the certificate shows it | queries |
+  |---|---|---|
+  | 0 in every binary model: **trivial** | every case of the split is `zeroQ` on γ ∧ δ | 3 |
+  | 1 in every binary model | | 0 |
+  | a formula that depends on the model: **non-trivial** | one case of the split is possible; line 5 passes on it | 31 |
+
+  * **The 3 trivial ones** are all L1 queries of the small corpus on `V0 → V2 ← V1` (with
+    or without `V0 → V1`, `V0 ↔ V1`). Each is 0 in all of 31–36 binary models tried.
+  * **The 31 non-trivial ones** are all residual in D12 (28 small, 3 of D9). In each, δ
+    forces one vertex to one value with binary values, and on that case line 5's check
+    passes on both parts. The value is strictly between 0 and 1 in most models tried; it
+    is 0 or 1 in some, as random models allow. The smallest is the one already recorded:
+    `V0 → V1`, `V0 ↔ V2`, `P(V2 = 0 | V1 = 0, V1_{v0=0} = 1)`, which is `P(V2 = 0 | V0 = 1)`
+    with binary `V0`.
+  * **The record of v4.406 is revised** (above): the suspected finding on the binary
+    question rests on the 31 non-trivial queries only. Its smallest single-query example
+    (`P(V1 = 0, V1_{v0=0} = 1, V1_{v0=1} = 1)`) is trivial, so the claim that the two
+    notions differ "already for single queries" is withdrawn. Part (c)'s 660 are not
+    sorted, and not counted.
+  * Nothing here contradicts R: the 31 are not identifiable with three values (D12's
+    witnesses), as R says of residual queries.
