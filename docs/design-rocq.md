@@ -739,3 +739,18 @@ digest.
     measure `mu`.
   * **The corpus**: not rerun before the merge (no definition or checker changed); the
     tag's run checks it.
+* `v4.401`, **V4 response 6, alternatives and examples for the readings** (about 104
+  lines of `DEFINITIONS.md`, estimate 120; a new file of 62 lines). GPT advised that each
+  reading be justified by its alternatives and an example where the choice matters.
+  * **Readings 1, 22, 23, 26, 33, 34 and 57** each gained the paragraphs "Alternatives"
+    and "Where it matters"; no reading taken changed. The choice matters in reading 1
+    (the literal Def. 2 would make even the observed law of X → Y unidentifiable), 22
+    (the examples of v4.399), 23 (the literal sum is not a law of Y), 26 (the literal
+    line 4 never ends on the bow, `bow_k1`, and ID could never fail) and 34 (the literal
+    formula does not depend on y_2). It does not matter in 33 (both corrections hold on
+    Fig. 3 (a), `fig3a_C`) and changes only the trace in 57 (`fig3a_C_XW1`; with an arc
+    W_2 ↔ Y_2 the trace is the paper's, `fig3a_arc_lines`, and the answer is the same).
+  * **New file** `theories/IdReadings.v` (by `vm_compute`): `bow_k1`, `fig3a_C`,
+    `fig3a_C_XW1`, `fig3a_arc_lines`.
+  * **The corpus**: not rerun before the merge (no definition or checker changed); the
+    tag's run checks it.

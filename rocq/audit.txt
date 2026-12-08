@@ -166,3 +166,7 @@ IdLine5 C_nonempty
 IdLine5 C_single
 IdLine5 line5_test
 IdLine5 line5_empty
+IdReadings bow_k1
+IdReadings fig3a_C
+IdReadings fig3a_arc_lines
+IdReadings fig3a_C_XW1

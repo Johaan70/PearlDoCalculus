@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.400` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.401` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1123,6 +1123,10 @@ C(G) = {G}. `rocq/theories/IdLine5.v` proves that a single c-component has all o
 that on a nonempty V the test is `== 1`; reading 56 argues the invariant that keeps V
 nonempty at every line 5, and why `<= 1` rather than `== 1` (the measure decreases on
 every input).
+
+v4.401, the sixth response: readings 1, 22, 23, 26, 33, 34 and 57 of
+`rocq/DEFINITIONS.md` give their alternatives and an example where the choice matters,
+some proved by `vm_compute` in `rocq/theories/IdReadings.v`. No reading taken changed.
 
 The project now has 189 Lean files, 188 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 600 lines (v4.396). The largest file, `ADMG/MSep.lean`,

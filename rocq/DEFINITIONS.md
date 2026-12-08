@@ -37,7 +37,7 @@ are settled (R9 pass, "Status of the readings" below).
 | c-components, C(G) | `MixedGraph.v`: `sib`, `district`, `C`, `districtP`, `CP` | 25, 56 |
 | topological ordering | not formalized | 32 |
 | the ID algorithm, lines 1–7, and the check | `IdAlgorithm.v`: `id_step`, `ID`, `id_check`, `latent_exogenousb`, `id_case_check`; `IdLine5.v`: `C_single`, `line5_test` | 26, 28–32, 53, 55, 56, 58, 79 |
-| ID on the papers' figures | `IdExamples.v`: `fig1_id`, `fig2_id`, `fig3a_id`, `fig3b_id`, `fig6_id`, `fig3a_lines` | 33, 34, 57 |
+| ID on the papers' figures | `IdExamples.v`: `fig1_id`, `fig2_id`, `fig3a_id`, `fig3b_id`, `fig6_id`, `fig3a_lines`; `IdReadings.v`: `bow_k1`, `fig3a_C`, `fig3a_arc_lines` | 26, 33, 34, 57 |
 | fast d-separation and ID checks | `Reach.v`, `DSepFast.v`: `dsepf`, `dsepfP`; `IdFast.v`: `id_case_fastE` | 59, 60, 61 |
 | corpus graphs, format and checker | `CorpusGraph.v`: `cgraph`; `CorpusFormat.v`; `CorpusCheck.v`: `corpus_failures`, `corpus_ok` | 62–66 |
 | field operations of the formula check | `FormulaSem.v`: `fops`; `FormulaQ.v`: `Qops`; `FormulaR.v`: `Rops` | 67, 69 |
@@ -469,6 +469,13 @@ papers' sentences.
   `fig3a_line3` (the first step, line 3 with W = {W1}), `fig5a_line7` (on Fig. 5 (a),
   line 7 with S′ = {W1, Y1}). Every computed answer agrees with the paper's statement; the
   trace differs from the paper's text in one c-component (reading 57).
+  `theories/IdReadings.v` (V4 response 6, the examples of readings 26, 33 and 57, by
+  `vm_compute`): `G1a`, `V1a` (the bow's mixed graph and observed vertices), theorem
+  `bow_k1` (on the bow C(G \ {X}) has one element, ID fails at line 5, and line 4 read
+  for k = 1 would call ID on its own input); `fig3a_C` (C(G \ {X}) and C(G) of Fig. 3 (a)
+  each have one element); `fig3a_C_XW1` (C(G \ {X, W1}) has three); `fig3a_arc`,
+  `G3a_arc`, `fig3a_arc_V` (Fig. 3 (a) with an arc W2 ↔ Y2), `fig3a_arc_lines` (there
+  C(G \ {X, W1}) = {{Y1}, {W2, Y2}}, the trace is the paper's, and ID answers true).
 
 ## R7. The corpus checker (d-separation and ID cases)
 
@@ -727,7 +734,10 @@ the source's own text, not a corpus case; the first corpus run (R8) changed no r
 After the owner's review V4, readings 8, 21 and 22 were revised once more (V4 response
 2, the last column of the table): d-separation, d-connection, the back-door criterion
 and the front-door criterion require their three sets to be pairwise disjoint, by the
-owner's decision; reading 78 was added.
+owner's decision; reading 78 was added. V4 responses 4–6 changed no reading taken: they
+justify reading 22 against Pearl09 p. 116 and SP08's wording, document line 5 in
+reading 56, and give readings 1, 22, 23, 26, 33, 34 and 57 their alternatives and an
+example where the choice matters (paragraphs "Alternatives" and "Where it matters").
 
 | reading | settled in | outcome | page |
 |---|---|---|---|
@@ -754,6 +764,22 @@ them has been checked against published errata.
    read as P(M_1) = P(M_2) ⇒ Q(M_1) = Q(M_2) (as `Identifiable` states it, R4). Why: the
    next sentence ("equality of P's would entail equality of Q's") and SP08 Def. 2 ("all
    models in M which agree on θ will also agree on φ", p. 1945).
+
+   *Alternatives (V4 response 6).* (i) The literal text: P(M_1) = P(M_1) ⇒ Q(M_1) =
+   Q(M_2) for all M_1, M_2 that satisfy A; its premise always holds, so it asks
+   Q(M_1) = Q(M_2) of any two such models. (ii) P(M_1) = P(M_2) ⇒ Q(M_1) = Q(M_2), the
+   reading taken. (Reading 17 records a third form, "uniquely computable", for SP08
+   Def. 2.)
+   *Where it matters.* On every graph with an observed vertex. Under (i) a quantity is
+   identifiable only if it is the same in all models on the graph. Then even the
+   observed law is not identifiable (two positive models on the graph with one observed
+   vertex and two different positive laws of its value differ in Q = P(v)), so the
+   sanity theorem `observed_law_identifiable` would be false; so would
+   `frontdoor_identifiable`, since P_x(y) depends on the mechanism of Y, which models on
+   Fig. 2 (e) choose freely; and so would SP08's caption of Fig. 2, "Causal graphs
+   admitting identifiable effect P(y|do(x))", already for Fig. 2 (a), X → Y, where
+   P(y|do(x)) = P(y|x) varies with the model. `bow_not_identifiable` holds under both
+   readings.
 
 2. **Pearl09 Def. 2, p. 109: "A quantity Q(M) is identifiable, given a set of assumptions
    A".** P(M), Q(M) and A are not fixed by the text. Reading taken (confirmed in R4,
@@ -1063,6 +1089,18 @@ them has been checked against published errata.
       (2), unless that vertex is x, i.e. x is below C_{j−1}. So x is a descendant of
       C_1, and C_1 of x: a directed cycle.
 
+    *Alternatives (V4 response 6).* For SP08's three conditions (p. 1949): (1) (a) the
+    literal "Z blocks every front-door path from X to Y", or (b) "every directed path
+    from X to Y meets Z" (taken); (2) the literal "no back-door path from X to Z at all",
+    or "none is unblocked given the empty set" (taken; with SP06's definition of a
+    back-door path as d-connected, p. 3, the literal wording says the same); (3) only the
+    reading as written.
+    *Where it matters.* (2): on SP08's own Fig. 2 (e) (`fdG_literal_backdoor`, above).
+    (1): on `fd2G`, for the set X = {X_1, X_2} (`fd2_frontdoor`,
+    `fd2_not_frontdoor_paths`, `fd2_id`, above). For a single treatment vertex the two
+    readings of (1) cannot give different criteria once (2) and (3) hold as taken (the
+    argument above), so the choice matters only for sets X.
+
 23. **SP08 p. 1949: "the first term is identifiable by the back-door criterion and equal
     to ∑_z P(y|z, x)P(x)".** The summation index is read as an apparent misprint: the
     back-door adjustment for the effect of Z on Y with the adjustment set X sums over the
@@ -1070,6 +1108,18 @@ them has been checked against published errata.
     `frontdoor_formula`): P(y|do(z)) = ∑_{x′} P(y|z, x′)P(x′), so the front-door formula
     is P(y|do(x)) = ∑_z P(z|x) ∑_{x′} P(y|z, x′)P(x′). Read with ∑_z, the term would sum
     over the values of Z, which the term P(y|do(z)) fixes.
+
+    *Alternatives (V4 response 6).* (i) The literal ∑_z P(y|z, x)P(x), with x the value
+    set by the outer do(x): a sum over the values of Z, whose bound z hides the z of
+    P(y|do(z)); (ii) the summation index read as a misprint for a fresh value x′ of X,
+    ∑_{x′} P(y|z, x′)P(x′), Pearl09 eq. (25) with S = {X} (taken).
+    *Where it matters.* In every positive model on Fig. 2 (e). Under (i) the term does
+    not depend on the z of P(y|do(z)), and its sum over the values y of Y is
+    |val(Z)| · P(X = x), not 1 in general: with Z binary and P(X = x) = 1/4 it is 1/2, so
+    (i) is not even a law of Y. Under (ii) it is the back-door formula, a law of Y for
+    each z. `frontdoor_formula` is proved with (ii), and the sample corpus's front-door
+    formula case (`fd_formula`, `CorpusSample.v`, ∑_z P(z|x) ∑_{x′} P(y|z, x′)P(x′)) is
+    checked against P_x(y) in two positive models (`sample_ok`).
 
 24. **SP08 p. 1947: "G_{X̄,Y̲} stands for a directed graph obtained from G by removing all
     incoming arrows to X".** In a semi-Markovian graph, is a bidirected arc at X an
@@ -1094,6 +1144,19 @@ them has been checked against published errata.
     k ≥ 2; lines 5–7 when k = 1. Why: the indentation and the second "if" introduce the
     case k = 1; with k = 1, line 4 would call ID(v \ x, x, P, G), which reaches line 4
     again with the same graph and sets, and never terminates.
+
+    *Alternatives (V4 response 6).* (i) The literal one: line 4 applies for every
+    k ≥ 1, before lines 5–7; (ii) line 4 for k ≥ 2, lines 5–7 for k = 1 (taken); (iii)
+    for k = 1 both line 4 and lines 5–7 apply, and either may be chosen.
+    *Where it matters.* On every graph where ID should fail, first on the bow, Fig. 1 (a),
+    at the first step: C(G \ {X}) = {{Y}}, so k = 1 (`bow_k1`, `theories/IdReadings.v`).
+    Under (ii) line 5 fails at once (the trace is the single line 5), which is SP08's
+    answer (Theorem 10, p. 1949; `bow_not_identifiable`). Under (i) line 4 makes the
+    single call ID(y, v \ {y}, P, G) on (V, V \ {Y}, {Y}) = ({X, Y}, {X}, {Y}), the input
+    itself (`bow_k1`), so the recursion never ends. In general, under (i) lines 5–7 are
+    never reached on input with Y nonempty and disjoint from X (V \ X ⊇ Y is nonempty,
+    so k ≥ 1), and ID can never throw FAIL. Under (iii) the answer on the bow depends on
+    the choice.
 
 27. **Page of the hidden-variable DAG.** The brief cites RERS p. 343. In the arXiv v6 PDF
     the sentence "Given a DAG G with vertex set V ∪̇ L where L is the set of latent
@@ -1137,12 +1200,33 @@ them has been checked against published errata.
     C(G \ {X}) = {G \ {X}}, which holds (W_1, W_2, Y_1, Y_2 are joined by arcs); the
     algorithm reaches line 3 before line 4 in any case.
 
+    *Alternatives (V4 response 6).* (i) The literal C(G \ {X}) = {G}, false of every
+    graph that contains X (every c-component of G \ {X} lacks X); (ii)
+    C(G \ {X}) = {G \ {X}} (taken); (iii) C(G) = {G}.
+    *Where it matters.* Nowhere: on Fig. 3 (a), (ii) and (iii) both hold (`fig3a_C`,
+    `theories/IdReadings.v`: C(G \ {X}) is the single set {W_1, Y_1, W_2, Y_2}, C(G) the
+    single set of all five vertices), and the sentence is a remark of the walk-through
+    that no step of ID reads: the step it introduces is line 3, taken because
+    W = {W_1} ≠ ∅ (`fig3a_line3`), before lines 4 and 5 compute C(G \ X) or C(G). The
+    answer and the trace (`fig3a_id`, `fig3a_lines`) are the same under every reading.
+
 34. **SP08 p. 1953: "Putting everything together, we obtain:
     P_x(y_1, y_2) = ∑_{w_2} P(y_1, w_2) ∑_{w_1} P(y_1|x, w_1)P(w_1)."** Two sentences
     earlier the second factor is derived as P_{w,x,y_1}(w_2, y_2) = P(w_2, y_2). Reading
     taken: the formula is read as a misprint for
     ∑_{w_2} P(w_2, y_2) ∑_{w_1} P(y_1|x, w_1)P(w_1), which is the expected formula of the
     corresponding corpus case.
+
+    *Alternatives (V4 response 6).* (i) The literal
+    ∑_{w_2} P(y_1, w_2) ∑_{w_1} P(y_1|x, w_1)P(w_1), with y_1 twice and y_2 absent;
+    (ii) ∑_{w_2} P(w_2, y_2) ∑_{w_1} P(y_1|x, w_1)P(w_1) (taken), the line-4 expression
+    ∑_{w_2} P_{x,w_1,w_2,y_2}(y_1)P_{w,x,y_1}(w_2, y_2) with the two factors the text
+    derives, P_{w,x,y_1}(w_2, y_2) = P(w_2, y_2) and
+    P_{x,w_1,w_2,y_2}(y_1) = P_w(y_1) = ∑_{w_1} P(y_1|x, w_1)P(w_1).
+    *Where it matters.* In every model on Fig. 3 (a) where P(Y_2 = y_2) ≠ P(Y_1 = y_1)
+    for some values with ∑_{w_1} P(y_1|x, w_1)P(w_1) ≠ 0: with A(y_1) for that sum,
+    (i) is P(y_1) A(y_1) and (ii) is P(y_2) A(y_1). In particular (i) does not depend on
+    y_2, while (ii) does, through P(y_2).
 
 35. **SP08 Def. 16, p. 1950: "and R ∈ An(Y)_{G_{X̄}}".** R is a set (the root set).
     Reading taken: R ⊆ An(Y)_{G_{X̄}}, as in SP06 Def. 5, p. 4 ("R ⊂ An(Y)_{G_x̄}"). Hedges
@@ -1411,6 +1495,22 @@ them has been checked against published errata.
     loosely, although no bidirected arc joins them, and its final answer is the same. It
     stays a reading, not a claimed erratum, until it is checked against published
     errata.
+
+    *Alternatives (V4 response 6).* (i) The transcription of Fig. 3 (a) is right, and the
+    walk-through groups W_2 and Y_2 loosely (taken); (ii) the figure has an arc
+    W_2 ↔ Y_2 that the transcription misses, and the walk-through is exact; (iii)
+    "C(G \ {X, W})" means the connected components of G \ {X, W_1} through directed edges
+    as well (Y_1 alone, W_2 → Y_2), not SP08's c-components (Defs. 8–9, p. 1947, count
+    only confounded paths).
+    *Where it matters.* In the trace, not in the answer (`theories/IdReadings.v`). Under
+    (i), C(G \ {X, W_1}) = {{Y_1}, {W_2}, {Y_2}} (`fig3a_C_XW1`), line 4 makes three
+    calls, and the trace is 3, 4, 2, 7, 2, 1, 2, 1, 2, 6 (`fig3a_lines`). Under (ii), on
+    the graph `fig3a_arc` (Fig. 3 (a) with a latent vertex for W_2 ↔ Y_2),
+    C(G \ {X, W_1}) = {{Y_1}, {W_2, Y_2}}, line 4 makes two calls, and the trace is the
+    paper's, 3, 4, 2, 7, 2, 1, 2, 1 (`fig3a_arc_lines`). Under (iii) line 4 would make
+    (ii)'s two calls on the graph as drawn. All three answer "identifiable" (`fig3a_id`,
+    `fig3a_arc_lines`), and the factors for W_2 and Y_2 agree: under (i) the calls return
+    P(w_2) and P(y_2|w_2), whose product is (ii)'s P(w_2, y_2).
 
 58. **SP08 p. 1952, caption of Fig. 4: "FAIL propagates through recursive calls like an
     exception"; line 4: "∏_i ID(s_i, v \ s_i, P, G)".** Reading taken: line 4 returns
