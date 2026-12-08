@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.406` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.407` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1180,8 +1180,17 @@ with binary values differ, already for single queries. The smallest: `V0 → V1`
 some sets of values by `ctfCheck_complete`. W4's construction (latent swaps) was not found
 in the literature. Nothing contradicts conjecture R, which is about every set of values.
 
-The project now has 190 Lean files, 189 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 59 500 lines (v4.403). The largest file, `ADMG/MSep.lean`,
+v4.407, phase 4b, unit B2: lemmas N and E in Lean (`Ctf/NoiseTransfer`). The noisy model
+(every observed vertex, with probability `ε`, uses a uniformly random response function)
+keeps agreement on P\* (`agree_noisy`, through the product form of the cells and an
+expansion over the noisy vertices), has a positive observed law, gives every observed
+event that holds on some unit a positive probability (root latents), and converges to the
+model as `ε → 0` (along `1/(n + 1)`). A witness of non-identifiability with value sets `β`
+gives one with any value sets into which `β` embeds (`not_idcCond_enlarge`). These are
+the tools for L2 and the transfer lemma T in B3.
+
+The project now has 191 Lean files, 190 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 60 200 lines (v4.407). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -2210,7 +2219,12 @@ them.
   `idcStar`, `CtfIdentifiableCond`, `holds_iff_copies`, `holds_move_iff`, `twinOK_vars`,
   `ratio_step`, `idcStar_sound`), `Examples/IdcStarG4` (the witness of G4: `g4G`,
   `g4_line4_test`, `g4_line4_test_cond`, `g4M`, `marginal_eq_count`, `g4_positive`,
-  `g4_values`, `g4_witness`), `Ctf/Nested` (unit M13, nested counterfactuals:
+  `g4_values`, `g4_witness`), `Ctf/NoiseTransfer` (phase 4b, unit B2: `Fits`, `cell`,
+  `fac`, `cell_eq_prod`, `pobs`, `agree_iff_pobs`, `noiseLaw`, `noisy`, `cell_noisy`,
+  `pobs_noisy`, `agree_noisy`, `marginal_noisy_ne_zero`, `prob_noisy_ne_zero`, `epsN`,
+  `noisyN`, `tendsto_prob_noisyN`, `eventually_div_ne`, `liftResp`, `liftE`,
+  `eval_lift_none`, `holds_lift_map`, `prob_lift_instF`, `agree_lift`,
+  `not_idcCond_enlarge`), `Ctf/Nested` (unit M13, nested counterfactuals:
   `NInterv`, `NInterv.world`, `evalN`, `NInterv.Plain`, `world_of_plain`, `pr_split`,
   `cut`, `cut_agree`, `eval_dependsOn_self`, `oneI`, `mediation`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool

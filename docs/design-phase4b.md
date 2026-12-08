@@ -924,3 +924,24 @@ do, and prints the following.
     W4's construction was not found in the literature; this does not show that it is new.
   * Nothing here contradicts R: R is about every set of values, and D12's witnesses stand.
     B2 starts next.
+* `v4.407`, unit B2: **lemmas N and E in Lean**, `Ctf/NoiseTransfer.lean` (704 lines; the
+  name `Ctf/Noise` was taken by phase V's noise models).
+  * **Cells.** Under an intervention `x`, the units whose potential responses are the full
+    vector `t` have weight `∏ v, fac M x t v` (`cell_eq_prod`); the observed law under `x`
+    (`pobs`) sums the cells over the latents. Agreement on P\* is agreement of `pobs`
+    under every intervention on observed vertices (`agree_iff_pobs`).
+  * **Lemma N** (`noisy U ε hε M`): every observed vertex, with probability `ε`, uses a
+    uniformly random response function. A noisy cell is a combination of cells of `M` with
+    the noisy vertices intervened on, with weights that do not depend on the model
+    (`cell_noisy`, `pobs_noisy`), so agreement passes (`agree_noisy`). For `ε ≠ 0` the
+    observed law is positive (`marginal_noisy_ne_zero`), and with root latents an observed
+    event that holds on some unit has positive probability (`prob_noisy_ne_zero`).
+  * **Continuity**, stated along `ε = 1/(n + 1)` (`noisyN`, `tendsto_prob_noisyN`) rather
+    than on `𝓝[>] 0` as section 5.2 wrote, so that the bound `ε ≤ 1` is part of the
+    sequence. It follows from M7b's noise bounds. Its use: two different conditionals stay
+    different, and their conditions possible, for small noise (`eventually_div_ne`).
+  * **Lemma E** (`not_idcCond_enlarge`, as stated in section 5.2): embeddings
+    `β v ↪ β' v` lift response functions (`liftResp`); the query keeps its probability
+    (`prob_lift_instF`), agreement passes (`agree_lift`), and noise restores positivity.
+    It needs no root latents.
+  * All standard axioms (`verification/AxiomCheck.lean`).

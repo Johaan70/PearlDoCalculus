@@ -1,5 +1,5 @@
 Output of: lake env lean verification/AxiomCheck.lean
-Tag v4.403, Lean v4.33.0, December 2026. 284 #print axioms lines; every one depends only on
+Tag v4.407, Lean v4.33.0, December 2026. 295 #print axioms lines; every one depends only on
 propext, Classical.choice and Quot.sound (one line is wrapped by the pretty printer).
 --------
 'PearlDoCalculus.backdoor_general' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -288,3 +288,14 @@ propext, Classical.choice and Quot.sound (one line is wrapped by the pretty prin
 'PearlDoCalculus.ADMG.marginal_do_liftModelF' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PearlDoCalculus.ADMG.effect_eq_of_proj_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Examples.DiagramExamples.fdu_effect_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.cell_eq_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.agree_iff_pobs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.pobs_noisy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.agree_noisy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.marginal_noisy_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.prob_noisy_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.tendsto_prob_noisyN' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.eventually_div_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.agree_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.prob_lift_instF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.not_idcCond_enlarge' depends on axioms: [propext, Classical.choice, Quot.sound]

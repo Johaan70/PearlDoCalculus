@@ -200,6 +200,10 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
   single queries (`V0 → V1`, `P(V1 = 0, V1_{v0=0} = 1, V1_{v0=1} = 1)` is 0 with binary
   `V0` and not identifiable by `ctfCheck_complete`). W4's construction was not found in
   the literature.
+* **Unit B2** (v4.407, `Ctf/NoiseTransfer`): lemma N (noise keeps agreement on P\*, gives
+  a positive observed law and positive probability to every possible observed event, and
+  is continuous at no noise) and lemma E (a witness survives larger value sets,
+  `not_idcCond_enlarge`).
 
 Background: check D9 (`verification/phase4_idc_reference.py`, design note Progress
 v4.360).

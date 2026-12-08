@@ -19,7 +19,7 @@ statements for every latent DAG), and since v4.362 one covers phase 4 (counterfa
 the models, the Galles-Pearl axioms, the counterfactual check, make-cg, ID*, the twin
 model, IDC* and nested counterfactuals), and since v4.396 one covers phase V's theorem
 that identification depends only on the latent projection, and its form on separate
-latent types. The output is recorded in `verification/axiom_check_output.txt`.
+latent types, and since v4.407 one covers phase 4b. The output is recorded in `verification/axiom_check_output.txt`.
 
 Run with: lake env lean verification/AxiomCheck.lean
 -/
@@ -382,3 +382,17 @@ The simplification of the identifying formula (v4.290–v4.294), the hedge witne
 #print axioms PearlDoCalculus.ADMG.marginal_do_liftModelF
 #print axioms PearlDoCalculus.ADMG.effect_eq_of_proj_sum
 #print axioms Examples.DiagramExamples.fdu_effect_eq
+
+/-! ## Phase 4b, unit B2: noise and larger value sets (v4.407) -/
+
+#print axioms PearlDoCalculus.Ctf.cell_eq_prod
+#print axioms PearlDoCalculus.Ctf.agree_iff_pobs
+#print axioms PearlDoCalculus.Ctf.pobs_noisy
+#print axioms PearlDoCalculus.Ctf.agree_noisy
+#print axioms PearlDoCalculus.Ctf.marginal_noisy_ne_zero
+#print axioms PearlDoCalculus.Ctf.prob_noisy_ne_zero
+#print axioms PearlDoCalculus.Ctf.tendsto_prob_noisyN
+#print axioms PearlDoCalculus.Ctf.eventually_div_ne
+#print axioms PearlDoCalculus.Ctf.agree_lift
+#print axioms PearlDoCalculus.Ctf.prob_lift_instF
+#print axioms PearlDoCalculus.Ctf.not_idcCond_enlarge

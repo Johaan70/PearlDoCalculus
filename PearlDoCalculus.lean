@@ -170,6 +170,7 @@ public import PearlDoCalculus.Ctf.Graph
 public import PearlDoCalculus.Ctf.IdStar
 public import PearlDoCalculus.Ctf.Twin
 public import PearlDoCalculus.Ctf.Idc
+public import PearlDoCalculus.Ctf.NoiseTransfer
 public import PearlDoCalculus.Ctf.Nested
 public import PearlDoCalculus.Examples.Ctf
 public import PearlDoCalculus.Examples.IdcStarG4
@@ -330,6 +331,9 @@ themselves print no axioms).
   `Ctf.not_identifiable_iff_cgWitness`); the witnesses of G1 and G2: `Examples/CtfIdStar`.
   The twin model, and rule 2 in it: `Ctf/Twin` (`Ctf.eval_twin`, `Ctf.twin_rule2`).
   IDC\* with line 4 repaired, and its soundness: `Ctf/Idc` (`Ctf.idcStar_sound`).
+  Phase 4b, noise and larger value sets for conditional countermodels (lemmas N and E):
+  `Ctf/NoiseTransfer` (`Ctf.agree_noisy`, `Ctf.prob_noisy_ne_zero`,
+  `Ctf.not_idcCond_enlarge`).
   Nested counterfactuals, CLB21's CUT and the mediation formula: `Ctf/Nested`
   (`Ctf.cut`, `Ctf.mediation`).
   The sanity theorems are in `Examples/Ctf` and `Examples/CtfGraph`.
