@@ -1250,3 +1250,54 @@ none has been checked against published errata.
   terminates; read as k ≥ 2 (item 14).
 * **35** (SP08 Def. 16, p. 1950, hedges, not formalized here): "R ∈ An(Y)_{G_{X̄}}", R a
   set, read as R ⊆ An(Y)_{G_{X̄}}, as in SP06 Def. 5, p. 4.
+
+## Appendix: the V4 review and the responses
+
+*Added after the review (unit V4 of phase V). The sections above are the material as the
+reviewers saw it, made from `rocq/` at v4.395; they are not changed.*
+
+**The reviewers.** The owner gave this material to three AI assistants: Gemini (Google);
+Copilot, which is built on OpenAI models; and GPT (OpenAI). Copilot and GPT are therefore
+one model family, so the review drew on two families, not three. The file was split into
+parts for the reviewers, and item 9 (the bow graph) was cut off in the split: no reviewer
+saw it.
+
+**What each found**, in this project's words (the owner's summary of the answers):
+
+* **Gemini.**
+  - The most serious finding: `Identifiable` fixes the latent structure. In Lean and in
+    Rocq it compares two models on the same latent DAG, while SP08 Def. 2 compares all
+    models that induce the same causal diagram.
+  - Pairwise disjointness of the three sets is missing from d-separation of sets and
+    from the back-door and front-door criteria.
+  - The assumption that latent vertices have no parents is used by the projection and by
+    `id_case_check`, but not checked there.
+  - The formulas are proved only on the example graphs, and ID only as a decision
+    procedure (the scope stated in the preamble).
+  - Positivity is handled differently from SP06 (a known choice, documented in reading
+    18).
+  - It also noted that the front-door criterion as defined matches Pearl09.
+* **Copilot.**
+  - Doubt on the front-door criterion when it is read against SP08's wording.
+  - The projection is specialized to latents without parents.
+  - That line 5's `size (C G V) <= 1` stands for SP08's C(G) = {G} should be documented.
+  - Agreement with readings 3 and 26, calling reading 26 the most important repair.
+* **GPT.** No item-by-item review; the advice that each reading should be justified by
+  its alternatives and by an example where the choice matters.
+
+**The responses**, one unit and tag each:
+
+| finding | response | tag |
+|---|---|---|
+| `Identifiable` per latent DAG (Gemini) | Lean: the ID check and the identified effect depend only on the latent projection, for two latent DAGs on one vertex type (`ADMG.effect_eq_of_proj`); `docs/definitions.md` section 8 says that `Identifiable` is per latent DAG and cites the theorem. The Rocq `Identifiable` is per graph as well; the theorem is in Lean only | v4.396 |
+| disjointness (Gemini) | Rocq: d-separation of sets, d-connection, and the back-door and front-door criteria ask their three sets to be pairwise disjoint (for the two criteria the owner's decision, since no page states it); readings 8, 21, 22 revised, reading 78 added; the corpus agrees on all 5 499 cases | v4.397 |
+| parentless latents unchecked (Gemini; Copilot: the projection is specialized) | Rocq: `id_case_check` returns `None` when an edge ends in a latent vertex, and the corpus checker uses the same test (reading 79); the `idcheck` tool rejects such input, and every certificate proves `latents_roots` first | v4.398 |
+| front-door against SP08's wording (Copilot; Gemini: matches Pearl09) | reading 22 ties each conjunct to Pearl09 p. 116, the derivation of eq. (26), as Pearl09 has no named front-door definition; it compares SP08's three conditions with the definition, and `FrontDoorReadings.v` shows where they differ (SP08's own Fig. 2 (e); a graph with two treatments). No definition changed | v4.399 |
+| line 5's size (Copilot) | reading 56 and `IdLine5.v`: on a nonempty V the test `size (C G V) <= 1` is C(G) = {G}; the recursion keeps V nonempty on valid input (argued); `<= 1` makes the measure decrease on every input | v4.400 |
+| alternatives and examples for readings (GPT) | readings 1, 22, 23, 26, 33, 34, 57 give their alternatives and an example where the choice matters, partly proved in `IdReadings.v`; no reading taken changed | v4.401 |
+| readings 3 and 26 (Copilot agrees) | no change | — |
+| scope; positivity (Gemini) | no change: the scope is stated in the preamble, positivity in reading 18 | — |
+
+The first response covers two latent DAGs on one vertex type. The step to latent DAGs
+with separate latent types, which the owner asked for after reviewing it, is its own
+unit and is recorded in `docs/roadmap.md` (unit V4).

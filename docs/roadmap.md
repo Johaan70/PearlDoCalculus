@@ -306,8 +306,13 @@ checks) and tabulates its layers; today every proof has two independent kernel c
 **Unit V4: review of the definitions by other model families.** The owner runs it, with
 Gemini and GPT, on the definitions (`docs/definitions.md`) and on the Rocq definitions of
 V5. It is not needed before V5's first corpus run, but V5 is not done until it has
-happened. Done by the owner, with Gemini, Copilot and GPT; the responses are one unit
-each. The first (v4.396): `Identifiable` is per latent DAG, and the ID check and the
+happened. Done by the owner, with Gemini (Google), Copilot and GPT; Copilot is built on
+OpenAI models, so Copilot and GPT are one model family and the review drew on two
+families. Item 9 of `docs/review-rocq.md` (the bow) was cut off when the file was split,
+so no reviewer saw it. Gemini found the most serious point, that `Identifiable` fixes the
+latent DAG where SP08 Def. 2 fixes only the causal diagram; the findings, by reviewer, and
+the responses are in the appendix of `docs/review-rocq.md` (v4.402). The responses are one
+unit each. The first (v4.396): `Identifiable` is per latent DAG, and the ID check and the
 effect it identifies depend only on the latent projection (`ADMG.effect_eq_of_proj`).
 The second (v4.397): the pairwise disjointness of the sets in Rocq's d-separation and
 back-door and front-door criteria. The third (v4.398): Rocq's ID entry point and the
@@ -316,6 +321,7 @@ reading 22 justifies the front-door criterion against Pearl09 p. 116 and compare
 with SP08's wording, with examples where the two differ. The fifth (v4.400): line 5's test
 `size (C G V) <= 1` is shown to state SP08's C(G) = {G} under the recursion's invariant. The sixth
 (v4.401): seven readings give their alternatives and an example where the choice matters.
+The seventh (v4.402): this record and the appendix.
 
 **Unit V5: the core restated in Rocq** (design note `docs/design-rocq.md`, v4.379,
 approved with the owner's decisions in its section 7, v4.380).

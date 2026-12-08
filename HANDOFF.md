@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.401` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.402` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1127,6 +1127,11 @@ every input).
 v4.401, the sixth response: readings 1, 22, 23, 26, 33, 34 and 57 of
 `rocq/DEFINITIONS.md` give their alternatives and an example where the choice matters,
 some proved by `vm_compute` in `rocq/theories/IdReadings.v`. No reading taken changed.
+
+v4.402, the seventh: the V4 review is recorded in `docs/roadmap.md` (unit V4) and in an
+appendix to `docs/review-rocq.md`: the reviewers (Gemini; Copilot and GPT, one model
+family), what each found, and the response and tag for each finding. Item 9 was cut off
+when the file was split, so no reviewer saw it.
 
 The project now has 189 Lean files, 188 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 600 lines (v4.396). The largest file, `ADMG/MSep.lean`,
