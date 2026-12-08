@@ -1,5 +1,5 @@
 Output of: lake env lean verification/AxiomCheck.lean
-Tag v4.408, Lean v4.33.0, December 2026. 304 #print axioms lines; every one depends only on
+Tag v4.409, Lean v4.33.0, December 2026. 312 #print axioms lines; every one depends only on
 propext, Classical.choice and Quot.sound (one line is wrapped by the pretty printer).
 --------
 'PearlDoCalculus.backdoor_general' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -308,3 +308,11 @@ propext, Classical.choice and Quot.sound (one line is wrapped by the pretty prin
 'PearlDoCalculus.Ctf.idcCond_iff_of_check_delta' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PearlDoCalculus.Ctf.not_idcCond_of_check_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PearlDoCalculus.Ctf.ctfIdentifiableCond_of_sim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.not_idcCond_of_models' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcStarA_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcStarA_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcStarA_sound_exo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcStarA_exact_exo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.IdcStar153.prob_coins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.IdcStar153.agree153' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.IdcStar153.not_idc153' depends on axioms: [propext, Classical.choice, Quot.sound]

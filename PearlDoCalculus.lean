@@ -172,9 +172,11 @@ public import PearlDoCalculus.Ctf.Twin
 public import PearlDoCalculus.Ctf.Idc
 public import PearlDoCalculus.Ctf.NoiseTransfer
 public import PearlDoCalculus.Ctf.CondExact
+public import PearlDoCalculus.Ctf.IdcAmended
 public import PearlDoCalculus.Ctf.Nested
 public import PearlDoCalculus.Examples.Ctf
 public import PearlDoCalculus.Examples.IdcStarG4
+public import PearlDoCalculus.Examples.IdcStar153
 public import PearlDoCalculus.Examples.CtfGraph
 public import PearlDoCalculus.Examples.CtfIdStar
 
@@ -336,12 +338,15 @@ themselves print no axioms).
   `Ctf/NoiseTransfer` (`Ctf.agree_noisy`, `Ctf.prob_noisy_ne_zero`,
   `Ctf.not_idcCond_enlarge`). Steps that keep the conditional, and line 5 made exact (lemmas
   T, L1, L2): `Ctf/CondExact` (`Ctf.idcCond_iff_of_step`, `Ctf.ratioStep_dropImplied`,
-  `Ctf.idcCond_iff_of_check_delta`, `Ctf.not_idcCond_of_check_joint`).
+  `Ctf.idcCond_iff_of_check_delta`, `Ctf.not_idcCond_of_check_joint`). The amended IDC\*,
+  sound, and exact outside the residual: `Ctf/IdcAmended` (`Ctf.idcStarA_sound`,
+  `Ctf.idcStarA_exact`, `Ctf.idcStarA_sound_exo`, `Ctf.idcStarA_exact_exo`).
   Nested counterfactuals, CLB21's CUT and the mediation formula: `Ctf/Nested`
   (`Ctf.cut`, `Ctf.mediation`).
   The sanity theorems are in `Examples/Ctf` and `Examples/CtfGraph`.
   A witness for G4, a suspected erratum in IDC\* line 4: `Examples/IdcStarG4`
-  (`Examples.IdcStarG4.g4_witness`).
+  (`Examples.IdcStarG4.g4_witness`). A residual query that is not identifiable, D11's
+  (15, 3): `Examples/IdcStar153` (`Examples.IdcStar153.not_idc153`).
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.

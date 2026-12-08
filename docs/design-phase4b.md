@@ -966,3 +966,57 @@ do, and prints the following.
     section 5.2; L2's countermodels are the enlarged, noisy ones.
   * **Transfer along `Sim`** (`ctfIdentifiableCond_of_sim`), for the `exo` forms of B4.
   * All standard axioms.
+* `v4.409`, unit B4: **the amended IDC\* in Lean**, `Ctf/IdcAmended.lean` (316 lines), the
+  witness `Examples/IdcStar153.lean` (303 lines), and the sanity table
+  `verification/SanityPhase4b.lean` (output `sanity_phase4b_output.txt`).
+  * **The algorithm** (`idcStarAN`, `idcStarA`, fuel `δ.length` as for `idcStar`): line 1
+    (δ `zeroQ`: YES), S2 (`dropImplied`), line 3 on the result (`γ′ ∧ δ` `zeroQ`, or
+    `γ′ = ∅`: YES), line 4 (`test4`, `step4` on `(γ′, δ)`), line 5 (`line5A`, the check on
+    `γ′ ∧ δ` and on δ). Two choices differ from section 3.5's text: `zeroQ` is tested on
+    `γ′ ∧ δ` after S2 rather than on `γ ∧ δ` before it (so that L2 gets its hypothesis
+    for the pair it is applied to), and when the fuel runs out, line 5 is applied at once.
+    Neither theorem uses the fuel being enough.
+  * **`line5Pair`** is the pair line 5 receives, and **`Residual γ δ`** says that the check
+    fails on δ and on `γ ∧ δ`; the theorems apply it to `line5Pair`.
+  * **Soundness** (`idcStarA_sound`): identifiability goes back along every step
+    (`RatioStep.idcCond_back`), and the answers of lines 1 and 3 are sound
+    (`idcCond_of_zeroQ_delta`, `idcCond_of_zeroQ_joint`, `idcCond_nil`).
+  * **Exactness outside the residual** (`idcStarA_exact`): if `idcStarA` says NO and
+    `line5Pair` is not residual, `P(γ | δ)` is not identifiable for some sets of values.
+    Lemma T carries this back along every step; L1 and L2 decide line 5
+    (`not_idcAll_line5`).
+  * **Every latent DAG** (`idcStarA_sound_exo`, `idcStarA_exact_exo`), run on `exo G U`,
+    through `ctfIdentifiableCond_of_sim` with A8\* and A4\*.
+  * **A tool for witnesses** (`not_idcCond_of_models`): two models that agree on P\*, give
+    δ a positive probability and the conditional two values witness non-identifiability,
+    with no positive observed law (noise supplies one, lemma N).
+  * **The (15, 3) witness** (`Examples.IdcStar153.not_idc153`): D11's residual query is not
+    identifiable with every value set `Fin 3`. The models are simpler than D11 (b)'s:
+    `V0 = 0` and `V1 = 2` are fixed, and one fair coin picks `V2`'s response function (A:
+    the constant `0` or `1`; B: as A at `V1 ∈ {0, 1}` and the other value at `V1 = 2`).
+    They have the same kernels, δ has probability `1/2` in both, and the conditional is
+    `1` against `0`. A positive observed law is not needed, by `not_idcCond_of_models`.
+    Every probability is a count over three coins (`prob_coins`). This is the first
+    residual query with a Lean witness, so the first Lean instance of conjecture R.
+  * **The sanity table** (section 5.3), by `#guard` [checked]:
+
+    | query | `idcStarA` | `idcStar` | as expected |
+    |---|---|---|---|
+    | E2 | true (S2 leaves γ′ empty) | false | yes |
+    | (198, 2) | true | true | yes |
+    | (15, 3) | false, and `line5Pair` is residual | | yes; not identifiable by `not_idc153` |
+    | E1 | true | true | yes |
+    | D6a | true; line 5 gets the query unchanged (`z` not moved) | true | yes |
+    | (4, 1), D11's first column | false; check passes on δ′, fails on the joint; not residual | | yes; not identifiable by `idcStarA_exact` (L1) |
+
+    (4, 1) is one of D9's *open* failures, `P(V1 = 0 | V1_{v0=1, v2=1} = 1)` on
+    `V0 → V1`, `V0 → V2`; L1 now decides it. E1's refinement under reading (D) belongs to
+    the optional unit B7 and is not checked here.
+  * **Size.** B2–B4 have 1 921 lines of Lean (704 + 598 + 316 + 303), above section 7's
+    guess of 900 to 1 400, and under twice it.
+  * **Not checked:** that Lean's `idcStarA` and D12's oracle give the same verdicts and the
+    same residual on D12's corpus. The two differ in small ways (S2 in one pass, in list
+    order, against the oracle's loop to a fixed point; `zeroQ` tested after S2). A
+    cross-check, as phase 4's `cross_check.py` does for `idcStar`, would settle it.
+  * All standard axioms. Nothing here contradicts R. Stopped for the owner's review after
+    B4, as asked.

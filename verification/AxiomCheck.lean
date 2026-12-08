@@ -408,3 +408,14 @@ The simplification of the identifying formula (v4.290–v4.294), the hedge witne
 #print axioms PearlDoCalculus.Ctf.idcCond_iff_of_check_delta
 #print axioms PearlDoCalculus.Ctf.not_idcCond_of_check_joint
 #print axioms PearlDoCalculus.Ctf.ctfIdentifiableCond_of_sim
+
+/-! ## Phase 4b, unit B4: the amended IDC\* (v4.409) -/
+
+#print axioms PearlDoCalculus.Ctf.not_idcCond_of_models
+#print axioms PearlDoCalculus.Ctf.idcStarA_sound
+#print axioms PearlDoCalculus.Ctf.idcStarA_exact
+#print axioms PearlDoCalculus.Ctf.idcStarA_sound_exo
+#print axioms PearlDoCalculus.Ctf.idcStarA_exact_exo
+#print axioms Examples.IdcStar153.prob_coins
+#print axioms Examples.IdcStar153.agree153
+#print axioms Examples.IdcStar153.not_idc153

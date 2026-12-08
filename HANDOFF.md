@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.408` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.409` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1198,8 +1198,18 @@ in both directions (`idcCond_iff_of_step`); if the check passes on δ, the query
 identifiable exactly when it passes on `γ ∧ δ` (L1); if it passes on `γ ∧ δ` and fails on
 δ, the query is not identifiable (L2).
 
-The project now has 192 Lean files, 191 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 60 800 lines (v4.408). The largest file, `ADMG/MSep.lean`,
+v4.409, phase 4b, unit B4: the amended IDC\* in Lean (`Ctf/IdcAmended`). `idcStarA` is
+`idcStar` with S2 in line 4's loop and with line 3's answers (δ impossible, the joint
+impossible, γ empty). It is sound (`idcStarA_sound`) and exact outside the residual
+(`idcStarA_exact`): a NO is a proof of non-identifiability for some sets of values unless
+the check fails on both parts of the pair that line 5 receives (`line5Pair`, `Residual`).
+Both have forms on every latent DAG. `Examples/IdcStar153` proves that D11's residual
+query (15, 3) is not identifiable with every value set `Fin 3`, from two models driven by
+one coin. The sanity table is `verification/SanityPhase4b.lean`. Work stops here for the
+owner's review.
+
+The project now has 194 Lean files, 193 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 61 400 lines (v4.409). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -2238,7 +2248,13 @@ them.
   `holds_enl`, `prob_enl`, `RatioStep`, `idcCond_iff_of_step`, `ratioStep_step4`,
   `impliedB`, `ratioStep_drop`, `dropImplied`, `ratioStep_dropImplied`,
   `idcCond_iff_of_check_delta`, `not_idcCond_of_check_joint`,
-  `ctfIdentifiableCond_of_sim`), `Ctf/Nested` (unit M13, nested counterfactuals:
+  `ctfIdentifiableCond_of_sim`), `Ctf/IdcAmended` (phase 4b, unit B4: `line5A`,
+  `idcStarAN`, `idcStarA`, `line5PairN`, `line5Pair`, `Residual`,
+  `RatioStep.idcCond_back`, `not_idcCond_of_models`, `idcStarA_sound`, `IdcAll`,
+  `not_idcAll_line5`, `idcStarA_exact`, `idcStarA_sound_exo`, `idcStarA_exact_exo`),
+  `Examples/IdcStar153` (the residual query (15, 3), not identifiable: `coins`,
+  `prob_coins`, `g153`, `γ153`, `δ153`, `ι153`, `fA`, `fB`, `MA`, `MB`, `toCM_eq`,
+  `agree153`, `not_idc153`), `Ctf/Nested` (unit M13, nested counterfactuals:
   `NInterv`, `NInterv.world`, `evalN`, `NInterv.Plain`, `world_of_plain`, `pr_split`,
   `cut`, `cut_agree`, `eval_dependsOn_self`, `oneI`, `mediation`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
@@ -2308,7 +2324,8 @@ them.
   `phase4_idc_reference_lean.txt`) and `phase4_review_checks.py` (D10, the numbers of
   `docs/review-phase4.md`); and of phase 4b: `phase4b_open_split.py` (D11) and
   `phase4b_oracle.py` (D12, the oracle of unit B1) and `phase4b_binary.py` (D13, the
-  binary question); each with its
+  binary question), and the Lean sanity table of unit B4, `SanityPhase4b.lean` (run with
+  `lake env lean`, `#guard` and `#eval`; output `sanity_phase4b_output.txt`); each with its
   `_output.txt`).
 - Outside `PearlDoCalculus/`: `PearlDoCalculus.lean` (imports every module; `lake build`
   builds exactly what it imports, and the tool), `Tool/IdCheck.lean` (the command-line

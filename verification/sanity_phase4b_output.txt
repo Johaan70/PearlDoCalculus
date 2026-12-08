@@ -1,0 +1,9 @@
+Output of: lake env lean verification/SanityPhase4b.lean
+Tag v4.409, Lean v4.33.0, December 2026. Every #guard in the file holds.
+--------
+E2: idcStarA true, idcStar false; S2 leaves gamma' []
+(198, 2): idcStarA true, idcStar true
+(15, 3): idcStarA false; line 5 gets gamma' [V2_{v0=0} = 0]  delta' [V2_{v0=0,v1=0} = 0, V2_{v0=0,v1=1} = 0]; residual true
+E1: idcStarA true, idcStar true
+D6a: idcStarA true, idcStar true; line 5 gets gamma' [V2 = 0]  delta' [V0 = 0, V1 = 0]
+(4, 1): idcStarA false; line 5 gets gamma' [V1 = 0]  delta' [V1_{v0=1,v2=1} = 1]; check on delta' true, on the joint false; residual false

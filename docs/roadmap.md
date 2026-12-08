@@ -207,6 +207,11 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
 * **Unit B3** (v4.408, `Ctf/CondExact`): lemma T (a step that keeps the conditional keeps
   identifiability both ways), S2 and line 4 as such steps, and lemmas L1 and L2, so line 5
   is exact whenever the check passes on δ or on `γ ∧ δ`.
+* **Unit B4** (v4.409, `Ctf/IdcAmended`): the amended IDC\* (`idcStarA`), sound
+  (`idcStarA_sound`) and exact outside the residual (`idcStarA_exact`), on every latent
+  DAG through `exo`; the sanity table (`verification/SanityPhase4b.lean`); and a Lean
+  witness that D11's residual query (15, 3) is not identifiable
+  (`Examples/IdcStar153`). Stop for the owner's review.
 
 Background: check D9 (`verification/phase4_idc_reference.py`, design note Progress
 v4.360).
