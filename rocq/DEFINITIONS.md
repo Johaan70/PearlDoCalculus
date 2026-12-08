@@ -36,7 +36,7 @@ are settled (R9 pass, "Status of the readings" below).
 | ancestors in a subgraph | `MixedGraph.v`: `closure`, `An`, `AnP` | 3, 24 |
 | c-components, C(G) | `MixedGraph.v`: `sib`, `district`, `C`, `districtP`, `CP` | 25, 56 |
 | topological ordering | not formalized | 32 |
-| the ID algorithm, lines 1–7, and the check | `IdAlgorithm.v`: `id_step`, `ID`, `id_check`, `latent_exogenousb`, `id_case_check` | 26, 28–32, 53, 55, 56, 58, 79 |
+| the ID algorithm, lines 1–7, and the check | `IdAlgorithm.v`: `id_step`, `ID`, `id_check`, `latent_exogenousb`, `id_case_check`; `IdLine5.v`: `C_single`, `line5_test` | 26, 28–32, 53, 55, 56, 58, 79 |
 | ID on the papers' figures | `IdExamples.v`: `fig1_id`, `fig2_id`, `fig3a_id`, `fig3b_id`, `fig6_id`, `fig3a_lines` | 33, 34, 57 |
 | fast d-separation and ID checks | `Reach.v`, `DSepFast.v`: `dsepf`, `dsepfP`; `IdFast.v`: `id_case_fastE` | 59, 60, 61 |
 | corpus graphs, format and checker | `CorpusGraph.v`: `cgraph`; `CorpusFormat.v`; `CorpusCheck.v`: `corpus_failures`, `corpus_ok` | 62–66 |
@@ -446,6 +446,11 @@ papers' sentences.
   `ID_terminates` (the fuel of `id_check` suffices), `id_check_false` (a false check is a
   FAIL at line 5, not a lack of fuel). Helpers: `mu_lt_size`, `mu_line3`, `mu_line4`,
   `mu_line7`, `count_lt`, `count_lt_size`, `count_le`.
+  `theories/IdLine5.v` (V4 response 5, the test of line 5 against "C(G) = {G}",
+  reading 56): `district_self` (a vertex is in its district), theorems `C_nonempty`
+  (C(G_V) is empty only when V is), `C_single` (a single c-component has exactly the
+  vertices of V), `line5_test` (on a nonempty V, `size (C G V) <= 1` is
+  `size (C G V) == 1`), `line5_empty` (on V = ∅ with X nonempty, line 5 fires).
 
 ### Examples from the figures
 
@@ -1349,6 +1354,38 @@ them has been checked against published errata.
     C(G) that contains S (`above`), the unique one by `district_eq` (reading 30). Line 4
     applies when C(G \ X) has two elements or more (reading 26); its c-components are
     taken in the order of their first vertex in V.
+
+    *Line 5 (V4 response 5).* The test `size (C G V) <= 1` states "C(G) = {G}" (SP08
+    p. 1952: "If the entire graph is a single C-component already, further problem
+    decomposition is impossible"; "Line 5 fails because it finds two C-components, the
+    graph G itself, and a subgraph S that does not contain any X nodes") under an
+    invariant of the recursion (`theories/IdLine5.v`):
+    * A single c-component is all of G: if `C G V = [:: S]`, S has exactly the vertices
+      of V (`C_single`: each vertex v of V puts its district into C(G_V), `CP`, so that
+      district is S, and v is in it, `district_self`). As C(G_V) lists vertex sets
+      (reading 25), "C(G) = {G}" says that C(G_V) has one element.
+    * C(G_V) is empty only when V is (`C_nonempty`), so on a nonempty V the test
+      `<= 1` is `== 1` (`line5_test`).
+    * The invariant: if Y is nonempty, Y ⊆ V and X ∩ Y = ∅ (reading 31), every recursive
+      call has the same three properties, so V ⊇ Y is nonempty at every line 5. Line 2:
+      V′ = An(Y)_{G_V} contains Y (`AnP`, ancestors are reflexive, reading 3), Y is
+      unchanged and X′ ⊆ X. Line 3: V and Y are unchanged, and W is disjoint from Y, as
+      Y ⊆ An(Y)_{G_{X̄}}. Line 4: the call for S_i has Y′ = S_i, a district of G_{V \ X},
+      nonempty (it contains its vertex) and a subset of V (`C_in`), and X′ = V \ S_i is
+      disjoint from it. Line 7: line 4 did not apply, and C(G_{V \ X}) is nonempty since
+      V \ X ⊇ Y (`C_nonempty`), so it is a single S with the vertices of V \ X
+      (`C_single`), and Y ⊆ S; S is joined by bidirected paths inside V \ X ⊆ V, so it
+      lies in the district in G_V of each of its vertices, which is the S′ of `S'_of`;
+      so Y ⊆ S′, and X′ ⊆ X. This argument is not a Rocq theorem, and no Rocq proof uses
+      the invariant: `ID_total` holds on every input.
+    * What `<= 1` covers that `== 1` would not: V = ∅ only, outside the invariant. With X
+      nonempty, ID on V = ∅ fails at line 5 (`line5_empty`). With `== 1` it would pass
+      line 6 (S = ∅ is not in C(G_∅) = ∅) and reach line 7 with S′ = ∅, a call on the
+      same V = ∅ with X′ = ∅: the measure `mu` (reading 55) would not decrease, so
+      `id_step_dec` would fail for that input (the call itself returns at line 1). So
+      `<= 1` keeps every step decreasing on every input, and on input that satisfies
+      reading 31 it gives the answers of `== 1`. The entry point does not test X and Y
+      (reading 58); the corpus checker does (`CORPUS.md` section 4).
 
 57. **SP08 pp. 1952–1953, ID on Fig. 3 (a): "Now C(G \ {X, W}) = {Y_1, W_2 → Y_2}, so
     we invoke line 4. Thus the original problem reduces to identifying
