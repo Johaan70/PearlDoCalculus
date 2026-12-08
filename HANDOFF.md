@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.398` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.399` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1110,6 +1110,13 @@ v4.398, the third response: latents without parents are checked, not assumed. In
 rejection is not "not identifiable"), and the corpus checker uses the same test. The
 `idcheck` tool rejects such a graph, and every certificate proves `latents_roots` by
 `decide` first. The corpus run on the same tree agrees on all 5 499 cases.
+
+v4.399, the fourth response: reading 22 (the front-door criterion) justified against
+Pearl09 p. 116, the derivation of eq. (26), conjunct by conjunct, since Pearl09 has no
+named front-door definition. SP08's three conditions are compared with the definition;
+`rocq/theories/FrontDoorReadings.v` shows by `vm_compute` where the literal wording gives
+another answer (SP08's own Fig. 2 (e), and a graph with two treatments). No definition
+changed.
 
 The project now has 189 Lean files, 188 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 600 lines (v4.396). The largest file, `ADMG/MSep.lean`,

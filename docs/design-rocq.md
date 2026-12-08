@@ -702,3 +702,26 @@ digest.
     fails at `latents_roots`.
   * **The corpus** (trial run of the same tree): all 5 499 cases agree, the three negative
     controls disagree.
+* `v4.399`, **V4 response 4, the front-door criterion against Pearl09 p. 116** (reading 22
+  about 77 lines longer, estimate 60; a new file of 95 lines). Copilot doubted the
+  criterion against SP08's wording; Gemini found it matches Pearl09.
+  * **No definition changed.** Pearl09 has no named front-door definition: its one
+    front-door passage is the derivation of eq. (26) on p. 116, which SOURCES.md R5.5
+    already quotes. SP08 attributes the criterion to Pearl 1995 and 2000, which are not
+    in the source pack. Reading 22 now ties each of the five conjuncts of
+    `frontdoor_criterion` to that passage, and argues on paper that condition 1 of Def. 3
+    for {X} follows from the conjunct `backdoor_blocked G X Z set0`.
+  * **SP08's wording.** Its three conditions are compared one by one with the
+    definition: (3) coincides; (1) is read as "intercepts every directed path" (reading
+    (b)), not "blocks every front-door path" (a); (2) is read as "no unblocked back-door
+    path", not "no back-door path".
+  * **Examples** (`theories/FrontDoorReadings.v`, by `vm_compute`): SP08's own Fig. 2 (e)
+    has a back-door path from X to Z, so condition (2) read literally fails where SP08
+    says the criterion holds (`fdG_literal_backdoor`); on a graph with two treatments,
+    {Z} satisfies the criterion (`fd2_frontdoor`), fails reading (a)
+    (`fd2_not_frontdoor_paths`), and ID identifies the effect (`fd2_id`). For a single
+    treatment the reading argues, not in Rocq, that (a) and (b) agree once (2) and (3)
+    hold; the writer's search of all DAGs up to 5 vertices, outside the repository,
+    found no counterexample.
+  * **The corpus**: not rerun before the merge, since no definition or checker changed;
+    the tag's run checks it.

@@ -158,3 +158,7 @@ CorpusSample malformed_formula_failures
 CorpusSample zero_formula_failures
 CorpusSample sample_details
 CorpusSample zero_formula_details
+FrontDoorReadings fdG_literal_backdoor
+FrontDoorReadings fd2_frontdoor
+FrontDoorReadings fd2_not_frontdoor_paths
+FrontDoorReadings fd2_id
