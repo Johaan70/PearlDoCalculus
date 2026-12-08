@@ -396,3 +396,15 @@ The simplification of the identifying formula (v4.290–v4.294), the hedge witne
 #print axioms PearlDoCalculus.Ctf.agree_lift
 #print axioms PearlDoCalculus.Ctf.prob_lift_instF
 #print axioms PearlDoCalculus.Ctf.not_idcCond_enlarge
+
+/-! ## Phase 4b, unit B3: steps that keep the conditional, L1 and L2 (v4.408) -/
+
+#print axioms PearlDoCalculus.Ctf.holds_nUnit
+#print axioms PearlDoCalculus.Ctf.holds_enl
+#print axioms PearlDoCalculus.Ctf.prob_enl
+#print axioms PearlDoCalculus.Ctf.idcCond_iff_of_step
+#print axioms PearlDoCalculus.Ctf.ratioStep_step4
+#print axioms PearlDoCalculus.Ctf.ratioStep_dropImplied
+#print axioms PearlDoCalculus.Ctf.idcCond_iff_of_check_delta
+#print axioms PearlDoCalculus.Ctf.not_idcCond_of_check_joint
+#print axioms PearlDoCalculus.Ctf.ctfIdentifiableCond_of_sim

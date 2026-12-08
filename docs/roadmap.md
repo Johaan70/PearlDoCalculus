@@ -204,6 +204,9 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
   a positive observed law and positive probability to every possible observed event, and
   is continuous at no noise) and lemma E (a witness survives larger value sets,
   `not_idcCond_enlarge`).
+* **Unit B3** (v4.408, `Ctf/CondExact`): lemma T (a step that keeps the conditional keeps
+  identifiability both ways), S2 and line 4 as such steps, and lemmas L1 and L2, so line 5
+  is exact whenever the check passes on δ or on `γ ∧ δ`.
 
 Background: check D9 (`verification/phase4_idc_reference.py`, design note Progress
 v4.360).

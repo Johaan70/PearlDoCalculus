@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.407` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.408` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1189,8 +1189,17 @@ model as `ε → 0` (along `1/(n + 1)`). A witness of non-identifiability with v
 gives one with any value sets into which `β` embeds (`not_idcCond_enlarge`). These are
 the tools for L2 and the transfer lemma T in B3.
 
-The project now has 191 Lean files, 190 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 60 200 lines (v4.407). The largest file, `ADMG/MSep.lean`,
+v4.408, phase 4b, unit B3: lemmas T, L1 and L2 in Lean (`Ctf/CondExact`). A query that is
+not `zeroQ` holds on a named unit (M8's, without the chain). A witness for a smaller query
+is moved to value sets `β ⊕ Fresh` where a part of the larger query holds on some unit,
+and noise makes that part possible in both models. With this, a step that keeps the
+conditional (line 4's, or S2, `dropImplied`) keeps identifiability for every set of values
+in both directions (`idcCond_iff_of_step`); if the check passes on δ, the query is
+identifiable exactly when it passes on `γ ∧ δ` (L1); if it passes on `γ ∧ δ` and fails on
+δ, the query is not identifiable (L2).
+
+The project now has 192 Lean files, 191 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 60 800 lines (v4.408). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -2224,7 +2233,12 @@ them.
   `pobs_noisy`, `agree_noisy`, `marginal_noisy_ne_zero`, `prob_noisy_ne_zero`, `epsN`,
   `noisyN`, `tendsto_prob_noisyN`, `eventually_div_ne`, `liftResp`, `liftE`,
   `eval_lift_none`, `holds_lift_map`, `prob_lift_instF`, `agree_lift`,
-  `not_idcCond_enlarge`), `Ctf/Nested` (unit M13, nested counterfactuals:
+  `not_idcCond_enlarge`), `Ctf/CondExact` (phase 4b, unit B3: `instF_congr`, `nIota`,
+  `nUnit`, `nUnit_named`, `holds_nUnit`, `Fresh`, `EnlT`, `enlI`, `enlInterp`, `enlE`,
+  `holds_enl`, `prob_enl`, `RatioStep`, `idcCond_iff_of_step`, `ratioStep_step4`,
+  `impliedB`, `ratioStep_drop`, `dropImplied`, `ratioStep_dropImplied`,
+  `idcCond_iff_of_check_delta`, `not_idcCond_of_check_joint`,
+  `ctfIdentifiableCond_of_sim`), `Ctf/Nested` (unit M13, nested counterfactuals:
   `NInterv`, `NInterv.world`, `evalN`, `NInterv.Plain`, `world_of_plain`, `pr_split`,
   `cut`, `cut_agree`, `eval_dependsOn_self`, `oneI`, `mediation`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool

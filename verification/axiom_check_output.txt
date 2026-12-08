@@ -1,5 +1,5 @@
 Output of: lake env lean verification/AxiomCheck.lean
-Tag v4.407, Lean v4.33.0, December 2026. 295 #print axioms lines; every one depends only on
+Tag v4.408, Lean v4.33.0, December 2026. 304 #print axioms lines; every one depends only on
 propext, Classical.choice and Quot.sound (one line is wrapped by the pretty printer).
 --------
 'PearlDoCalculus.backdoor_general' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -299,3 +299,12 @@ propext, Classical.choice and Quot.sound (one line is wrapped by the pretty prin
 'PearlDoCalculus.Ctf.agree_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PearlDoCalculus.Ctf.prob_lift_instF' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PearlDoCalculus.Ctf.not_idcCond_enlarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.holds_nUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.holds_enl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.prob_enl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcCond_iff_of_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.ratioStep_step4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.ratioStep_dropImplied' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcCond_iff_of_check_delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.not_idcCond_of_check_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.ctfIdentifiableCond_of_sim' depends on axioms: [propext, Classical.choice, Quot.sound]

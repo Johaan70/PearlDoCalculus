@@ -945,3 +945,24 @@ do, and prints the following.
     (`prob_lift_instF`), agreement passes (`agree_lift`), and noise restores positivity.
     It needs no root latents.
   * All standard axioms (`verification/AxiomCheck.lean`).
+* `v4.408`, unit B3: **lemmas T, L1 and L2 in Lean**, `Ctf/CondExact.lean` (598 lines).
+  * **The named unit** (`nUnit`, `holds_nUnit`): a query that is not `zeroQ` holds on one
+    unit whose values are the names of the check, M8's named unit without the chain.
+  * **Value sets that keep a witness** (`EnlT`, `enlInterp`, `enlE`): `β ⊕ Fresh`, with an
+    interpretation that agrees with the witness on its labels and gives the other labels
+    fresh values. The named unit of a part `S` embeds so that `S` holds (`holds_enl`), and
+    the witness's models, lifted along `inl`, keep their probabilities (`prob_enl`). This
+    is the enlargement that risk 4 expected; it needs no separate use of lemma E.
+  * **Lemma T** (`RatioStep`, `idcCond_iff_of_step`), as section 3.3, with root latents and
+    δ not `zeroQ`. `RatioStep` names the two pairs (`γ δ γ₁ δ₁`) and asks the conditional
+    under every injective interpretation (S2 needs injectivity, through the check's
+    soundness). Line 4's step is one (`ratioStep_step4`).
+  * **S2** (`impliedB`, `dropImplied`, `ratioStep_dropImplied`): an event of γ is dropped
+    when its subscript sets its vertex to its value, or the check of the rest of the query
+    gives its variable the constant `e.val`; the events are tested in order, each against
+    the current rest. `dropImplied` is defined here rather than in B4, since its lemma is
+    here.
+  * **L1** (`idcCond_iff_of_check_delta`) and **L2** (`not_idcCond_of_check_joint`), as
+    section 5.2; L2's countermodels are the enlarged, noisy ones.
+  * **Transfer along `Sim`** (`ctfIdentifiableCond_of_sim`), for the `exo` forms of B4.
+  * All standard axioms.
