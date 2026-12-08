@@ -1,0 +1,18 @@
+Output of: python3 -I verification/phase4b_cross.py . --lean 64 --cache verification/phase4b_cross_lean.txt
+Tag v4.410, December 2026. The Lean answers are read from the cache phase4b_cross_lean.txt,
+written by the same command with --budget 420, run seven times (about 65 minutes of Lean).
+--------
+differences: 0
+oracle L1: 16779
+oracle L2: 163
+oracle YES: 13656
+oracle residual: 8219
+port L1: 16779
+port L2: 163
+port YES: 13656
+port residual: 8219
+queries: 38817
+seconds, port and oracle: 35
+Lean timeouts (200 s for one query): 1
+Lean evaluated on 64 of 64 sampled queries (0 differences first): agree 63, disagree 0; by class YES 18, L1 18, L2 11, residual 16
+C1 OK ; unexplained differences 0; Lean disagreements 0

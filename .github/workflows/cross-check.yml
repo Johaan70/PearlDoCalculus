@@ -47,3 +47,6 @@ jobs:
             echo "**CROSS-CHECK FAILED**" >> "$GITHUB_STEP_SUMMARY"
           fi
           exit "$code"
+
+      - name: Phase 4b, check C1 (Lean's idcStarA against D12's oracle, a short Lean sample)
+        run: python3 -I verification/phase4b_cross.py . --lean 8 --budget 480 --summary "$GITHUB_STEP_SUMMARY"

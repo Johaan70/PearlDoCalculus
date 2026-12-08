@@ -212,6 +212,10 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
   DAG through `exo`; the sanity table (`verification/SanityPhase4b.lean`); and a Lean
   witness that D11's residual query (15, 3) is not identifiable
   (`Examples/IdcStar153`). Stop for the owner's review.
+* **Check C1** (v4.410, `verification/phase4b_cross.py`): a Python port of `idcStarA`
+  gives the oracle's answer, class for class, on all 38 817 queries of D12; Lean agrees
+  with the port on a stratified sample of 64 (one timeout). Lean on the whole corpus would
+  take about 150 CPU hours. In CI with a Lean sample of 8.
 
 Background: check D9 (`verification/phase4_idc_reference.py`, design note Progress
 v4.360).

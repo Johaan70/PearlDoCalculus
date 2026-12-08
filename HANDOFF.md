@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.409` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.410` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1208,6 +1208,13 @@ query (15, 3) is not identifiable with every value set `Fin 3`, from two models 
 one coin. The sanity table is `verification/SanityPhase4b.lean`. Work stops here for the
 owner's review.
 
+v4.410, check C1 (asked by the owner after B4's review; `verification/phase4b_cross.py`).
+Lean's `idcStarA` is too slow under `#eval` for D12's whole corpus (about 15 s per query,
+in the twin graph's d-separation). A Python port of it, with switches for its four
+differences from the oracle, gives the oracle's answer and class on all 38 817 queries;
+Lean agrees with the port on 63 of a stratified sample of 64 (one timeout). The check
+runs in `cross-check.yml` with a Lean sample of 8.
+
 The project now has 194 Lean files, 193 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 61 400 lines (v4.409). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2324,7 +2331,9 @@ them.
   `phase4_idc_reference_lean.txt`) and `phase4_review_checks.py` (D10, the numbers of
   `docs/review-phase4.md`); and of phase 4b: `phase4b_open_split.py` (D11) and
   `phase4b_oracle.py` (D12, the oracle of unit B1) and `phase4b_binary.py` (D13, the
-  binary question), and the Lean sanity table of unit B4, `SanityPhase4b.lean` (run with
+  binary question) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
+  Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
+  `SanityPhase4b.lean` (run with
   `lake env lean`, `#guard` and `#eval`; output `sanity_phase4b_output.txt`); each with its
   `_output.txt`).
 - Outside `PearlDoCalculus/`: `PearlDoCalculus.lean` (imports every module; `lake build`

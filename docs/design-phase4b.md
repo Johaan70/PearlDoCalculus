@@ -1020,3 +1020,37 @@ do, and prints the following.
     cross-check, as phase 4's `cross_check.py` does for `idcStar`, would settle it.
   * All standard axioms. Nothing here contradicts R. Stopped for the owner's review after
     B4, as asked.
+* `v4.410`, **check C1: Lean's `idcStarA` against D12's oracle** (asked by the owner after
+  the review of B4; `verification/phase4b_cross.py`, output `phase4b_cross_output.txt`,
+  Lean answers `phase4b_cross_lean.txt`).
+  * **Lean cannot run the whole corpus.** `#eval` of `idcStarA` takes about 15 s per query
+    on average (12 queries of the small corpus: from 1 ms to 100 s), almost all of it in
+    `test4`, d-separation on the twin graph (`dsepSetB` recomputes the ball for every pair,
+    and every edge test minimizes a subscript), so D12's 38 817 queries would take about
+    150 CPU hours; this machine has two cores. Graphs of 7 to 10 Lean vertices often take
+    minutes per query. So the check has three parts [checked]:
+    1. **A port.** `idcStarA` written line by line in Python on the oracle's primitives
+       (the port of `ctfCheck`, cross-checked against Lean in phase V; the frozen line-4
+       test of D9 and D11), with Lean's four differences as switches: lists in the order
+       given (`order`), S2 in one pass (`s2`), `zeroQ` every round and after S2 (`zero`),
+       the fuel `δ.length` (`fuel`). With no switch it gives the oracle's own answer on
+       every query (asserted).
+    2. **The whole corpus, port against oracle.** Answers compared: YES, or NO with its
+       class at line 5 (L1, L2, residual). **0 differences** on 38 817 queries
+       (13 656 YES, 16 779 L1, 163 L2, 8 219 residual in both), in 35 seconds. So the four
+       differences never change an answer on this corpus, and Lean's residual is D12's
+       residual. A difference would have been explained by the first switch that
+       produces it; a YES of one against an L1 or L2 NO of the other would have been a
+       contradiction (a YES is sound, such a NO exact) and a stop.
+    3. **Lean against the port**, on a sample stratified by corpus (D9, small) and class,
+       64 queries of at most 5 Lean vertices (D9's earlier Lean sample used at most 6):
+       **63 agree, 0 disagree**, 1 timeout (D9's (108, 0), residual in the port, over
+       200 s). Lean: 18 YES, 18 L1, 11 L2, 16 residual.
+  * **What this does not show.** Lean was run on 64 queries, not 38 817. The port is the
+    bridge for the rest; its agreement with Lean on the sample, in every class, is the
+    evidence that it is faithful.
+  * **CI.** `cross-check.yml` (every tag) runs the check with a Lean sample of 8 queries and
+    a budget of 480 s: about 1 minute of Python and at most about 11 minutes of Lean on
+    this machine (not yet timed on GitHub's runners). The 64-query sample takes about
+    65 minutes and is not in CI.
+  * Nothing here contradicts R.
