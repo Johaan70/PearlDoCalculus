@@ -18,8 +18,8 @@ covers phase 3b (the general invariance theorem, the nested factorization, A8 an
 statements for every latent DAG), and since v4.362 one covers phase 4 (counterfactuals:
 the models, the Galles-Pearl axioms, the counterfactual check, make-cg, ID*, the twin
 model, IDC* and nested counterfactuals), and since v4.396 one covers phase V's theorem
-that identification depends only on the latent projection. The output
-is recorded in `verification/axiom_check_output.txt`.
+that identification depends only on the latent projection, and its form on separate
+latent types. The output is recorded in `verification/axiom_check_output.txt`.
 
 Run with: lake env lean verification/AxiomCheck.lean
 -/
@@ -370,3 +370,15 @@ The simplification of the identifying formula (v4.290–v4.294), the hedge witne
 #print axioms PearlDoCalculus.ADMG.idCheck_eq_of_proj
 #print axioms PearlDoCalculus.ADMG.effect_eq_of_proj
 #print axioms Examples.DiagramExamples.fd_effect_eq
+
+/-! ## Phase V: the same on separate latent types (V4, unit 1b) -/
+
+#print axioms PearlDoCalculus.ADMG.reachSet_map
+#print axioms PearlDoCalculus.ADMG.idCheckF_map
+#print axioms PearlDoCalculus.ADMG.latReach_liftDAG
+#print axioms PearlDoCalculus.ADMG.bi_liftDAG
+#print axioms PearlDoCalculus.ADMG.fullJoint_eq_map_pushA
+#print axioms PearlDoCalculus.ADMG.marginal_liftModelF
+#print axioms PearlDoCalculus.ADMG.marginal_do_liftModelF
+#print axioms PearlDoCalculus.ADMG.effect_eq_of_proj_sum
+#print axioms Examples.DiagramExamples.fdu_effect_eq

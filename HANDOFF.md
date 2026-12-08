@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.402` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.403` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1133,8 +1133,23 @@ appendix to `docs/review-rocq.md`: the reviewers (Gemini; Copilot and GPT, one m
 family), what each found, and the response and tag for each finding. Item 9 was cut off
 when the file was split, so no reviewer saw it.
 
-The project now has 189 Lean files, 188 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 58 600 lines (v4.396). The largest file, `ADMG/MSep.lean`,
+v4.403, unit (1b), asked by the owner after reviewing the first response: the
+disjoint-union step is proved. `ADMG/DiagramUnion` states the theorem for two latent DAGs
+with separate latent types, `G₁` on `O ⊕ L₁` and `G₂` on `O ⊕ L₂`, over the same observed
+variables `O`, with no condition on the latents (`ADMG.effect_eq_of_proj_sum`): if the
+projections have the same edges and arcs on `O` and the check says yes on `G₁`, any model
+on `G₁` and any model on `G₂` with the same positive law of `O` give the same
+`P(Y = y | do(X = x))`. The proof carries both graphs and models to `O ⊕ (L₁ ⊕ L₂)` along
+injective maps (`ADMG.liftDAG`, `ADMG.liftModelF`, with the same projections and laws:
+`ADMG.latReach_liftDAG`, `ADMG.marginal_do_liftModelF`), shows the ID check unchanged by
+renaming the vertices of the projection (`ADMG.idCheckF_map`), and applies
+`effect_eq_of_proj` there. `Examples/Diagram` has an instance with one latent on one side
+and two on the other (`fdu_effect_eq`). A latent DAG on another vertex type is in this form
+after renaming its vertices; that renaming is not a Lean theorem. Work stops here for the
+owner's review.
+
+The project now has 190 Lean files, 189 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 59 500 lines (v4.403). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1265,6 +1280,7 @@ the same `P(Y | do(X))`.
 | A8: every model on `G` is represented on `exo G U` (finite value types) | `ADMG.exo_represent`, `ADMG.fullJoint_represent`, `ADMG.fullJoint_do_represent` | `ADMG/Represent` |
 | Phase 3's law statements for every latent DAG | `Nested.nestedMarkov_general`, `Nested.fixSeqK_eq_do_general`, `Nested.idCheck_eq_idCheckF_general` | `Nested/General` |
 | The ID check, and the effect when it says yes, depend only on the latent projection: models on different latent DAGs with the same diagram and the same positive observed law give the same effect | `ADMG.idCheck_eq_of_proj`, `ADMG.effect_eq_of_proj`, `Examples.DiagramExamples.fd_effect_eq` | `ADMG/Diagram`, `Examples/Diagram` |
+| The same for latent DAGs with separate latent types `O ⊕ L₁` and `O ⊕ L₂` over the same observed variables, with no condition on the latents | `ADMG.effect_eq_of_proj_sum`, `Examples.DiagramExamples.fdu_effect_eq` | `ADMG/DiagramUnion`, `Examples/Diagram` |
 | The Galles–Pearl properties: effectiveness, composition, consistency, exclusion, reversibility | `Ctf.effectiveness`, `Ctf.composition`, `Ctf.consistency`, `Ctf.exclusion`, `Ctf.reversibility`, `Ctf.prob_consistency` | `Ctf/Axioms` |
 | Structural models and counterfactual probabilities; events in one world are interventional laws; every causal model is the kernel of a structural one; kernels do not determine counterfactuals | `Ctf.prob`, `Ctf.prob_world`, `Ctf.toCM_ofCM`, `Examples.Ctf.kernels_not_determine` | `Ctf/Model`, `Examples/Ctf` |
 
@@ -1835,7 +1851,16 @@ them.
   `Isolated`, the merged graph `mergeDAG` with its rank `mergeRank` (`mergeK`, `mergeM`,
   `UsedBy₂`, `mergeRank_mono`), `latReach_step`, `latReach_eq_empty`, `rtg_of_merge`,
   `latReach_merge`, `proj_merge_dir`, `proj_merge_bi`, `idCheck_eq_of_proj`,
-  `effect_eq_of_proj`), `VermaConverse` (phase 2, the converse of the
+  `effect_eq_of_proj`), `ADMG/DiagramUnion` (phase V, unit 1b after the V4 review: the
+  same for separate latent types; the fixing check under a renaming of the vertices
+  `reachSet_map`, `fixG_map_dir`, `fixG_map_bi`, `fixable_map`, `validSeq_map`,
+  `reachable_map`, `idCheckF_map`; the graph along an injective map `liftDAG` with
+  `edge_liftDAG`, `isolated_liftDAG`, `latReach_liftDAG`, `mem_latReach_liftDAG`,
+  `bi_liftDAG`; the model `liftModelF` with `pushAt`, `pushA`, `pullA`,
+  `fullJoint_eq_map_pushA`, `kerAt`, `fullJoint_liftModelF`, `fullJoint_do_liftModelF`,
+  `map_pushA_marginal`, `marginal_liftModelF`, `marginal_do_liftModelF`; on `O ⊕ L`
+  `latents`, `compl_latents`, `obsEquiv`, `asg`, `exists_asg`, `joinAt`, `eqv₁`, `eqv₂`,
+  `sumPick`; `effect_eq_of_proj_sum`), `VermaConverse` (phase 2, the converse of the
   Verma constraint: `vG'`, `Implied`, `dsepB_pairs`, `implied_pair_iff`, `vG'_sep`,
   `implied_pair`, `implied_dsep`; `vermaL`, `vermaF_eq_vermaL`, `vG'_identify`,
   `vermaL_eq_Q`, the model `M'` with `coin`, `dKernel`, `qd`, `kfac_M'`, `M'_pos`, `Q_M'`,
@@ -2070,7 +2095,9 @@ them.
   completeness of m-separation, with the ADMGs `bowA` and `arcA`), `Examples/Overlap` (the IDC check on overlapping queries on `ovG`, and the ID
   check with `Y` and `Y \ X`, and `idcCheck_overlap_incomplete`), `Examples/Diagram`
   (namespace `Examples.DiagramExamples`: two latent DAGs `fd₁`, `fd₂` with the front-door
-  diagram, the hypotheses of `ADMG.effect_eq_of_proj` by `decide`, and `fd_effect_eq`),
+  diagram, the hypotheses of `ADMG.effect_eq_of_proj` by `decide`, and `fd_effect_eq`;
+  `fdu₁` on `Fin 3 ⊕ Unit` and `fdu₂` on `Fin 3 ⊕ Fin 2` with the hypotheses of
+  `ADMG.effect_eq_of_proj_sum` and `fdu_effect_eq`),
   `Examples/Nested`
   (fixing on the Verma ADMG, the bow, the front door, the source's `two_fix` and a chain,
   by `decide`), `Examples/Nested3b` (the sanity theorems of phase 3b: `verma_a_c_b`; the crossed graph

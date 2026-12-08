@@ -146,6 +146,7 @@ public import PearlDoCalculus.Nested.Invariance
 public import PearlDoCalculus.Nested.Separator
 public import PearlDoCalculus.Nested.General
 public import PearlDoCalculus.ADMG.Diagram
+public import PearlDoCalculus.ADMG.DiagramUnion
 public import PearlDoCalculus.Examples.Diagram
 public import PearlDoCalculus.Nested.Verma
 public import PearlDoCalculus.Examples.Nested
@@ -299,7 +300,9 @@ themselves print no axioms).
   walks (`ADMG.MSep`, `ADMG/MSep`); by paths it is the same (`ADMG.msepPath_iff_msep`,
   `ADMG/MSepPath`). When the ID check says yes, two models on different latent DAGs with
   the same projection and the same positive observed law give the same effect
-  (`ADMG.effect_eq_of_proj`, `ADMG/Diagram`; an instance in `Examples/Diagram`).
+  (`ADMG.effect_eq_of_proj`, `ADMG/Diagram`); also on separate vertex types `O ⊕ L₁` and
+  `O ⊕ L₂` over the same observed variables (`ADMG.effect_eq_of_proj_sum`,
+  `ADMG/DiagramUnion`; instances of both in `Examples/Diagram`).
 
 * Counterfactuals (phase 4, `docs/design-phase4.md`): `Ctf/*`. Structural models with
   response functions (`Ctf.SCM`), potential responses (`Ctf.eval`) and the probability of

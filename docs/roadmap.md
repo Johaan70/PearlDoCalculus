@@ -322,6 +322,9 @@ with SP08's wording, with examples where the two differ. The fifth (v4.400): lin
 `size (C G V) <= 1` is shown to state SP08's C(G) = {G} under the recursion's invariant. The sixth
 (v4.401): seven readings give their alternatives and an example where the choice matters.
 The seventh (v4.402): this record and the appendix.
+After reviewing the first, the owner asked for the disjoint-union step it had only
+described (unit 1b, v4.403): `ADMG.effect_eq_of_proj_sum` states the theorem for latent
+DAGs on `O ⊕ L₁` and `O ⊕ L₂`, with no condition on the latents.
 
 **Unit V5: the core restated in Rocq** (design note `docs/design-rocq.md`, v4.379,
 approved with the owner's decisions in its section 7, v4.380).

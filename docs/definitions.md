@@ -2,7 +2,8 @@
 
 *Phase V, unit V3 (v4.371); unit V3b turns its argued equivalences into theorems
 (v4.372 onward); v4.396 adds, after the V4 review, the theorem that identification depends
-only on the latent projection (section 8).*
+only on the latent projection (section 8), and v4.403 its form for latent DAGs with
+separate latent types.*
 
 The theorems of this library are only as good as its definitions. A proof that
 `idCheck` says yes exactly when an effect is `Identifiable` is worth something only if
@@ -609,9 +610,10 @@ same marginal on the observed set `O`, and that marginal is positive everywhere,
   `frontdoor_identifiable`, `Identification/Basic.lean:69`, `:105`).
 * `Hedge.idCheck_iff` (`Hedge/Complete.lean:152`): the definition agrees with the
   graphical characterization of Shpitser and Pearl (section 11).
-* `ADMG.effect_eq_of_proj` (`ADMG/Diagram.lean:339`): when the ID check says yes, models on
-  different latent DAGs with the same diagram and the same positive observed law give the
-  same effect (the last choice below).
+* `ADMG.effect_eq_of_proj` (`ADMG/Diagram.lean:340`) and `ADMG.effect_eq_of_proj_sum`
+  (`ADMG/DiagramUnion.lean:680`): when the ID check says yes, models on different latent
+  DAGs with the same diagram and the same positive observed law give the same effect (the
+  last choice below).
 
 **Choices to check.**
 * **Positivity.** Only models with a positive observed law are compared. This is the
@@ -650,33 +652,56 @@ same marginal on the observed set `O`, and that marginal is positive everywhere,
 
   The difference matters only when the check says yes, and there a theorem closes it
   (v4.396, `ADMG/Diagram.lean`):
-  * `ADMG.idCheck_eq_of_proj` (`:317`): on two latent DAGs with the same latents whose
+  * `ADMG.idCheck_eq_of_proj` (`:318`): on two latent DAGs with the same latents whose
     projections have the same edges and arcs, the ID check gives the same answer, with no
     condition on the latents. The ranks of the two projections may differ.
-  * `ADMG.effect_eq_of_proj` (`:339`): moreover, let each latent have edges in at most one of
-    the two graphs (`ADMG.Isolated`, `:127`), and let `X` and `Y` be observed and disjoint.
+  * `ADMG.effect_eq_of_proj` (`:340`): moreover, let each latent have edges in at most one of
+    the two graphs (`ADMG.Isolated`, `:128`), and let `X` and `Y` be observed and disjoint.
     If the check says yes on `G₁`, then any model `M₁` on `G₁` and any model `M₂` on `G₂`
     with the same positive observed law give the same `P(Y = y | do(X = x))`, for every
     `x` and `y`.
   * The proof merges the two graphs into one with the edges of both (`ADMG.mergeDAG`,
-    `:231`). A path through latents of the merged graph stays in one of the two graphs, so
+    `:232`). A path through latents of the merged graph stays in one of the two graphs, so
     it has the same projection. Each model is a model on the merged graph whose kernels
     ignore the new parents, with the same laws. `IdAlgo.idCheck_sound` on the merged graph
     compares the two lifted models.
   * A sanity instance (`Examples/Diagram.lean`): the two front doors above satisfy every
-    hypothesis, by `decide`, and `Examples.DiagramExamples.fd_effect_eq` (`:88`) is the
+    hypothesis, by `decide`, and `Examples.DiagramExamples.fd_effect_eq` (`:92`) is the
     conclusion for them.
 
-  The theorem puts both graphs on one vertex type with one latent set. Two latent DAGs over
-  the same observed variables are put in this form by taking the disjoint union of their
-  latents. Each graph then has the other's latents as isolated vertices, and a model gives
-  them a law that nothing reads. This step is described here, not proved in Lean. With the
-  latents at different vertices, the value types of the latents of `M₁` and of `M₂` are
-  independent of each other.
+  `effect_eq_of_proj` puts both graphs on one vertex type with one latent set. Two latent
+  DAGs over the same observed variables, each with its own latents, are put in this form by
+  taking the disjoint union of their latents; this step is proved too (v4.403,
+  `ADMG/DiagramUnion.lean`):
+  * `ADMG.effect_eq_of_proj_sum` (`:680`): let `G₁` be a latent DAG on `O ⊕ L₁` and `G₂`
+    one on `O ⊕ L₂`, with the same observed variables `O`, their own latents `L₁` and `L₂`
+    (the vertices `inr l`, `ADMG.latents`, `:552`), the value types `α` on `O`, and
+    `β₁`, `β₂` on the latents. If their projections have the same edges and arcs on `O`,
+    `X` and `Y ⊆ O` are disjoint, and the check says yes on `G₁`, then any model `M₁` on
+    `G₁` and any model `M₂` on `G₂` with the same positive law of `O` give the same
+    `P(Y = y | do(X = x))`. There is no condition on the latents: each graph's latents are
+    its own.
+  * The proof carries both graphs to `O ⊕ (L₁ ⊕ L₂)` (`ADMG.liftDAG`, `:222`), where each
+    has the other's latents as isolated vertices and the same projection
+    (`ADMG.latReach_liftDAG`, `:250`); each model becomes a model there whose kernels at
+    the other's latents are point masses, with the same observed and interventional laws
+    (`ADMG.liftModelF`, `:426`; `ADMG.marginal_do_liftModelF`, `:527`). The ID check is
+    unchanged by the lift, since the fixing check does not depend on the names of the
+    vertices (`ADMG.idCheckF_map`, `:178`). Then `effect_eq_of_proj` applies.
+  * A sanity instance (`Examples/Diagram.lean`): `fdu₁` on `Fin 3 ⊕ Unit` (one latent) and
+    `fdu₂` on `Fin 3 ⊕ Fin 2` (two latents, one with the observed parent `x`) have the
+    front-door diagram; `Examples.DiagramExamples.fdu_effect_eq` (`:158`) is the conclusion
+    for them.
+
+  The vertex type `O ⊕ L` is how a latent DAG with separate latents is stated here: a
+  latent DAG on another vertex type `V` with latent set `U` is the same graph on
+  `{v // v ∉ U} ⊕ {v // v ∈ U}` after renaming its vertices. That renaming is not a Lean
+  theorem; it changes only the names. With the latents at separate types, the value types
+  of the latents of `M₁` and of `M₂` are independent of each other.
 
   So the main theorem reads the same under SP08's class. When the check says yes, every two
   models that induce the diagram and have the same positive observed law agree on the effect
-  (`effect_eq_of_proj`). When it says no, two models on one latent DAG already disagree
+  (`effect_eq_of_proj`, `effect_eq_of_proj_sum`). When it says no, two models on one latent DAG already disagree
   (`ADMG.idCheck_iff_general`), and both induce the diagram. The Rocq restatement's
   `Identifiable` (`rocq/theories/Identifiable.v`) is per graph in the same way, and the
   theorem above is in Lean only.
@@ -1468,7 +1493,8 @@ bit vectors, or `PM.Val2 U` for hedges.
 **One latent DAG.** The identification definitions compare models on one latent DAG.
 The literature compares all models that induce the causal diagram. For the ID check the
 two readings agree: the check, and the effect when it says yes, depend only on the latent
-projection (`ADMG.idCheck_eq_of_proj`, `ADMG.effect_eq_of_proj`; section 8).
+projection (`ADMG.idCheck_eq_of_proj`, `ADMG.effect_eq_of_proj`, and for latent DAGs with
+separate latent types `ADMG.effect_eq_of_proj_sum`; section 8).
 
 **Parentless latents.** The latents are vertices. Many theorems assume they have no
 parents. For d-separation and m-separation nothing is assumed. For ID, IDC, the

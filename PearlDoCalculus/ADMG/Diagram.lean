@@ -20,7 +20,8 @@ projection and the same positive observed law give the same `P(Y | do(X))`
 **The setting.** Both graphs are DAGs on one vertex type `V`, with the same latent set `U`
 and so the same observed vertices `Uᶜ`. A latent may be used by at most one of the two
 graphs: each latent is isolated in `G₁` or in `G₂` (`Isolated`). Two latent DAGs over the
-same observed variables are put in this form by taking the disjoint union of their latents.
+same observed variables are put in this form by taking the disjoint union of their latents;
+`ADMG/DiagramUnion` proves that step (`effect_eq_of_proj_sum`).
 The projections must have the same edges and arcs; their ranks may differ.
 
 **The proof.** The merged graph `mergeDAG` has the edges of both graphs. A path through latents

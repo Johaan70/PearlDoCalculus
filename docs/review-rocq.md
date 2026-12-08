@@ -1299,5 +1299,5 @@ saw it.
 | scope; positivity (Gemini) | no change: the scope is stated in the preamble, positivity in reading 18 | — |
 
 The first response covers two latent DAGs on one vertex type. The step to latent DAGs
-with separate latent types, which the owner asked for after reviewing it, is its own
-unit and is recorded in `docs/roadmap.md` (unit V4).
+with separate latent types, which the owner asked for after reviewing it, is proved in
+unit 1b (v4.403, `ADMG.effect_eq_of_proj_sum`, for latent DAGs on `O ⊕ L₁` and `O ⊕ L₂`).

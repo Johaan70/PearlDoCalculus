@@ -743,8 +743,12 @@ whose interior is latent; its latents are roots (`ADMG.exo_root`).
   (`ADMG.mergeDAG`, `ADMG.latReach_merge`), on which both models live with their laws
   unchanged (`ADMG.liftModel`), and applies `IdAlgo.idCheck_sound` there.
   `Examples/Diagram` has two latent DAGs with the front-door diagram that satisfy the
-  hypotheses (`Examples.DiagramExamples.fd_effect_eq`). `docs/definitions.md`, section 8,
-  discusses the reading.
+  hypotheses (`Examples.DiagramExamples.fd_effect_eq`). `ADMG/DiagramUnion` (v4.403)
+  proves the same for latent DAGs with separate latent types, `O ⊕ L₁` and `O ⊕ L₂`
+  over the same observed variables, with no condition on the latents
+  (`ADMG.effect_eq_of_proj_sum`): both are carried to `O ⊕ (L₁ ⊕ L₂)`, where the
+  first theorem applies (`Examples.DiagramExamples.fdu_effect_eq` is an instance).
+  `docs/definitions.md`, section 8, discusses the reading.
 - **Overlapping queries** (`ADMG/Overlap`, phase 2). Under `do(X = x)` the marginal on `Y`
   is the one on `Y \ X` (`ADMG.marginal_doModel_sdiff`), so identifiability and the ID
   check do not see `X ∩ Y` (`ADMG.identifiable_sdiff_iff`, `ADMG.idCheck_sdiff`), and the

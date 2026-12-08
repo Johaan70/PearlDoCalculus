@@ -1,5 +1,5 @@
 Output of: lake env lean verification/AxiomCheck.lean
-Tag v4.396, Lean v4.33.0, December 2026. 275 #print axioms lines; every one depends only on
+Tag v4.403, Lean v4.33.0, December 2026. 284 #print axioms lines; every one depends only on
 propext, Classical.choice and Quot.sound (one line is wrapped by the pretty printer).
 --------
 'PearlDoCalculus.backdoor_general' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -279,3 +279,12 @@ propext, Classical.choice and Quot.sound (one line is wrapped by the pretty prin
 'PearlDoCalculus.ADMG.idCheck_eq_of_proj' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PearlDoCalculus.ADMG.effect_eq_of_proj' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Examples.DiagramExamples.fd_effect_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.reachSet_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idCheckF_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.latReach_liftDAG' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.bi_liftDAG' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.fullJoint_eq_map_pushA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.marginal_liftModelF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.marginal_do_liftModelF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.effect_eq_of_proj_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.DiagramExamples.fdu_effect_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
