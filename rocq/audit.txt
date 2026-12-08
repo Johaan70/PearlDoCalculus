@@ -162,3 +162,7 @@ FrontDoorReadings fdG_literal_backdoor
 FrontDoorReadings fd2_frontdoor
 FrontDoorReadings fd2_not_frontdoor_paths
 FrontDoorReadings fd2_id
+IdLine5 C_nonempty
+IdLine5 C_single
+IdLine5 line5_test
+IdLine5 line5_empty

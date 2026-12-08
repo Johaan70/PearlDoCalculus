@@ -313,7 +313,8 @@ The second (v4.397): the pairwise disjointness of the sets in Rocq's d-separatio
 back-door and front-door criteria. The third (v4.398): Rocq's ID entry point and the
 `idcheck` tool reject latents with parents instead of assuming none. The fourth (v4.399):
 reading 22 justifies the front-door criterion against Pearl09 p. 116 and compares it
-with SP08's wording, with examples where the two differ.
+with SP08's wording, with examples where the two differ. The fifth (v4.400): line 5's test
+`size (C G V) <= 1` is shown to state SP08's C(G) = {G} under the recursion's invariant.
 
 **Unit V5: the core restated in Rocq** (design note `docs/design-rocq.md`, v4.379,
 approved with the owner's decisions in its section 7, v4.380).

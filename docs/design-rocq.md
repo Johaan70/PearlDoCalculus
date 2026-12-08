@@ -725,3 +725,17 @@ digest.
     found no counterexample.
   * **The corpus**: not rerun before the merge, since no definition or checker changed;
     the tag's run checks it.
+* `v4.400`, **V4 response 5, line 5 of ID** (about 38 lines of reading 56, estimate 30;
+  a new file of 54 lines). Copilot asked that line 5's `size (C G V) <= 1` be documented
+  against SP08's "C(G) = {G}".
+  * **The proofs** (`theories/IdLine5.v`): a single c-component has exactly the vertices
+    of V (`C_single`); C(G_V) is empty only when V is (`C_nonempty`); so on a nonempty V
+    the test `<= 1` is `== 1` (`line5_test`); on V = ∅ with X nonempty, line 5 fires
+    (`line5_empty`).
+  * **The invariant** (argued in reading 56, line by line, not a Rocq theorem; no Rocq
+    proof uses it): Y nonempty, Y ⊆ V and X ∩ Y = ∅ hold at every recursive call, so V is
+    nonempty at every line 5. `<= 1` differs from `== 1` only on V = ∅, outside the
+    invariant, where `== 1` would reach line 7 with a call that does not decrease the
+    measure `mu`.
+  * **The corpus**: not rerun before the merge (no definition or checker changed); the
+    tag's run checks it.
