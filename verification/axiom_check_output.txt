@@ -1,5 +1,5 @@
 Output of: lake env lean verification/AxiomCheck.lean
-Tag v4.362, Lean v4.33.0, December 2026. 266 #print axioms lines; every one depends only on
+Tag v4.396, Lean v4.33.0, December 2026. 275 #print axioms lines; every one depends only on
 propext, Classical.choice and Quot.sound (one line is wrapped by the pretty printer).
 --------
 'PearlDoCalculus.backdoor_general' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -270,3 +270,12 @@ propext, Classical.choice and Quot.sound (one line is wrapped by the pretty prin
 'Examples.CtfIdStar.g2_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Examples.CtfIdStar.pns_not_identifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Examples.IdcStarG4.g4_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idCheckF_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.fullJoint_liftModel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.doModel_liftModel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.latReach_merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.proj_merge_dir' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.proj_merge_bi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.idCheck_eq_of_proj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.ADMG.effect_eq_of_proj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.DiagramExamples.fd_effect_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

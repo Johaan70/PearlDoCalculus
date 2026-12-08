@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.395` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.396` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1072,8 +1072,34 @@ the concepts, every final name, and the status of the readings: none is provisio
 the material for the owner's review of the Rocq definitions by other model families
 (unit V4), which V5 needs before it is done.
 
-The project now has 187 Lean files, 186 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 58 100 lines (v4.377). The largest file, `ADMG/MSep.lean`,
+v4.396, phase V, the first response to the V4 review (Gemini, Copilot and GPT; the review
+is recorded in a later unit). The most serious finding, from Gemini: `Identifiable`, in
+Lean and in Rocq, compares two models on one latent DAG, while SP08 Def. 2 compares all
+models that induce the same causal diagram, which different latent DAGs can do.
+`ADMG/Diagram` proves that the two readings agree for the ID check:
+* **the check** (`ADMG.idCheck_eq_of_proj`): on two latent DAGs with the same latents whose
+  projections have the same edges and arcs, it gives the same answer. Both are the fixing
+  check of the projection, and that check does not read the rank (`ADMG.idCheckF_congr`);
+* **the effect** (`ADMG.effect_eq_of_proj`): when each latent has edges in at most one of
+  the two graphs and the check says yes, any model on `G₁` and any model on `G₂` with the
+  same positive observed law give the same `P(Y = y | do(X = x))`. The proof merges the
+  two graphs into one with the edges of both (`ADMG.mergeDAG`, with a rank that places
+  each latent of `G₂` above the observed vertices that reach it). Paths through latents
+  stay in one graph (`ADMG.latReach_merge`), so the merged graph has the same projection.
+  The models become models on it whose kernels ignore the new parents, with the same laws
+  (`ADMG.liftModel`, `fullJoint_liftModel`, `doModel_liftModel`), and
+  `IdAlgo.idCheck_sound` on the merged graph compares them;
+* **the sanity instance** (`Examples/Diagram`): two different latent DAGs with the
+  front-door diagram, the hypotheses by `decide`, and `fd_effect_eq`.
+
+`docs/definitions.md`, section 8, now says that `Identifiable` is per latent DAG and cites
+the theorems. The step from two latent DAGs with different latent sets to one vertex type
+(the disjoint union of the latents) is described there, not proved. The Rocq
+`Identifiable` is per graph too; the theorem is in Lean only. Work stops here for the
+owner's review.
+
+The project now has 189 Lean files, 188 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 58 600 lines (v4.396). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1203,6 +1229,7 @@ the same `P(Y | do(X))`.
 | Global nested Markov iff nested factorization (positive laws), with kernel factors | `ADMG.nestedMarkov_iff_nestedFactorizes`, `ADMG.nestedFactorizes_of_nestedMarkov`, `ADMG.nestedMarkov_of_nestedFactorizes`, `ADMG.nestedFactorizes_iff_K`, `ADMG.famClosure_disjoint` | `Nested/DistFactor`, `Nested/Separator` |
 | A8: every model on `G` is represented on `exo G U` (finite value types) | `ADMG.exo_represent`, `ADMG.fullJoint_represent`, `ADMG.fullJoint_do_represent` | `ADMG/Represent` |
 | Phase 3's law statements for every latent DAG | `Nested.nestedMarkov_general`, `Nested.fixSeqK_eq_do_general`, `Nested.idCheck_eq_idCheckF_general` | `Nested/General` |
+| The ID check, and the effect when it says yes, depend only on the latent projection: models on different latent DAGs with the same diagram and the same positive observed law give the same effect | `ADMG.idCheck_eq_of_proj`, `ADMG.effect_eq_of_proj`, `Examples.DiagramExamples.fd_effect_eq` | `ADMG/Diagram`, `Examples/Diagram` |
 | The Galles–Pearl properties: effectiveness, composition, consistency, exclusion, reversibility | `Ctf.effectiveness`, `Ctf.composition`, `Ctf.consistency`, `Ctf.exclusion`, `Ctf.reversibility`, `Ctf.prob_consistency` | `Ctf/Axioms` |
 | Structural models and counterfactual probabilities; events in one world are interventional laws; every causal model is the kernel of a structural one; kernels do not determine counterfactuals | `Ctf.prob`, `Ctf.prob_world`, `Ctf.toCM_ofCM`, `Examples.Ctf.kernels_not_determine` | `Ctf/Model`, `Examples/Ctf` |
 
@@ -1767,7 +1794,13 @@ them.
   `idcCheckN_iff`, `idcCheckN_eq`, `idcCheck_iff_overlapXW`), `ADMG/MSepComplete` (phase 2,
   completeness of m-separation: `obsSet_singleton`, `msepSet_proj_iff_dsepSet`,
   `msepSet_proj_iff`, `condIndep_of_msepSet_proj`, `msepSet_singleton`,
-  `msepSet_iff_dsepSet`, `msepSet_iff`), `VermaConverse` (phase 2, the converse of the
+  `msepSet_iff_dsepSet`, `msepSet_iff`), `ADMG/Diagram` (phase V, after the V4 review:
+  identification depends only on the latent projection; `idCheckF_congr`, the lift
+  `liftModel` with `fullJoint_liftModel`, `marginal_liftModel`, `doModel_liftModel`;
+  `Isolated`, the merged graph `mergeDAG` with its rank `mergeRank` (`mergeK`, `mergeM`,
+  `UsedBy₂`, `mergeRank_mono`), `latReach_step`, `latReach_eq_empty`, `rtg_of_merge`,
+  `latReach_merge`, `proj_merge_dir`, `proj_merge_bi`, `idCheck_eq_of_proj`,
+  `effect_eq_of_proj`), `VermaConverse` (phase 2, the converse of the
   Verma constraint: `vG'`, `Implied`, `dsepB_pairs`, `implied_pair_iff`, `vG'_sep`,
   `implied_pair`, `implied_dsep`; `vermaL`, `vermaF_eq_vermaL`, `vG'_identify`,
   `vermaL_eq_Q`, the model `M'` with `coin`, `dKernel`, `qd`, `kfac_M'`, `M'_pos`, `Q_M'`,
@@ -2000,7 +2033,10 @@ them.
   `exo G U` (S-4) with A6 and A7 on the latent chain, `exo G U = G` on graphs with root
   latents, and the S-3 separations as independences and dependences of models through the
   completeness of m-separation, with the ADMGs `bowA` and `arcA`), `Examples/Overlap` (the IDC check on overlapping queries on `ovG`, and the ID
-  check with `Y` and `Y \ X`, and `idcCheck_overlap_incomplete`), `Examples/Nested`
+  check with `Y` and `Y \ X`, and `idcCheck_overlap_incomplete`), `Examples/Diagram`
+  (namespace `Examples.DiagramExamples`: two latent DAGs `fd₁`, `fd₂` with the front-door
+  diagram, the hypotheses of `ADMG.effect_eq_of_proj` by `decide`, and `fd_effect_eq`),
+  `Examples/Nested`
   (fixing on the Verma ADMG, the bow, the front door, the source's `two_fix` and a chain,
   by `decide`), `Examples/Nested3b` (the sanity theorems of phase 3b: `verma_a_c_b`; the crossed graph
   `cross`, `cross_facts`, `cross_no_common_order`; `twoFix_invariant_nested`; the latent

@@ -1,7 +1,8 @@
 # Definitions sheet
 
 *Phase V, unit V3 (v4.371); unit V3b turns its argued equivalences into theorems
-(v4.372 onward).*
+(v4.372 onward); v4.396 adds, after the V4 review, the theorem that identification depends
+only on the latent projection (section 8).*
 
 The theorems of this library are only as good as its definitions. A proof that
 `idCheck` says yes exactly when an effect is `Identifiable` is worth something only if
@@ -562,9 +563,11 @@ and transitive closure of `dir` (`MSep.lean:76`).
 
 **In plain words.** A causal effect `P(Y = y | do(X = x))` is *identifiable* when it is
 determined by the law of the observed variables, whatever the hidden parts of the model
-are. Formally: any two models on the same graph with the same observed law give the same
-effect. When an effect is not identifiable, no amount of observational data can settle it
-without further assumptions.
+are. Formally, in this library: any two models on the same latent DAG with the same
+observed law give the same effect. The literature compares all models that induce the same
+causal diagram, which may come from different latent DAGs; the last of the choices below
+says how the two are related. When an effect is not identifiable, no amount of
+observational data can settle it without further assumptions.
 
 **In the literature.** Pearl09, Definition 2, p. 109 (citing Causality, p. 77): "A quantity
 Q(M) is identifiable, given a set of assumptions A, if for any two models M₁ and M₂ that
@@ -606,6 +609,9 @@ same marginal on the observed set `O`, and that marginal is positive everywhere,
   `frontdoor_identifiable`, `Identification/Basic.lean:69`, `:105`).
 * `Hedge.idCheck_iff` (`Hedge/Complete.lean:152`): the definition agrees with the
   graphical characterization of Shpitser and Pearl (section 11).
+* `ADMG.effect_eq_of_proj` (`ADMG/Diagram.lean:339`): when the ID check says yes, models on
+  different latent DAGs with the same diagram and the same positive observed law give the
+  same effect (the last choice below).
 
 **Choices to check.**
 * **Positivity.** Only models with a positive observed law are compared. This is the
@@ -629,6 +635,51 @@ same marginal on the observed set `O`, and that marginal is positive everywhere,
 * **Kernel models.** The models compared are `CausalModel`s (kernels). For interventional
   quantities this loses nothing: every structural model has a kernel model with the same
   interventional laws (`prob_world`, section 15).
+* **One latent DAG, not the class of the diagram.** `Identifiable G α O X Y` compares two
+  models on the same latent DAG `G`, with the same value types `α`. The literature compares
+  the models of a larger class:
+  * SP08 Def. 2 (p. 1945) compares all models of a class, and "T corresponds to a given
+    graph": the causal diagram, with a bidirected arc for each hidden common cause;
+  * SP06 Def. 2 (p. 3) asks for the same value "in any causal model which induces G".
+
+  Two latent DAGs with different latents can induce the same diagram, that is, have the
+  same latent projection (section 6). One example is a front door whose `x → m` is a direct
+  edge, beside one where it passes through a latent `u₃` with the observed parent `x`. So
+  the class of SP08 is larger than the models on one `G`, and `Identifiable` asks less. The
+  V4 review (by Gemini) raised this as its most serious finding.
+
+  The difference matters only when the check says yes, and there a theorem closes it
+  (v4.396, `ADMG/Diagram.lean`):
+  * `ADMG.idCheck_eq_of_proj` (`:317`): on two latent DAGs with the same latents whose
+    projections have the same edges and arcs, the ID check gives the same answer, with no
+    condition on the latents. The ranks of the two projections may differ.
+  * `ADMG.effect_eq_of_proj` (`:339`): moreover, let each latent have edges in at most one of
+    the two graphs (`ADMG.Isolated`, `:127`), and let `X` and `Y` be observed and disjoint.
+    If the check says yes on `G₁`, then any model `M₁` on `G₁` and any model `M₂` on `G₂`
+    with the same positive observed law give the same `P(Y = y | do(X = x))`, for every
+    `x` and `y`.
+  * The proof merges the two graphs into one with the edges of both (`ADMG.mergeDAG`,
+    `:231`). A path through latents of the merged graph stays in one of the two graphs, so
+    it has the same projection. Each model is a model on the merged graph whose kernels
+    ignore the new parents, with the same laws. `IdAlgo.idCheck_sound` on the merged graph
+    compares the two lifted models.
+  * A sanity instance (`Examples/Diagram.lean`): the two front doors above satisfy every
+    hypothesis, by `decide`, and `Examples.DiagramExamples.fd_effect_eq` (`:88`) is the
+    conclusion for them.
+
+  The theorem puts both graphs on one vertex type with one latent set. Two latent DAGs over
+  the same observed variables are put in this form by taking the disjoint union of their
+  latents. Each graph then has the other's latents as isolated vertices, and a model gives
+  them a law that nothing reads. This step is described here, not proved in Lean. With the
+  latents at different vertices, the value types of the latents of `M₁` and of `M₂` are
+  independent of each other.
+
+  So the main theorem reads the same under SP08's class. When the check says yes, every two
+  models that induce the diagram and have the same positive observed law agree on the effect
+  (`effect_eq_of_proj`). When it says no, two models on one latent DAG already disagree
+  (`ADMG.idCheck_iff_general`), and both induce the diagram. The Rocq restatement's
+  `Identifiable` (`rocq/theories/Identifiable.v`) is per graph in the same way, and the
+  theorem above is in Lean only.
 
 ## 9. Conditional identifiability
 
@@ -1413,6 +1464,11 @@ positive observed law.
 quantify over all families of nonempty finite types (in `Type`). Continuous variables are
 out of scope. Non-identifiability is always witnessed by particular value types: binary,
 bit vectors, or `PM.Val2 U` for hedges.
+
+**One latent DAG.** The identification definitions compare models on one latent DAG.
+The literature compares all models that induce the causal diagram. For the ID check the
+two readings agree: the check, and the effect when it says yes, depend only on the latent
+projection (`ADMG.idCheck_eq_of_proj`, `ADMG.effect_eq_of_proj`; section 8).
 
 **Parentless latents.** The latents are vertices. Many theorems assume they have no
 parents. For d-separation and m-separation nothing is assumed. For ID, IDC, the

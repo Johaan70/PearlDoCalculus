@@ -14,7 +14,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.395. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.396. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 ## The Aanderaa Architecture
@@ -63,6 +63,7 @@ completeness theorems below are the stronger for it. See
 - **ID completeness:** `Hedge.idCheck_iff` (`PearlDoCalculus/Hedge/`); without the hypothesis
   that latents are roots, `ADMG.idCheck_iff_general` (`PearlDoCalculus/ADMG/`).
 - **IDC completeness without root latents:** `ADMG.idcCheck_iff_general` (`PearlDoCalculus/ADMG/`).
+- **Identification depends only on the causal diagram:** the ID check, and the effect when it says yes, are the same for models on different latent DAGs with the same latent projection and the same positive observed law, `ADMG.idCheck_eq_of_proj`, `ADMG.effect_eq_of_proj` (`PearlDoCalculus/ADMG/Diagram.lean`).
 - **m-separation completeness:** `ADMG.msepSet_proj_iff`, `ADMG.msepSet_iff` (`PearlDoCalculus/ADMG/MSepComplete.lean`).
 - **Do-calculus completeness:** `DoCalc.docalc_complete`, `DoCalc.docalc_triangle` (`PearlDoCalculus/DoCalc/`).
 - **IDC completeness:** `Idc.idcCheck_iff`, `Idc.idc_triangle` (`PearlDoCalculus/Idc/`).
@@ -214,6 +215,7 @@ The other main results:
 | `ADMG.exo_represent` | [ADMG/Represent](PearlDoCalculus/ADMG/Represent.lean) | A8: every model on `G`, whose latents may have parents, is represented on `exo G U` with response functions as latent values, with the same observed laws with and without interventions on observed sets (finite value types; false for infinite ones) |
 | `ADMG.msepPath_iff_msep` | [ADMG/MSepPath](PearlDoCalculus/ADMG/MSepPath.lean) | m-separation by paths, as in the literature, is m-separation by walks |
 | `ADMG.projLit_eq` | [ADMG/ProjLiteral](PearlDoCalculus/ADMG/ProjLiteral.lean) | the latent projection of RERS Definition A.2, stated with paths, is the library's `proj` |
+| `ADMG.effect_eq_of_proj` | [ADMG/Diagram](PearlDoCalculus/ADMG/Diagram.lean), [Examples/Diagram](PearlDoCalculus/Examples/Diagram.lean) | `Identifiable` compares models on one latent DAG, SP08 all models inducing the diagram; when the ID check says yes, models on two latent DAGs with the same projection and the same positive observed law give the same effect, and the check itself depends only on the projection (`idCheck_eq_of_proj`) |
 | `Nested.nestedMarkov_general`, `fixSeqK_eq_do_general` | [Nested/General](PearlDoCalculus/Nested/General.lean) | latents with parents allowed, positive observed law: the law is globally nested Markov for the latent projection, and the kernel of a valid sequence is an interventional law; the ID check is the fixing check (`idCheck_eq_idCheckF_general`) |
 | `Ctf.reversibility`, `Ctf.composition`, `Ctf.consistency` | [Ctf/Axioms](PearlDoCalculus/Ctf/Axioms.lean) | phase 4: the Galles–Pearl properties of counterfactuals (effectiveness, composition, reversibility) and consistency, proved from the semantics of structural models |
 | `Ctf.ctfCheck_sound`, `Examples.Ctf.ett_identifiable` | [Ctf/Check](PearlDoCalculus/Ctf/Check.lean) | phase 4: the counterfactual check of Correa, Lee and Bareinboim (2021) from the interventional laws, on symbolic queries; if it passes, the query is identifiable for every set of values |

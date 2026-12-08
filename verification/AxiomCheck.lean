@@ -17,7 +17,8 @@ and the ID check, the Verma constraint as a nested independence), and since v4.3
 covers phase 3b (the general invariance theorem, the nested factorization, A8 and the law
 statements for every latent DAG), and since v4.362 one covers phase 4 (counterfactuals:
 the models, the Galles-Pearl axioms, the counterfactual check, make-cg, ID*, the twin
-model, IDC* and nested counterfactuals). The output
+model, IDC* and nested counterfactuals), and since v4.396 one covers phase V's theorem
+that identification depends only on the latent projection. The output
 is recorded in `verification/axiom_check_output.txt`.
 
 Run with: lake env lean verification/AxiomCheck.lean
@@ -357,3 +358,15 @@ The simplification of the identifying formula (v4.290–v4.294), the hedge witne
 #print axioms Examples.CtfIdStar.g2_witness
 #print axioms Examples.CtfIdStar.pns_not_identifiable
 #print axioms Examples.IdcStarG4.g4_witness
+
+/-! ## Phase V: identification depends only on the latent projection (v4.396) -/
+
+#print axioms PearlDoCalculus.ADMG.idCheckF_congr
+#print axioms PearlDoCalculus.ADMG.fullJoint_liftModel
+#print axioms PearlDoCalculus.ADMG.doModel_liftModel
+#print axioms PearlDoCalculus.ADMG.latReach_merge
+#print axioms PearlDoCalculus.ADMG.proj_merge_dir
+#print axioms PearlDoCalculus.ADMG.proj_merge_bi
+#print axioms PearlDoCalculus.ADMG.idCheck_eq_of_proj
+#print axioms PearlDoCalculus.ADMG.effect_eq_of_proj
+#print axioms Examples.DiagramExamples.fd_effect_eq
