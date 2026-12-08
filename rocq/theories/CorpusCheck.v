@@ -15,7 +15,8 @@
    readings 62-66 and 67-76. *)
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path.
 From mathcomp Require Import fintype finset.
-From PearlRocq Require Import Graph Model DSep DSepCheck DSepFast CorpusGraph IdAlgorithm IdFast.
+From PearlRocq Require Import Graph Model DSep DSepCheck DSepFast CorpusGraph MixedGraph.
+From PearlRocq Require Import IdAlgorithm IdFast.
 From PearlRocq Require Import CorpusFormat FormulaSem FormulaQ.
 
 Unset Printing Implicit Defensive.
