@@ -17,7 +17,7 @@ are settled (R9 pass, "Status of the readings" below).
 | ancestors, descendants (reflexive) | `Graph.v`: `ancestor`, `an`, `de`, `an_set`, `de_set`, `ancestorP` | 3, 4 |
 | paths, directed paths | `Graph.v`: `directed_path`; `DSep.v`: `steps_ok`, `simple_path` | 5, 37 |
 | colliders, non-colliders | `DSep.v`: `node`, `interior`, `collider` | 6 |
-| blocking, d-separation | `DSep.v`: `blocks`, `dsep_vertices`, `dsep`, `dconnected`; `DSepCheck.v`: `dsepb`, `dsepP` | 4, 6, 7, 8, 38, 39 |
+| blocking, d-separation | `DSep.v`: `blocks`, `dsep_vertices`, `disjoint3`, `blocks_all`, `dsep`, `dconnected`; `DSepCheck.v`: `dsepb`, `dsepP` | 4, 6, 7, 8, 38, 39, 78 |
 | probabilistic causal model on a graph | `Model.v`: `pcm`, `assignment`, `background`, `Pu`, `step`, `sol` | 9, 10, 40, 42 |
 | semi-Markovian assumptions, hidden-variable DAG | `Model.v`: `latent_exogenous`, `latent_background` | 11, 12, 27, 40 |
 | probability of an event, observed law | `Model.v`: `prob`, `joint`, `observed_law`; `DepFun.v`: `agree`, `upd` | 13, 41 |
@@ -93,22 +93,33 @@ are settled (R9 pass, "Status of the readings" below).
   the interior nodes), `dsep_vertices G x y S`. Sanity theorems, for every graph:
   `adjacent_dconnected`; `chain_dconnected`, `chain_dsep`; `fork_dconnected`,
   `fork_dsep`; `collider_dsep`, `collider_dconnected`, `collider_dconnected_given_b`,
-  `collider_dconnected_given_child` (reading 38).
+  `collider_dconnected_given_child` (reading 38); helpers `uniq3`, `disjoint3_set1`,
+  `disjoint3_set11` (distinct vertices give pairwise disjoint singletons).
 
 ### d-separation of sets
 
 * Source: `SOURCES.md` R2.7 (SP08 Def. 4, p. 1945; SP06 Def. 1, p. 3; RERS Suppl.
-  pp. 2–3). Readings 7, 8.
-* Rocq: `theories/DSep.v`: `dsep G X Y S` (every path between a vertex of X and a vertex
-  of Y is blocked), `dconnected G X Y S` (its negation, SP08 p. 1945).
-  `theories/DSepCheck.v`: the computable check `dsepb G xs ys ss` (sets as sequences;
-  enumeration of all step lists of fewer than n steps: `verts`, `seqs`, `steps`; the
-  computable blocking `blocksb` and ancestors `ancb`) and the reflection lemma
+  pp. 2–3); for disjointness RERS p. 344, Proposition 1, RERS p. 351, Def. 13, and SP06
+  Def. 2, p. 3. Readings 7, 8, 78.
+* Rocq: `theories/DSep.v`: `disjoint3 X Y S` (X, Y, S pairwise disjoint, MathComp's
+  `[disjoint _ & _]`), `blocks_all G X Y S` (every path between a vertex of X and a
+  vertex of Y is blocked), `dsep G X Y S` (`disjoint3 X Y S` and `blocks_all G X Y S`),
+  `dconnected G X Y S` (`disjoint3 X Y S` and not `blocks_all G X Y S`, SP08 p. 1945);
+  `dconnected_dsep` (for disjoint sets, d-connection is the negation of d-separation),
+  `overlap_neither` (sets that overlap are neither, reading 78).
+  `theories/DSepCheck.v`: the computable check `dsepb G xs ys ss` (sets as sequences:
+  `disjoint3b`, from `disjointb`, tests the disjointness, `disjoint_seqE`,
+  `disjoint3_seqE`; `blocks_allb` enumerates all step lists of fewer than n steps:
+  `verts`, `seqs`, `steps`; the computable blocking `blocksb` and ancestors `ancb`) and
+  the reflection lemmas `blocks_allP` and
   `dsepP : reflect (dsep G [set x in xs] [set y in ys] [set s in ss]) (dsepb G xs ys ss)`,
-  with `ancb_ancestor` for the computable ancestors (reading 39).
+  with `ancb_ancestor` for the computable ancestors (reading 39); `dconnected_seq`
+  (d-connection from the check).
   `theories/DSepExamples.v`: the check on the chain, fork and colliders by `vm_compute`
   (graphs `chain3`, `fork3`, `collider3`, `collider4`, built by `graph_of` from edge
-  lists; vertex names `t0`–`t2`, `f0`–`f3`).
+  lists; vertex names `t0`–`t2`, `f0`–`f3`); `overlap_check`,
+  `overlap_neither_collider3` (in the collider, {0} blocks the only path from 0 to 2,
+  but {0}, {2} given {0} are neither d-separated nor d-connected).
 
 ## R3. Causal models, interventions, factorization
 
@@ -263,13 +274,15 @@ are settled (R9 pass, "Status of the readings" below).
   21.
 * Rocq: `theories/Criteria.v`: `backdoor_blocked G X Y S` (S blocks every back-door path
   from a vertex of X to a vertex of Y, blocking of DSep.v), `backdoor_criterion G X Y S`
-  (S ⊆ observed vertices, S ∩ De(X) = ∅, and `backdoor_blocked G X Y S`);
+  (X, Y, S pairwise disjoint, `disjoint3 X Y S`; S ⊆ observed vertices, S ∩ De(X) = ∅,
+  and `backdoor_blocked G X Y S`);
   `de_set_disjoint` (condition 1 from the ancestor relation). Computable check
   `paths_blockedb P G xs ys ss` (every candidate path with property P is blocked, by
   enumeration as in DSepCheck.v) with the reflection lemmas `paths_blockedP`,
   `backdoor_blockedP`; `set_seq1`, `set_seq0`.
   `theories/BackDoor.v`: `bdG_backdoor` ({Z} satisfies the criterion relative to (X, Y)
-  in the back-door graph, by `vm_compute` of the checks), `bdG_empty_not_backdoor` (the
+  in the back-door graph, by `vm_compute` of the checks; the disjointness by
+  `disjoint3_set1`), `bdG_empty_not_backdoor` (the
   empty set does not).
 
 ### Back-door (adjustment) formula (theorem)
@@ -300,8 +313,9 @@ are settled (R9 pass, "Status of the readings" below).
 * Source: `SOURCES.md` R5.5 (SP08 p. 1949; Pearl09 eq. (26), p. 116), R6.6 (SP08
   Fig. 2 (e), p. 1948). Readings 22, 23, 49, 50, 51.
 * Rocq: `theories/Criteria.v`: `intercepts G X Y Z` (every directed path from X to Y has
-  a vertex in Z), `frontdoor_criterion G X Y Z` (reading 22: Z ⊆ observed vertices,
-  `intercepts G X Y Z`, `backdoor_blocked G X Z set0`, `backdoor_blocked G Z Y X`),
+  a vertex in Z), `frontdoor_criterion G X Y Z` (reading 22: X, Y, Z pairwise disjoint,
+  `disjoint3 X Y Z`; Z ⊆ observed vertices, `intercepts G X Y Z`,
+  `backdoor_blocked G X Z set0`, `backdoor_blocked G Z Y X`),
   `frontdoor_blocked G X Y Z` (SP08's first condition read literally: Z blocks every
   front-door path from X to Y); computable `interceptb` with `interceptP`, and
   `frontdoor_blockedP`.
@@ -468,7 +482,9 @@ checker's answers are those of the reviewed definitions.
   step from a vertex of xs reaches a state at a vertex of ys); theorem `shorten_top` (an
   open walk between distinct vertices shortens to an open path, reading 60); theorem
   `dsepfP` (`dsepf` reflects R2's `dsep`, for every graph); theorem `dsepf_dsepb` (it
-  equals R2's `dsepb`); `acyclicb`, theorem `acyclicbP` (it reflects Graph.v's
+  equals R2's `dsepb`); `dsepf` tests the disjointness of the three sets first
+  (`disjoint3b`), and `blocks_all_relP` states that the search alone decides
+  `blocks_all`; `acyclicb`, theorem `acyclicbP` (it reflects Graph.v's
   `acyclic`). Helpers: `ow_cat`, `ow_interior`, `topenE`, `split_at`, `descend`,
   `junction`, `ow_join`, `shorten_ctx`, `path_bb`, `open_reach`, `reach_open`,
   `op_gen`, `op_blocks`; the parts of the search `first_ok`, `goal_states`, `from_ok`,
@@ -679,6 +695,10 @@ provisional after R8.
 The readings first taken as provisional (in R1), the unit that settled each, and the
 page the settlement rests on. Only reading 21 changed in substance, and the change cites
 the source's own text, not a corpus case; the first corpus run (R8) changed no reading.
+After the owner's review V4, readings 8, 21 and 22 were revised once more (V4 response
+2, the last column of the table): d-separation, d-connection, the back-door criterion
+and the front-door criterion require their three sets to be pairwise disjoint, by the
+owner's decision; reading 78 was added.
 
 | reading | settled in | outcome | page |
 |---|---|---|---|
@@ -689,8 +709,8 @@ the source's own text, not a corpus case; the first corpus run (R8) changed no r
 | 16 (eqs. (15), (17) on the hidden-variable DAG, factors as kernels) | R3 | confirmed (`factorization`, `truncated_factorization`) | SP08 pp. 1945–1946; SP06 p. 3 |
 | 19 (the positive models of the bow) | R4 | confirmed (`bow_model`) | SP08 p. 1967 |
 | 20 (back-door path; blocking a separate condition) | R5 | confirmed (`backdoor_path`) | Pearl09 p. 114; SP08 p. 1947 |
-| 21 (back-door criterion for sets) | R5 | revised: pairwise disjointness of X, Y, S dropped from the definition, since Def. 3 states only its two conditions | Pearl09 Def. 3, p. 114 |
-| 22 (front-door criterion, condition (b)) | R5 | confirmed (`frontdoor_criterion`) | SP08 p. 1949 |
+| 21 (back-door criterion for sets) | R5; V4 | revised in R5: pairwise disjointness of X, Y, S dropped from the definition, since Def. 3 states only its two conditions; revised after V4: added again, by the owner's decision | Pearl09 Def. 3, p. 114 |
+| 22 (front-door criterion, condition (b)) | R5; V4 | confirmed (`frontdoor_criterion`); after V4, X, Y, Z pairwise disjoint added | SP08 p. 1949 |
 | 28 (the ID check as the control flow of lines 1–7) | R6 | confirmed (`id_step`, `ID`, `id_check`) | SP08 Fig. 4, p. 1952 |
 
 Some readings treat a printed sentence as an apparent misprint (readings 1, 23, 33, 34),
@@ -774,11 +794,21 @@ them has been checked against published errata.
 8. **Pearl09 Def. 1: "If S blocks all paths from X to Y"; SP08 Def. 4: "Two sets X, Y are
    said to be d-separated given Z in G if all paths from X to Y in G are d-separated by
    Z".** For sets: which paths, and may the sets overlap? Reading taken: every path
-   between a vertex of X and a vertex of Y is blocked; the path may pass through other
-   vertices of X or Y (nothing excludes them). The sources state the set form for disjoint
-   sets only (RERS p. 344, Proposition 1: "disjoint subsets A, B, C"; SP06 Def. 2: "Y, X,
-   Z are disjoint"); the Rocq results and the corpus cases assume X, Y, Z pairwise
-   disjoint.
+   between a vertex of X and a vertex of Y is blocked (`blocks_all`); the path may pass
+   through other vertices of X or Y (nothing excludes them). The definitions themselves
+   do not state disjointness (Pearl09 Def. 1, p. 106; SP08 Def. 4, p. 1945; SP06 Def. 1,
+   p. 3; RERS Suppl. pp. 2–3, m-separation of sets), but the sources use the set form
+   for disjoint sets only: RERS p. 344, Proposition 1, "For disjoint subsets A, B, C ⊆ V
+   (where C may be empty), A is d-separated from B given C in G if and only if A is
+   m-separated from B given C in G(V)" (restated in the Supplement, p. 4); RERS p. 351,
+   Def. 13, "for arbitrary disjoint sets A, B, C, (C may be empty)"; SP06 Def. 2, p. 3,
+   "Y, X, Z are disjoint". Revised after V4 (the owner's decision): pairwise disjointness
+   of X, Y, S is part of the set form, `dsep G X Y S` is `disjoint3 X Y S` together with
+   `blocks_all G X Y S`, and the computable checks (`dsepb`, `dsepf`) test it. Until V4
+   the definition was `blocks_all` alone, and the Rocq results and the corpus cases
+   assumed the sets disjoint; on disjoint sets the two definitions agree, so no corpus
+   answer changed (the corpus requires disjoint sets, `CORPUS.md` section 3, reading 64).
+   `dsep_vertices` (two vertices) is unchanged. For d-connection, see reading 78.
 
 9. **SP08 Def. 1, p. 1943: "and such that ⋃F is a function from U to V".** Read as: the
    equations have exactly one solution for every u. Reading taken: this is guaranteed by
@@ -888,16 +918,23 @@ them has been checked against published errata.
 
 21. **Pearl09 Def. 3, p. 114: "No element of S is a descendant of X".** Pearl09 states the
     criterion for single variables X, Y; SP08 pp. 1948–1949 uses sets. Reading taken
-    (revised in R5, `backdoor_criterion`): the criterion is a property of sets X, Y, S of
-    vertices with three conditions: S is a set of observed vertices (Pearl09 p. 116: "no
-    set of observed covariates can block the paths"; p. 115: the factors of eq. (25) "are
-    estimable [...] from the pre-interventional data"); no element of S is a descendant
-    (reflexive, reading 3) of an element of X, `S :&: de_set G X == set0`, which also
-    makes S and X disjoint; S blocks every back-door path from a vertex of X to a vertex
-    of Y. The provisional reading also asked X, Y, S to be pairwise disjoint; R5 drops
-    that from the definition, since Def. 3 does not ask it: X and Y being disjoint sets
-    of observed vertices is a condition of the formula, and in the back-door graph it
-    holds. Formula (25) is stated under positivity (reading 51), so that
+    (revised in R5 and again after V4, `backdoor_criterion`): the criterion is a property
+    of sets X, Y, S of vertices with four conditions: X, Y, S are pairwise disjoint
+    (`disjoint3 X Y S`, as for d-separation, reading 8); S is a set of observed vertices
+    (Pearl09 p. 116: "no set of observed covariates can block the paths"; p. 115: the
+    factors of eq. (25) "are estimable [...] from the pre-interventional data"); no
+    element of S is a descendant (reflexive, reading 3) of an element of X,
+    `S :&: de_set G X == set0`, which also makes S and X disjoint; S blocks every
+    back-door path from a vertex of X to a vertex of Y. History: the provisional reading
+    (R1) asked X, Y, S to be pairwise disjoint; R5 dropped that from the definition,
+    since Def. 3 does not ask it; after V4 the owner decided to add Pearl's disjointness
+    conditions again. No page of the sources states them for the criterion: Pearl09
+    Def. 3 and its surrounding text (pp. 113–115, eq. (25)) do not use the word
+    "disjoint" (the only occurrence in Pearl09 is at eq. (41), p. 131, an unrelated
+    statement), and SP08 pp. 1948–1949 and SP06 p. 3 state none either. The condition is
+    therefore recorded as the owner's decision, in the form the sources use for
+    d-separation of sets (reading 8). In the back-door graph X, Y, Z are distinct
+    (`bdG_backdoor`). Formula (25) is stated under positivity (reading 51), so that
     P(Y = y | X = x, S = s) is defined.
 
 22. **SP08 p. 1949: "Clearly, in order for this to happen Z must d-separate all
@@ -912,7 +949,15 @@ them has been checked against published errata.
     exists no unblocked back-door path from X to W_3"). "all back-door paths from Z to Y
     are blocked by X": as written. Reading taken (confirmed in R5): condition (b), with
     the other two conditions as just read, is the definition `frontdoor_criterion`
-    (condition (b) is `intercepts`). Why (b): it is the weaker of the two, so the formula
+    (condition (b) is `intercepts`). After V4 (the owner's decision) the definition also
+    requires X, Y and Z to be pairwise disjoint (`disjoint3 X Y Z`): Z disjoint from X
+    and Y follows SP08 p. 1949, "a set Z located downstream of X but upstream of Y", and
+    "the front-door criterion fails since no intermediate variables between X and Y exist
+    in the graph" (Z consists of intermediate variables, neither X nor Y); X disjoint
+    from Y is not stated on p. 1949; it is the condition of the effect P(y|do(x)) that
+    the criterion identifies (reading 31; SP06 Def. 2, p. 3, "Y, X, Z are disjoint"), and
+    it is recorded as the owner's decision. Pearl09 has no front-door definition; its
+    derivation on p. 116 (eq. (26)) uses W_3, distinct from X and Y. Why (b): it is the weaker of the two, so the formula
     proved under it also covers (a), and it is what SP08's justification describes ("the
     downward flow of the effect of X on Y can be decomposed into the flow from X to Z, and
     the flow from Z to Y"). Reading (a) is defined as well (`frontdoor_blocked`), and the
@@ -1027,7 +1072,10 @@ them has been checked against published errata.
     (with a, b, c distinct and the condition on S); the d-separation statements for every
     acyclic graph in which a's only neighbour is b and b's only neighbours are a and c (c
     may have other neighbours). The concrete graphs on 'I_3 and 'I_4 are checked by the
-    computable check.
+    computable check. Since V4 (reading 8) the sets must be pairwise disjoint, so every
+    statement assumes a, b, c distinct, and the d-connection statements given S also
+    assume a and c outside S (the child d of `collider_dconnected_given_child` differs
+    from a and c); `adjacent_dconnected` assumes `disjoint3 X Y S`.
 
 39. **The computable check.** MathComp's enumeration of 'I_n (`ord_enum`, through `insub`
     and the opaque `idP`) and its finite sets do not reduce under `vm_compute`. Reading
@@ -1401,3 +1449,18 @@ them has been checked against published errata.
     of `feval`, so zero denominators met inside a sum at any value of its bound vertices
     are reported as before. `dpt_spec` proves every entry, at every environment in
     range, equal to `feval` and its flag; `model_eval_spec` is stated for the tables.
+
+78. **SP08 Def. 4, p. 1945: "Paths or sets which are not d-separated are said to be
+    d-connected."** With pairwise disjointness part of d-separation (reading 8), "not
+    d-separated" could include sets that overlap. Two readings: (a) d-connection is the
+    plain negation of d-separation, so overlapping sets are always d-connected; (b)
+    d-connection, like d-separation, is a relation of pairwise disjoint sets, the
+    negation taken among them. Reading taken (V4 response 2): (b), `dconnected G X Y S`
+    is `disjoint3 X Y S` together with "not `blocks_all G X Y S`". Why: the sources use
+    both words for the same kind of statement, about disjoint sets (RERS p. 344,
+    Proposition 1; SP06 Def. 2, p. 3), and under (a) "X and X are d-connected" would hold
+    in every graph, by the overlap alone, not by a path. So d-connection of overlapping
+    sets is not defined: overlapping sets are neither d-separated nor d-connected
+    (`overlap_neither`, `overlap_neither_collider3`), and for disjoint sets d-connection
+    is exactly the negation of d-separation (`dconnected_dsep`). For single vertices,
+    the sentence applies to paths and `dsep_vertices` as before.

@@ -1,6 +1,7 @@
 (* Phase V, unit V5, R5: back-door and front-door paths, the back-door criterion
    (Pearl09 Def. 3) and the front-door criterion (SP08 p. 1949), with computable checks
    by enumeration of the candidate paths (as in DSepCheck.v) and their reflection lemmas.
+   Since V4 both criteria require their three sets to be pairwise disjoint.
    Sources: rocq/SOURCES.md, sections R5.1, R5.2 and R5.5; readings in
    rocq/DEFINITIONS.md (20, 21, 22). *)
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path.
@@ -40,11 +41,14 @@ Definition backdoor_blocked G X Y S : Prop :=
 (* The back-door criterion, Pearl09 Def. 3, p. 114: "A set S is admissible (or
    “sufficient”) for adjustment if two conditions hold: 1. No element of S is a
    descendant of X 2. The elements of S “block” all “back-door” paths from X to Y";
-   SP08 pp. 1948-1949, for sets. S is a set of observed vertices (Pearl09 p. 116: "no
-   set of observed covariates"); descendants are reflexive (reading 3), so S and X are
-   disjoint (reading 21). *)
+   SP08 pp. 1948-1949, for sets. X, Y and S are pairwise disjoint (DSep.v's [disjoint3]):
+   no page of the sources states it for the criterion, it is the owner's decision after
+   V4, as for d-separation (reading 21). S is a set of observed vertices (Pearl09 p. 116:
+   "no set of observed covariates"); descendants are reflexive (reading 3), so condition
+   1 also makes S and X disjoint (reading 21). *)
 Definition backdoor_criterion G X Y S : Prop :=
-  [/\ S \subset observed G, S :&: de_set G X == set0 & backdoor_blocked G X Y S].
+  [/\ disjoint3 X Y S, S \subset observed G, S :&: de_set G X == set0
+    & backdoor_blocked G X Y S].
 
 (* Z intercepts every directed path from a vertex of X to a vertex of Y: the path
    x → v_1 → ... → v_k = y has a vertex v_i in Z (SP08 p. 1949: "the downward flow of the
@@ -56,12 +60,14 @@ Definition intercepts G X Y Z : Prop :=
 
 (* The front-door criterion, SP08 p. 1949: "Z must d-separate all front-door paths from X
    to Y. [...] there are no back-door paths from X to Z, and all back-door paths from Z
-   to Y are blocked by X"; read as in reading 22: Z is a set of observed vertices that
+   to Y are blocked by X"; read as in reading 22: X, Y and Z are pairwise disjoint (SP08
+   p. 1949: "a set Z located downstream of X but upstream of Y", "no intermediate
+   variables between X and Y"; reading 22), Z is a set of observed vertices that
    intercepts every directed path from X to Y, no back-door path from X to Z is
    d-connected given the empty set, and X blocks every back-door path from Z to Y. *)
 Definition frontdoor_criterion G X Y Z : Prop :=
-  [/\ Z \subset observed G, intercepts G X Y Z, backdoor_blocked G X Z set0
-    & backdoor_blocked G Z Y X].
+  [/\ disjoint3 X Y Z, Z \subset observed G, intercepts G X Y Z,
+      backdoor_blocked G X Z set0 & backdoor_blocked G Z Y X].
 
 (* SP08's first condition read literally (reading 22, condition (a)): Z blocks every
    front-door path from a vertex of X to a vertex of Y. *)

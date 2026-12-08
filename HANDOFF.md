@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.396` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.397` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1097,6 +1097,13 @@ the theorems. The step from two latent DAGs with different latent sets to one ve
 (the disjoint union of the latents) is described there, not proved. The Rocq
 `Identifiable` is per graph too; the theorem is in Lean only. Work stops here for the
 owner's review.
+
+v4.397, phase V, the second response to the V4 review: disjointness in the Rocq
+definitions. d-separation of sets, d-connection, and the back-door and front-door
+criteria require their three sets to be pairwise disjoint, as the sources use them
+(RERS p. 344, SP06 Def. 2; for the two criteria the owner's decision, since no page states
+it). Overlapping sets are neither d-separated nor d-connected. The corpus run on the same
+tree agrees on all 5 499 cases. Details in `docs/design-rocq.md`, section 8.
 
 The project now has 189 Lean files, 188 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 58 600 lines (v4.396). The largest file, `ADMG/MSep.lean`,

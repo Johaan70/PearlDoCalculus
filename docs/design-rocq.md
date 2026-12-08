@@ -658,3 +658,25 @@ digest.
     different formulations, what is proved, the corpus and its result, what it shows and
     what it does not.
   * V5 is done when the owner's review (V4) has happened.
+* `v4.397`, **V4 response 2, disjointness** (about 264 changed Rocq lines; estimate 200).
+  The reviewers (Gemini) found that d-separation of sets and the back-door and front-door
+  criteria lacked the disjointness conditions under which the sources use them.
+  * **The writer** (1 CI round): `dsep` is now `disjoint3 X Y S` (X, Y, S pairwise
+    disjoint) together with `blocks_all`, its old body; `dconnected` is `disjoint3` with
+    the negation of `blocks_all`, so overlapping sets are neither d-separated nor
+    d-connected (new reading 78, `overlap_neither`, `dconnected_dsep`).
+    `backdoor_criterion` and `frontdoor_criterion` require the pairwise disjointness of
+    their three sets. The computable checks (`dsepb`, `dsepf`) test it too, with their
+    reflection lemmas.
+  * **Where the sources state it.** No definition states it (Pearl09 Def. 1, SP08 Def. 4,
+    SP06 Def. 1, RERS Suppl. pp. 2–3); the set form is used for disjoint sets in RERS
+    p. 344 (Proposition 1), p. 351 (Def. 13) and SP06 Def. 2, p. 3. For the back-door
+    criterion no page states it, and for the front-door criterion SP08 p. 1949 states it
+    only for Z ("downstream of X but upstream of Y"); there it is recorded as the owner's
+    decision (readings 8, 21, 22 revised).
+  * The sanity theorems gained the hypotheses the definitions now need (`a ∉ S`,
+    `uniq [:: a; b; c]`; without the second, `fork_dsep` and `collider_dsep` would be
+    false for a = c).
+  * **The corpus** (a trial run of the same `rocq/` tree, since a tag runs it only after
+    the commit): all 5 499 cases agree, the three negative controls disagree. The corpus
+    asks disjoint sets of its d-separation cases already, so no answer could change.

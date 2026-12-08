@@ -54,12 +54,13 @@ Proof. by apply/setP => w; rewrite in_pa !inE; case: (bd_cases w) => ->. Qed.
 Lemma bd_notZ : ~: [set bZ] = [set bX] :|: [set bY].
 Proof. by apply/setP => w; rewrite !inE; case: (bd_cases w) => ->. Qed.
 
-(* {Z} satisfies the back-door criterion relative to (X, Y) (Pearl09 Def. 3): Z is not a
-   descendant of X, and the only back-door path, X ← Z → Y, is blocked at Z. The third
-   condition is decided by the computable check. *)
+(* {Z} satisfies the back-door criterion relative to (X, Y) (Pearl09 Def. 3): X, Y, Z
+   are distinct, Z is not a descendant of X, and the only back-door path, X ← Z → Y, is
+   blocked at Z. The last condition is decided by the computable check. *)
 Theorem bdG_backdoor : backdoor_criterion bdG [set bX] [set bY] [set bZ].
 Proof.
 split.
+- by apply: disjoint3_set1; rewrite ?inE; vm_compute.
 - by rewrite bd_observed subsetT.
 - apply: de_set_disjoint => s x; rewrite !in_set1 => /eqP -> /eqP ->.
   by rewrite -ancb_ancestor; vm_compute.
@@ -71,7 +72,7 @@ Qed.
 (* The empty set does not: X ← Z → Y is an unblocked back-door path. *)
 Theorem bdG_empty_not_backdoor : ~ backdoor_criterion bdG [set bX] [set bY] set0.
 Proof.
-case=> _ _ H.
+case=> _ _ _ H.
 have bp : backdoor_path bdG bX bY [:: (false, bZ); (true, bY)] by vm_compute.
 by have := H bX bY _ (set11 bX) (set11 bY) bp; rewrite blocks_pair in_set0.
 Qed.

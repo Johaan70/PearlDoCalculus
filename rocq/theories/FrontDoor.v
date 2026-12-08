@@ -66,11 +66,13 @@ apply/forall_inP => l; rewrite fd_latent in_set1 => /eqP ->.
 by rewrite fd_paU eqxx.
 Qed.
 
-(* {Z} satisfies the front-door criterion relative to (X, Y), as read in reading 22. The
-   three path conditions are decided by the computable checks. *)
+(* {Z} satisfies the front-door criterion relative to (X, Y), as read in reading 22: X,
+   Y, Z are distinct, Z is observed, and the three path conditions are decided by the
+   computable checks. *)
 Theorem fdG_frontdoor : frontdoor_criterion fdG [set fX] [set fY] [set fZ].
 Proof.
 split.
+- by apply: disjoint3_set1; rewrite ?inE; vm_compute.
 - by rewrite sub1set fd_observed !inE.
 - have H := interceptP fdG [:: fX] [:: fY] [:: fZ].
   rewrite !set_seq1 in H.
@@ -98,7 +100,7 @@ Qed.
    p. 116: "there exists no sufficient set for adjustment"). *)
 Theorem fdG_no_backdoor S : ~ backdoor_criterion fdG [set fX] [set fY] S.
 Proof.
-case=> sub _ H.
+case=> _ sub _ H.
 have bp : backdoor_path fdG fX fY [:: (false, fU); (true, fY)] by vm_compute.
 have := H fX fY _ (set11 fX) (set11 fY) bp.
 rewrite blocks_pair => /orP [/andP [_ US] | /and3P [] //].

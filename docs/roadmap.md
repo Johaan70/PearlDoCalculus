@@ -309,6 +309,8 @@ V5. It is not needed before V5's first corpus run, but V5 is not done until it h
 happened. Done by the owner, with Gemini, Copilot and GPT; the responses are one unit
 each. The first (v4.396): `Identifiable` is per latent DAG, and the ID check and the
 effect it identifies depend only on the latent projection (`ADMG.effect_eq_of_proj`).
+The second (v4.397): the pairwise disjointness of the sets in Rocq's d-separation and
+back-door and front-door criteria.
 
 **Unit V5: the core restated in Rocq** (design note `docs/design-rocq.md`, v4.379,
 approved with the owner's decisions in its section 7, v4.380).

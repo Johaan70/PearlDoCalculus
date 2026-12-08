@@ -62,4 +62,18 @@ Proof. by apply/dsepP; vm_compute. Qed.
 
 Lemma chain3_dconnected :
   dconnected chain3 [set x in [:: t0]] [set x in [:: t2]] [set x in [::]].
-Proof. by move/dsepP; vm_compute. Qed.
+Proof. by apply: dconnected_seq; vm_compute. Qed.
+
+(* Sets that overlap are neither d-separated nor d-connected (reading 78): in the
+   collider 0 → 1 ← 2, {0} blocks the only path from 0 to 2, but {0} and the
+   conditioning set {0} overlap. *)
+Lemma overlap_check :
+  [&& blocks_allb collider3 [:: t0] [:: t2] [:: t0],
+      ~~ dsepb collider3 [:: t0] [:: t2] [:: t0]
+    & ~~ disjoint3b [:: t0] [:: t2] [:: t0]].
+Proof. by vm_compute. Qed.
+
+Lemma overlap_neither_collider3 :
+  ~ dsep collider3 [set x in [:: t0]] [set x in [:: t2]] [set x in [:: t0]] /\
+  ~ dconnected collider3 [set x in [:: t0]] [set x in [:: t2]] [set x in [:: t0]].
+Proof. by apply: overlap_neither; rewrite disjoint3_seqE; vm_compute. Qed.
