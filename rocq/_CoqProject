@@ -33,3 +33,4 @@ theories/CorpusCheck.v
 theories/CorpusSample.v
 theories/FrontDoorReadings.v
 theories/IdLine5.v
+theories/IdReadings.v
