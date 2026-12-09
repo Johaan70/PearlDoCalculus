@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.416` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.417` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1265,6 +1265,14 @@ unread chain element keeps δ′ possible (`prob_delta_ne_zero`), and a computab
 `idcStarA` says NO and `caseJ` holds for its line-5 pair. On D12, `caseJ` holds for all
 7 138 case-J residual queries and for 20 of case D (`verification/phase4b_lemmaJ_cross.py`).
 
+v4.417, unit B7 (paper only): case D-chain (`docs/design-phase4b.md`, section "B7"). With
+lemma N's noise `ε`, the chain models of a case-D query separate exactly when the
+polynomial `Δ = N_A R_B − N_B R_A` is not identically zero. When `ord R_B ≠ ord N_B + ord R_A`
+that is certain, with a combinatorial certificate. On D12, 907 of the 942 D-chain queries are
+certified so, 35 numerically, and the 139 D-open queries have `Δ ≡ 0`
+(`verification/phase4b_dchain.py`). No structural proof covers case D. Work stops here for
+the owner's review.
+
 The project now has 197 Lean files, 196 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 62 700 lines (v4.416). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2394,7 +2402,8 @@ them.
   and `phase4b_cross_full.py` (C3, Lean's `idcStarA` on the whole corpus in shards, run by
   `.github/workflows/lean-cross-full.yml`, by hand only) and `phase4b_r_cases.py` (B5,
   the residual queries sorted by lemma J into cases J, D-chain and D-open) and
-  `phase4b_lemmaJ_cross.py` (B6, Lean's `caseJ` against that sorting) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
+  `phase4b_lemmaJ_cross.py` (B6, Lean's `caseJ` against that sorting) and
+  `phase4b_dchain.py` (B7, the noisy chain models of case D as exact polynomials) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with
   `lake env lean`, `#guard` and `#eval`; output `sanity_phase4b_output.txt`); each with its

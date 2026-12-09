@@ -221,6 +221,12 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
   computable case test. `not_idcCond_of_caseJ` proves the original query not identifiable
   when `idcStarA` says NO and `caseJ` holds for its line-5 pair. Lean's test holds on all
   7 138 case-J queries of D12, and on 20 more (`verification/phase4b_lemmaJ_cross.py`).
+* **Unit B7** (v4.417, `docs/design-phase4b.md`, section "B7"): case D-chain on paper, not
+  proved structurally. With noise `ε`, the chain models separate exactly when a polynomial
+  `Δ = N_A R_B − N_B R_A` is not zero. 907 of D12's 942 D-chain queries have a
+  combinatorial certificate (orders of noisy rescues) and 35 a numerical one. The 139
+  D-open queries have `Δ ≡ 0` (`verification/phase4b_dchain.py`). Stop for the owner's
+  review.
 * **Unit B2** (v4.407, `Ctf/NoiseTransfer`): lemma N (noise keeps agreement on P\*, gives
   a positive observed law and positive probability to every possible observed event, and
   is continuous at no noise) and lemma E (a witness survives larger value sets,

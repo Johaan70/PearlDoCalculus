@@ -1246,6 +1246,234 @@ a minute) [checked].
 * It then sorts the queries into cases J, D-chain and D-open, and runs the witness search
   on the D-open ones.
 
+## B7: case D-chain on paper
+
+Asked by the owner after the review of B5 (v4.417). Try to prove that the noisy chain models
+separate every D-chain query, by showing that the difference of the two conditionals is a
+nonzero polynomial in the noise (the argument of Meek 1995 for faithfulness). Two notes from
+an external review shape the answer:
+1. the limit `N(ε)/D(ε)`, with both terms tending to `0`, needs equal leading order;
+2. genericity only reduces "nonzero for generic parameters" to "nonzero at one point".
+   Proving that such a point exists for every D-chain query is the real gap. The argument
+   must not be circular.
+
+Marks as in section B5. No Lean in this unit. The checks are in
+`verification/phase4b_dchain.py`, with output `phase4b_dchain_output.txt`.
+
+### Verdict
+
+**Case D-chain is not proved structurally.** What is proved:
+* **B7.1:** the noisy chain models separate a query for all small noise exactly when one
+  polynomial, `Δ`, is not identically zero. No limit is taken; this answers note 1.
+* **B7.2–B7.4:** in case D, `Δ = N_A R_B − N_B R_A`, a difference of two products of
+  non-negative polynomials. When the orders of the two products differ, `Δ ≢ 0`. Each
+  order is the least number of noisy vertices that make an event possible, so this is a
+  combinatorial certificate, with no cancellation to fear.
+
+On D12's corpus [checked], the deciding chain of each of the 942 D-chain queries is
+certified as follows:
+
+| certificate | queries |
+|---|---|
+| the orders differ (B7.4 (i)) | 907, among them 461 at first order (B7.3) |
+| equal orders, different leading coefficients (B7.4 (ii)) | 34 |
+| leading terms cancel; a later coefficient is nonzero (B7.4 (iii)) | 1 |
+
+On all 139 D-open queries, `Δ ≡ 0` on every chain.
+
+**How the nonzero point is obtained** (note 2). For each query separately: by the three
+orders (907 queries), or by an exact nonzero coefficient (35). **In general it is not
+obtained.** "D-chain" is, by B7.1, the property `Δ ≢ 0` for some chain of the joint. That
+makes "the noisy chain models separate every D-chain query" true by definition. The real
+question is which case-D queries are D-chain, and no theorem answers it. The D-open
+queries show that the answer is not "all of them": there the two conditionals are equal
+at every noise level. Meek's genericity adds nothing in this one-parameter family. See
+B7.5 for what more parameters could do.
+
+### B7.0 The setting
+
+Take a residual query in case D, with line-5 pair `(γ′, δ′)`, and a chain `ch` of the joint
+`γ′ ∧ δ′`, as in lemma J. Write:
+* `A = ch.model 0 true` and `B = ch.model 0 false`, the two chain models without noise;
+* `A_ε = noisy A ε` and `B_ε = noisy B ε`: lemma N's noise, where every observed vertex,
+  independently, uses a uniformly random response function with probability `ε`.
+
+Then:
+* `A_ε` and `B_ε` agree on P\* for every `ε` [proved in Lean: `agree_noisy` applied to
+  `Chain.agree`];
+* for `ε > 0`, δ′ has positive probability in both [proved in Lean: `prob_noisy_ne_zero`,
+  which accepts any unit on which δ′ holds, and A's all-ones unit is one].
+
+Let `n` be the number of observed vertices. Write:
+* `N_A(ε) = P_{A_ε}(γ′ ∧ δ′)` and `D_A(ε) = P_{A_ε}(δ′)`, and `N_B`, `D_B` likewise;
+* `R_A = D_A − N_A` and `R_B = D_B − N_B`, the probabilities that δ′ holds and γ′ does not.
+
+**The expansion** [proved; for cells, in Lean: `cell_noisy`]. For every event `E`,
+
+    P_ε(E) = Σ_{S ⊆ observed} ε^|S| (1 − ε)^(n − |S|) P^S(E),
+
+where `P^S` is the probability when exactly the vertices of `S` use a uniformly random
+response function. This holds because each observed vertex's law of response functions is
+the mixture `(1 − ε)·own + ε·uniform`, and the product over the vertices expands over
+the set of noisy vertices.
+
+So every `P_ε(E)` is a polynomial in `ε` of degree at most `n`, and `Δ` below has degree
+at most `2n`.
+
+**Orders** [proved]. The order of `P_ε(E)` (its lowest power of `ε` with a nonzero
+coefficient) is `ord E = min {|S| : P^S(E) > 0}`. Its leading coefficient is
+`Σ_{|S| = ord E} P^S(E) > 0`. Every term is non-negative, and a set `S` with `|S| < j`
+contributes nothing to the coefficient of `ε^j` once `P^S(E) = 0`. And `P^S(E) > 0` holds
+exactly when `E` holds on some unit of positive weight in which the vertices of `S` are
+noisy. So an order is a **combinatorial** quantity, witnessed by one set `S` and one unit.
+
+### B7.1 No limit is needed
+
+**Lemma B7.1** [proved]. Let `Δ = N_A D_B − N_B D_A`.
+* For `ε ∈ (0, 1]` both denominators are positive (B7.0), so the two conditionals
+  `N_A/D_A` and `N_B/D_B` differ exactly when `Δ(ε) ≠ 0`.
+* `Δ` is a polynomial of degree at most `2n`. So either `Δ ≡ 0`, and the conditionals are
+  equal at every noise level, or `Δ` has at most `2n` roots, and the conditionals differ
+  for every `ε` in some interval `(0, ε₀)`.
+* In the second case, a fixed `ε ∈ (0, ε₀)` gives two models that agree on P\*, give δ′ a
+  positive probability, and have different conditionals. By reduction 2
+  (`not_idcCond_of_models`), the pair is not identifiable, and by reduction 1
+  (`not_idcCond_of_line5`), neither is the query. [The Lean assembly is not written. Each
+  piece is a Lean theorem, except "a nonzero polynomial has finitely many roots", which
+  is in Mathlib.]
+
+Whether `Δ ≢ 0` is decidable: evaluate `Δ` exactly at `2n + 1` points. D12's certificate at
+`ε = 1/1000` is a single such point, so by B7.1 it already proves separation for all
+small `ε`.
+
+### B7.2 Leading order in case D (note 1)
+
+**Fact (a): without noise, A's conditional is 1 in case D**, that is, `R_A(0) = 0`
+[argued; checked exactly on all 1 253 chains examined].
+1. Case D means `P_B(δ′) = 0` for this chain. By the contrapositive of
+   `prob_delta_ne_zero`, every element `(W_i, τ_i)` of the chain is read by a variable of
+   δ′ [proved in Lean].
+2. Suppose δ′ holds on a unit of `A`. Then every variable of δ′ takes its name. This is the
+   collapse `named_of_holds`, applied to δ′ with the names of the joint [argued: the proof
+   of `named_of_holds` with δ′ in place of the query; not written in Lean].
+3. So every element is read with its name, and its success bit is `1` [proved in Lean:
+   `sg_of_named`].
+4. So the joint holds on that unit [proved in Lean: `holds_of_sg`].
+
+Hence `N_A(0) = D_A(0) = a`, and `a > 0` [proved in Lean: `prob_model0_true_ge`].
+
+**Lemma B7.2** [proved, given (a)]. Let `k = ord_B(δ′)`, the order of `D_B`.
+* `k ≥ 1`, since `D_B(0) = 0`; and `k ≤ n`, since `D_B(ε) > 0` for `ε > 0`.
+* `N_B ≤ D_B` term by term (`P^S(γ′ ∧ δ′) ≤ P^S(δ′)`), so `ord N_B ≥ k`. With
+  `d_k = Σ_{|S|=k} P_B^S(δ′) > 0` and `n_k = Σ_{|S|=k} P_B^S(γ′ ∧ δ′)`:
+
+      N_B(ε) / D_B(ε) → n_k / d_k   as ε → 0.
+
+  **The leading orders are equal, or `N_B`'s is larger** (then `n_k = 0`), and the limit
+  is the ratio of the `ε^k` coefficients. This is the point of note 1.
+* `Δ = a (d_k − n_k) ε^k + O(ε^(k+1))`, with
+  `d_k − n_k = Σ_{|S|=k} P_B^S(δ′ ∧ ¬γ′) ≥ 0`.
+
+[checked] On every chain examined: `k = 1` always; (a) holds; `ord N_B ≥ k`; and the
+`ε^k` coefficient of `Δ` is `a (d_k − n_k)`.
+
+### B7.3 First order: a single rescue
+
+**Lemma B7.3** [proved, given (a)]. Suppose some set `S` of `k` noisy vertices, with
+`k = ord_B(δ′)`, gives a unit of `B` on which δ′ holds and γ′ fails. Then `d_k > n_k`, so
+`Δ ≢ 0`, and the query is not identifiable (B7.1).
+
+The certificate is one set `S`, one unit and one choice of noisy response functions. All
+the terms of `d_k − n_k` are non-negative, so nothing can cancel.
+
+In the corpus `k = 1`. So the condition says: **one noisy vertex lets δ′ hold in `B`
+without γ′.** [checked] 461 of the 942 D-chain queries are decided at first order.
+
+### B7.4 Higher order: an identity, and where cancellation can occur
+
+**Lemma B7.4** [proved, algebra]. Since `D = N + R` in both models,
+
+    Δ = N_A D_B − N_B D_A = N_A R_B − N_B R_A,
+
+a difference of two products of non-negative polynomials. With `ord N_A = 0` by (a), and
+`ord` of the zero polynomial taken as `∞`:
+* **(i)** if `ord R_B < ord N_B + ord R_A`, then `Δ > 0` near `0`; if
+  `ord R_B > ord N_B + ord R_A`, then `Δ < 0` near `0`. In both cases `Δ ≢ 0`. The
+  certificate is three orders, each a least number of noisy vertices for an event:
+  * `ord R_B`: `B` gets δ′ without γ′;
+  * `ord N_B`: `B` gets the joint;
+  * `ord R_A`: `A` gets δ′ without γ′.
+
+  This is combinatorial, as in B7.0. B7.3 is the case `ord R_B = k ≤ ord N_B`.
+* **(ii)** if the orders are equal, the leading terms are `a·r_B` and `n_B·r_A`, products of
+  sums of `P^S` values. They can cancel, and nothing in the construction prevents it.
+  When they differ, `Δ ≢ 0`, but the certificate is a numerical inequality.
+* **(iii)** if they cancel, `Δ` can still be nonzero at a higher order. Each later
+  coefficient mixes terms of both signs.
+
+[checked] On the 942 D-chain queries, the chain that decides is:
+
+| | D-chain queries |
+|---|---|
+| (i), `ord R_B < ord N_B + ord R_A` | 907 (461 of them first order, B7.3) |
+| (ii), equal orders, leading terms differ | 34 |
+| (iii), leading terms cancel, `Δ ≢ 0` later | 1 |
+
+No deciding chain has `Δ < 0` near `0`. Where `Δ ≢ 0` but the first-order coefficient
+vanishes, `Δ` has order 2 (474 chains) or 3 (7 chains).
+
+**D-open is a true cancellation** [checked]. On every chain of the 139 D-open queries,
+`Δ ≡ 0`, the orders are equal, and the leading terms cancel. No chain anywhere has
+`R_A = R_B = 0`. So the two conditionals are **equal at every noise level, but not equal
+to 1**: in `A` and in `B`, a few noisy vertices break γ′ given δ′ in exactly the same
+proportion.
+
+### B7.5 Exactly where the proof fails
+
+1. **Which case-D queries satisfy (i)?** That is three minimal rescue sizes, decidable per
+   query. A structural proof would derive (i) from the residual hypotheses. In particular
+   it would need the d-connection that line 4's failure provides, from γ′ to each event
+   of δ′ [section 3.4; argued]. It would have to show that `B` can be rescued into
+   δ′ ∧ ¬γ′ with fewer noisy vertices than it takes to rescue the joint in `B` and break
+   γ′ in `A`. **Open.** The D-open queries satisfy the same residual hypotheses and fail
+   (i), so the d-connection alone cannot suffice.
+2. **Cases (ii) and (iii)** have no positivity argument. They are exactly Meek's
+   situation: a polynomial that is nonzero once is nonzero generically. But the one
+   nonzero point must be computed. For the 35 corpus queries it is, exactly. In general
+   it is not.
+3. **What more parameters could do** [argued; not checked]. Lemma N's argument works for
+   any fixed noise law and any noise rate per vertex, since the noise does not depend on
+   the model. With rates `ε_v` and noise laws `π_v` as parameters, `Δ` becomes a
+   polynomial in many variables. If that polynomial is not identically zero, the
+   one-parameter curve used here may simply lie in its zero set. So the D-open queries
+   might separate with **non-uniform** noise. That would be Meek's argument used
+   properly: one nonzero point, found by computation, then genericity. It needs an exact
+   computation with non-uniform noise laws, which the port does not have. **Untested.**
+4. **A sign that may matter.** Every deciding chain in (i) has `Δ > 0`: `B`'s conditional
+   is below `A`'s near `0`. A proof might use this direction. It is only observed.
+
+**Which residual queries are affected.** For R, nothing changes from B5:
+* case J is proved in Lean (B6: 7 138 queries, plus 20 of case D by `caseJ`'s
+  middle-vertex form);
+* the 942 D-chain queries are proved not identifiable *per query* by B7.1, from an exact
+  certificate (907 of them combinatorial, by B7.4 (i));
+* the 139 D-open queries are witnessed only by W1, W1+ or W4 (B5.5).
+
+No general proof covers case D.
+
+**The check** (`verification/phase4b_dchain.py`; about 15 minutes in ten parts) [checked].
+* For each case-D query, the chains of the joint are taken in the port's order, up to the
+  first chain with `Δ ≢ 0`.
+* For each chain it computes `N_A`, `D_A`, `N_B`, `D_B` exactly as polynomials, by
+  interpolation at `n + 1` noise levels.
+* On every chain examined it verifies (a), B7.2 and the leading coefficient. It sorts the
+  chains as in B7.4, and compares the query's class with D12's D-chain/D-open split. The
+  two agree on all 1 081 queries.
+* One pitfall was found and avoided. The response functions of the port's `w3_models` read
+  the generator's current chain. A first version built every chain before computing, which
+  gave every model the last chain. The script now computes each chain before the next is
+  built. D12's own use of `w3_models` is not affected.
+
 ## Progress
 
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
@@ -1711,3 +1939,23 @@ a minute) [checked].
       the one the script uses, on the sample. Full mode costs about 45 s a query.
   * The first long full-mode run went past a call's ten minutes and was stopped, and its
     Lean processes were killed; the sample was then run in parts. Nothing contradicts R.
+* `v4.417`, **unit B7: case D-chain on paper** (asked by the owner after the review of B5;
+  section "B7" above; no Lean). **Not proved structurally.**
+  * **B7.1** [proved]: the noisy chain models separate a query for all small noise
+    exactly when a polynomial `Δ` of degree at most `2n` is not identically zero. No
+    limit is taken, and D12's certificate at `ε = 1/1000` is such a nonzero point.
+  * **B7.2–B7.4** [proved, given fact (a), argued]: in case D, `Δ = N_A R_B − N_B R_A`.
+    When `ord R_B ≠ ord N_B + ord R_A`, `Δ ≢ 0` with a combinatorial certificate (three
+    minimal numbers of noisy vertices). Otherwise the leading terms can cancel.
+  * **The corpus** (`verification/phase4b_dchain.py`, output `phase4b_dchain_output.txt`)
+    [checked]. Of the 942 D-chain queries:
+    * 907 are decided by the orders, 461 of them at first order;
+    * 34 by equal orders with different leading terms;
+    * 1 by a later coefficient.
+
+    All 139 D-open queries have `Δ ≡ 0` on every chain: a true cancellation, with
+    conditionals equal but not 1. The split agrees with D12's on all 1 081 case-D queries.
+  * **The gap**: no theorem says which case-D queries satisfy the order condition, and the
+    nonzero point is obtained per query, never in general. Non-uniform noise (rates and
+    laws per vertex) might separate the D-open queries; untested.
+  * Stopped for the owner's adversarial review.

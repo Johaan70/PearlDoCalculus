@@ -1,0 +1,270 @@
+Output of: python3 -I verification/phase4b_dchain.py verification --part K 10, for K = 0, ..., 9
+(Tag v4.417, December 2026; each part about 1 to 2 minutes.) The parts, then their sum.
+
+== --part 0 10
+('d9', 'D-chain', 'higher order'): 3
+('small', 'D-chain', 'first order'): 47
+('small', 'D-chain', 'higher order'): 45
+('small', 'D-open', 'Delta = 0'): 14
+(a) fails: 0
+(b) fails: 0
+(c) fails: 0
+D-chain, deciding chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 90
+D-chain, deciding chain: orders equal, leading terms differ: 5
+chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 90
+chain: orders equal, leading terms cancel: 30
+chain: orders equal, leading terms differ: 5
+chains: 125
+chains with Delta != 0 but d_k = n_k: 48
+chains with Delta = 0: 30
+chains with k = 1: 125
+higher order: order of Delta = 2: 48
+example ('d9', 'higher order') ([(), (), (), (0, 1)], [(1, 2)], [(0, (), 0)], [(2, (), 0), (3, (), 0), (3, ((1, 0),), 0)])
+example ('small', 'Delta = 0') ([(), (0,), ()], [(0, 2)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 0)])
+example ('small', 'first order') ([(), (0,), ()], [(0, 2), (1, 2)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 0)])
+example ('small', 'higher order') ([(), (0,), (1,)], [], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 1)])
+
+== --part 1 10
+('d9', 'D-chain', 'higher order'): 3
+('small', 'D-chain', 'first order'): 36
+('small', 'D-chain', 'higher order'): 54
+('small', 'D-open', 'Delta = 0'): 15
+(a) fails: 0
+(b) fails: 0
+(c) fails: 0
+D-chain, deciding chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 87
+D-chain, deciding chain: orders equal, leading terms differ: 6
+chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 87
+chain: orders equal, leading terms cancel: 34
+chain: orders equal, leading terms differ: 6
+chains: 127
+chains with Delta != 0 but d_k = n_k: 57
+chains with Delta = 0: 34
+chains with k = 1: 127
+higher order: order of Delta = 2: 57
+example ('d9', 'higher order') ([(), (0,), (0, 1)], [(0, 1)], [(0, (), 1)], [(2, ((0, 1), (1, 0)), 1), (2, ((1, 1),), 0)])
+example ('small', 'Delta = 0') ([(), (0,), ()], [(0, 2)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 1)])
+example ('small', 'first order') ([(), (0,), (0,)], [], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 0)])
+example ('small', 'higher order') ([(), (0,), ()], [(0, 2), (1, 2)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 1)])
+
+== --part 2 10
+('d9', 'D-chain', 'first order'): 1
+('d9', 'D-chain', 'higher order'): 2
+('small', 'D-chain', 'first order'): 49
+('small', 'D-chain', 'higher order'): 41
+('small', 'D-open', 'Delta = 0'): 15
+(a) fails: 0
+(b) fails: 0
+(c) fails: 0
+D-chain, deciding chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 91
+D-chain, deciding chain: orders equal, leading terms cancel: 1
+D-chain, deciding chain: orders equal, leading terms differ: 1
+chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 91
+chain: orders equal, leading terms cancel: 36
+chain: orders equal, leading terms differ: 1
+chains: 128
+chains with Delta != 0 but d_k = n_k: 43
+chains with Delta = 0: 35
+chains with k = 1: 128
+higher order: order of Delta = 2: 40
+higher order: order of Delta = 3: 3
+example ('d9', 'first order') ([(), (0,), (0, 1), (1, 2)], [(0, 1), (0, 3), (1, 2), (2, 3)], [(1, (), 1)], [(1, ((0, 1),), 1), (2, (), 0), (3, ((1, 0), (2, 0)), 1)])
+example ('d9', 'higher order') ([(), (), (0, 1), (0, 2)], [(0, 1), (1, 3), (2, 3)], [(0, (), 0)], [(2, (), 1), (2, ((0, 1),), 0), (3, ((2, 1),), 1)])
+example ('small', 'Delta = 0') ([(), (0,), ()], [(1, 2)], [(2, (), 0)], [(1, ((0, 0),), 0), (1, ((0, 1),), 1)])
+example ('small', 'first order') ([(), (0,), ()], [(0, 1), (0, 2)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 0)])
+example ('small', 'higher order') ([(), (0,), (0,)], [], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 1)])
+
+== --part 3 10
+('d9', 'D-chain', 'higher order'): 3
+('small', 'D-chain', 'first order'): 45
+('small', 'D-chain', 'higher order'): 45
+('small', 'D-open', 'Delta = 0'): 15
+(a) fails: 0
+(b) fails: 0
+(c) fails: 0
+D-chain, deciding chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 89
+D-chain, deciding chain: orders equal, leading terms differ: 4
+chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 89
+chain: orders equal, leading terms cancel: 31
+chain: orders equal, leading terms differ: 4
+chains: 124
+chains with Delta != 0 but d_k = n_k: 48
+chains with Delta = 0: 31
+chains with k = 1: 124
+higher order: order of Delta = 2: 48
+example ('d9', 'higher order') ([(), (0,), ()], [(0, 2), (1, 2)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 1), (2, (), 1)])
+example ('small', 'Delta = 0') ([(), (0,), ()], [(0, 2), (1, 2)], [(2, (), 0)], [(1, ((0, 0),), 0), (1, ((0, 1),), 1)])
+example ('small', 'first order') ([(), (0,), ()], [(0, 1), (1, 2)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 0)])
+example ('small', 'higher order') ([(), (0,), ()], [(0, 1), (0, 2)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 1)])
+
+== --part 4 10
+('d9', 'D-chain', 'first order'): 1
+('d9', 'D-chain', 'higher order'): 1
+('small', 'D-chain', 'first order'): 50
+('small', 'D-chain', 'higher order'): 45
+('small', 'D-open', 'Delta = 0'): 11
+(a) fails: 0
+(b) fails: 0
+(c) fails: 0
+D-chain, deciding chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 92
+D-chain, deciding chain: orders equal, leading terms differ: 5
+chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 92
+chain: orders equal, leading terms cancel: 24
+chain: orders equal, leading terms differ: 5
+chains: 121
+chains with Delta != 0 but d_k = n_k: 46
+chains with Delta = 0: 24
+chains with k = 1: 121
+higher order: order of Delta = 2: 44
+higher order: order of Delta = 3: 2
+example ('d9', 'first order') ([(), (), (0, 1), (0, 1, 2)], [(0, 1), (1, 3)], [(2, ((1, 0),), 0)], [(1, (), 0), (3, (), 1), (3, ((0, 1), (1, 1)), 1)])
+example ('d9', 'higher order') ([(), (), (0,), (0, 2)], [(0, 2), (2, 3)], [(0, (), 0)], [(2, (), 0), (3, ((2, 1),), 1)])
+example ('small', 'Delta = 0') ([(), (0,), ()], [(0, 1), (0, 2)], [(2, (), 0)], [(0, (), 0), (1, ((0, 1),), 0)])
+example ('small', 'first order') ([(), (0,), ()], [], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 0)])
+example ('small', 'higher order') ([(), (0,), ()], [(0, 1), (1, 2)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 1)])
+
+== --part 5 10
+('d9', 'D-chain', 'first order'): 1
+('d9', 'D-chain', 'higher order'): 1
+('small', 'D-chain', 'first order'): 43
+('small', 'D-chain', 'higher order'): 49
+('small', 'D-open', 'Delta = 0'): 14
+(a) fails: 0
+(b) fails: 0
+(c) fails: 0
+D-chain, deciding chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 91
+D-chain, deciding chain: orders equal, leading terms differ: 3
+chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 91
+chain: orders equal, leading terms cancel: 27
+chain: orders equal, leading terms differ: 3
+chains: 121
+chains with Delta != 0 but d_k = n_k: 50
+chains with Delta = 0: 27
+chains with k = 1: 121
+higher order: order of Delta = 2: 49
+higher order: order of Delta = 3: 1
+example ('d9', 'first order') ([(), (0,), (0, 1)], [(0, 1)], [(1, (), 0)], [(0, (), 0), (2, (), 0), (2, ((0, 0), (1, 1)), 0)])
+example ('d9', 'higher order') ([(), (), (0,), (1, 2)], [(0, 2), (2, 3)], [(0, (), 0)], [(2, (), 1), (3, ((1, 0), (2, 0)), 1)])
+example ('small', 'Delta = 0') ([(), (0,), ()], [(0, 1), (0, 2)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 0)])
+example ('small', 'first order') ([(), (0,), (0,)], [(0, 1)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 0)])
+example ('small', 'higher order') ([(), (0,), ()], [], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 1)])
+
+== --part 6 10
+('d9', 'D-chain', 'first order'): 1
+('d9', 'D-open', 'Delta = 0'): 1
+('small', 'D-chain', 'first order'): 52
+('small', 'D-chain', 'higher order'): 36
+('small', 'D-open', 'Delta = 0'): 18
+(a) fails: 0
+(b) fails: 0
+(c) fails: 0
+D-chain, deciding chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 87
+D-chain, deciding chain: orders equal, leading terms differ: 2
+chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 87
+chain: orders equal, leading terms cancel: 46
+chain: orders equal, leading terms differ: 2
+chains: 135
+chains with Delta != 0 but d_k = n_k: 36
+chains with Delta = 0: 46
+chains with k = 1: 135
+higher order: order of Delta = 2: 36
+example ('d9', 'Delta = 0') ([(), (0,), (), (0,)], [(0, 1), (0, 2), (1, 2)], [(2, (), 1)], [(1, (), 1), (1, ((0, 0),), 1)])
+example ('d9', 'first order') ([(), (0,), (0, 1)], [(0, 1)], [(0, (), 1)], [(1, ((0, 0),), 0), (2, ((1, 0),), 0)])
+example ('small', 'Delta = 0') ([(), (0,), ()], [(0, 1), (0, 2)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 1)])
+example ('small', 'first order') ([(), (0,), ()], [(0, 1)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 0)])
+example ('small', 'higher order') ([(), (0,), (0,)], [(0, 1)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 1)])
+
+== --part 7 10
+('d9', 'D-chain', 'higher order'): 2
+('small', 'D-chain', 'first order'): 49
+('small', 'D-chain', 'higher order'): 41
+('small', 'D-open', 'Delta = 0'): 16
+(a) fails: 0
+(b) fails: 0
+(c) fails: 0
+D-chain, deciding chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 90
+D-chain, deciding chain: orders equal, leading terms differ: 2
+chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 90
+chain: orders equal, leading terms cancel: 39
+chain: orders equal, leading terms differ: 2
+chains: 131
+chains with Delta != 0 but d_k = n_k: 43
+chains with Delta = 0: 39
+chains with k = 1: 131
+higher order: order of Delta = 2: 42
+higher order: order of Delta = 3: 1
+example ('d9', 'higher order') ([(), (0,), (0,), (0, 1, 2)], [(1, 2), (1, 3), (2, 3)], [(0, (), 1)], [(3, ((0, 0),), 0), (3, ((1, 0), (2, 1)), 0), (3, ((2, 0),), 0)])
+example ('small', 'Delta = 0') ([(), (0,), ()], [(0, 1), (1, 2)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 1)])
+example ('small', 'first order') ([(), (0,), ()], [(1, 2)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 0)])
+example ('small', 'higher order') ([(), (0,), ()], [(0, 1)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 1)])
+
+== --part 8 10
+('d9', 'D-chain', 'higher order'): 2
+('small', 'D-chain', 'first order'): 44
+('small', 'D-chain', 'higher order'): 52
+('small', 'D-open', 'Delta = 0'): 10
+(a) fails: 0
+(b) fails: 0
+(c) fails: 0
+D-chain, deciding chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 95
+D-chain, deciding chain: orders equal, leading terms differ: 3
+chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 95
+chain: orders equal, leading terms cancel: 22
+chain: orders equal, leading terms differ: 3
+chains: 120
+chains with Delta != 0 but d_k = n_k: 54
+chains with Delta = 0: 22
+chains with k = 1: 120
+higher order: order of Delta = 2: 54
+example ('d9', 'higher order') ([(), (0,), (0, 1)], [(0, 1), (0, 2)], [(0, (), 0)], [(1, ((0, 0),), 0), (2, ((0, 0), (1, 0)), 1), (2, ((1, 1),), 0)])
+example ('small', 'Delta = 0') ([(), (0,), ()], [(0, 1), (1, 2)], [(2, (), 0)], [(1, ((0, 0),), 0), (1, ((0, 1),), 0)])
+example ('small', 'first order') ([(), (0,), ()], [(0, 2)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 0)])
+example ('small', 'higher order') ([(), (0,), ()], [(1, 2)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 1)])
+
+== --part 9 10
+('d9', 'D-chain', 'higher order'): 1
+('d9', 'D-open', 'Delta = 0'): 1
+('small', 'D-chain', 'first order'): 42
+('small', 'D-chain', 'higher order'): 55
+('small', 'D-open', 'Delta = 0'): 9
+(a) fails: 0
+(b) fails: 0
+(c) fails: 0
+D-chain, deciding chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 95
+D-chain, deciding chain: orders equal, leading terms differ: 3
+chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 95
+chain: orders equal, leading terms cancel: 23
+chain: orders equal, leading terms differ: 3
+chains: 121
+chains with Delta != 0 but d_k = n_k: 56
+chains with Delta = 0: 23
+chains with k = 1: 121
+higher order: order of Delta = 2: 56
+example ('d9', 'Delta = 0') ([(), (0,), (1,), ()], [(0, 1), (0, 2), (0, 3)], [(2, (), 1)], [(1, (), 0), (1, ((0, 1),), 0)])
+example ('d9', 'higher order') ([(), (0,), (0,), (0,)], [(0, 1), (2, 3)], [(0, (), 0)], [(1, (), 1), (3, (), 1), (3, ((0, 1),), 1)])
+example ('small', 'Delta = 0') ([(), (0,), ()], [(1, 2)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 0)])
+example ('small', 'first order') ([(), (0,), (1,)], [], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 0)])
+example ('small', 'higher order') ([(), (0,), ()], [(0, 2)], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 1)])
+
+== Sum of the parts
+('d9', 'D-chain', 'first order'): 4
+('d9', 'D-chain', 'higher order'): 18
+('d9', 'D-open', 'Delta = 0'): 2
+('small', 'D-chain', 'first order'): 457
+('small', 'D-chain', 'higher order'): 463
+('small', 'D-open', 'Delta = 0'): 137
+(a) fails: 0
+(b) fails: 0
+(c) fails: 0
+D-chain, deciding chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 907
+D-chain, deciding chain: orders equal, leading terms cancel: 1
+D-chain, deciding chain: orders equal, leading terms differ: 34
+chain: ord R_B < ord N_B + ord R_A (Delta > 0 near 0): 907
+chain: orders equal, leading terms cancel: 312
+chain: orders equal, leading terms differ: 34
+chains: 1253
+chains with Delta != 0 but d_k = n_k: 481
+chains with Delta = 0: 311
+chains with k = 1: 1253
+higher order: order of Delta = 2: 474
+higher order: order of Delta = 3: 7
