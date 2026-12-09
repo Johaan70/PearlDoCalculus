@@ -1,0 +1,28 @@
+Output of: python3 -I verification/phase4b_r_cases.py verification
+Tag v4.415, December 2026.
+--------
+Lean facts fail on some chain: 0
+W4 cases in case D-open: 18
+chains built: 14713
+d9 case D: 24
+d9 case D-chain (joint): 22
+d9 case D-open: 2
+d9 case D-open, witnessed here by W1: 2
+d9 case J: 62
+d9 no chain built: 0
+d9 residual: 86
+small case D: 1057
+small case D-chain (joint): 920
+small case D-open: 137
+small case D-open, witnessed here by W1: 109
+small case D-open, witnessed here by W1+: 10
+small case D-open, witnessed here by W4: 18
+small case J: 7076
+small no chain built: 0
+small residual: 8133
+smallest ('d9', 'D-chain') ([(), (0,), (0, 1)], [], [(1, (), 0)], [(2, (), 1), (2, ((0, 0), (1, 1)), 0)])
+smallest ('d9', 'D-open') ([(), (0,), (), (0,)], [(0, 1), (0, 2), (1, 2)], [(2, (), 1)], [(1, (), 1), (1, ((0, 0),), 1)])
+smallest ('d9', 'J') ([(), (), (1,)], [], [(2, (), 0)], [(2, ((1, 0),), 0), (2, ((1, 1),), 0)])
+smallest ('small', 'D-chain') ([(), (0,), ()], [], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 0)])
+smallest ('small', 'D-open') ([(), (0,), ()], [(0, 2)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 0)])
+smallest ('small', 'J') ([(), (0,), ()], [], [(1, (), 0)], [(1, ((0, 0),), 0), (1, ((0, 1),), 0)])

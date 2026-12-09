@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.414` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.415` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1249,6 +1249,14 @@ by default the corpus is three runs (`part` 0, 1, 2) of 20 shards each. A final 
 the shards and reports agree, disagree, timeout, skipped and error by class. It was tested
 here on tiny shards only.
 
+v4.415, unit B5: conjecture R on paper (`docs/design-phase4b.md`, section "B5"), not proved.
+Lemma J proves a residual query not identifiable when a chain model of the joint, the one
+of `ctfCheck_complete`'s proof with `c = false`, keeps δ′ possible. It is built from Lean
+theorems, with a short glue and reduction 1's induction left to write. That covers 7 138
+of D12's 8 219 residual queries (case J). For case D (942 D-chain, 139 D-open) the proof
+lacks a separation lemma, although every such query of the corpus has an exact witness
+(`verification/phase4b_r_cases.py`). Work stops here for the owner's review.
+
 The project now has 196 Lean files, 195 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 62 100 lines (v4.413). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2372,7 +2380,8 @@ them.
   binary question) and `phase4b_binary_sort.py` (C2, D13's binary-YES queries sorted)
   and `phase4b_w4_lean.py` (W4-B, the Lean construction of lemma W4 against `w4_models`)
   and `phase4b_cross_full.py` (C3, Lean's `idcStarA` on the whole corpus in shards, run by
-  `.github/workflows/lean-cross-full.yml`, by hand only) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
+  `.github/workflows/lean-cross-full.yml`, by hand only) and `phase4b_r_cases.py` (B5,
+  the residual queries sorted by lemma J into cases J, D-chain and D-open) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with
   `lake env lean`, `#guard` and `#eval`; output `sanity_phase4b_output.txt`); each with its

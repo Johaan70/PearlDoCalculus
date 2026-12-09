@@ -996,6 +996,246 @@ the two cases apart.
   witnesses use at least three values at the parent `w` [proved, from the previous two
   remarks]. This agrees with D13: W4 does not apply with binary values.
 
+## B5: conjecture R on paper
+
+Asked by the owner after W4-B (v4.415): prove conjecture R (section 3.4) on paper, with W4,
+the chain models and W1+. If R cannot be proved, say exactly where the proof fails and which
+residual queries that affects. No Lean in this unit. The marks are as in section W4-A:
+* **[proved]**: argued in full here;
+* **[proved in Lean: …]**: a Lean definition or theorem;
+* **[argued]**: not a full proof;
+* **[checked]**: an exact computation in Python, on D12's corpus only.
+
+### Verdict
+
+**R is not proved.** The proof splits the residual queries into two cases, by a property
+of the chain models of the check's completeness proof (phase 4, M7b and M8).
+* **Case J.** Lemma J below proves every case-J query not identifiable, on every graph.
+  * Its proof rests on Lean theorems; only the glue between them is new, and that glue
+    is elementary.
+  * In D12's corpus, 7 138 of the 8 219 residual queries are in case J [checked].
+* **Case D**, the rest: 1 081 of D12's 8 219 [checked]. Here **the proof fails**. Every
+  case-D query of the corpus has an exact witness, so R holds on the whole corpus
+  [checked], but no lemma covers case D in general.
+  * **D-chain, 942 queries.** The chain models of the joint, with noise `1/1000`, are a
+    witness. Their agreement on P\* is a Lean theorem, and the difference of the
+    conditionals is computed exactly per query [checked]. Why they separate is only
+    [argued].
+  * **D-open, 139 queries.** Witnessed only by the other generators: W1 for 111, W1+ for
+    10 and W4 for 18 (all 18 of D12's W4 cases) [checked]. Each generator keeps P\* by a
+    proof, but nothing says in general when it separates the conditionals.
+
+Lemma J uses neither the failure of the check on δ′ nor the line-4 condition. So the
+strongest argument against R (section 3.4: our line 4 may miss a cancellation) concerns
+case D alone.
+
+### B5.1 The statement and two reductions
+
+**R** (section 6's target, `not_idcCond_of_residual`). Let the latents be roots, let the
+query `(γ, δ)` mention only observed vertices, and let it be residual: its line-5 pair
+`(γ′, δ′) = line5Pair γ δ` is not `zeroQ`, and `ctfCheck` fails on both `δ′` and
+`γ′ ∧ δ′`. Then some finite value sets `β` make `P(γ | δ)` not identifiable:
+`¬ CtfIdentifiableCond G U β γ δ`.
+
+**Reduction 1, to the line-5 pair.** It is enough to show `¬ IdcAll G U γ′ δ′`, that is,
+`(γ′, δ′)` not identifiable for some value sets.
+* Each step of S2 and S4 keeps `IdcAll` in both directions [proved in Lean:
+  `idcCond_iff_of_step`, `ratioStep_dropImplied`, `ratioStep_step4`].
+* The induction along the steps is that of `idcStarAN_exact`, with the residual pair's
+  non-identifiability in place of `not_idcAll_line5` [argued: the same induction, word for
+  word; not written in Lean].
+
+**Reduction 2, positivity is free.** Two models on `G` with value sets `β` suffice, if
+they meet three conditions:
+* they agree on P\*;
+* δ′ has nonzero probability in both;
+* the conditionals of `γ′` given δ′ differ.
+
+Neither model needs a positive observed law: noise adds it [proved in Lean:
+`not_idcCond_of_models`, from `agree_noisy`, `marginal_noisy_ne_zero` and
+`eventually_div_ne`].
+
+### B5.2 The moves that keep P\*
+
+| move | keeps P\* | in D12 |
+|---|---|---|
+| recoupling one vertex's response functions, with the same one-argument law at each value of its latents | the same kernels, so the same P\* [proved in Lean: `AgreeStar` is a statement about `toCM`] | W1 |
+| larger value sets | [proved in Lean: `agree_lift`] | W1+ (W1 with two extra values) |
+| the chain models `c = true` and `c = false` of a failed Definition 6 pair | [proved in Lean: `Chain.agree`, every noise level] | W3, lemma J |
+| noise on any pair that agrees | [proved in Lean: `agree_noisy`] | all |
+| the latent swap | [proved in Lean: `w4_pstar_eq`] | W4 |
+
+### B5.3 Lemma J
+
+**The chain models of the joint.** Let `q = γ′ ++ δ′`. It is not `zeroQ` and the check
+fails on it, so Definition 6 fails for it. Then:
+* there is a chain `ch` from a failed pair of `q` [proved in Lean: `exists_chain`];
+* its table is `tab G U q`, and each of its elements is a variable of `q` with the names
+  of its parents [proved in Lean: `exists_chain`].
+
+Write:
+* `A = ch.model 0 true` and `B = ch.model 0 false`: the two models without noise, on the
+  value sets `ch.Vals` (names, junk and bits);
+* `ι = iota G U q ch.m`: each label is its own name.
+
+**Lemma J.** Let `(γ′, δ′)` be residual. Suppose some chain `ch` built as above has
+`P_B(δ′) ≠ 0`. Then `¬ CtfIdentifiableCond G U ch.Vals γ′ δ′`, and so, by reduction 1,
+the query `(γ, δ)` is not identifiable for some value sets.
+
+*Proof.*
+1. `A` and `B` agree on P\* [proved in Lean: `Chain.agree` at noise `0`].
+2. `P_B(γ′ ∧ δ′) = 0` [proved in Lean: `prob_model0_false`; its hypotheses are those of
+   `exists_chain`, and `hz` holds because the pair is not `zeroQ`].
+3. `P_A(γ′ ∧ δ′) ≥ ∏ v, μ(onesSeed v) > 0` [proved in Lean: `prob_model0_true_ge`,
+   `prod_onesSeed_ne_zero`].
+4. `P_A(δ′) ≥ P_A(γ′ ∧ δ′) > 0` [proved]: every unit on which `γ′ ∧ δ′` holds satisfies
+   δ′ (`Holds` of a longer list implies `Holds` of a sublist; `pr` is monotone).
+5. `P_B(δ′) ≠ 0` is the hypothesis.
+6. The conditionals [proved]:
+   * in `B` the conditional is `0 / P_B(δ′) = 0`;
+   * in `A` it is `P_A(γ′ ∧ δ′) / P_A(δ′)`. That is nonzero, because the numerator is
+     nonzero and the denominator is at most `1`, so finite.
+
+   So the two conditionals differ.
+7. Reduction 2 gives `¬ CtfIdentifiableCond G U ch.Vals γ′ δ′` [proved in Lean:
+   `not_idcCond_of_models`, with `ι`; the list `q.inst ι` is `(γ′ ++ δ′).instF ι.val`].
+   ∎
+
+In Lean this would be a short theorem from existing results, plus reduction 1's induction.
+
+**What the hypothesis means** [argued]. `P_B(δ′) ≠ 0` holds exactly when some element
+`(W_i, τ_i)` of the chain is not read by δ′: no world of δ′ evaluates `W_i` at the parent
+names `τ_i`.
+* *If such an element exists:* take the all-ones unit with `c = false`, and flip the edge
+  bits from link `i` on. In Lean's equality form, only the success bit `s_i` is then `0`
+  (the argument of `Chain.agree`). δ′ never reads it, so every variable of δ′ gets its
+  name, and δ′ holds on a unit of positive weight.
+* *Conversely:* if δ′ reads every element, then wherever δ′ holds, every success bit is
+  `1` (the collapse of `sg_of_holds`, applied to δ′). That forces `c = true`, so
+  `P_B(δ′) = 0`.
+
+This reading is not needed for lemma J, which uses the model condition itself.
+
+**Example.** The smallest case-J query of the corpus is `V0 → V1`,
+`P(V1 = 0 | V1_{v0=0} = 0, V1_{v0=1} = 0)`. It has the shape of D11's (15, 3) after
+minimization, which `Examples/IdcStar153` proves not identifiable with value sets `Fin 3`
+[proved in Lean: `not_idc153`].
+* The chain links the actual `V1`, whose parent `V0` carries its own name (a third value),
+  to `V1_{v0=0}`.
+* δ′ never reads `V1` at that name. So `B` keeps δ′ possible and kills the joint.
+
+### B5.4 Case D: the chain models without noise are no witness
+
+**Case D.** For every chain of the joint built as above, `P_B(δ′) = 0`. Then `B` gives δ′
+probability `0`, and the pair `(A, B)` without noise fails reduction 2 [proved, by the
+definition of case D].
+
+**Lemma D-chain** [argued, with an exact certificate per query of the corpus]. Add noise
+`ε` to `A` and `B`, independently at each observed vertex: with probability `ε` the vertex
+uses a uniformly random response function.
+* The noisy pair agrees on P\* [proved in Lean: `agree_noisy` applied to `Chain.agree`].
+  δ′ is possible in both [proved in Lean: `prob_noisy_ne_zero`, since δ′ holds on a unit
+  of `A`].
+* Both conditionals are continuous in `ε` [proved in Lean: `tendsto_prob_noisyN`, for
+  each probability].
+  * `A`'s conditional tends to `P_A(γ′ ∧ δ′) / P_A(δ′)` as `ε → 0`.
+  * `B`'s conditional is `0/0` at `ε = 0`. Its limit is an average over the units of
+    `B` that a single noisy vertex rescues [argued]: the noisy vertex sits at an element
+    whose success bit is `0`, answers the name δ′ needs there, and answers at random at
+    its other arguments.
+* When the noisy vertex is read by γ′ at another argument, γ′ can fail on the rescued
+  units although it holds on all of `A`'s units. Then the two limits differ, and so do
+  the conditionals for small `ε` [argued].
+* What is *not* proved is a condition on `(γ′, δ′)` that guarantees this. Without one, the
+  rescues could cancel, as the chain models cancel on D12's W4 cases.
+* [checked] For 942 of the 1 081 case-D queries of D12, the chain models of a failed
+  pair of the joint, with noise `1/1000`, are an exact witness:
+  * the same P\*, positive, δ′ possible (`verify_pair`);
+  * different conditionals.
+
+  Their P\* agreement is the Lean theorem above. Only the difference of the conditionals
+  is a computation.
+
+The smallest D-chain query is `V0 → V1`, `P(V0 = 0 | V1 = 0, V1_{v0=1} = 0)`.
+* Its chain links the actual `V1`, read at `V0`'s name `0`, to `V1_{v0=1}`, read at
+  `1`. δ′ reads both elements, so `P_B(δ′) = 0`: case D.
+* With noise, a rescue at `V1` makes `V1 = 0` hold with `V0` at its name and the chain's
+  last bit wrong; the conditional of `V0 = 0` then differs between the two models
+  [argued; the difference is checked exactly].
+
+### B5.5 Case D-open: where the proof fails
+
+**139 queries** of D12's corpus are in case D, and their chain models do not separate them
+even with noise [checked]. For each, D12's witness search, run again with a seed of its own,
+finds a witness [checked].
+
+| generator | queries | P\* kept | separation |
+|---|---|---|---|
+| W1, a recoupling at one vertex | 111 | [proved in Lean: same kernels] | [checked] per query |
+| W1+, the same with two extra values | 10 | [proved in Lean: `agree_lift` and same kernels] | [checked] per query |
+| W4, the latent swap | 18 | [proved in Lean: `w4_pstar_eq`] | [checked] per query; [proved in Lean] for the smallest: `not_idc_w4` |
+
+The smallest D-open query is `V0 → V1`, `V0 ↔ V2`,
+`P(V2 = 0 | V1 = 0, V1_{v0=0} = 0)`.
+* When `V0 = 0`, its two events of δ′ are the same event. When `V0 ≠ 0`, they read `V1`'s
+  response function at two arguments.
+* So `P(V0 = 0 | δ′)` depends on how `V1`'s answers at `0` and at `V0` are coupled.
+  Through `V0 ↔ V2`, `V2` depends on `V0`.
+* A recoupling of `V1` therefore moves the conditional (W1) [argued, and checked on the
+  witness].
+
+**Exactly where the proof fails.** A proof of R needs, for every case-D query, a P\*-kept
+move that separates the conditionals. The moves are those of B5.2, and keeping P\* is proved
+for each. What is missing is a **separation lemma**: a condition on `(γ′, δ′)`, implied by
+case D and the residual's hypotheses, under which one of the moves changes `P(γ′ | δ′)`.
+Two ingredients would be needed, and neither is proved:
+1. **A path.** The residual's hypothesis that no event of δ′ passes the line-4 test gives,
+   for each event of δ′, a d-connecting path in the twin graph from γ′ to it. That path
+   must be turned into a dependence, given δ′, between γ′ and the coordinate the move
+   changes: a chain's bit, a recoupled vertex's answers at two arguments, or a swapped
+   latent bit [argued for the corpus's examples; open in general].
+2. **Faithfulness of the chosen models.** The dependence must not cancel. The models of
+   the moves are special (tables of names, XOR chains, deterministic responses), and
+   cancellations do occur: the chain models are degenerate on the 139 D-open queries,
+   with and without noise. A proof would choose the remaining parameters generically
+   and show that the derivative of the ratio along the move is a nonzero polynomial.
+   That is section 6's route 2 [open].
+
+**Which residual queries are affected.**
+* *In general:* every residual query in case D. For those, R is unproved. Case D is
+  decidable for a given query: build the chain models of the joint's failed pairs and
+  compute `P_B(δ′)`.
+* *In D12's corpus:*
+
+  | | residual | case J | D-chain | D-open |
+  |---|---|---|---|---|
+  | D9's queries | 86 | 62 | 22 | 2 |
+  | the small corpus | 8 133 | 7 076 | 920 | 137 |
+  | **all** | **8 219** | **7 138** | **942** | **139** |
+
+  * Case J is proved (lemma J).
+  * D-chain and D-open are each witnessed per query: in D-chain the P\* agreement is a
+    Lean theorem and the separation a computation; in D-open, likewise for W1, W1+ and
+    W4.
+  * Every residual query of the corpus is therefore not identifiable, and R holds on the
+    corpus. Two of the queries are proved so in Lean: (15, 3), a case-J query, and
+    W4's smallest, a D-open one.
+* *What has not been tested:* graphs larger than the corpus. There, case D could hold
+  queries that none of the moves separates. That would be a counterexample to R, or a
+  sign that another move is needed.
+
+**Checks** (`verification/phase4b_r_cases.py`, output `phase4b_r_cases_output.txt`, about
+a minute) [checked].
+* For each residual query, the script builds the chain models of every failed pair of the
+  joint, 14 713 chains in all, with the port of phase 4 (`phase4_complete.Countermodels`).
+* On every chain it confirms Lean's two facts: the joint has probability `0` with
+  `c = false`, and a positive one with `c = true`. The port's success bits are XORs of
+  the edge bits, where Lean's are equalities, so its `c` is Lean's up to the parity of
+  the chain. The model in which the joint is `0` is taken as `c = false`, and on every
+  chain exactly one of the two is.
+* It then sorts the queries into cases J, D-chain and D-open, and runs the witness search
+  on the D-open ones.
+
 ## Progress
 
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
@@ -1397,3 +1637,25 @@ the two cases apart.
     the first full run; every result line records Lean's seconds.
   * Not yet run on GitHub: the owner starts it (the instructions are in the report of
     v4.414).
+* `v4.415`, **unit B5: conjecture R on paper** (asked by the owner after W4-B; section "B5"
+  above). **R is not proved.**
+  * **Case J is proved.** Lemma J proves every residual query not identifiable when some
+    chain model of the joint keeps δ′ possible with `c = false`. Its proof rests on Lean
+    theorems (`Chain.agree`, `prob_model0_false`, `prob_model0_true_ge`,
+    `not_idcCond_of_models`). Only the glue is new, and so is reduction 1's induction,
+    which is that of `idcStarAN_exact`.
+  * **Case D is open.** Every chain model of the joint gives δ′ probability `0` with
+    `c = false`. The proof lacks a separation lemma: a path from the line-4 hypothesis,
+    and faithfulness of the chosen models.
+  * **The corpus** (`verification/phase4b_r_cases.py`, output
+    `phase4b_r_cases_output.txt`, about a minute) [checked]. Of D12's 8 219 residual
+    queries:
+    * 7 138 are in case J;
+    * 942 are D-chain: the noisy chain models are an exact witness;
+    * 139 are D-open: witnessed by W1 (111), W1+ (10) or W4 (18, all of D12's W4 cases).
+
+    On all 14 713 chains built, Lean's two facts held: the joint is `0` with `c = false`,
+    positive with `c = true`. Nothing contradicts R.
+  * The port's chain bits are XORs where Lean's are equalities. The script therefore
+    orients each chain by the joint's zero, and says so.
+  * Stopped for the owner's adversarial review.
