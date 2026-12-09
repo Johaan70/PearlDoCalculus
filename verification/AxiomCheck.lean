@@ -419,3 +419,12 @@ The simplification of the identifying formula (v4.290–v4.294), the hedge witne
 #print axioms Examples.IdcStar153.prob_coins
 #print axioms Examples.IdcStar153.agree153
 #print axioms Examples.IdcStar153.not_idc153
+
+/-! ## Phase 4b, unit W4-B: lemma W4 (v4.413) -/
+
+#print axioms PearlDoCalculus.Ctf.fac_toSCM
+#print axioms PearlDoCalculus.Ctf.W4.w4_pstar_eq
+#print axioms PearlDoCalculus.Ctf.W4.w4_pstar_eq_noisy
+#print axioms Examples.W4Smallest.hyp
+#print axioms Examples.W4Smallest.agreeW
+#print axioms Examples.W4Smallest.not_idc_w4

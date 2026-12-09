@@ -1,0 +1,45 @@
+Output of: python3 -I verification/phase4b_w4_lean.py verification --replay
+Tag v4.413, December 2026.
+--------
+18 W4 cases of D12
+    ([(), (0,), ()], [(0, 1), (0, 2)], [(2, (), 0)], [(0, (), 0), (1, ((0, 1),), 0)]) W4 at edge (0, 1), vertex 1, argument (1,)
+        2 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 75851/311010 vs 49499/220290
+    ([(), (0,), ()], [(0, 1), (1, 2)], [(2, (), 0)], [(0, (), 0), (1, ((0, 1),), 0)]) W4 at edge (0, 1), vertex 1, argument (1,)
+        2 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 10187/40632 vs 1331/19896
+    ([(), (0,), ()], [(0, 1), (0, 2), (1, 2)], [(2, (), 0)], [(0, (), 0), (1, ((0, 1),), 0)]) W4 at edge (0, 1), vertex 1, argument (1,)
+        1 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 16217/80583 vs 61321/378615
+    ([(), (0,), (1,)], [(0, 1), (0, 2)], [(2, ((0, 0),), 0)], [(0, (), 1), (1, ((0, 0),), 0)]) W4 at edge (0, 1), vertex 1, argument (0,)
+        6 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 3584/8133 vs 10036/22845
+    ([(), (0,), (1,)], [(0, 1), (0, 2)], [(2, ((1, 0),), 0)], [(0, (), 0), (1, ((0, 1),), 0)]) W4 at edge (0, 1), vertex 1, argument (1,)
+        1 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 8093/15585 vs 16267/33600
+    ([(), (0,), (1,)], [(0, 1), (1, 2)], [(0, (), 0)], [(1, ((0, 0),), 0), (2, ((1, 1),), 0)]) W4 at edge (1, 2), vertex 2, argument (1,)
+        4 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 38843/185370 vs 11627/68730
+    ([(), (0,), (1,)], [(0, 1), (1, 2)], [(2, ((0, 0),), 0)], [(0, (), 1), (1, ((0, 0),), 0)]) W4 at edge (0, 1), vertex 1, argument (0,)
+        2 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 2931/25850 vs 3471/42050
+    ([(), (0,), (1,)], [(0, 1), (1, 2)], [(2, ((1, 0),), 0)], [(0, (), 0), (1, ((0, 1),), 0)]) W4 at edge (0, 1), vertex 1, argument (1,)
+        2 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 26657/90960 vs 3653/13200
+    ([(), (0,), (1,)], [(0, 2), (1, 2)], [(0, (), 0)], [(1, ((0, 0),), 0), (2, ((1, 1),), 0)]) W4 at edge (1, 2), vertex 2, argument (1,)
+        1 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 1433/6135 vs 20093/78720
+    ([(), (0,), (1,)], [(0, 1), (0, 2), (1, 2)], [(0, (), 0)], [(1, ((0, 0),), 0), (2, ((1, 1),), 0)]) W4 at edge (1, 2), vertex 2, argument (1,)
+        1 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 1391921/3037200 vs 1581299/3207300
+    ([(), (0,), (1,)], [(0, 1), (0, 2), (1, 2)], [(2, ((0, 0),), 0)], [(0, (), 1), (1, ((0, 0),), 0)]) W4 at edge (0, 1), vertex 1, argument (0,)
+        1 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 456517/1837920 vs 506089/1750440
+    ([(), (0,), (1,)], [(0, 1), (0, 2), (1, 2)], [(2, ((1, 0),), 0)], [(0, (), 0), (1, ((0, 1),), 0)]) W4 at edge (0, 1), vertex 1, argument (1,)
+        1 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 5123/14640 vs 365461/935760
+    ([(), (), (0, 1)], [(0, 1), (0, 2)], [(1, (), 0)], [(0, (), 0), (2, ((0, 1), (1, 0)), 0)]) W4 at edge (0, 2), vertex 2, argument (1, 0)
+        1 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 86791/159960 vs 775207/1425900
+    ([(), (), (0, 1)], [(0, 2), (1, 2)], [(0, (), 0)], [(1, (), 0), (2, ((0, 0), (1, 1)), 0)]) W4 at edge (1, 2), vertex 2, argument (0, 1)
+        2 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 28358/72735 vs 232478/291435
+    ([(), (), (0, 1)], [(0, 1), (0, 2), (1, 2)], [(0, (), 0)], [(1, (), 0), (2, ((0, 0), (1, 1)), 0)]) W4 at edge (1, 2), vertex 2, argument (0, 1)
+        2 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 308869/528600 vs 132929/209625
+    ([(), (0,), (0, 1)], [(0, 1), (1, 2)], [(0, (), 0)], [(1, ((0, 0),), 0), (2, ((0, 0), (1, 1)), 0)]) W4 at edge (1, 2), vertex 2, argument (0, 1)
+        1 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 30541/124410 vs 68449/211890
+    ([(), (0,), (0, 1)], [(0, 2), (1, 2)], [(0, (), 0)], [(1, ((0, 0),), 0), (2, ((0, 0), (1, 1)), 0)]) W4 at edge (1, 2), vertex 2, argument (0, 1)
+        3 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 38207/98070 vs 67853/200130
+    ([(), (0,), (0, 1)], [(0, 1), (0, 2), (1, 2)], [(0, (), 0)], [(1, ((0, 0),), 0), (2, ((0, 0), (1, 1)), 0)]) W4 at edge (1, 2), vertex 2, argument (0, 1)
+        1 draws, Lean construction = w4_models in each, W4.Hyp holds; witness at eps 1/10: 248099/1551390 vs 232223/1366710
+Examples/W4Smallest.lean, without noise: P* equal: True
+    model false: P(delta) = 1/4, P(gamma | delta) = 1
+    model true: P(delta) = 1/4, P(gamma | delta) = 0
+replay of D12: the W4 cases are CASES: True (18)
+every check passed

@@ -1,5 +1,5 @@
 Output of: lake env lean verification/AxiomCheck.lean
-Tag v4.409, Lean v4.33.0, December 2026. 312 #print axioms lines; every one depends only on
+Tag v4.413, Lean v4.33.0, December 2026. 318 #print axioms lines; every one depends only on
 propext, Classical.choice and Quot.sound (one line is wrapped by the pretty printer).
 --------
 'PearlDoCalculus.backdoor_general' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -316,3 +316,9 @@ propext, Classical.choice and Quot.sound (one line is wrapped by the pretty prin
 'Examples.IdcStar153.prob_coins' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Examples.IdcStar153.agree153' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Examples.IdcStar153.not_idc153' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.fac_toSCM' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.W4.w4_pstar_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.W4.w4_pstar_eq_noisy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.W4Smallest.hyp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.W4Smallest.agreeW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.W4Smallest.not_idc_w4' depends on axioms: [propext, Classical.choice, Quot.sound]

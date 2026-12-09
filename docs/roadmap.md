@@ -203,8 +203,12 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
   binary question rests on the 31; the single-query example of v4.406 is trivial and
   withdrawn.
 * **W4-A** (v4.412, `docs/design-phase4b.md`, section "W4-A"): lemma W4 on paper. The two
-  latent-swap models agree on P\*, by an involution of the latent bit for each term. Stop
-  for the owner's adversarial review; no Lean yet.
+  latent-swap models agree on P\*, by an involution of the latent bit for each term.
+  Passed the owner's adversarial review (GPT, Gemini).
+* **Unit W4-B** (v4.413): lemma W4 in Lean, `Ctf/W4.lean` (`w4_pstar_eq`), and D12's
+  smallest W4 case not identifiable, `Examples/W4Smallest.lean` (`not_idc_w4`). The Lean
+  construction equals `w4_models` on D12's 18 W4 cases
+  (`verification/phase4b_w4_lean.py`). Stop for the owner's review.
 * **Unit B2** (v4.407, `Ctf/NoiseTransfer`): lemma N (noise keeps agreement on P\*, gives
   a positive observed law and positive probability to every possible observed event, and
   is continuous at no noise) and lemma E (a witness survives larger value sets,

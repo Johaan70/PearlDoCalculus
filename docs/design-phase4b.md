@@ -797,8 +797,10 @@ do, and prints the following.
 ## W4-A: lemma W4, the latent swap keeps P\*
 
 Asked by the owner after C2 (v4.412): state lemma W4 exactly, and prove on paper that its
-two models agree on P\*, by an involution of the latent bit. Paper only, for adversarial
-review; there is no Lean for W4. In this section, **[proved]** marks a step argued in full
+two models agree on P\*, by an involution of the latent bit. Paper only at v4.412, for
+adversarial review (passed: no mathematical errors). Text fixes from the review, and the
+Lean, at v4.413: `Ctf/W4.lean` proves the P\* agreement (`w4_pstar_eq`), and
+`Examples/W4Smallest.lean` the smallest W4 case of D12 (unit W4-B, Progress). In this section, **[proved]** marks a step argued in full
 here, **[proved in Lean: …]** a step that is a Lean definition or theorem, and
 **[argued]** a step that is not a full proof.
 
@@ -806,9 +808,12 @@ here, **[proved in Lean: …]** a step that is a Lean definition or theorem, and
 
 Everything is as in the rest of 4b [proved in Lean: definitions].
 * `G` is a latent DAG with observed vertices `O` and latent vertices `L`. Every latent is
-  a root (`hroot`), and every vertex `z` has a finite set of values `dom(z)`.
+  a root (`hroot`), and every vertex `z` has a finite, nonempty set of values `dom(z)`
+  (`Fintype` and `Nonempty` in Lean; the uniform noise needs `dom(z)` nonempty).
 * A model (`SCM`) gives each vertex `z` a law on its response functions
-  `R_z : dom(pa(z)) → dom(z)`, independently across vertices. For a latent root this is
+  `R_z : dom(pa(z)) → dom(z)`, independently across vertices. **Locality:** a response
+  reads only the vertex's parents, so a vertex that is not a child of `ℓ` cannot read
+  `ℓ`'s value. For a latent root this is
   a law `π_z` on `dom(z)`. Write `pa_O(z)` and `pa_L(z)` for the observed and the latent
   parents of `z`.
 * The kernel of `z` at a parent value `p` is `K_z(p)(y) = P(R_z(p) = y)` (`SCM.toCM`).
@@ -826,7 +831,9 @@ Everything is as in the rest of 4b [proved in Lean: definitions].
 * **(H1)** Two observed vertices `w`, `v` with an edge `w → v`.
 * **(H2)** A latent `ℓ` whose children are exactly `v` and `w`. In D12, this is the latent
   of a bidirected edge `v ↔ w`. Its values are `{0, 1}` and its law is uniform. The other
-  latents have any laws.
+  latents have any laws. *The proof of P\* agreement uses only `ch(ℓ) ⊆ {v, w}`*, so
+  that no vertex other than `v` and `w` can read `ℓ`. That `v` and `w` are children of `ℓ`
+  is needed only to define the responses below, which read `ℓ` there.
 * **(H3)** An argument `x` of `v`: a value of `pa_O(v)`. Write `x_w` for its value at `w`.
 * **(H4)** `w` has at least two values other than `x_w`. `σ_w` is a permutation of
   `dom(w)` that fixes `x_w` and has no other fixed point, for example a cycle through the
@@ -854,6 +861,20 @@ at random. There `ℓ` is the uniform bit `U`, `t′_v` is `tabx`, and `σ_w` is
 `perm` [checked against the code by reading].
 
 ### Lemma W4
+
+*In Lean (v4.413):* `W4.Data` holds the data, `W4.Data.model s` the two models (`s = false`
+is `M_1`, `s = true` is `M_2`), and `W4.Hyp` the hypotheses. The Lean form is a little more
+general:
+* a test `A` on `v`'s parents' values replaces "`a_{pa_O(v)} = x`"; it must not read `ℓ`, and
+  must force `w = x_w`;
+* `ℓ` may have any values, with a bit `bit` and an involution `τ` that flips the bit and
+  keeps `ℓ`'s law;
+* `σ_w` need only send `x_w`, and nothing else, to `x_w`.
+
+`w4_pstar_eq` is the lemma without noise, and `w4_pstar_eq_noisy` adds noise (lemma N's
+`agree_noisy`); positivity with noise is `marginal_noisy_ne_zero`. The Lean proof is the
+proof below, read on cells: Step 3's involution acts on full vectors of values
+(`W4.flipIf`), and the factor of `ℓ` itself is kept by the law of `ℓ` (`W4.fac_l`).
 
 Assume (H1)–(H3). Then, for every `ε`, the models `M_1` and `M_2` agree on P\*. If
 `ε > 0`, both have a positive observed law.
@@ -886,8 +907,10 @@ map is applied to every kernel, so each of (a)–(d) below holds for `K` as for 
   `λ_0(u′)(y) = P(t_v(x, u′) = y)` and `λ_1(u′)(y) = P(t′_v(u′) = y)`. Hence
   **`K^2_v(x, (b, u′)) = K^1_v(x, (1 − b, u′))`**.
 
-By (H2), no other kernel reads `b`. Every other latent's law, and `ℓ`'s, is the same in
-both models.
+No other kernel reads `b`: by (H2), `ℓ`'s children are among `v` and `w`, and by
+locality (the setting) a response reads only its own parents, so the response of any
+`z ∉ {v, w}` does not see `ℓ`. Every other latent's law, and `ℓ`'s, is the same in both
+models.
 
 **Step 3, an involution for each term** [proved]. Fix `X` and `a`. Let `τ` be an
 involution of the values of the latents:
@@ -938,9 +961,11 @@ the two cases apart.
 
 ### Remarks: what the swap changes
 
-* **(H4) is necessary for the swap to change anything** [proved]. Suppose `σ_w` is the
-  identity (as when `w` has only one value other than `x_w`). Then only `R_v` at `x` reads
-  `b`, apart from the noise.
+* **(H4) is necessary for the swap to change anything** [proved]. *This concerns this
+  construction only*, not every pair of models with the same P\*. Not (H4) means
+  `|dom(w)| ≤ 2`: then `w` has at most one value other than `x_w`, and a permutation that
+  fixes `x_w` must fix that one too, so `σ_w = id`. Suppose `σ_w` is the identity. Then
+  only `R_v` at `x` reads `b`, apart from the noise.
   * Describe a unit by `b`, `u′`, the base functions, and the noise draws. Map a unit of
     `M_1` to the unit of `M_2` with `b` flipped and everything else the same, except that
     each function drawn by the noise is composed with the flip of `b`.
@@ -953,16 +978,20 @@ the two cases apart.
     function with a bijection of its arguments keeps it uniform.
 
   So the two models give every counterfactual query the same probability.
-* **With (H4) the swap can change a counterfactual** [argued]. Take a world in which `w`
-  is not `x_w`, and another in which `v` is read at `x`. In D12's smallest W4 query,
+* **With (H4) the swap can change a counterfactual, for a suitable choice of base laws**
+  [argued]. It does not for every choice: with `t′_v` equal in law to `t_v(x, ·)`, for
+  example, the two models are the same. Take a world in which `w` is not `x_w`, and
+  another in which `v` is read at `x`. In D12's smallest W4 query,
   `P(V2 = 0 | V0 = 0, V1_{v0=1} = 0)` on `V0 → V1`, `V0 ↔ V1`, `V0 ↔ V2`, `w` is `V0`,
   `v` is `V1` and `x` is `v0 = 1`. There:
   * the actual `w = σ_w^b(t_w)` carries information about `b`;
   * `v` at `x` has the law `λ_{b ⊕ s_m}`, which differs between the models for each `b`.
 
   So the joint law of the two can differ. No term of P\* holds both (Step 3): there `v` is
-  read at `x` only with `w = x_w` or `w` intervened on. That it does differ is not
-  proved here. D12 verifies it with exact arithmetic on its 18 W4 witnesses.
+  read at `x` only with `w = x_w` or `w` intervened on. That it differs for some base
+  laws is not proved here in general. For D12's smallest W4 case it is proved in Lean,
+  with base laws chosen for the purpose (`Examples/W4Smallest.lean`, v4.413). D12 verifies it with exact arithmetic on its 18 W4
+  witnesses, for the base laws drawn there.
 * **Why a third value appears in W4's witnesses.** (H4) needs `|dom(w)| ≥ 3`, so W4's
   witnesses use at least three values at the parent `w` [proved, from the previous two
   remarks]. This agrees with D13: W4 does not apply with binary values.
@@ -1281,3 +1310,52 @@ the two cases apart.
   * [Argued] only: that with (H4) the swap does change one. D12's 18 W4 witnesses show
     it exactly for them.
   * No Lean. Stopped for the owner's adversarial review, as asked.
+* `v4.413`, **unit W4-B: lemma W4 in Lean** (asked by the owner after the review of W4-A,
+  which GPT and Gemini passed with no mathematical errors).
+  1. **Text fixes in section W4-A**, as asked:
+     * locality of the SCM, so that "no other kernel reads `b`" follows from (H2);
+     * the P\* proof uses only `ch(ℓ) ⊆ {v, w}`;
+     * the (H4) remark concerns this construction only, and not (H4) means `|dom(w)| ≤ 2`,
+       which forces `σ_w = id`;
+     * the separation holds for a suitable choice of base laws, not for every choice, and
+       is still [argued];
+     * the value sets are finite and nonempty.
+  2. **`Ctf/W4.lean`** (372 lines; estimated about 350 before writing; the limit was 600).
+     It defines `W4.Data`, `W4.Data.model` (a `NoiseSCM`: the base model with `w`'s and
+     `v`'s equations replaced by `Function.update`) and `W4.Hyp`, and proves:
+     * `fac_toSCM`, the factor of a vertex in a cell of a noise model;
+     * **`w4_pstar_eq`**, that the two models agree on P\*;
+     * `w4_pstar_eq_noisy`, the same with noise.
+
+     The proof follows section W4-A on cells (`agree_iff_pobs`, `pobs_eq_sum`,
+     `cell_eq_prod`), with the involution `W4.flipIf` on full vectors of values. No
+     `sorry`, no new axiom, no new `Derives` constructor; the axioms are the standard
+     three.
+  3. **`Examples/W4Smallest.lean`** (339 lines): D12's smallest W4 case, `V0 → V1`,
+     `V0 ↔ V1`, `V0 ↔ V2`, `P(V2 = 0 | V0 = 0, V1_{v0=1} = 0)`, with every value set
+     `Fin 4`.
+     * The base model has a fair coin at each vertex and deterministic equations. `σ`
+       swaps `V0`'s values `0 ↔ 2` and fixes `x_w = 1`.
+     * P\* agreement is `w4_pstar_eq`, with `W4.Hyp` checked for the instance (`hyp`).
+     * In the two models δ has positive probability, and the conditional is `1` and `0`,
+       computed exactly with `decide`, `simp` and `rfl` (no `native_decide`).
+     * So **`not_idc_w4`**: the query is not identifiable with these value sets
+       (`not_idcCond_of_models` adds the noise). The three external kernels check it with
+       the rest of the library on the tag's workflows.
+  4. **`verification/phase4b_w4_lean.py`** (output `phase4b_w4_lean_output.txt`; about a
+     second, and 8 minutes more with `--replay`). It covers D12's 18 W4 cases. The list
+     comes from a replay of D12's witness search with the same seed: every witness count
+     equals D12's recorded output, and `--replay` checks the list again.
+     * For each case, the script reads the base tables that `w4_models` drew. It rebuilds
+       the two models from `Ctf/W4.lean`'s definitions, and checks that they equal
+       `w4_models`' models pointwise, in every draw.
+     * It checks that `W4.Hyp` and (H4) hold for each instance, and that the Lean models
+       are a verified witness (`verify_pair`).
+     * It recomputes the models of `Examples/W4Smallest.lean`: the same P\*, `P(δ) = 1/4`
+       in both, and the conditionals `1` and `0`.
+     * Four mutations of the port are each caught: `s` swapped, `σ` the identity, `alt` at
+       every argument, and the base equations reading `ℓ` [checked, not recorded].
+
+     All 18 agree.
+  * Nothing here contradicts R: the W4 query is residual, and it is not identifiable for
+    some value sets, as R says. Stopped for the owner's review after W4-B, as asked.

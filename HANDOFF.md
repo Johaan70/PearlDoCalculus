@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.412` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.413` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1232,8 +1232,18 @@ model's integrand to the other's and keeps the law of the latents. The last hypo
 shown necessary for the swap to change any counterfactual. No Lean; work stops here for
 the owner's adversarial review.
 
-The project now has 194 Lean files, 193 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 61 400 lines (v4.409). The largest file, `ADMG/MSep.lean`,
+v4.413, unit W4-B (after W4-A passed review by GPT and Gemini). `Ctf/W4.lean` builds the two
+W4 models as `NoiseSCM`s. They are a base model with `w`'s and `v`'s equations replaced
+(`W4.Data.model`), under the hypotheses `W4.Hyp`. The file proves that they agree on P\*
+(`w4_pstar_eq`, with noise `w4_pstar_eq_noisy`), by an involution of the latent's value on
+the cells of the observed law. `Examples/W4Smallest.lean` proves D12's smallest W4 query,
+`P(V2 = 0 | V0 = 0, V1_{v0=1} = 0)` on `V0 → V1`, `V0 ↔ V1`, `V0 ↔ V2`, not identifiable
+with value sets `Fin 4` (`not_idc_w4`): conditionals 1 and 0, computed exactly.
+`verification/phase4b_w4_lean.py` checks that the Lean construction equals D12's
+`w4_models` on all 18 W4 cases. Work stops here for the owner's review.
+
+The project now has 196 Lean files, 195 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 62 100 lines (v4.413). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -2278,7 +2288,11 @@ them.
   `not_idcAll_line5`, `idcStarA_exact`, `idcStarA_sound_exo`, `idcStarA_exact_exo`),
   `Examples/IdcStar153` (the residual query (15, 3), not identifiable: `coins`,
   `prob_coins`, `g153`, `γ153`, `δ153`, `ι153`, `fA`, `fB`, `MA`, `MB`, `toCM_eq`,
-  `agree153`, `not_idc153`), `Ctf/Nested` (unit M13, nested counterfactuals:
+  `agree153`, `not_idc153`), `Ctf/W4` (phase 4b, unit W4-B, lemma W4: `ne_of_mem_parents`,
+  `fac_toSCM`, `W4.rd`, `W4.Data`, `W4.Data.model`, `W4.Hyp`, `W4.flipIf`, `W4.fac_l`,
+  `W4.fac_flip`, `W4.w4_pstar_eq`, `W4.w4_pstar_eq_noisy`), `Examples/W4Smallest` (D12's
+  smallest W4 case, not identifiable: `gW`, `γW`, `δW`, `ιW`, `base`, `D`, `hyp`,
+  `agreeW`, `holds_δ`, `holds_joint`, `not_idc_w4`), `Ctf/Nested` (unit M13, nested counterfactuals:
   `NInterv`, `NInterv.world`, `evalN`, `NInterv.Plain`, `world_of_plain`, `pr_split`,
   `cut`, `cut_agree`, `eval_dependsOn_self`, `oneI`, `mediation`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
@@ -2349,6 +2363,7 @@ them.
   `docs/review-phase4.md`); and of phase 4b: `phase4b_open_split.py` (D11) and
   `phase4b_oracle.py` (D12, the oracle of unit B1) and `phase4b_binary.py` (D13, the
   binary question) and `phase4b_binary_sort.py` (C2, D13's binary-YES queries sorted)
+  and `phase4b_w4_lean.py` (W4-B, the Lean construction of lemma W4 against `w4_models`)
   and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with
