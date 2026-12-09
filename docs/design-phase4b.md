@@ -1359,3 +1359,41 @@ the two cases apart.
      All 18 agree.
   * Nothing here contradicts R: the W4 query is residual, and it is not identifiable for
     some value sets, as R says. Stopped for the owner's review after W4-B, as asked.
+* `v4.414`, **check C3: the full Lean cross-check, on GitHub Actions** (asked by the owner
+  after W4-B). `.github/workflows/lean-cross-full.yml` is started by hand only
+  (`workflow_dispatch`, never on a push or a tag), and runs
+  `verification/phase4b_cross_full.py`.
+  * **Sharding.** Lean's `idcStarA` is run on every query of D12's corpus (38 817) and
+    compared with the Python port of C1, which on the whole corpus gives the oracle's
+    answers (C1).
+    * The corpus is cut into `20 × parts` fixed shards, by query index modulo `20 × parts`.
+    * One run covers one part, at most 20 shard jobs in parallel. With the default
+      `parts = 3`, the corpus is three runs of about 650 queries a shard.
+    * Each shard job uploads its results as an artifact. A last job merges them and
+      reports, by the port's class, the counts of agree, disagree, timeout, skipped and
+      error. It fails on a disagreement, an error or a missing shard.
+  * **The runner.** One Lean process takes a batch of 20 queries, one `#eval` per query.
+    * Each `#eval` appends its answer to a file as soon as it is computed. `#eval`
+      captures stdout, so the file is how the runner sees progress.
+    * A query over the timeout (600 s by default) kills the process group, is recorded as
+      a timeout, and the rest of its batch goes back in the queue.
+    * Each shard has a wall budget (240 minutes by default, in a 330-minute job). Queries
+      not reached are recorded as skipped, smallest graphs first.
+    * Lean imports only `Ctf.IdcAmended`, and loading it takes about 4 s.
+  * **Tests here, none on the full corpus** [checked].
+    * Three shards of 3 to 6 queries each merged correctly, all agreeing.
+    * The three failure paths were each forced once:
+      * a slow query (D9's (108, 0)) with a 15 s timeout was killed, and its batch went
+        back in the queue;
+      * a malformed query was recorded as an error;
+      * a passed deadline gave skips.
+    * A missing shard fails the merge.
+    * The first runner killed only `lake`, and left `lean` running; found by the timeout
+      test and fixed (a session of its own, killed as a group).
+  * **Cost, estimated** [argued, from 17 queries spread over the corpus]. These took about
+    50 CPU-seconds each, one of them a timeout at 300 s. So the corpus needs some 500
+    CPU-hours. With 4-core runners, a shard of a three-part run should take about 2–3
+    hours, and the budget reports any shortfall as skips. The real figures will come from
+    the first full run; every result line records Lean's seconds.
+  * Not yet run on GitHub: the owner starts it (the instructions are in the report of
+    v4.414).

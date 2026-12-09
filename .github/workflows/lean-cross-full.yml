@@ -1,0 +1,138 @@
+name: Lean cross-check, full corpus
+
+# Phase 4b, check C3 (docs/design-phase4b.md, Progress v4.414). Lean's idcStarA on every one of
+# D12's 38 817 queries against the Python port of check C1 (verification/phase4b_cross_full.py).
+# Started by hand only (Actions tab, "Lean cross-check, full corpus", "Run workflow"); never on
+# a push or a tag. The corpus is cut into 20 x `parts` fixed shards (query index modulo
+# 20 x parts); one run covers part `part`, at most 20 shards (the `shards` input runs the first
+# n of the part's 20). Each shard job uploads its results; the last job merges them and
+# reports agree / disagree / timeout / skipped / error by the port's class. With the default
+# parts = 3 (about 650 queries a shard), the whole corpus is three runs: part 0, 1 and 2.
+
+on:
+  workflow_dispatch:
+    inputs:
+      parts:
+        description: 'Parts the corpus is cut into (1 to 4); each part is 20 shards and one run'
+        required: true
+        default: '3'
+      part:
+        description: 'Which part this run covers (0 to parts - 1)'
+        required: true
+        default: '0'
+      shards:
+        description: 'How many of the part''s 20 shards to run (1 to 20; 20 = the whole part)'
+        required: true
+        default: '20'
+      limit:
+        description: 'Queries per shard, smallest graphs first (0 = all; 5 for a quick test)'
+        required: true
+        default: '0'
+      timeout:
+        description: 'Seconds for one query in Lean before it counts as a timeout'
+        required: true
+        default: '600'
+      budget:
+        description: 'Minutes of Lean per shard; queries not reached are reported as skipped'
+        required: true
+        default: '240'
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.list.outputs.shards }}
+    steps:
+      - id: list
+        env:
+          N: ${{ inputs.shards }}
+          PARTS: ${{ inputs.parts }}
+          PART: ${{ inputs.part }}
+        run: |
+          set -euo pipefail
+          for x in "$N" "$PARTS" "$PART"; do
+            case "$x" in ''|*[!0-9]*) echo "inputs must be numbers"; exit 1;; esac
+          done
+          if [ "$N" -lt 1 ] || [ "$N" -gt 20 ]; then echo "shards must be 1 to 20"; exit 1; fi
+          if [ "$PARTS" -lt 1 ] || [ "$PARTS" -gt 4 ]; then echo "parts must be 1 to 4"; exit 1; fi
+          if [ "$PART" -ge "$PARTS" ]; then echo "part must be below parts"; exit 1; fi
+          echo "shards=$(python3 -c "import json; print(json.dumps([$PART * 20 + k for k in range($N)]))")" >> "$GITHUB_OUTPUT"
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install elan and the toolchain pinned in lean-toolchain
+        run: |
+          set -euo pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain "$(tr -d '[:space:]' < lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Download the Mathlib cache
+        run: lake exe cache get
+
+      - name: Build the amended IDC* and what it imports
+        run: lake build PearlDoCalculus.Ctf.IdcAmended
+
+      - name: Run shard ${{ matrix.shard }}
+        env:
+          SHARD: ${{ matrix.shard }}
+          PARTS: ${{ inputs.parts }}
+          LIMIT: ${{ inputs.limit }}
+          TIMEOUT: ${{ inputs.timeout }}
+          BUDGET: ${{ inputs.budget }}
+        run: |
+          set -euo pipefail
+          python3 -I verification/phase4b_cross_full.py . shard "$SHARD" "$((PARTS * 20))" "shard-$SHARD.jsonl" \
+            --limit "$LIMIT" --timeout "$TIMEOUT" --budget "$((BUDGET * 60))"
+
+      - name: Upload the shard's results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lean-cross-shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.jsonl
+          if-no-files-found: warn
+
+  merge:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download every shard's results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: lean-cross-shard-*
+          merge-multiple: true
+          path: shards
+
+      - name: Merge and report by class
+        env:
+          N: ${{ inputs.shards }}
+        run: |
+          set -euo pipefail
+          mkdir -p shards
+          python3 -I verification/phase4b_cross_full.py . merge shards --shards "$N" \
+            --summary "$GITHUB_STEP_SUMMARY" | tee report.txt
+
+      - name: Upload the report and the merged results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lean-cross-full-report
+          path: |
+            report.txt
+            shards/

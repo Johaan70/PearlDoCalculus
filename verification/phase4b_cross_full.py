@@ -1,0 +1,242 @@
+r"""Phase 4b, check C3 (docs/design-phase4b.md, Progress v4.414): Lean's idcStarA on every query
+of D12's corpus (38 817) against the Python port of check C1 (phase4b_cross.py), in shards on
+GitHub Actions (.github/workflows/lean-cross-full.yml, started by hand only).
+
+Usage:
+  python3 -I verification/phase4b_cross_full.py . shard K N OUT [--limit L] [--jobs J]
+          [--timeout T] [--budget S] [--batch B]
+      Shard K of N (0 <= K < N) holds the queries whose index in the corpus is K modulo N,
+      smallest graphs first. OUT's first JSON line describes the shard; then one line per
+      query: the key, the number of Lean vertices, the seconds Lean took (as the runner saw
+      them), the port's class (YES, L1, L2, residual) and Lean's answer, or
+      'timeout' (one query over T seconds, default 600), 'skipped' (the shard's wall budget
+      S seconds was used up, default 16200) or 'error' (Lean failed; the message is kept).
+      --limit L: only the first L queries of the shard (a test). --jobs J: Lean processes in
+      parallel (default: the number of CPUs). --batch B: queries per Lean process (default 20).
+  python3 -I verification/phase4b_cross_full.py . merge DIR [--shards N] [--summary F]
+      Reads every *.jsonl in DIR and reports, by the port's class, how many queries agree,
+      disagree, timed out, were skipped or failed, and every disagreement and error. Exit 1
+      if any query disagrees or failed, or if fewer than N shard files are found (a timeout
+      or a skip is reported, not a failure).
+
+One Lean process takes a batch of queries: one `#eval` per query, each appending its answer
+to a file as soon as it is computed. The runner watches the file; when one query runs over T
+seconds the process is killed, that query is recorded as 'timeout', and the rest of the
+batch goes back in the queue. Lean's answer is computed as in C1 (`idcStarA`, then the class
+of `line5Pair` by `ctfCheck` on both parts).
+"""
+import json
+import os
+import queue
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from collections import Counter
+
+ROOT = os.path.abspath(sys.argv[1])
+_argv = sys.argv
+sys.argv = [_argv[0], ROOT]
+sys.path.insert(0, os.path.join(ROOT, 'verification'))
+import phase4b_cross as X  # noqa: E402
+sys.argv = _argv
+
+HEADER = X.LEAN_FILE.split('#eval show IO Unit')[0].replace(
+    'import PearlDoCalculus\n', 'import PearlDoCalculus.Ctf.IdcAmended\n')
+CLASSES = ('YES', 'L1', 'L2', 'residual')
+STARTUP = 120  # seconds allowed for a Lean process to load the library
+SECS = {}  # seconds per query, as seen by the runner (the first of a batch includes loading)
+
+
+def lean_file(out, items):
+    """One `#eval` per query; each appends `key answer` to `out`."""
+    lines = [HEADER, 'def say (k a : String) : IO Unit :=',
+             f'  IO.FS.withFile "{out}" .append fun h => h.putStrLn (k ++ " " ++ a)', '']
+    for line in items:
+        k, n, es, rk, lat, g, d = line.split('|')
+        lines.append(f'#eval say "{k}" (answer ({int(n) - 1} + 1) "{es}" "{rk}" "{lat}" '
+                     f'"{g}" "{d}")')
+    return '\n'.join(lines) + '\n'
+
+
+def run_batch(items, timeout, deadline):
+    """Run one batch. Returns ({key: answer}, keys to requeue)."""
+    keys = [ln.split('|', 1)[0] for ln in items]
+    got, secs, t_prev = {}, {}, time.time()
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, 'out.txt')
+        fn = os.path.join(tmp, 'Batch.lean')
+        with open(fn, 'w', encoding='utf-8') as fh:
+            fh.write(lean_file(out, items))
+        # a session of its own, so that a kill reaches `lean` under `lake env` too
+        p = subprocess.Popen(['lake', 'env', 'lean', fn], cwd=ROOT, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, text=True, start_new_session=True)
+        last, allow, killed = time.time(), timeout + STARTUP, None
+        while p.poll() is None:
+            time.sleep(0.5)
+            n = len(got)
+            if os.path.exists(out):
+                with open(out, encoding='utf-8') as fh:
+                    for ln in fh.read().splitlines():
+                        k, a = ln.split(' ', 1)
+                        got[k] = a
+            if len(got) > n:
+                for kk in keys:
+                    if kk in got and kk not in secs:
+                        secs[kk] = round((time.time() - t_prev) / (len(got) - n), 1)
+                last, allow, t_prev = time.time(), timeout, time.time()
+            if time.time() - last > allow:
+                killed = 'timeout'
+            elif time.time() > deadline:
+                killed = 'skipped'
+            if killed:
+                os.killpg(p.pid, signal.SIGKILL)
+                break
+        log = p.communicate()[0] or ''
+        if os.path.exists(out):
+            with open(out, encoding='utf-8') as fh:
+                for ln in fh.read().splitlines():
+                    k, a = ln.split(' ', 1)
+                    got[k] = a
+    rest = [k for k in keys if k not in got]
+    SECS.update(secs)
+    if rest and killed == 'timeout':
+        got[rest[0]] = 'timeout'
+        SECS[rest[0]] = timeout
+        rest = rest[1:]
+    elif rest and killed is None:
+        got[rest[0]] = 'error: ' + log[-1500:].replace('\n', ' | ')
+        rest = rest[1:]
+    return got, rest
+
+
+def shard(k, n, out, opt):
+    limit = int(opt.get('--limit', 0))
+    jobs = int(opt.get('--jobs', os.cpu_count() or 1))
+    timeout = float(opt.get('--timeout', 600))
+    t0 = time.time()
+    deadline = t0 + float(opt.get('--budget', 16200))
+    batch = int(opt.get('--batch', 20))
+    rows = [r for i, r in enumerate(X.corpus()) if i % n == k]
+    rows.sort(key=lambda r: r[1].n + len(r[1].bi))
+    total = len(rows)
+    if limit:
+        rows = rows[:limit]
+    info, deciders = {}, {}
+    for key, G, g, d in rows:
+        D = deciders.setdefault((tuple(G.pa), tuple(G.bi)), X.O.Decider(G))
+        info[key] = (G.n + len(G.bi), X.cls(X.run(D, g, d, X.LEAN)), X.lean_line(key, G, g, d))
+    print(f'shard {k} of {n}: {len(rows)} queries, port computed in '
+          f'{time.time() - t0:.0f} s; {jobs} Lean processes', flush=True)
+    todo = queue.Queue()
+    for i in range(0, len(rows), batch):
+        todo.put([r[0] for r in rows[i:i + batch]])
+    res, lock = {}, threading.Lock()
+
+    def worker():
+        while True:
+            try:
+                keys = todo.get_nowait()
+            except queue.Empty:
+                return
+            if time.time() > deadline:
+                got, rest = {kk: 'skipped' for kk in keys}, []
+            else:
+                got, rest = run_batch([info[kk][2] for kk in keys], timeout, deadline)
+            with lock:
+                res.update(got)
+                if rest:
+                    todo.put(rest)
+                if len(res) % 100 < len(got):
+                    print(f'  {len(res)} done, {time.time() - t0:.0f} s', flush=True)
+
+    threads = [threading.Thread(target=worker) for _ in range(jobs)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    with open(out, 'w', encoding='utf-8') as fh:
+        fh.write(json.dumps({'meta': {'shard': k, 'of': n, 'queries': total, 'limit': limit,
+                                      'timeout': timeout, 'seconds': round(time.time() - t0)}})
+                 + '\n')
+        for key, _, _, _ in rows:
+            size, port, _ = info[key]
+            fh.write(json.dumps({'key': key, 'size': size, 'port': port,
+                                 'lean': res.get(key, 'skipped'),
+                                 'secs': SECS.get(key)}) + '\n')
+    st = Counter(outcome(res.get(key, 'skipped'), info[key][1]) for key, *_ in rows)
+    print(f'shard {k}: ' + ', '.join(f'{a} {st[a]}' for a in sorted(st)) +
+          f'; {time.time() - t0:.0f} s')
+    return 0
+
+
+def outcome(lean, port):
+    if lean in ('timeout', 'skipped'):
+        return lean
+    if lean.startswith('error'):
+        return 'error'
+    return 'agree' if lean == port else 'DISAGREE'
+
+
+def merge(d, opt):
+    recs, metas = [], []
+    files = sorted(f for f in os.listdir(d) if f.endswith('.jsonl'))
+    for f in files:
+        with open(os.path.join(d, f), encoding='utf-8') as fh:
+            for ln in fh:
+                if ln.strip():
+                    r = json.loads(ln)
+                    (metas.append(r['meta']) if 'meta' in r else recs.append(r))
+    expected = sum(m['queries'] for m in metas)
+    keys = [r['key'] for r in recs]
+    assert len(keys) == len(set(keys)), 'a query appears in two shards'
+    st = Counter((r['port'], outcome(r['lean'], r['port'])) for r in recs)
+    cols = ('agree', 'DISAGREE', 'timeout', 'skipped', 'error')
+    rows = [f'| {c} | ' + ' | '.join(str(st[(c, o)]) for o in cols) + ' |' for c in CLASSES]
+    tot = '| all | ' + ' | '.join(str(sum(st[(c, o)] for c in CLASSES)) for o in cols) + ' |'
+    want = opt.get('--shards')
+    ncorp = len(X.corpus())
+    sh = sorted(m['shard'] for m in metas)
+    of = sorted(set(m['of'] for m in metas))
+    slow = sorted((r for r in recs if r.get('secs') is not None), key=lambda r: -r['secs'])
+    head = (f'C3: Lean idcStarA against the port, {len(recs)} queries from {len(files)} '
+            f'shard files' + (f' (of {want} requested)' if want else '') +
+            f': shards {sh} of {of}, which hold {expected} of the corpus\'s {ncorp} queries. '
+            f'Lean seconds per query: total {sum(r["secs"] for r in slow):.0f}, largest ' +
+            ', '.join(f'{r["key"]} {r["secs"]}' for r in slow[:5]) + '.')
+    table = ['| port class | ' + ' | '.join(cols) + ' |', '|---' * (len(cols) + 1) + '|']
+    bad = [r for r in recs if outcome(r['lean'], r['port']) in ('DISAGREE', 'error')]
+    missing = bool(want) and len(files) < int(want)
+    verdict = 'C3 OK' if not (bad or missing) else 'C3 FAILED'
+    if missing:
+        verdict += f' ({int(want) - len(files)} shard files missing)'
+    full = len(recs) == expected and not any(
+        outcome(r['lean'], r['port']) in ('timeout', 'skipped') for r in recs)
+    verdict += (' (complete' + (', the whole corpus)' if expected == ncorp else ' for these shards)')
+                if full else ' (incomplete: see timeouts, skips, shards)')
+    text = '\n'.join([head, ''] + table + rows + [tot, ''] +
+                     [f'{outcome(r["lean"], r["port"])}: {r["key"]} ({r["size"]} Lean '
+                      f'vertices) port {r["port"]}, Lean {r["lean"][:300]}' for r in bad] +
+                     [f'**{verdict}**'])
+    print(text)
+    if '--summary' in opt:
+        with open(opt['--summary'], 'a', encoding='utf-8') as fh:
+            fh.write(text + '\n')
+    return 1 if bad or missing else 0
+
+
+def main():
+    args = sys.argv[2:]
+    opt = {a: args[i + 1] for i, a in enumerate(args) if a.startswith('--')}
+    if args[0] == 'shard':
+        return shard(int(args[1]), int(args[2]), args[3], opt)
+    if args[0] == 'merge':
+        return merge(args[1], opt)
+    print(__doc__)
+    return 2
+
+
+if __name__ == '__main__':
+    sys.exit(main())

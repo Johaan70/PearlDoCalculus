@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.413` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.414` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1242,6 +1242,13 @@ with value sets `Fin 4` (`not_idc_w4`): conditionals 1 and 0, computed exactly.
 `verification/phase4b_w4_lean.py` checks that the Lean construction equals D12's
 `w4_models` on all 18 W4 cases. Work stops here for the owner's review.
 
+v4.414, check C3: `.github/workflows/lean-cross-full.yml` runs Lean's `idcStarA` on all 38 817
+queries of D12 against the C1 port, in shards on GitHub Actions
+(`verification/phase4b_cross_full.py`). It is started by hand only (`workflow_dispatch`);
+by default the corpus is three runs (`part` 0, 1, 2) of 20 shards each. A final job merges
+the shards and reports agree, disagree, timeout, skipped and error by class. It was tested
+here on tiny shards only.
+
 The project now has 196 Lean files, 195 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 62 100 lines (v4.413). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2364,7 +2371,8 @@ them.
   `phase4b_oracle.py` (D12, the oracle of unit B1) and `phase4b_binary.py` (D13, the
   binary question) and `phase4b_binary_sort.py` (C2, D13's binary-YES queries sorted)
   and `phase4b_w4_lean.py` (W4-B, the Lean construction of lemma W4 against `w4_models`)
-  and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
+  and `phase4b_cross_full.py` (C3, Lean's `idcStarA` on the whole corpus in shards, run by
+  `.github/workflows/lean-cross-full.yml`, by hand only) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with
   `lake env lean`, `#guard` and `#eval`; output `sanity_phase4b_output.txt`); each with its

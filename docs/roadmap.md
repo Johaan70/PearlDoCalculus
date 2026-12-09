@@ -209,6 +209,9 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
   smallest W4 case not identifiable, `Examples/W4Smallest.lean` (`not_idc_w4`). The Lean
   construction equals `w4_models` on D12's 18 W4 cases
   (`verification/phase4b_w4_lean.py`). Stop for the owner's review.
+* **Check C3** (v4.414): `.github/workflows/lean-cross-full.yml`, started by hand. It runs
+  Lean's `idcStarA` on all 38 817 queries of D12 against the C1 port, in three runs of 20
+  shards (`verification/phase4b_cross_full.py`). Tested here on tiny shards only.
 * **Unit B2** (v4.407, `Ctf/NoiseTransfer`): lemma N (noise keeps agreement on P\*, gives
   a positive observed law and positive probability to every possible observed event, and
   is continuous at no noise) and lemma E (a witness survives larger value sets,
