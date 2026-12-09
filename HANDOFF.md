@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.415` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.416` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1257,8 +1257,16 @@ of D12's 8 219 residual queries (case J). For case D (942 D-chain, 139 D-open) t
 lacks a separation lemma, although every such query of the corpus has an exact witness
 (`verification/phase4b_r_cases.py`). Work stops here for the owner's review.
 
-The project now has 196 Lean files, 195 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 62 100 lines (v4.413). The largest file, `ADMG/MSep.lean`,
+v4.416, unit B6: lemma J in Lean, `Ctf/LemmaJ.lean`. Reduction 1 is proved
+(`line5PairN_spec`, the induction of `idcStarAN_exact`), and so is lemma J (`lemmaJ`). An
+unread chain element keeps δ′ possible (`prob_delta_ne_zero`), and a computable case test
+`caseJ` gives such a chain (`exists_chain_unread`). The final theorem,
+`not_idcCond_of_caseJ` (and `_exo`), proves the original query not identifiable when
+`idcStarA` says NO and `caseJ` holds for its line-5 pair. On D12, `caseJ` holds for all
+7 138 case-J residual queries and for 20 of case D (`verification/phase4b_lemmaJ_cross.py`).
+
+The project now has 197 Lean files, 196 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 62 700 lines (v4.416). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -2307,7 +2315,11 @@ them.
   `fac_toSCM`, `W4.rd`, `W4.Data`, `W4.Data.model`, `W4.Hyp`, `W4.flipIf`, `W4.fac_l`,
   `W4.fac_flip`, `W4.w4_pstar_eq`, `W4.w4_pstar_eq_noisy`), `Examples/W4Smallest` (D12's
   smallest W4 case, not identifiable: `gW`, `γW`, `δW`, `ιW`, `base`, `D`, `hyp`,
-  `agreeW`, `holds_δ`, `holds_joint`, `not_idc_w4`), `Ctf/Nested` (unit M13, nested counterfactuals:
+  `agreeW`, `holds_δ`, `holds_joint`, `not_idc_w4`), `Ctf/LemmaJ` (phase 4b, unit B6,
+  lemma J: `line5PairN_spec`, `not_idcCond_of_line5`, `lemmaJ`, `cutSeed`, `sg_cutSeed`,
+  `named_of_unread`, `holds_of_unread`, `prob_delta_ne_zero`, `chain_of_path`, `unreadB`,
+  `badB`, `latAdjB`, `caseJ`, `UnreadChain`, `exists_chain_unread`, `not_idcCond_of_chain`,
+  `not_idcCond_of_caseJ`, `not_idcCond_of_caseJ_exo`), `Ctf/Nested` (unit M13, nested counterfactuals:
   `NInterv`, `NInterv.world`, `evalN`, `NInterv.Plain`, `world_of_plain`, `pr_split`,
   `cut`, `cut_agree`, `eval_dependsOn_self`, `oneI`, `mediation`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
@@ -2381,7 +2393,8 @@ them.
   and `phase4b_w4_lean.py` (W4-B, the Lean construction of lemma W4 against `w4_models`)
   and `phase4b_cross_full.py` (C3, Lean's `idcStarA` on the whole corpus in shards, run by
   `.github/workflows/lean-cross-full.yml`, by hand only) and `phase4b_r_cases.py` (B5,
-  the residual queries sorted by lemma J into cases J, D-chain and D-open) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
+  the residual queries sorted by lemma J into cases J, D-chain and D-open) and
+  `phase4b_lemmaJ_cross.py` (B6, Lean's `caseJ` against that sorting) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with
   `lake env lean`, `#guard` and `#eval`; output `sanity_phase4b_output.txt`); each with its

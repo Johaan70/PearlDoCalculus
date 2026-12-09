@@ -179,6 +179,7 @@ public import PearlDoCalculus.Examples.IdcStarG4
 public import PearlDoCalculus.Examples.IdcStar153
 public import PearlDoCalculus.Ctf.W4
 public import PearlDoCalculus.Examples.W4Smallest
+public import PearlDoCalculus.Ctf.LemmaJ
 public import PearlDoCalculus.Examples.CtfGraph
 public import PearlDoCalculus.Examples.CtfIdStar
 
@@ -350,7 +351,9 @@ themselves print no axioms).
   (`Examples.IdcStarG4.g4_witness`). A residual query that is not identifiable, D11's
   (15, 3): `Examples/IdcStar153` (`Examples.IdcStar153.not_idc153`). Lemma W4, the
   latent swap keeps P\*: `Ctf/W4` (`Ctf.W4.w4_pstar_eq`); D12's smallest W4 case is not
-  identifiable: `Examples/W4Smallest` (`Examples.W4Smallest.not_idc_w4`).
+  identifiable: `Examples/W4Smallest` (`Examples.W4Smallest.not_idc_w4`). Lemma J, residual
+  queries whose chain keeps δ′ possible are not identifiable, with a computable case test:
+  `Ctf/LemmaJ` (`Ctf.lemmaJ`, `Ctf.not_idcCond_of_caseJ`, `Ctf.not_idcCond_of_caseJ_exo`).
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.

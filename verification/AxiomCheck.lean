@@ -428,3 +428,15 @@ The simplification of the identifying formula (v4.290–v4.294), the hedge witne
 #print axioms Examples.W4Smallest.hyp
 #print axioms Examples.W4Smallest.agreeW
 #print axioms Examples.W4Smallest.not_idc_w4
+
+/-! ## Phase 4b, unit B6: lemma J (v4.416) -/
+
+#print axioms PearlDoCalculus.Ctf.line5PairN_spec
+#print axioms PearlDoCalculus.Ctf.not_idcCond_of_line5
+#print axioms PearlDoCalculus.Ctf.lemmaJ
+#print axioms PearlDoCalculus.Ctf.prob_delta_ne_zero
+#print axioms PearlDoCalculus.Ctf.chain_of_path
+#print axioms PearlDoCalculus.Ctf.exists_chain_unread
+#print axioms PearlDoCalculus.Ctf.not_idcCond_of_chain
+#print axioms PearlDoCalculus.Ctf.not_idcCond_of_caseJ
+#print axioms PearlDoCalculus.Ctf.not_idcCond_of_caseJ_exo

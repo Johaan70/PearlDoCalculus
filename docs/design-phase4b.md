@@ -1013,6 +1013,10 @@ of the chain models of the check's completeness proof (phase 4, M7b and M8).
 * **Case J.** Lemma J below proves every case-J query not identifiable, on every graph.
   * Its proof rests on Lean theorems; only the glue between them is new, and that glue
     is elementary.
+  * *Since v4.416 (unit B6) the whole chain is in Lean* (`Ctf/LemmaJ.lean`): lemma J,
+    reduction 1, and a computable case test. `not_idcCond_of_caseJ` states that the
+    original query `(γ, δ)` is not identifiable when `idcStarA` says NO and `caseJ`
+    holds for its line-5 pair.
   * In D12's corpus, 7 138 of the 8 219 residual queries are in case J [checked].
 * **Case D**, the rest: 1 081 of D12's 8 219 [checked]. Here **the proof fails**. Every
   case-D query of the corpus has an exact witness, so R holds on the whole corpus
@@ -1042,8 +1046,9 @@ query `(γ, δ)` mention only observed vertices, and let it be residual: its lin
 * Each step of S2 and S4 keeps `IdcAll` in both directions [proved in Lean:
   `idcCond_iff_of_step`, `ratioStep_dropImplied`, `ratioStep_step4`].
 * The induction along the steps is that of `idcStarAN_exact`, with the residual pair's
-  non-identifiability in place of `not_idcAll_line5` [argued: the same induction, word for
-  word; not written in Lean].
+  non-identifiability in place of `not_idcAll_line5` [proved in Lean at v4.416:
+  `line5PairN_spec`, `not_idcCond_of_line5`]. The hypotheses are only that `(γ, δ)` is
+  observed and that `idcStarA` says NO. The residual condition is not used.
 
 **Reduction 2, positivity is free.** Two models on `G` with value sets `β` suffice, if
 they meet three conditions:
@@ -1089,7 +1094,9 @@ the query `(γ, δ)` is not identifiable for some value sets.
 3. `P_A(γ′ ∧ δ′) ≥ ∏ v, μ(onesSeed v) > 0` [proved in Lean: `prob_model0_true_ge`,
    `prod_onesSeed_ne_zero`].
 4. `P_A(δ′) ≥ P_A(γ′ ∧ δ′) > 0` [proved]: every unit on which `γ′ ∧ δ′` holds satisfies
-   δ′ (`Holds` of a longer list implies `Holds` of a sublist; `pr` is monotone).
+   δ′ (`Holds` of a longer list implies `Holds` of a sublist; `pr` is monotone). [Proved
+   in Lean: `prob_instF_append_le`, on the instantiated events `(γ′ ++ δ′).instF f` and
+   `δ′.instF f`.]
 5. `P_B(δ′) ≠ 0` is the hypothesis.
 6. The conditionals [proved]:
    * in `B` the conditional is `0 / P_B(δ′) = 0`;
@@ -1101,9 +1108,12 @@ the query `(γ, δ)` is not identifiable for some value sets.
    `not_idcCond_of_models`, with `ι`; the list `q.inst ι` is `(γ′ ++ δ′).instF ι.val`].
    ∎
 
-In Lean this would be a short theorem from existing results, plus reduction 1's induction.
+In Lean (v4.416): `lemmaJ`; for the original query, with reduction 1,
+`not_idcCond_of_chain`.
 
-**What the hypothesis means** [argued]. `P_B(δ′) ≠ 0` holds exactly when some element
+**What the hypothesis means** [the first direction proved in Lean at v4.416:
+`prob_delta_ne_zero`, with the seeds `cutSeed`; the converse argued]. `P_B(δ′) ≠ 0` holds
+exactly when some element
 `(W_i, τ_i)` of the chain is not read by δ′: no world of δ′ evaluates `W_i` at the parent
 names `τ_i`.
 * *If such an element exists:* take the all-ones unit with `c = false`, and flip the edge
@@ -1659,3 +1669,45 @@ a minute) [checked].
   * The port's chain bits are XORs where Lean's are equalities. The script therefore
     orients each chain by the joint's zero, and says so.
   * Stopped for the owner's adversarial review.
+* `v4.416`, **unit B6: lemma J in Lean**, `Ctf/LemmaJ.lean` (512 lines; asked by the owner
+  after the review of B5). The whole chain, from lemma J to the original query, is in Lean.
+  * **Reduction 1** (`line5PairN_spec`, `not_idcCond_of_line5`): the induction of
+    `idcStarAN_exact`, with "the pair of line 5 is not identifiable" as its last step.
+    * *Hypotheses:* `(γ, δ)` observed, and `idcStarA` says NO. They give that the pair is
+      observed, that its joint is not `zeroQ`, and that `IdcAll` passes from the query to
+      the pair.
+    * The residual condition is not needed.
+  * **Lemma J** (`lemmaJ`), from `Chain.agree`, `prob_model0_false`, `prob_model0_true_ge`
+    and `not_idcCond_of_models`. The step "`γ′ ∧ δ′` implies δ′" is
+    `prob_instF_append_le`, on the instantiated events.
+  * **The hypothesis, made concrete** (`prob_delta_ne_zero`): a chain element that no
+    variable of δ′ reads at its parent names keeps δ′ possible with `c = false`. The proof
+    uses the seeds `cutSeed` (edge bits `1` below `i`, `0` from `i` on), and
+    `named_of_unread`, `holds_of_unread` (the all-success evaluation of phase 4, with one
+    success bit `0`).
+  * **The case test** `caseJ`, computable, with its soundness `exists_chain_unread`. It
+    asks for a failed Definition 6 pair of `γ′ ∧ δ′` whose end δ′ does not read, or
+    (ends on different vertices) a middle vertex sharing latents with both ends, with a
+    variable δ′ does not read. The chain is built by `chain_of_path` (a path chosen by the
+    caller, as in `exists_chain`).
+  * **The final theorems.** `not_idcCond_of_caseJ` (root latents) and
+    `not_idcCond_of_caseJ_exo` (every latent DAG): if `idcStarA` says NO and `caseJ`
+    holds for the line-5 pair, `P(γ | δ)` is not identifiable for some value sets.
+    `not_idcCond_of_chain` is the same with any chain that keeps δ′ possible. Standard
+    axioms only (`AxiomCheck`, section B6).
+  * **The cross-check** (`verification/phase4b_lemmaJ_cross.py`, output
+    `phase4b_lemmaJ_cross_output.txt`; on 2 CPUs, in parts) [checked]:
+    * **Pair mode, every residual query.** `caseJ` is evaluated on the pair that
+      `phase4b_r_cases.py` classifies, all 8 219 of them, at about 0.3 s each. Lean says
+      J on **all 7 138** of Python's case J.
+    * **Python's case D (1 081).** Lean says D on 1 061 and J on 20. The 20 are not a
+      disagreement. `--why` shows that each has the middle-vertex form, with the two ends
+      linked directly by a latent. The port's shortest chain then has no middle element;
+      Lean's test uses a two-link chain through a third vertex. So the 20 are proved not
+      identifiable too, and Lean proves 7 158 of the 8 219.
+    * **Full mode, a sample.** For 24 residual queries with at most 4 Lean vertices, Lean
+      computed `idcStarA` (NO), its own `line5Pair`, and `caseJ` on it. It said J on
+      Python's 21 case-J queries and D on the 3 case-D ones. This ties Lean's line-5 pair to
+      the one the script uses, on the sample. Full mode costs about 45 s a query.
+  * The first long full-mode run went past a call's ten minutes and was stopped, and its
+    Lean processes were killed; the sample was then run in parts. Nothing contradicts R.

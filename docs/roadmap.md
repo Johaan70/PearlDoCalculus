@@ -217,6 +217,10 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
   the residual queries of case J not identifiable: 7 138 of D12's 8 219. Case D (1 081)
   lacks a separation lemma; every query there has an exact witness
   (`verification/phase4b_r_cases.py`). Stop for the owner's review.
+* **Unit B6** (v4.416): lemma J in Lean, `Ctf/LemmaJ.lean`, with reduction 1 and a
+  computable case test. `not_idcCond_of_caseJ` proves the original query not identifiable
+  when `idcStarA` says NO and `caseJ` holds for its line-5 pair. Lean's test holds on all
+  7 138 case-J queries of D12, and on 20 more (`verification/phase4b_lemmaJ_cross.py`).
 * **Unit B2** (v4.407, `Ctf/NoiseTransfer`): lemma N (noise keeps agreement on P\*, gives
   a positive observed law and positive probability to every possible observed event, and
   is continuous at no noise) and lemma E (a witness survives larger value sets,

@@ -1,5 +1,5 @@
 Output of: lake env lean verification/AxiomCheck.lean
-Tag v4.413, Lean v4.33.0, December 2026. 318 #print axioms lines; every one depends only on
+Tag v4.416, Lean v4.33.0, December 2026. 327 #print axioms lines; every one depends only on
 propext, Classical.choice and Quot.sound (one line is wrapped by the pretty printer).
 --------
 'PearlDoCalculus.backdoor_general' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -322,3 +322,12 @@ propext, Classical.choice and Quot.sound (one line is wrapped by the pretty prin
 'Examples.W4Smallest.hyp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Examples.W4Smallest.agreeW' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Examples.W4Smallest.not_idc_w4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.line5PairN_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.not_idcCond_of_line5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.lemmaJ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.prob_delta_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.chain_of_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.exists_chain_unread' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.not_idcCond_of_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.not_idcCond_of_caseJ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.not_idcCond_of_caseJ_exo' depends on axioms: [propext, Classical.choice, Quot.sound]
