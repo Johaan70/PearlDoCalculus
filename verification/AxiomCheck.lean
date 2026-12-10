@@ -440,3 +440,18 @@ The simplification of the identifying formula (v4.290–v4.294), the hedge witne
 #print axioms PearlDoCalculus.Ctf.not_idcCond_of_chain
 #print axioms PearlDoCalculus.Ctf.not_idcCond_of_caseJ
 #print axioms PearlDoCalculus.Ctf.not_idcCond_of_caseJ_exo
+
+/-! ## Unit X1: the exclusion restriction (v4.418) -/
+
+#print axioms PearlDoCalculus.Ctf.pathThrough_iff
+#print axioms PearlDoCalculus.Ctf.pathThrough_iff_ancSet
+#print axioms PearlDoCalculus.Ctf.unitExcl_of_pathThrough
+#print axioms PearlDoCalculus.Ctf.pr_orSCM_ne
+#print axioms PearlDoCalculus.Ctf.pr_eq_one_of_unitExcl
+#print axioms PearlDoCalculus.Ctf.do_eq_of_unitExcl
+#print axioms PearlDoCalculus.Ctf.exists_model_of_path
+#print axioms PearlDoCalculus.Ctf.exclusion_tfae
+#print axioms PearlDoCalculus.Ctf.dsep_rule3_iff
+#print axioms Examples.Exclusion.iv_unitExcl
+#print axioms Examples.Exclusion.direct_not_unitExcl
+#print axioms Examples.Exclusion.conf_unitExcl

@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.417` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.418` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1273,8 +1273,19 @@ certified so, 35 numerically, and the 139 D-open queries have `Δ ≡ 0`
 (`verification/phase4b_dchain.py`). No structural proof covers case D. Work stops here for
 the owner's review.
 
-The project now has 197 Lean files, 196 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 62 700 lines (v4.416). The largest file, `ADMG/MSep.lean`,
+v4.418, unit X1: the exclusion restriction and the graph (`docs/design-exclusion.md`,
+`Ctf/Exclusion`, `Examples/Exclusion`). For `Z ∉ A`, `Y_{z,a} = Y_{z',a}` holds in every unit
+of every model on `G` exactly when every directed path from `Z` to `Y` passes through `A`.
+Soundness is `eval_local_cut`; completeness is an OR model with lemma N's noise, for any value
+sets with two values at each vertex. `exclusion_tfae` adds the probability-one version and
+`P(y | do(z, a)) = P(y | do(a))`, in all models and in all positive ones. The path condition
+is rule 3's side condition (`dsep_rule3_iff`). Galles and Pearl (1997, Theorem 11) have the
+theorem on paper. `verification/exclusion_checks.py` found no disagreement on every graph with
+at most 4 observed vertices, and runs in `cross-check.yml`. Work stops here for the owner's
+review.
+
+The project now has 199 Lean files, 198 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 63 200 lines (v4.418). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -1406,6 +1417,7 @@ the same `P(Y | do(X))`.
 | Phase 3's law statements for every latent DAG | `Nested.nestedMarkov_general`, `Nested.fixSeqK_eq_do_general`, `Nested.idCheck_eq_idCheckF_general` | `Nested/General` |
 | The ID check, and the effect when it says yes, depend only on the latent projection: models on different latent DAGs with the same diagram and the same positive observed law give the same effect | `ADMG.idCheck_eq_of_proj`, `ADMG.effect_eq_of_proj`, `Examples.DiagramExamples.fd_effect_eq` | `ADMG/Diagram`, `Examples/Diagram` |
 | The same for latent DAGs with separate latent types `O ⊕ L₁` and `O ⊕ L₂` over the same observed variables, with no condition on the latents | `ADMG.effect_eq_of_proj_sum`, `Examples.DiagramExamples.fdu_effect_eq` | `ADMG/DiagramUnion`, `Examples/Diagram` |
+| The exclusion restriction `Y(z, a) = Y(z', a)`: in every model on `G` iff every directed path from `Z` to `Y` passes through `A` | `Ctf.unitExcl_of_pathThrough`, `Ctf.exists_model_of_path`, `Ctf.exclusion_tfae`, `Ctf.dsep_rule3_iff` | `Ctf/Exclusion` |
 | The Galles–Pearl properties: effectiveness, composition, consistency, exclusion, reversibility | `Ctf.effectiveness`, `Ctf.composition`, `Ctf.consistency`, `Ctf.exclusion`, `Ctf.reversibility`, `Ctf.prob_consistency` | `Ctf/Axioms` |
 | Structural models and counterfactual probabilities; events in one world are interventional laws; every causal model is the kernel of a structural one; kernels do not determine counterfactuals | `Ctf.prob`, `Ctf.prob_world`, `Ctf.toCM_ofCM`, `Examples.Ctf.kernels_not_determine` | `Ctf/Model`, `Examples/Ctf` |
 
@@ -2327,7 +2339,12 @@ them.
   lemma J: `line5PairN_spec`, `not_idcCond_of_line5`, `lemmaJ`, `cutSeed`, `sg_cutSeed`,
   `named_of_unread`, `holds_of_unread`, `prob_delta_ne_zero`, `chain_of_path`, `unreadB`,
   `badB`, `latAdjB`, `caseJ`, `UnreadChain`, `exists_chain_unread`, `not_idcCond_of_chain`,
-  `not_idcCond_of_caseJ`, `not_idcCond_of_caseJ_exo`), `Ctf/Nested` (unit M13, nested counterfactuals:
+  `not_idcCond_of_caseJ`, `not_idcCond_of_caseJ_exo`), `Ctf/Exclusion` (unit X1, the
+  exclusion restriction: `PathThrough`, `pathThrough_iff`, `pathThrough_iff_ancSet`, `doZA`,
+  `UnitExcl`, `unitExcl_of_pathThrough`, `UnitExcl.eval_eq`, `orUnit`, `orSCM`, `pr_orSCM_ne`,
+  `pr_eval_eq`, `do_eq_of_unitExcl`, `exists_model_of_path`, `exclusion_tfae`,
+  `dsep_rule3_iff`), `Examples/Exclusion` (IV graphs: `iv_unitExcl`, `direct_not_unitExcl`,
+  `conf_unitExcl`), `Ctf/Nested` (unit M13, nested counterfactuals:
   `NInterv`, `NInterv.world`, `evalN`, `NInterv.Plain`, `world_of_plain`, `pr_split`,
   `cut`, `cut_agree`, `eval_dependsOn_self`, `oneI`, `mediation`).
 - Shared helpers: `Util/ZMod2` (arithmetic in `ZMod 2` for the parity models: the Bool
@@ -2403,7 +2420,8 @@ them.
   `.github/workflows/lean-cross-full.yml`, by hand only) and `phase4b_r_cases.py` (B5,
   the residual queries sorted by lemma J into cases J, D-chain and D-open) and
   `phase4b_lemmaJ_cross.py` (B6, Lean's `caseJ` against that sorting) and
-  `phase4b_dchain.py` (B7, the noisy chain models of case D as exact polynomials) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
+  `phase4b_dchain.py` (B7, the noisy chain models of case D as exact polynomials) and
+  `exclusion_checks.py` (X1, the path condition against exclusion, on every small graph) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with
   `lake env lean`, `#guard` and `#eval`; output `sanity_phase4b_output.txt`); each with its

@@ -1,0 +1,18 @@
+Unit X1: the path condition against exclusion, binary values
+Part A: labelled DAGs, every unit
+  n=2: 3 DAGs, 6 cases (Z, A, Y); path condition and exclusion hold in 4, both fail in 2; 0 s
+  n=3: 25 DAGs, 300 cases (Z, A, Y); path condition and exclusion hold in 198, both fail in 102; 0 s
+  n=4: 543 DAGs, 26064 cases (Z, A, Y); path condition and exclusion hold in 17052, both fail in 9012; 14 s
+Part B: DAGs with root latents, up to renaming
+  n=2: 4 latent DAGs (2 families of latents), 8 cases; both hold in 6, both fail in 2; 0 s
+       control: "not an ancestor" is wrong in 0 cases; the instrument criterion differs in 4, in 4 of them exclusion holds
+  n=3: 72 latent DAGs (9 families of latents), 864 cases; both hold in 639, both fail in 225; 0 s
+       control: "not an ancestor" is wrong in 9 cases; the instrument criterion differs in 475, in 475 of them exclusion holds
+  n=4: 7296 latent DAGs (114 families of latents), 350208 cases; both hold in 255474, both fail in 94734; 30 s
+       control: "not an ancestor" is wrong in 6954 cases; the instrument criterion differs in 210306, in 210306 of them exclusion holds
+Part C: laws under do, and rule 3
+  n=2: 2 DAGs, 4 cases: in 1 the OR model has two different effects, in 3 the effects are equal in two models; rule 3 agrees in all; 0 s
+  n=3: 8 DAGs, 96 cases: in 25 the OR model has two different effects, in 71 the effects are equal in two models; rule 3 agrees in all; 0 s
+  n=4: 64 DAGs, 3072 cases: in 831 the OR model has two different effects, in 2241 the effects are equal in two models; rule 3 agrees in all; 1 s
+0 disagreements; 44 s
+EXCLUSION CHECK OK

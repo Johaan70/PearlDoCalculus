@@ -180,6 +180,8 @@ public import PearlDoCalculus.Examples.IdcStar153
 public import PearlDoCalculus.Ctf.W4
 public import PearlDoCalculus.Examples.W4Smallest
 public import PearlDoCalculus.Ctf.LemmaJ
+public import PearlDoCalculus.Ctf.Exclusion
+public import PearlDoCalculus.Examples.Exclusion
 public import PearlDoCalculus.Examples.CtfGraph
 public import PearlDoCalculus.Examples.CtfIdStar
 
@@ -354,6 +356,9 @@ themselves print no axioms).
   identifiable: `Examples/W4Smallest` (`Examples.W4Smallest.not_idc_w4`). Lemma J, residual
   queries whose chain keeps δ′ possible are not identifiable, with a computable case test:
   `Ctf/LemmaJ` (`Ctf.lemmaJ`, `Ctf.not_idcCond_of_caseJ`, `Ctf.not_idcCond_of_caseJ_exo`).
+  The exclusion restriction `Y(z, a) = Y(z', a)` holds in every model on the graph exactly when
+  every directed path from `Z` to `Y` passes through `A`: `Ctf/Exclusion`
+  (`Ctf.exclusion_tfae`, `Ctf.exists_model_of_path`); IV graphs: `Examples/Exclusion`.
 
 `HANDOFF.md` describes the mathematics and the history and has the file map;
 `docs/results.md` explains the results in detail.

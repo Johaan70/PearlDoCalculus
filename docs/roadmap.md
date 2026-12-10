@@ -227,6 +227,9 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
   combinatorial certificate (orders of noisy rescues) and 35 a numerical one. The 139
   D-open queries have `Δ ≡ 0` (`verification/phase4b_dchain.py`). Stop for the owner's
   review.
+* **Unit X1** (v4.418, `docs/design-exclusion.md`, `Ctf/Exclusion`; not part of 4b): the
+  exclusion restriction `Y(z, a) = Y(z', a)` holds in every model on the graph exactly when
+  every directed path from `Z` to `Y` passes through `A`. Stop for the owner's review.
 * **Unit B2** (v4.407, `Ctf/NoiseTransfer`): lemma N (noise keeps agreement on P\*, gives
   a positive observed law and positive probability to every possible observed event, and
   is continuous at no noise) and lemma E (a witness survives larger value sets,

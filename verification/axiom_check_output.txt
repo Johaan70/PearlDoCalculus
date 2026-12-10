@@ -1,5 +1,5 @@
 Output of: lake env lean verification/AxiomCheck.lean
-Tag v4.416, Lean v4.33.0, December 2026. 327 #print axioms lines; every one depends only on
+Tag v4.418, Lean v4.33.0, December 2026. 339 #print axioms lines; every one depends only on
 propext, Classical.choice and Quot.sound (one line is wrapped by the pretty printer).
 --------
 'PearlDoCalculus.backdoor_general' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -331,3 +331,15 @@ propext, Classical.choice and Quot.sound (one line is wrapped by the pretty prin
 'PearlDoCalculus.Ctf.not_idcCond_of_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PearlDoCalculus.Ctf.not_idcCond_of_caseJ' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PearlDoCalculus.Ctf.not_idcCond_of_caseJ_exo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.pathThrough_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.pathThrough_iff_ancSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.unitExcl_of_pathThrough' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.pr_orSCM_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.pr_eq_one_of_unitExcl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.do_eq_of_unitExcl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.exists_model_of_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.exclusion_tfae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.dsep_rule3_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.Exclusion.iv_unitExcl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.Exclusion.direct_not_unitExcl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.Exclusion.conf_unitExcl' depends on axioms: [propext, Classical.choice, Quot.sound]

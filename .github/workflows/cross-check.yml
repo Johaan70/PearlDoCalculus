@@ -50,3 +50,6 @@ jobs:
 
       - name: Phase 4b, check C1 (Lean's idcStarA against D12's oracle, a short Lean sample)
         run: python3 -I verification/phase4b_cross.py . --lean 8 --budget 480 --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Unit X1 (the exclusion restriction against the graph, exhaustive, about a minute)
+        run: python3 -I verification/exclusion_checks.py --summary "$GITHUB_STEP_SUMMARY"

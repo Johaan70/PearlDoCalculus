@@ -946,6 +946,12 @@ unit are in `docs/design-phase4.md`. The checks were run first in Python:
     for identifiability (`Ctf.cut_agree`).
   - The mediation formula `P(Y_{x', Z_x} = y) = Σ_z P(Y_{x' z} = y) · P(Z_x = z)` holds
     on `X → Z → Y`, `X → Y` (`Ctf.mediation`).
+- **The exclusion restriction** (`Ctf/Exclusion`; unit X1, `docs/design-exclusion.md`). For
+  `Z ∉ A`, the restriction `Y(z, a) = Y(z', a)` holds in every unit of every model on `G`
+  exactly when every directed path from `Z` to `Y` passes through `A`. The probability-one
+  version and `P(y | do(z, a)) = P(y | do(a))`, in all models or in all with a positive
+  observed law, are equivalent to it (`Ctf.exclusion_tfae`). The value sets may be any with
+  at least two values at each vertex.
 - **Not in Lean.**
   - The completeness of IDC\* (planned as unit M12; moved to a phase 4b by the owner's
     decision, see `docs/roadmap.md`).
