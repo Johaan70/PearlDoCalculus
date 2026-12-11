@@ -179,6 +179,7 @@ public import PearlDoCalculus.Examples.IdcStarG4
 public import PearlDoCalculus.Examples.IdcStar153
 public import PearlDoCalculus.Ctf.W4
 public import PearlDoCalculus.Examples.W4Smallest
+public import PearlDoCalculus.Examples.RCounter
 public import PearlDoCalculus.Ctf.LemmaJ
 public import PearlDoCalculus.Ctf.Exclusion
 public import PearlDoCalculus.Examples.Exclusion
@@ -353,7 +354,10 @@ themselves print no axioms).
   (`Examples.IdcStarG4.g4_witness`). A residual query that is not identifiable, D11's
   (15, 3): `Examples/IdcStar153` (`Examples.IdcStar153.not_idc153`). Lemma W4, the
   latent swap keeps P\*: `Ctf/W4` (`Ctf.W4.w4_pstar_eq`); D12's smallest W4 case is not
-  identifiable: `Examples/W4Smallest` (`Examples.W4Smallest.not_idc_w4`). Lemma J, residual
+  identifiable: `Examples/W4Smallest` (`Examples.W4Smallest.not_idc_w4`). A suspected
+  counterexample to conjecture R, a query that `idcStarA` rejects and that is identifiable:
+  `Examples/RCounter` (`Examples.RCounter.idcStarA_chain`,
+  `Examples.RCounter.identifiable_chain`). Lemma J, residual
   queries whose chain keeps δ′ possible are not identifiable, with a computable case test:
   `Ctf/LemmaJ` (`Ctf.lemmaJ`, `Ctf.not_idcCond_of_caseJ`, `Ctf.not_idcCond_of_caseJ_exo`).
   The exclusion restriction `Y(z, a) = Y(z', a)` holds in every model on the graph exactly when

@@ -387,6 +387,8 @@ A query is **residual** when, after S0–S4:
 
 **Conjecture R.** Every residual query is not identifiable for some sets of values.
 
+*Since v4.422 there is a suspected counterexample, under verification: section "B11".*
+
 * **For R** [checked: D11]:
   * 60 of the 86 residual failures among D9's queries have a coupling witness;
   * one of the other 26, (15, 3), has a ternary witness;
@@ -1637,6 +1639,9 @@ So of the corpus's 1 081 case-D queries, 1 065 now have one common combinatorial
 **Conjecture R′** [open]. For a residual query in case D, the chain models of the joint, with
 noise correlated through the latents of `G`, separate the conditionals.
 
+*The suspected counterexample to R (section "B11", v4.422) is in case D, so it would refute R′
+too.*
+
 R′ implies R for case D [proved, by B8.2 and the reductions of B5.1]. With lemma J it would
 prove R, and one family of models would serve every residual query.
 
@@ -1670,6 +1675,141 @@ channel used as the rescue's coin is the natural next attempt.
    where a counterexample to R′ would be looked for first.
 3. A counterexample to R′ would not be one to R. Another family of models might still
    separate.
+
+## B11: a suspected counterexample to conjecture R
+
+Asked by the owner after the search of B10 stopped (v4.422): record the query as a
+**suspected counterexample, under verification**, and verify it. It becomes a finding only
+when the owner says so. No repair is proposed here. Marks: **[proved in Lean]**, **[proved]**
+(on paper), **[argued]**, **[checked]** (by a script).
+
+### The query
+
+On the chain `V0 → V1 → V2 → V3`, without latents (`chain`) and with `V0 ↔ V3` (`chain03`,
+where the search found it):
+
+`P(V3_{v1=0} = 1 | V1_{v0=0} = 0, V2_{v0=0} = 0, V2_{v0=1} = 1)`
+
+### Verdict
+
+| statement | status |
+|---|---|
+| `idcStarA` says NO, and the query is residual, on both graphs | [proved in Lean] |
+| the query is identifiable, for every set of values, on both graphs | [proved in Lean] |
+| the published IDC\* says NO | **not confirmed**: it can say YES [checked] |
+| this gap in IDC\* is known | nothing found; its cause is well known |
+
+* **If the owner confirms it, R and R′ are false as stated.** Lean has checked the two proofs.
+  What a review should look at is the reading: that `gamma`, `delta` and the two graphs in
+  `Examples/RCounter.lean` are the query above, and that `Residual` is the residual of section 3.4.
+* **It speaks about our algorithm, not about the published one.** The test T1, chosen in G4's
+  repair, reads the graph without make-cg's merges. The published line 4 reads the merged
+  graph, and there the step that T1 misses is visible (B11.3).
+* **What stays**: every Lean theorem. `idcStarA` is sound, and exact outside the residual;
+  lemma J and W4 hold. R holds on D12's corpus (three vertices, and D9's queries), where it
+  was checked; this query has four vertices and four events.
+
+### B11.1 The query is identifiable
+
+`Examples/RCounter.lean`, for any graph of this shape (`Shape`):
+1. On δ, `V1_{v0=0} = 0` and `V2_{v0=0} = 0`. The only parent of `V2` is `V1`, so `V2` answers
+   `0` to `V1 = 0`: `V2_{v1=0} = 0`. By composition `V3_{v1=0} = V3_{v2=0}` there, so on δ the
+   event γ is `V3_{v2=0} = 1` [proved in Lean: `holds_joint_iff`].
+2. That event reads the response function of `V3` and the latents. δ reads those of `V1`
+   and `V2`, since its subscripts set `V0`. The two are independent, so
+   `P(γ | δ) = P(V3_{v2=0} = 1)` in every model where δ is possible [proved in Lean:
+   `prob_joint`, `cond_eq`].
+3. The right-hand side is identified from P\*, by the check [proved in Lean:
+   `identifiable_chain`, `identifiable_chain03`].
+4. It is not vacuous: some model with a positive observed law gives `γ ∧ δ` a positive
+   probability [proved in Lean: `possible`].
+
+### B11.2 `idcStarA` says NO
+
+1. S2 keeps γ, lines 1 to 3 do not apply, and the check fails on δ and on `γ ∧ δ` [proved in
+   Lean: `Facts`, by `decide +kernel`].
+2. Line 4 moves no event of δ [proved in Lean: `test4_V1`, `test4_V2`]. The twin graph has
+   three copies of `V2`, with one response node `R2`:
+   * `V3_{v1=0} ← V2_{v1=0} ← R2 → V2_{v0=n}` is open, so neither event on `V2` moves;
+   * it goes on, through the collider `V2_{v0=1}` that δ observes, as
+     `← V1_{v0=1} ← R1 → V1_{v0=0}`, so the event on `V1` does not move.
+
+   `V2_{v1=0}` is not in the conditioning set, although δ fixes its value.
+3. So `idcStarA` is `false` and the query is residual [proved in Lean: `idcStarA_chain`,
+   `residual_chain`, and the same for `chain03`]. The frozen `idcStar` is `false` too
+   [proved in Lean: `idcStar_no`].
+
+**Why `decide` is stuck on `dsepSetB`** (open since M11) is now known [checked]. The equality
+test of two nodes of the twin graph compares subscripts, which are functions. For two that
+are equal, but not by definition, it returns its answer through a cast along `funext`, where
+the kernel stops. The open paths are therefore given by hand (`dsepSetB_false`).
+
+### B11.3 The published IDC\*
+
+`verification/phase4b_rcounter.py` runs line 4 of SP08's Fig. 12 on make-cg's graph, with every
+order of picking events, under the readings that Fig. 12 and G4 leave open. The two graphs
+give the same result.
+1. **make-cg merges `V2_{v1=0}` with `V2_{v0=0}`** [checked]. SP08's Lemma 24 allows it: the
+   parent is fixed to `0` in one copy and observed to be `0` in the other.
+2. **There are runs that say YES** [checked]. Line 4 moves `V2_{v0=0} = 0` first: it is the
+   only parent of `V3` in the merged graph, so it is separated from `V3` when its outgoing
+   edges are cut. The query becomes `P(V3_{v1=0, v2=0} = 1 | …)`, the other events move,
+   and the value is right in 20 of 20 random models. This is so under **every** reading tried.
+3. **Other runs FAIL** [checked]. As printed, if line 4 picks `V1_{v0=0} = 0` first, the
+   reason for the merge leaves δ, and line 5 fails. Fig. 12 says "if ∃ y_x", and not which
+   one to pick.
+
+   | reading of line 4 | runs that say YES | runs that FAIL |
+   |---|---|---|
+   | as printed | 2 | 1 |
+   | with G4's repair, a merged node keeping its random parent | 6 | 0 |
+   | with G4's repair, a merged node keeping its fixed parent | 3 | 2 |
+
+   No run returns a wrong value.
+4. So **nothing here shows that the published IDC\* is incomplete** [argued]. Read as "if some
+   choice succeeds", it succeeds. Read as "any choice may be taken", the failing run needs
+   the events of δ not to be rewritten, or the fixed parent to be kept; the first is the
+   part of G4 that D6b already showed.
+5. T2, the merged graph with the conditioning set, says YES on this query, as does T2′
+   [checked]. T2 is unsound on 4 queries of D12, so it is not a replacement for T1.
+
+The script reads the printed algorithm through our port of make-cg. The R package of T22 was
+not run.
+
+### B11.4 The literature
+
+Searched on 11 December 2026 (six web searches, and the sources below read).
+* **The cause is well known**: d-separation is not complete on a graph that represents one
+  variable by several nodes.
+  * SP07, p. 354, of the parallel worlds graph: "multiple nodes can sometimes correspond to
+    the same random variable … These equality constraints among nodes can make the
+    d-separation criterion misleading if not used carefully." Its Lemma 2 merges nodes whose
+    parents "attain the same value (either by intervention or observation)", which is this
+    case exactly. make-cg exists for this reason.
+  * Richardson and Robins, "Single World Intervention Graphs: a primer" (2013), p. 2: "d-separation
+    is not complete for twin-networks since they include more variables amongst which there
+    are deterministic relations." The counterfactual graph is there said to be only
+    *conjectured* complete, for independence among events.
+  * Shpitser, Richardson and Robins, arXiv 2008.06017, appendix 6.1 (p. 28), gives an example
+    and the same remark.
+  * Correa and Bareinboim, "Counterfactual Graphical Models: Constraints and Inference", ICML
+    2025 (PMLR 267; report R-115), Table 1 (p. 7): twin network "Complete: No".
+* **Their ctf-calculus solves the query** [argued]. Rule 1 (consistency) and rule 3 (exclusion)
+  turn `V2_{v0=0} = 0` into `V2_{v1=0} = 0`, given `V1_{v0=0} = 0`, then `V3_{v1=0}` into
+  `V3_{v2=0}`; rule 2 drops δ. Their Theorem 3.2 claims completeness for conditional
+  queries, by way of CLB21's CTFID.
+* **Nothing found** on an identifiable query that IDC\* rejects for this reason, nor on an
+  implementation that leaves out the merges. G6 has the same shape (the merged reading
+  solves it), and its note already says that it may come from G4's repair.
+
+### B11.5 B10 and B9
+
+* **B10** stopped under the owner's rule when its pilot met this query. Its script is committed
+  as it was, `verification/phase4b_four.py`. The pilot looked at some 5 700 sampled queries,
+  422 of them in case D, and found this one suspect. The workflow
+  `four-vertices.yml` that the script's docstring names was **not** made, and the full
+  search was not run.
+* **B9** (R′ by the path channel) was not started.
 
 ## Progress
 
@@ -2209,3 +2349,14 @@ channel used as the rescue's coin is the natural next attempt.
     `None`, and a rescue to junk was read as no rescue. A comparison with the prototype
     showed it.
   * Stopped for the owner's adversarial review.
+* `v4.422`, **unit B11: a suspected counterexample to R, under verification** (asked by the owner;
+  section "B11" above).
+  * **`Examples/RCounter.lean`**: on a chain of four vertices, a query that `idcStarA` rejects and
+    that is identifiable [both proved in Lean], without latents and with `V0 ↔ V3`.
+  * **The published IDC\*** can say YES on it [checked, `verification/phase4b_rcounter.py`]. The
+    gap is in our test T1, which does not merge copies.
+  * **The literature**: the cause (d-separation on unmerged graphs) is well known; nothing found
+    on IDC\* failing for it.
+  * B10's script `verification/phase4b_four.py` is committed as it was; B10 has no workflow, and
+    B9 is not started.
+  * No repair is proposed. Stopped for the owner.

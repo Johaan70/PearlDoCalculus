@@ -1,0 +1,96 @@
+
+== chain, latents none ==
+  make-cg merges V2_{v1=0} with V2_{v0=0}: True
+  candidate test T0: ('NO', 'residual')
+  candidate test T1: ('NO', 'residual')
+  candidate test T2: ('YES', 'line5')
+  candidate test T2': ('YES', 'line5')
+  line 4 with cond=False subst=False (printed), keeping the random parent:
+    moves V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0, V2_{v0=1}=1 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+  line 4 with cond=False subst=False (printed), keeping the fixed parent:
+    moves V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0, V2_{v0=1}=1 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+  line 4 with cond=False subst=True (half repaired), keeping the random parent:
+    moves V1_{v0=0}=0, V2_{v0=0,v1=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+  line 4 with cond=False subst=True (half repaired), keeping the fixed parent:
+    moves V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0, V2_{v0=1}=1 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+  line 4 with cond=True subst=False (half repaired), keeping the random parent:
+    moves V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0, V2_{v0=1}=1 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+  line 4 with cond=True subst=False (half repaired), keeping the fixed parent:
+    moves V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0, V2_{v0=1}=1 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+  line 4 with cond=True subst=True (G4 repaired), keeping the random parent:
+    moves V1_{v0=0}=0, V2_{v0=0,v1=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V1_{v0=0}=0, V2_{v0=1}=1, V2_{v0=0,v1=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=1}=1, V1_{v0=0}=0, V2_{v0=0,v1=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+  line 4 with cond=True subst=True (G4 repaired), keeping the fixed parent:
+    moves V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0, V2_{v0=1}=1 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+
+== chain, latents [(0, 3)] ==
+  make-cg merges V2_{v1=0} with V2_{v0=0}: True
+  candidate test T0: ('NO', 'residual')
+  candidate test T1: ('NO', 'residual')
+  candidate test T2: ('YES', 'line5')
+  candidate test T2': ('YES', 'line5')
+  line 4 with cond=False subst=False (printed), keeping the random parent:
+    moves V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0, V2_{v0=1}=1 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+  line 4 with cond=False subst=False (printed), keeping the fixed parent:
+    moves V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0, V2_{v0=1}=1 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+  line 4 with cond=False subst=True (half repaired), keeping the random parent:
+    moves V1_{v0=0}=0, V2_{v0=0,v1=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+  line 4 with cond=False subst=True (half repaired), keeping the fixed parent:
+    moves V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0, V2_{v0=1}=1 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+  line 4 with cond=True subst=False (half repaired), keeping the random parent:
+    moves V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0, V2_{v0=1}=1 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+  line 4 with cond=True subst=False (half repaired), keeping the fixed parent:
+    moves V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0, V2_{v0=1}=1 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+  line 4 with cond=True subst=True (G4 repaired), keeping the random parent:
+    moves V1_{v0=0}=0, V2_{v0=0,v1=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V1_{v0=0}=0, V2_{v0=1}=1, V2_{v0=0,v1=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=1}=1, V1_{v0=0}=0, V2_{v0=0,v1=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+  line 4 with cond=True subst=True (G4 repaired), keeping the fixed parent:
+    moves V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0, V2_{v0=1}=1 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}
+    moves V2_{v0=1}=1, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0}=1 | V2_{v0=0}=0 ) | {'lean:FAIL': 20, 'sum:FAIL': 20}
+    moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | line 5 gets P( V3_{v1=0,v2=0}=1 |  ) | {'lean:right': 20, 'sum:right': 20}

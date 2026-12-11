@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.421` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.422` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1305,8 +1305,24 @@ the 942 D-chain queries. Nothing contradicts R. What is missing is conjecture R�
 says that a residual query always has such a rescue. Script:
 `verification/phase4b_dopen.py`. Work stops here for the owner's review.
 
-The project now has 199 Lean files, 198 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 63 200 lines (v4.418). The largest file, `ADMG/MSep.lean`,
+v4.422, unit B11: **a suspected counterexample to conjecture R, under verification**
+(`docs/design-phase4b.md`, section "B11"). On the chain `V0 → V1 → V2 → V3`, without latents and
+with `V0 ↔ V3`, the query `P(V3_{v1=0} = 1 | V1_{v0=0} = 0, V2_{v0=0} = 0, V2_{v0=1} = 1)`:
+* `idcStarA` says NO, and the query is residual [proved in Lean, `Examples/RCounter.lean`];
+* it is identifiable, for every set of values, since δ forces `V2_{v1=0} = 0` and so
+  `P(γ | δ) = P(V3_{v2=0} = 1)` [proved in Lean, the same file];
+* the published IDC\* can say YES on it, since its line 4 reads the graph after make-cg's merges;
+  our test T1 does not merge [checked, `verification/phase4b_rcounter.py`];
+* that d-separation is incomplete without the merges is well known; no source was found for IDC\*
+  failing this way.
+
+The theorems are unaffected (`idcStarA` sound, exact outside the residual; lemma J). If the owner
+confirms it, R and R′ are false as stated. B10 (the search that met it) stopped:
+`verification/phase4b_four.py` is committed as it was, with no workflow. B9 is not started. No
+repair is designed. Work stops here for the owner.
+
+The project now has 200 Lean files, 199 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 63 700 lines (v4.422). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -2356,7 +2372,11 @@ them.
   `fac_toSCM`, `W4.rd`, `W4.Data`, `W4.Data.model`, `W4.Hyp`, `W4.flipIf`, `W4.fac_l`,
   `W4.fac_flip`, `W4.w4_pstar_eq`, `W4.w4_pstar_eq_noisy`), `Examples/W4Smallest` (D12's
   smallest W4 case, not identifiable: `gW`, `γW`, `δW`, `ιW`, `base`, `D`, `hyp`,
-  `agreeW`, `holds_δ`, `holds_joint`, `not_idc_w4`), `Ctf/LemmaJ` (phase 4b, unit B6,
+  `agreeW`, `holds_δ`, `holds_joint`, `not_idc_w4`), `Examples/RCounter` (unit B11, the
+  suspected counterexample to R: `chain`, `chain03`, `setAt`, `gamma`, `delta`, `Shape`, `Facts`,
+  `holds_joint_iff`, `prob_joint`, `cond_eq`, `identifiable`, `dsepSetB_false`, `test4_false`,
+  `idcStarA_no`, `idcStar_no`, `residual`, `possible`, `idcStarA_chain`, `residual_chain`,
+  `identifiable_chain`, and the same for `chain03`), `Ctf/LemmaJ` (phase 4b, unit B6,
   lemma J: `line5PairN_spec`, `not_idcCond_of_line5`, `lemmaJ`, `cutSeed`, `sg_cutSeed`,
   `named_of_unread`, `holds_of_unread`, `prob_delta_ne_zero`, `chain_of_path`, `unreadB`,
   `badB`, `latAdjB`, `caseJ`, `UnreadChain`, `exists_chain_unread`, `not_idcCond_of_chain`,
@@ -2443,6 +2463,8 @@ them.
   `phase4b_lemmaJ_cross.py` (B6, Lean's `caseJ` against that sorting) and
   `phase4b_dchain.py` (B7, the noisy chain models of case D as exact polynomials) and
   `phase4b_dopen.py` (B8, the same with independent and correlated noise, joint rescues) and
+  `phase4b_rcounter.py` (B11, the published IDC\* on the suspected counterexample to R) and
+  `phase4b_four.py` (B10's search on four vertices, stopped; no output and no workflow) and
   `exclusion_checks.py` (X1, the path condition against exclusion, on every small graph) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with

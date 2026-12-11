@@ -234,6 +234,11 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
   correlated through those latents separates all 139, with a combinatorial certificate
   (lemma B8.4, the joint rescue; `verification/phase4b_dopen.py`). Open: conjecture R′, that
   every case-D query has one. Stop for the owner's review.
+* **Unit B11** (v4.422, `docs/design-phase4b.md`, section "B11"): a suspected counterexample to
+  conjecture R, under verification. `Examples/RCounter.lean` proves, for a query on a chain of
+  four vertices, that `idcStarA` says NO and that the query is identifiable. The published IDC\*
+  can say YES on it (`verification/phase4b_rcounter.py`). B10's search stopped there
+  (`verification/phase4b_four.py`); B9 is not started. Stop for the owner.
 * **Unit X1** (v4.418, `docs/design-exclusion.md`, `Ctf/Exclusion`; not part of 4b): the
   exclusion restriction `Y(z, a) = Y(z', a)` holds in every model on the graph exactly when
   every directed path from `Z` to `Y` passes through `A`. Stop for the owner's review.

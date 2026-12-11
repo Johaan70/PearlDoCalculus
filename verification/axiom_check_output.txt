@@ -1,5 +1,5 @@
 Output of: lake env lean verification/AxiomCheck.lean
-Tag v4.418, Lean v4.33.0, December 2026. 339 #print axioms lines; every one depends only on
+Tag v4.422, Lean v4.33.0, December 2026. 353 #print axioms lines; every one depends only on
 propext, Classical.choice and Quot.sound (one line is wrapped by the pretty printer).
 --------
 'PearlDoCalculus.backdoor_general' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -343,3 +343,17 @@ propext, Classical.choice and Quot.sound (one line is wrapped by the pretty prin
 'Examples.Exclusion.iv_unitExcl' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Examples.Exclusion.direct_not_unitExcl' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Examples.Exclusion.conf_unitExcl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.holds_joint_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.prob_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.cond_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.identifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.idcStarA_no' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.idcStar_no' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.possible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.idcStarA_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.residual_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.identifiable_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.idcStarA_chain03' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.residual_chain03' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.identifiable_chain03' depends on axioms: [propext, Classical.choice, Quot.sound]

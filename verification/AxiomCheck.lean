@@ -455,3 +455,20 @@ The simplification of the identifying formula (v4.290–v4.294), the hedge witne
 #print axioms Examples.Exclusion.iv_unitExcl
 #print axioms Examples.Exclusion.direct_not_unitExcl
 #print axioms Examples.Exclusion.conf_unitExcl
+
+/-! ## Unit B11: a suspected counterexample to conjecture R (v4.422) -/
+
+#print axioms Examples.RCounter.holds_joint_iff
+#print axioms Examples.RCounter.prob_joint
+#print axioms Examples.RCounter.cond_eq
+#print axioms Examples.RCounter.identifiable
+#print axioms Examples.RCounter.idcStarA_no
+#print axioms Examples.RCounter.idcStar_no
+#print axioms Examples.RCounter.residual
+#print axioms Examples.RCounter.possible
+#print axioms Examples.RCounter.idcStarA_chain
+#print axioms Examples.RCounter.residual_chain
+#print axioms Examples.RCounter.identifiable_chain
+#print axioms Examples.RCounter.idcStarA_chain03
+#print axioms Examples.RCounter.residual_chain03
+#print axioms Examples.RCounter.identifiable_chain03
