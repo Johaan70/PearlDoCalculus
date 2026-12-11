@@ -1873,8 +1873,7 @@ No general proof covers case D.
     CPU-hours. With 4-core runners, a shard of a three-part run should take about 2–3
     hours, and the budget reports any shortfall as skips. The real figures will come from
     the first full run; every result line records Lean's seconds.
-  * Not yet run on GitHub: the owner starts it (the instructions are in the report of
-    v4.414).
+  * Run on GitHub by the owner; the result is under v4.419.
 * `v4.415`, **unit B5: conjecture R on paper** (asked by the owner after W4-B; section "B5"
   above). **R is not proved.**
   * **Case J is proved.** Lemma J proves every residual query not identifiable when some
@@ -1959,3 +1958,36 @@ No general proof covers case D.
     nonzero point is obtained per query, never in general. Non-uniform noise (rates and
     laws per vertex) might separate the D-open queries; untested.
   * Stopped for the owner's adversarial review.
+* `v4.419`, **unit C4: C3's full run, and a rerun of its timeouts** (asked by the owner).
+  * **C3's result.** The owner ran the three parts on GitHub on 9 and 10 December 2026, with
+    600 s a query:
+
+    | part | run | agree | disagree | timeout |
+    |---|---|---|---|---|
+    | 0 | #2, `48371806768` | 12 905 | 0 | 35 |
+    | 1 | #3, `48610347711` | 12 900 | 0 | 40 |
+    | 2 | #4, `48610957483` | 12 890 | 0 | 47 |
+    | all | | 38 695 | 0 | 122 |
+
+    No query failed or was skipped. Lean's `idcStarA` agrees with the port of C1 on every
+    query it finished: 38 695 of 38 817. On the 122 timeouts nothing is known yet.
+    * *Cost:* about 1 508 000 Lean seconds (some 420 hours), near the estimate of 500 CPU-hours.
+      A shard took 1.3 to 2.9 hours, after about 5 minutes of setup.
+    * Run #1 was the owner's quick test. No file that `Ctf.IdcAmended` imports has changed
+      since these runs.
+  * **The rerun.** `lean-cross-full.yml`, still by hand only, has three more inputs.
+    * `rerun`: the ids of at most five earlier runs. Their report artifacts are downloaded,
+      and only the queries that timed out (or were skipped) are run, spread over `shards`
+      shards. An empty `rerun` gives the ordinary run, unchanged.
+    * `rerun_timeout` (3 600 s) and `rerun_budget` (330 minutes; a job may now take 355).
+    * *One query per Lean process.* In a batch of 20, a shard's queries would run one after
+      another. With 20 shards a shard has 6 or 7 queries on 4 processors, so at most two
+      rounds: some 2 hours at worst.
+    * The last job merges the new answers into the earlier ones, names the queries still not
+      decided, and reports on the whole corpus. Two different answers to one query fail it.
+  * **Tests here** [checked]. Four corpus queries with a 3 s timeout gave two real timeouts;
+    the rerun in two shards decided both, and all four agree. On made-up results with C3's
+    counts, the 122 were found and spread, and the merge covered 38 817; a disagreement, a
+    missing shard, a run given twice and an empty list each failed as they should. The
+    download from another run can only be tested on GitHub.
+  * Not yet run: the owner starts it.

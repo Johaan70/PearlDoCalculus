@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.418` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.419` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1283,6 +1283,13 @@ is rule 3's side condition (`dsep_rule3_iff`). Galles and Pearl (1997, Theorem 1
 theorem on paper. `verification/exclusion_checks.py` found no disagreement on every graph with
 at most 4 observed vertices, and runs in `cross-check.yml`. Work stops here for the owner's
 review.
+
+v4.419, unit C4: C3's full run is done, and its timeouts can be run again. Lean's `idcStarA`
+agrees with the C1 port on 38 695 of D12's 38 817 queries, with no disagreement, error or
+skip; 122 queries timed out at 600 s (runs #2, #3 and #4 of `lean-cross-full.yml`).
+The workflow's new input `rerun` takes the ids of earlier runs and runs only their timeouts,
+with a longer timeout (3 600 s by default). The owner starts it; the table and the ids are in
+`docs/design-phase4b.md`, Progress v4.419.
 
 The project now has 199 Lean files, 198 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 63 200 lines (v4.418). The largest file, `ADMG/MSep.lean`,

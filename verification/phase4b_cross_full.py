@@ -13,8 +13,14 @@ Usage:
       S seconds was used up, default 16200) or 'error' (Lean failed; the message is kept).
       --limit L: only the first L queries of the shard (a test). --jobs J: Lean processes in
       parallel (default: the number of CPUs). --batch B: queries per Lean process (default 20).
+      --only F (a rerun, check C4): the corpus is cut down to the keys listed in F first.
+  python3 -I verification/phase4b_cross_full.py . pending DIR OUT
+      Writes to OUT the keys of the queries that timed out or were skipped in the results
+      under DIR (the reports of earlier runs), one per line. Exit 1 if there is none.
   python3 -I verification/phase4b_cross_full.py . merge DIR [--shards N] [--summary F]
-      Reads every *.jsonl in DIR and reports, by the port's class, how many queries agree,
+          [--previous P]
+      Reads every *.jsonl under DIR (and, for a rerun, under P: the earlier runs, whose
+      timeouts DIR's answers replace) and reports, by the port's class, how many queries agree,
       disagree, timed out, were skipped or failed, and every disagreement and error. Exit 1
       if any query disagrees or failed, or if fewer than N shard files are found (a timeout
       or a skip is reported, not a failure).
@@ -119,7 +125,14 @@ def shard(k, n, out, opt):
     t0 = time.time()
     deadline = t0 + float(opt.get('--budget', 16200))
     batch = int(opt.get('--batch', 20))
-    rows = [r for i, r in enumerate(X.corpus()) if i % n == k]
+    rows = X.corpus()
+    if '--only' in opt:
+        with open(opt['--only'], encoding='utf-8') as fh:
+            only = set(fh.read().split())
+        rows = [r for r in rows if r[0] in only]
+        assert len(rows) == len(only), 'a key of --only is not in the corpus'
+        rows.sort(key=lambda r: r[1].n + len(r[1].bi))  # so that each shard gets every size
+    rows = [r for i, r in enumerate(rows) if i % n == k]
     rows.sort(key=lambda r: r[1].n + len(r[1].bi))
     total = len(rows)
     if limit:
@@ -159,7 +172,8 @@ def shard(k, n, out, opt):
         t.join()
     with open(out, 'w', encoding='utf-8') as fh:
         fh.write(json.dumps({'meta': {'shard': k, 'of': n, 'queries': total, 'limit': limit,
-                                      'timeout': timeout, 'seconds': round(time.time() - t0)}})
+                                      'timeout': timeout, 'seconds': round(time.time() - t0),
+                                      'rerun': '--only' in opt}})
                  + '\n')
         for key, _, _, _ in rows:
             size, port, _ = info[key]
@@ -180,18 +194,51 @@ def outcome(lean, port):
     return 'agree' if lean == port else 'DISAGREE'
 
 
+def load(d):
+    """The shard files under `d`, as a list of (meta, records)."""
+    out = []
+    for dp, _, fs in sorted(os.walk(d)):
+        for f in sorted(f for f in fs if f.endswith('.jsonl')):
+            with open(os.path.join(dp, f), encoding='utf-8') as fh:
+                rs = [json.loads(ln) for ln in fh if ln.strip()]
+            out.append((rs[0]['meta'], rs[1:]))
+    return out
+
+
+def undecided(r):
+    return r['lean'] in ('timeout', 'skipped')
+
+
+def combine(files):
+    """One record per query. A rerun's answer replaces a timeout or a skip, and must equal
+    any other answer; outside reruns no query may appear twice."""
+    by = {}
+    for meta, recs in sorted(files, key=lambda f: f[0].get('rerun', False)):
+        for r in recs:
+            old = by.get(r['key'])
+            if not meta.get('rerun'):
+                assert old is None, f'{r["key"]} appears in two shards (a run given twice?)'
+            elif old and not undecided(old):
+                assert undecided(r) or r['lean'] == old['lean'], f'{r["key"]}: two answers'
+                continue
+            by[r['key']] = r
+    return list(by.values())
+
+
+def pending(d, out):
+    keys = sorted(r['key'] for r in combine(load(d)) if undecided(r))
+    with open(out, 'w', encoding='utf-8') as fh:
+        fh.write(''.join(k + '\n' for k in keys))
+    print(f'{len(keys)} queries timed out or were skipped')
+    return 0 if keys else 1
+
+
 def merge(d, opt):
-    recs, metas = [], []
-    files = sorted(f for f in os.listdir(d) if f.endswith('.jsonl'))
-    for f in files:
-        with open(os.path.join(d, f), encoding='utf-8') as fh:
-            for ln in fh:
-                if ln.strip():
-                    r = json.loads(ln)
-                    (metas.append(r['meta']) if 'meta' in r else recs.append(r))
+    files = load(d)
+    prev = load(opt['--previous']) if '--previous' in opt else []
+    metas = [m for m, _ in prev + files if not m.get('rerun')]
+    recs = combine(prev + files)
     expected = sum(m['queries'] for m in metas)
-    keys = [r['key'] for r in recs]
-    assert len(keys) == len(set(keys)), 'a query appears in two shards'
     st = Counter((r['port'], outcome(r['lean'], r['port'])) for r in recs)
     cols = ('agree', 'DISAGREE', 'timeout', 'skipped', 'error')
     rows = [f'| {c} | ' + ' | '.join(str(st[(c, o)]) for o in cols) + ' |' for c in CLASSES]
@@ -203,6 +250,7 @@ def merge(d, opt):
     slow = sorted((r for r in recs if r.get('secs') is not None), key=lambda r: -r['secs'])
     head = (f'C3: Lean idcStarA against the port, {len(recs)} queries from {len(files)} '
             f'shard files' + (f' (of {want} requested)' if want else '') +
+            (f' and {len(prev)} of earlier runs' if prev else '') +
             f': shards {sh} of {of}, which hold {expected} of the corpus\'s {ncorp} queries. '
             f'Lean seconds per query: total {sum(r["secs"] for r in slow):.0f}, largest ' +
             ', '.join(f'{r["key"]} {r["secs"]}' for r in slow[:5]) + '.')
@@ -216,6 +264,13 @@ def merge(d, opt):
         outcome(r['lean'], r['port']) in ('timeout', 'skipped') for r in recs)
     verdict += (' (complete' + (', the whole corpus)' if expected == ncorp else ' for these shards)')
                 if full else ' (incomplete: see timeouts, skips, shards)')
+    again = [r for _, rs in files for r in rs] if prev else []
+    if again:
+        co = Counter(outcome(r['lean'], r['port']) for r in again)
+        head = (f'Rerun of {len(again)} queries at {files[0][0]["timeout"]:.0f} s: ' +
+                ', '.join(f'{o} {co[o]}' for o in cols) + '. Not decided: ' +
+                (', '.join(f'{r["key"]} ({r["port"]}, {r["size"]} Lean vertices)'
+                           for r in recs if undecided(r)) or 'none') + '.\n\n' + head)
     text = '\n'.join([head, ''] + table + rows + [tot, ''] +
                      [f'{outcome(r["lean"], r["port"])}: {r["key"]} ({r["size"]} Lean '
                       f'vertices) port {r["port"]}, Lean {r["lean"][:300]}' for r in bad] +
@@ -232,6 +287,8 @@ def main():
     opt = {a: args[i + 1] for i, a in enumerate(args) if a.startswith('--')}
     if args[0] == 'shard':
         return shard(int(args[1]), int(args[2]), args[3], opt)
+    if args[0] == 'pending':
+        return pending(args[1], args[2])
     if args[0] == 'merge':
         return merge(args[1], opt)
     print(__doc__)
