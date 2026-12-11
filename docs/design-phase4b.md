@@ -1448,7 +1448,9 @@ proportion.
    one-parameter curve used here may simply lie in its zero set. So the D-open queries
    might separate with **non-uniform** noise. That would be Meek's argument used
    properly: one nonzero point, found by computation, then genericity. It needs an exact
-   computation with non-uniform noise laws, which the port does not have. **Untested.**
+   computation with non-uniform noise laws, which the port does not have. **Tested at
+   v4.421, and refuted: independent noise never separates a D-open query (B8.1). Noise
+   correlated through the latents does (B8.2).**
 4. **A sign that may matter.** Every deciding chain in (i) has `Δ > 0`: `B`'s conditional
    is below `A`'s near `0`. A proof might use this direction. It is only observed.
 
@@ -1473,6 +1475,201 @@ No general proof covers case D.
   the generator's current chain. A first version built every chain before computing, which
   gave every model the last chain. The script now computes each chain before the next is
   built. D12's own use of `w3_models` is not affected.
+
+## B8: case D-open on paper
+
+Asked by the owner after B7 (v4.421): does noise that is not uniform separate the 139 D-open
+queries, where `Δ ≡ 0` on every chain with uniform noise? If not, why not, and does that
+point to a counterexample to R? Marks as in section B5. No Lean in this unit. The checks
+are in `verification/phase4b_dopen.py`, with output `phase4b_dopen_output.txt`.
+
+### Verdict
+
+| noise added to the chain models | D-open queries that separate |
+|---|---|
+| a rate per vertex | 0 of 139 |
+| a rate and a law per vertex | 0 of 139 |
+| the same, at some arguments only | 0 of 139 |
+| **correlated between vertices that share a latent of `G`** | **139 of 139** |
+
+* **Why independent noise fails** (B8.1). It is not a symmetry. The chain models read only
+  the chain's latents, and independent noise adds no dependence. So the noisy pair lives on
+  the smaller graph `H` that keeps only those latents. On `H` the query **is identifiable**,
+  so `Δ` must be zero.
+* **What separates** (B8.2 to B8.4). Noise that also reads the other latents of `G`. One
+  lemma, the joint rescue, then certifies all 139 queries by a combinatorial condition.
+* **Nothing contradicts R.** The zeros point to the reason W1, W1+ and W4 were needed: they
+  put randomness on every latent of `G`, and the old chain generator W3 did not. With
+  correlated noise the chain models alone witness every case-D query of the corpus, and W1,
+  W1+ and W4 are not needed there.
+* **R is still not proved.** What is missing is now one statement (B8.5).
+
+### B8.1 Why independent noise cannot separate
+
+Let `H` be `G` with only the latents that the chain uses. For a chain at one vertex, `H` has
+no latent at all.
+
+**Lemma B8.1** [proved, from Lean theorems and B8.2]. Let the noise at each vertex read only
+its observed parents, its own randomness and the chain's latents. If `idcStarA` says YES
+for `(γ′, δ′)` on `H`, then `Δ ≡ 0`, as a polynomial in all the noise parameters.
+
+*Proof.*
+1. Every response in `A` and `B`, and all the noise, reads only latents of `H`. So the noisy
+   `A` and `B` are models on `H`.
+2. They agree on P\* (B8.2). P\* is about the observed vertices, so it does not matter
+   whether they are seen as models on `G` or on `H`.
+3. Let every noise parameter be positive. Then the observed law is positive, and δ′ is
+   possible in both models.
+4. `idcStarA` is sound for every set of values [proved in Lean: `idcStarA_sound`], so the
+   two conditionals are equal: `Δ = 0` at that parameter.
+5. This holds on an open set of parameters, and a polynomial that vanishes on an open set
+   is zero. ∎
+
+[checked] On all 311 chains of the 139 D-open queries, `idcStarA` (the port) says YES on
+`H`: 258 chains at one vertex, 53 through one latent. Independently of the lemma, `Δ` was
+evaluated at a random point of each of the three families, and was 0 every time.
+* One point is enough to decide, up to a small chance. `Δ` is quadratic in each vertex's
+  noise law, and product laws span all laws, so a mixture of two product laws with free
+  parameters stands for every law [proved, by polarization, one vertex at a time]. A
+  nonzero polynomial vanishes at the random point with a chance of about `10⁻⁴` at most.
+
+**This corrects B7.5, item 3**, which hoped that independent noise with rates and laws per
+vertex would separate the D-open queries. It never does.
+
+**It also answers B7.5, item 1, on the corpus.** Which case-D queries are D-chain? Those for
+which `idcStarA` still says NO on `H`. That `Δ ≢ 0` implies NO is lemma B8.1. The converse
+is [checked] (B8.5).
+
+### B8.2 Correlated noise keeps P\*
+
+**Lemma B8.2** [proved]. Let `M₁`, `M₂` agree on P\*. Give each latent `l` a second
+coordinate `e_l`, independent of everything else and with the same law in both models. Let
+each observed vertex, depending on its `e_l` and on its own randomness, either keep its own
+response or use a noisy one that reads only its observed parents and its `e_l`, by a rule
+that is the same in both models. Then the new models agree on P\*.
+
+*Proof.* Fix an intervention `x` and values `t` of the observed vertices. Given the latents,
+the vertices are independent. Each vertex `v ∉ X` contributes
+`k_v(t_v) · p_v + n_v`, where:
+* `k_v` is its own kernel, which reads the first coordinates;
+* `p_v` is the probability of keeping it, and `n_v` that of a noisy response `t_v`. Both
+  read only the `e_l`.
+
+Expand over the set `S` of noisy vertices. The two groups of coordinates are independent, so
+
+    P*(x, t) = Σ_S E[∏_{v ∉ S} k_v(t_v)] · E[∏_{v ∉ S} p_v · ∏_{v ∈ S} n_v],
+
+with products over vertices outside `X`. The first factor is the P\* of the old model under
+`do(x, t_S)`, which is the same in both. The second does not depend on the model. ∎
+
+Independent noise is the case where nothing reads the `e_l`. Noise must not read a latent's
+*first* coordinate: then the two groups are not independent, and P\* can change.
+
+### B8.3 Two examples by hand
+
+**The smallest D-open query** [proved, and checked]: `V0 → V1`, `V0 ↔ V2`,
+`P(V2 = 0 | V1 = 0, V1_{v0=0} = 0)`. The chain is at `V1`, between its answers to `V0`'s own
+name and to `0`. In `A` the two success bits are equal, in `B` opposite.
+* *Without `V0 ↔ V2`*, `V2` is independent of everything else. So `P(γ′ | δ′)` is `P(V2 = 0)`
+  in every model on `H`: this is why `Δ ≡ 0`.
+* *With it*, let the latent, with probability `ε`, set `V0 = 0` and `V2` to a wrong value.
+
+| | quiet, `1 − ε` | rescue, `ε` | `P(γ′ given δ′)` |
+|---|---|---|---|
+| `A` | both bits `1` with probability `1/2`: δ′ and γ′ hold | the two events of δ′ are one: probability `1/2`, γ′ fails | `1 − ε` |
+| `B` | δ′ impossible | the same as in `A` | `0` |
+
+**D12's smallest W4 query** [checked], the one of `Examples/W4Smallest`: `V0 → V1`,
+`V0 ↔ V1`, `V0 ↔ V2`, `P(V2 = 0 | V0 = 0, V1_{v0=1} = 0)`. The chain runs through `V0 ↔ V1`.
+The same rescue, through `V0 ↔ V2`, gives the same conditionals, `1 − ε` and `0`. So the
+latent swap is not needed even here.
+
+### B8.4 The joint rescue
+
+The examples are one lemma. Add to every vertex a fresh value `★`, different from all names
+and from junk. At an argument that contains `★`, let the vertex answer uniformly on its
+values, independently of everything. Without a rescue `★` never occurs, so nothing changes
+in the quiet models. Let `R` be one observed vertex, or several observed children of one
+latent, with a response function `h_v` of the observed parents for each `v ∈ R`. Write
+`B[h]` for `B` with the responses of `R` replaced by `h`.
+
+**Lemma B8.4** [proved, given fact (a) of B7.2]. Let the query be in case D, with the chain
+models `A` and `B`. Suppose some `R` and `h` satisfy
+
+    P_{B[h]}(δ′ ∧ ¬γ′) > 0.        (the rescue condition)
+
+Then the query is not identifiable for some value sets.
+
+*Proof.*
+1. With probability `ε`, by a coin in the second coordinate of the latent (or in the vertex's
+   own randomness, if `|R| = 1`), all of `R` answers `h`. The new models agree on P\*. For
+   `R`'s coin this is B8.2. The answers at `★` use the same argument with `p_v` and `n_v`
+   depending on the argument: for fixed `t`, a vertex whose parents contain `★` contributes
+   a constant.
+2. Each probability is `P_ε(E) = (1 − ε) P(E) + ε P[h](E)`.
+3. *In `B`*, `P_B(δ′) = 0` (case D). So the conditional is `r = P_{B[h]}(γ′ | δ′)` for every
+   `ε > 0`, and `r < 1` by the rescue condition.
+4. *In `A`*, `P_A(γ′ ∧ δ′) = P_A(δ′) > 0` by fact (a). So the conditional tends to `1` as
+   `ε → 0`.
+5. For small `ε` they differ. Reductions 1 and 2 of B5.1 finish the proof. ∎
+
+The condition is **combinatorial**: one unit of `B[h]` on which δ′ holds and γ′ fails. There
+is no cancellation to fear, and no polynomial. It extends B7.3, which is the case of one
+noisy vertex.
+
+[checked] With `h_v` either a constant or `v`'s own table with every success bit `1`:
+
+| | queries | one vertex | two vertices sharing a latent | none of these |
+|---|---|---|---|---|
+| D-open | 139 | 0 | **139** | 0 |
+| D-chain | 942 | 926 | 0 | 16 |
+
+* In all 139, some rescue through a latent that **the chain does not use** has `r = 0`. The
+  models (`ε = 1/4`, with uniform noise `1/1000` for positivity) pass D12's exact check of
+  witnesses: the same P\*, positive, δ′ possible, different conditionals.
+* The remaining 16 D-chain queries keep their certificates of B7.
+* Fact (a) is [argued] in general. It was checked on every chain used.
+
+So of the corpus's 1 081 case-D queries, 1 065 now have one common combinatorial certificate.
+
+### B8.5 What this says about R
+
+**Conjecture R′** [open]. For a residual query in case D, the chain models of the joint, with
+noise correlated through the latents of `G`, separate the conditionals.
+
+R′ implies R for case D [proved, by B8.2 and the reductions of B5.1]. With lemma J it would
+prove R, and one family of models would serve every residual query.
+
+**The evidence** [checked]. For every case-D query of the small corpus, every chain, and every
+set `E` of bidirected edges between the chain's and `G`'s, noise correlated through `E` was
+compared with `idcStarA`'s answer on the graph with the edges `E`:
+
+| `idcStarA` on `E` | separates | `Δ = 0` |
+|---|---|---|
+| NO | 11 005 | 0 |
+| YES | 0 | 471 |
+
+* The zero under "YES, separates" is forced by lemma B8.1 (a test of the script).
+* The zero under "NO, `Δ = 0`" is not forced by any theorem. A chain model with enough noise
+  has missed no non-identifiable query.
+* This is not new evidence for R itself, since the graphs are those of the corpus. It is
+  evidence that this one family of models is enough.
+
+**Where a proof would come from** [argued]. A NO of line 4 gives, for each event of δ′, a
+d-connecting path from γ′ to it in the twin graph. The rescue condition asks for a dependence
+between γ′ and a rescue of δ′, along such a path. In the corpus the path is one latent. The
+completeness proof of IDC already builds a channel along a whole path, with colliders, and
+proves that it carries a bit (`Idc.lemmaP`, the bit networks of `Idc/PathChannel`). A path
+channel used as the rescue's coin is the natural next attempt.
+
+**What is not covered:**
+1. **The rescue condition is not derived from the hypotheses.** It is checked per query.
+2. **Larger graphs.** A rescue through one latent cannot suffice in general: γ′ and the
+   rescued vertex may be linked only through several latents, with a collider in δ′. The
+   corpus, with three observed vertices and D9's few with four, hardly tests this. It is
+   where a counterexample to R′ would be looked for first.
+3. A counterexample to R′ would not be one to R. Another family of models might still
+   separate.
 
 ## Progress
 
@@ -1997,3 +2194,18 @@ No general proof covers case D.
   * **Three queries are undecided**: `d9-48-3`, `d9-263-0` and `d9-163-0`, all of D9. They
     are being run again at 9 000 s (run #7, `48823635591`; run #6 stopped at the check of
     its inputs and ran no query).
+* `v4.421`, **unit B8: case D-open** (asked by the owner; section "B8" above; no Lean).
+  * **Independent noise separates none of the 139**, whatever the rates and laws [proved
+    by lemma B8.1, given `idcStarA`'s YES on the chain's graph; checked on all 311 chains].
+    The reason is that the chain models leave some latents of `G` unused, and the query is
+    identifiable on the graph without them.
+  * **Noise correlated through the latents separates all 139** [checked, exact witnesses].
+  * **Lemma B8.4**, the joint rescue [proved, given fact (a) of B7.2]: a combinatorial
+    condition for a case-D query to be not identifiable. It holds on all 139 D-open
+    queries and on 926 of the 942 D-chain ones [checked].
+  * **Nothing contradicts R**, and W1, W1+ and W4 are no longer needed on the corpus. The gap
+    is now conjecture R′ (B8.5): no theorem gives the rescue condition in general.
+  * One bug was found and fixed while writing the script. The models' junk value is Python's
+    `None`, and a rescue to junk was read as no rescue. A comparison with the prototype
+    showed it.
+  * Stopped for the owner's adversarial review.

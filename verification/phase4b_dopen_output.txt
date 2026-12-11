@@ -1,0 +1,48 @@
+Output of verification/phase4b_dopen.py (tag v4.421, December 2026).
+
+== python3 -I verification/phase4b_dopen.py verification dopen
+4. V0 -> V1, [(0, 2)], [(2, (), 0)] given [(1, (), 0), (1, ((0, 0),), 0)], chain through V1 alone, rescue {0: ('L', 0), 2: ('L', 99)} at eps = 1/10: P(delta) = 1/2, 1/20; conditionals 9/10, 0; the same P*: True
+4. V0 -> V1, [(0, 1), (0, 2)], [(2, (), 0)] given [(0, (), 0), (1, ((0, 1),), 0)], chain through [(0, 1)], rescue {0: ('L', 0), 2: ('L', 99)} at eps = 1/10: P(delta) = 1/2, 1/20; conditionals 9/10, 0; the same P*: True
+1. chain at one vertex: independent noise (args): Delta = 0, idcStarA on H: YES line5: 258
+1. chain at one vertex: independent noise (laws): Delta = 0, idcStarA on H: YES line5: 258
+1. chain at one vertex: independent noise (rates): Delta = 0, idcStarA on H: YES line5: 258
+1. chain with 1 latents: independent noise (args): Delta = 0, idcStarA on H: YES line5: 53
+1. chain with 1 latents: independent noise (laws): Delta = 0, idcStarA on H: YES line5: 53
+1. chain with 1 latents: independent noise (rates): Delta = 0, idcStarA on H: YES line5: 53
+2. d9: correlated noise is a witness: 2
+2. small: correlated noise is a witness: 137
+3. d9: joint rescue: r = 0, through a latent the chain does not use, verified witness: 2
+3. responses: fresh value, fresh value: 16
+3. responses: fresh value, table: 24
+3. responses: fresh value, value: 89
+3. responses: table, value: 3
+3. responses: value, value: 7
+3. small: joint rescue: r = 0, through a latent the chain does not use, verified witness: 137
+d9: D-open queries: 2
+small: D-open queries: 137
+example fresh value, fresh value ([(), (0,), ()], [(0, 2)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 1)], {0: ('L', 99), 2: ('L', 99)})
+example fresh value, table ([(), (0,), ()], [(1, 2)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 1)], {1: 'T', 2: ('L', 99)})
+example fresh value, value ([(), (0,), (), (0,)], [(0, 1), (0, 2), (1, 2)], [(2, (), 1)], [(1, (), 1), (1, ((0, 0),), 1)], {0: ('L', 0), 2: ('L', 99)})
+example table, value ([(), (0,), (1,)], [(0, 2)], [(0, (), 0)], [(2, ((0, 0),), 0), (2, ((0, 1),), 1)], {0: ('L', 1), 2: 'T'})
+example value, value ([(), (0,), (1,)], [(0, 2)], [(0, (), 0)], [(1, ((0, 0),), 0), (2, ((0, 1),), 0)], {0: ('L', 1), 2: ('L', 0)})
+
+== python3 -I verification/phase4b_dopen.py verification lattice K 4, the sum over K = 0, ..., 3
+lattice, E = G: idcStarA NO residual, separates: 3149
+lattice, E = H: idcStarA NO residual, separates: 3648
+lattice, E = H: idcStarA YES line5, Delta = 0: 305
+lattice, between: idcStarA NO residual, separates: 4208
+lattice, between: idcStarA YES line5, Delta = 0: 166
+total: 11476
+
+== python3 -I verification/phase4b_dopen.py verification rescue K 2, the sum over K = 0, ..., 1
+rescue, d9 D-chain: one vertex: 22
+rescue, d9 D-open: two vertices sharing a latent: 2
+rescue, small D-chain: none: 16
+rescue, small D-chain: one vertex: 904
+rescue, small D-open: two vertices sharing a latent: 137
+total: 1081
+example rescue, d9 D-chain: one vertex ([(), (), (), (0, 1)], [(1, 2)], [(0, (), 0)], [(2, (), 0), (3, (), 0), (3, ((1, 0),), 0)], ((0,), {0: ('L', 99)}, Fraction(0, 1)))
+example rescue, d9 D-open: two vertices sharing a latent ([(), (0,), (), (0,)], [(0, 1), (0, 2), (1, 2)], [(2, (), 1)], [(1, (), 1), (1, ((0, 0),), 1)], ((0, 2), {0: ('L', 0), 2: ('L', 99)}, Fraction(0, 1)))
+example rescue, small D-chain: none ([(), (0,), (1,)], [], [(1, ((0, 0),), 0)], [(2, (), 0), (2, ((0, 0),), 1)], None)
+example rescue, small D-chain: one vertex ([(), (0,), ()], [], [(0, (), 0)], [(1, (), 0), (1, ((0, 1),), 0)], ((0,), {0: ('L', 1)}, Fraction(0, 1)))
+example rescue, small D-open: two vertices sharing a latent ([(), (0,), ()], [(0, 2)], [(2, (), 0)], [(1, (), 0), (1, ((0, 0),), 0)], ((0, 2), {0: ('L', 0), 2: ('L', 99)}, Fraction(0, 1)))

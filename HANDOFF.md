@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.420` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.421` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1296,6 +1296,15 @@ total Lean's `idcStarA` agrees with the port on 38 814 of 38 817 queries, with n
 disagreement and no error. `d9-48-3`, `d9-263-0` and `d9-163-0` are undecided, and are being
 run again at 9 000 s (run #7).
 
+v4.421, unit B8 (paper and computation): case D-open (`docs/design-phase4b.md`, section "B8").
+Independent noise, whatever its rates and laws, separates none of the 139 D-open queries:
+the noisy chain models live on the graph `H` with only the chain's latents, where `idcStarA`
+says YES (lemma B8.1). Noise correlated through the other latents of `G` separates all 139.
+Lemma B8.4 (the joint rescue) gives a combinatorial certificate for all of them, and for 926 of
+the 942 D-chain queries. Nothing contradicts R. What is missing is conjecture R′: no theorem
+says that a residual query always has such a rescue. Script:
+`verification/phase4b_dopen.py`. Work stops here for the owner's review.
+
 The project now has 199 Lean files, 198 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 63 200 lines (v4.418). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2433,6 +2442,7 @@ them.
   the residual queries sorted by lemma J into cases J, D-chain and D-open) and
   `phase4b_lemmaJ_cross.py` (B6, Lean's `caseJ` against that sorting) and
   `phase4b_dchain.py` (B7, the noisy chain models of case D as exact polynomials) and
+  `phase4b_dopen.py` (B8, the same with independent and correlated noise, joint rescues) and
   `exclusion_checks.py` (X1, the path condition against exclusion, on every small graph) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with

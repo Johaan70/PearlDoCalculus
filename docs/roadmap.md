@@ -229,6 +229,11 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
   combinatorial certificate (orders of noisy rescues) and 35 a numerical one. The 139
   D-open queries have `Δ ≡ 0` (`verification/phase4b_dchain.py`). Stop for the owner's
   review.
+* **Unit B8** (v4.421, `docs/design-phase4b.md`, section "B8"): case D-open. Independent noise
+  separates none of the 139 queries, since the chain models leave latents unused; noise
+  correlated through those latents separates all 139, with a combinatorial certificate
+  (lemma B8.4, the joint rescue; `verification/phase4b_dopen.py`). Open: conjecture R′, that
+  every case-D query has one. Stop for the owner's review.
 * **Unit X1** (v4.418, `docs/design-exclusion.md`, `Ctf/Exclusion`; not part of 4b): the
   exclusion restriction `Y(z, a) = Y(z', a)` holds in every model on the graph exactly when
   every directed path from `Z` to `Y` passes through `A`. Stop for the owner's review.
