@@ -1990,4 +1990,10 @@ No general proof covers case D.
     counts, the 122 were found and spread, and the merge covered 38 817; a disagreement, a
     missing shard, a run given twice and an empty list each failed as they should. The
     download from another run can only be tested on GitHub.
-  * Not yet run: the owner starts it.
+  * Run by the owner on 11 December 2026; the result is under v4.420.
+* `v4.420`, **C4's result** (reported by the owner). The rerun at 3 600 s (run #5,
+  `48726855723`, 81 minutes) settled 119 of the 122 timeouts, and all 119 agree.
+  * **In total: 38 814 of 38 817 agree, 0 disagree, 0 error.**
+  * **Three queries are undecided**: `d9-48-3`, `d9-263-0` and `d9-163-0`, all of D9. They
+    are being run again at 9 000 s (run #7, `48823635591`; run #6 stopped at the check of
+    its inputs and ran no query).

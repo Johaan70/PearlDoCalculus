@@ -212,7 +212,8 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
 * **Check C3** (v4.414): `.github/workflows/lean-cross-full.yml`, started by hand. It runs
   Lean's `idcStarA` on all 38 817 queries of D12 against the C1 port, in three runs of 20
   shards (`verification/phase4b_cross_full.py`). Full run (v4.419): 38 695 agree, none
-  disagrees, 122 timed out at 600 s; the workflow's `rerun` input runs those again (C4).
+  disagrees, 122 timed out at 600 s. The rerun at 3 600 s (C4, v4.420) settled 119 of them:
+  38 814 agree, three D9 queries are undecided.
 * **Unit B5** (v4.415, `docs/design-phase4b.md`, section "B5"): conjecture R on paper,
   not proved. Lemma J (from the chain models of the check's completeness proof) proves
   the residual queries of case J not identifiable: 7 138 of D12's 8 219. Case D (1 081)

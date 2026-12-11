@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.419` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.420` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1290,6 +1290,11 @@ skip; 122 queries timed out at 600 s (runs #2, #3 and #4 of `lean-cross-full.yml
 The workflow's new input `rerun` takes the ids of earlier runs and runs only their timeouts,
 with a longer timeout (3 600 s by default). The owner starts it; the table and the ids are in
 `docs/design-phase4b.md`, Progress v4.419.
+
+v4.420, C4's result: the rerun at 3 600 s settled 119 of the 122 timeouts, all agreeing. In
+total Lean's `idcStarA` agrees with the port on 38 814 of 38 817 queries, with no
+disagreement and no error. `d9-48-3`, `d9-263-0` and `d9-163-0` are undecided, and are being
+run again at 9 000 s (run #7).
 
 The project now has 199 Lean files, 198 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 63 200 lines (v4.418). The largest file, `ADMG/MSep.lean`,
