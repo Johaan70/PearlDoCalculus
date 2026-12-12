@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.426` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.427` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1347,8 +1347,22 @@ suspect at all. Part A4 reached 7 897 of the 16 056 units (a uniform sample): 40
 5 404 R suspects, all explained by B11's first test (merges given δ), none by B11 with gamma, none
 unexplained. No clash, no error. Part B was not reached.
 
-The project now has 200 Lean files, 199 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 63 700 lines (v4.422). The largest file, `ADMG/MSep.lean`,
+v4.427, unit B13: the general lemma behind B11, in Lean (`Ctf/Merge`, `Examples/MergeRewrite`;
+`docs/design-phase4b.md`, section "B13"). (a) `Merged G E v s t` derives make-cg's merges
+(SP08 Lemma 24) given evidence `E`: the same label set, a label observed by `E` and set, every
+parent merged, symmetry and transitivity; `Rewrite G E γ γ'` moves each event of γ to a merged
+subscript. The evidence is δ and events of γ that γ' keeps. (b) Merged copies are equal on
+every unit where `E` holds (`Merged.eval_eq`, consistency and the recursion of `eval`), so
+`γ ∧ δ` and `γ' ∧ δ` are one event (`Rewrite.holds_append_iff`). (c) An event reads the
+response functions of the ancestors of its vertex in `G_{S̄}` outside `S` (`SQuery.reads`); if
+γ' and δ read disjoint sets, `P(γ ∧ δ) = P(γ') P(δ)` (`prob_append_of_disjoint`), so
+`P(γ | δ) = P(γ')`. (d) If `P(γ' | δ)` is identifiable (for instance `idcStarA` says YES), so
+is `P(γ | δ)` (`idcAll_of_rewrite`, `idcAll_of_rewrite_idcStarA`); with (c), if the check says
+YES on γ' (`idcAll_of_rewrite_check`). Corollaries: B11's query on any graph of its shape, and
+B10's two suspects, identifiable for every set of values. No repair of IDC\* is designed.
+
+The project now has 202 Lean files, 201 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 64 200 lines (v4.427). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -2402,7 +2416,15 @@ them.
   suspected counterexample to R: `chain`, `chain03`, `setAt`, `gamma`, `delta`, `Shape`, `Facts`,
   `holds_joint_iff`, `prob_joint`, `cond_eq`, `identifiable`, `dsepSetB_false`, `test4_false`,
   `idcStarA_no`, `idcStar_no`, `residual`, `possible`, `idcStarA_chain`, `residual_chain`,
-  `identifiable_chain`, and the same for `chain03`), `Ctf/LemmaJ` (phase 4b, unit B6,
+  `identifiable_chain`, and the same for `chain03`), `Ctf/Merge` (phase 4b, unit B13,
+  make-cg's merges and the rewrite of γ: `Merged`, `Merged.refl`, `Merged.eval_eq`, `Rewrite`,
+  `Rewrite.holds_iff`, `Rewrite.holds_append_iff`, `readsAt`, `SQuery.reads`,
+  `eval_eq_of_agree`, `dependsOn_holds`, `prob_append_of_disjoint`, `cond_eq_of_rewrite`,
+  `Rewrite.exists_mem`, `labelsAt_of_rewrite`, `idcCond_of_rewrite`, `idcAll_of_rewrite`,
+  `idcAll_of_rewrite_idcStarA`, `idcCond_of_rewrite_indep`, `idcAll_of_rewrite_indep`,
+  `idcAll_of_rewrite_check`), `Examples/MergeRewrite` (B11's query and B10's two suspects
+  from the merges: `merged_b11`, `identifiable`, `identifiable_chain`, `identifiable_chain03`,
+  `merged_s1`, `identifiable_s1`, `med3`, `merged_s2`, `identifiable_s2`), `Ctf/LemmaJ` (phase 4b, unit B6,
   lemma J: `line5PairN_spec`, `not_idcCond_of_line5`, `lemmaJ`, `cutSeed`, `sg_cutSeed`,
   `named_of_unread`, `holds_of_unread`, `prob_delta_ne_zero`, `chain_of_path`, `unreadB`,
   `badB`, `latAdjB`, `caseJ`, `UnreadChain`, `exists_chain_unread`, `not_idcCond_of_chain`,

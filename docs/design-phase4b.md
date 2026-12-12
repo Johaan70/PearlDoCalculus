@@ -1919,6 +1919,76 @@ finished without error, and the merge found no clash.
   identifiable query that T1 rejects because it does not merge copies. No residual query was
   found that is identifiable for another reason. R itself stays false as stated (B11).
 
+## B13: the general lemma behind B11, in Lean
+
+Asked by the owner (v4.427): B11's mechanism as one theorem, in four layers, with B11's query
+and B10's two hand-checked suspects as corollaries. No repair of IDC\* is designed here.
+Files `PearlDoCalculus/Ctf/Merge.lean` (324 lines) and `PearlDoCalculus/Examples/MergeRewrite.lean`
+(206 lines); the estimate was about 450. Everything here is **[proved in Lean]**, with no
+`sorry` and no new axiom.
+
+### (a) The rewrite
+
+`Merged G E v s t` is an inductive derivation that the copies `v_s` and `v_t` are merged given
+the evidence `E`, a list of events. Its rules:
+* `set`: `s` and `t` set `v` to the same label;
+* `obs`: `E` contains `v_s = n`, and `t` sets `v` to `n`;
+* `parents`: neither `s` nor `t` sets `v`, and every parent `p` of `v` has `p_s` and `p_t`
+  merged (a latent root that neither sets is merged by this rule, with no premise);
+* `symm` and `trans`.
+
+So a parent may be set in one copy and observed in the other, through its class, which is
+make-cg's condition in SP08's Lemma 24. Copies whose subscripts differ only on vertices that
+are not ancestors are merged by `parents` too, since only the ancestors are visited.
+`Merged.refl` is derived.
+
+`Rewrite G E γ γ'` holds when γ' is γ with the subscript of each event replaced by a merged one,
+on the same vertex and with the same value. The evidence must be events of δ or events of γ that
+γ' keeps unchanged (the hypothesis `hE : ∀ e ∈ E, e ∈ δ ∨ (e ∈ γ ∧ e ∈ γ')`); this covers B11's
+first test (`E = δ`) and B11 with gamma (`E` = δ and the events of gamma it uses).
+
+The rewrite is a derivation, not a function: Lean checks a given γ' and its merges, it does not
+search for them. The search stays in `verification/phase4b_four.py`.
+
+### (b) Soundness of the merges
+
+`Merged.eval_eq`: if `E` holds in a unit `r`, merged copies have the same potential response in
+`r`, for every interpretation of the labels and every model. By induction on the derivation:
+`set` and `obs` are consistency (`eval_of_some` and the event of `E`); `parents` is the
+recursion of `eval` (`eval_of_none`), one response function applied to equal arguments, which
+is composition. So `γ ∧ δ` and `γ' ∧ δ` hold on the same units (`Rewrite.holds_append_iff`).
+
+### (c) Independence
+
+`readsAt G s v` is the set of response functions the event `v_s = n` reads: the ancestors of `v`
+in `G_{S̄}` (`ancCut`) that `s` does not set; `SQuery.reads` is the union over a query. A query
+depends only on them (`dependsOn_holds`, from `eval_eq_of_agree`). If γ' and δ read disjoint
+sets, `P(γ' ∧ δ) = P(γ') P(δ)` in every model (`prob_append_of_disjoint`, from
+`pr_and_of_disjoint`), so `P(γ | δ) = P(γ')` wherever δ is possible (`cond_eq_of_rewrite`).
+The sets are computed, so `decide` checks disjointness on a given graph.
+
+### (d) Identifiability
+
+* `idcAll_of_rewrite`: if `P(γ' | δ)` is identifiable for every set of values, so is
+  `P(γ | δ)`. The labels of γ' must be labels of the query (`hL`); `labelsAt_of_rewrite`
+  reduces this to the labels of the new subscripts.
+* `idcAll_of_rewrite_idcStarA`: the same when `idcStarA` says YES on `(γ', δ)`.
+* `idcAll_of_rewrite_indep` and `idcAll_of_rewrite_check`: with (c), if `P(γ')` is
+  identifiable, for instance when the check says YES on γ'.
+
+### The corollaries
+
+| query | graph | evidence | γ′ | proved |
+|---|---|---|---|---|
+| B11's query | any graph of `RCounter.Shape`; `chain`, `chain03` | δ | `V3_{v2=0} = 1` | `identifiable`, `identifiable_chain`, `identifiable_chain03` |
+| suspect 1 of B10 | `chain03` | `V0 = 1` and δ | `V0 = 1, V3_{v2=0} = 1` | `identifiable_s1` |
+| suspect 2 of B10 | `med3` | `V1_{v0=0} = 1` and δ | `V1_{v0=0} = 1, V3_{v2=1} = 1` | `identifiable_s2` |
+
+In each, γ′ and δ read disjoint response functions and the check says YES on γ′ (both by
+`decide +kernel`), so `P(γ | δ) = P(γ′)`, identified for every set of values. For B11's query
+this reproves `RCounter.identifiable` from the general lemma; `RCounter` itself is unchanged.
+That `idcStarA` says NO on the two suspects is B10's computation, not proved in Lean.
+
 ## Progress
 
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
@@ -2498,3 +2568,14 @@ finished without error, and the merge found no clash.
   * Part A4, a uniform sample: 7 897 of 16 056 units, 40 060 485 queries, 5 404 R suspects, all
     explained by B11 (merges given δ), 0 by B11 with gamma, 0 unexplained.
   * 0 clashes, 0 errors. Part B was not reached.
+* `v4.427`, **unit B13: the general lemma behind B11, in Lean** (asked by the owner; section
+  "B13" above).
+  * `Ctf/Merge`: (a) the merges `Merged` and the rewrite `Rewrite`, with the evidence δ and the
+    events of γ that γ′ keeps; (b) merged copies are equal where the evidence holds, so
+    `γ ∧ δ = γ′ ∧ δ`; (c) γ′ and δ reading disjoint response functions gives
+    `P(γ | δ) = P(γ′)`; (d) identifiability of `P(γ′ | δ)`, or of `P(γ′)` with (c), gives that
+    of `P(γ | δ)`.
+  * `Examples/MergeRewrite`: B11's query (on any graph of its shape) and B10's two suspects are
+    identifiable, for every set of values, as corollaries.
+  * 530 lines in all (estimate about 450, limit 800). No repair of IDC\* is designed. Stopped
+    for the owner.

@@ -180,6 +180,8 @@ public import PearlDoCalculus.Examples.IdcStar153
 public import PearlDoCalculus.Ctf.W4
 public import PearlDoCalculus.Examples.W4Smallest
 public import PearlDoCalculus.Examples.RCounter
+public import PearlDoCalculus.Ctf.Merge
+public import PearlDoCalculus.Examples.MergeRewrite
 public import PearlDoCalculus.Ctf.LemmaJ
 public import PearlDoCalculus.Ctf.Exclusion
 public import PearlDoCalculus.Examples.Exclusion
@@ -357,7 +359,11 @@ themselves print no axioms).
   identifiable: `Examples/W4Smallest` (`Examples.W4Smallest.not_idc_w4`). A suspected
   counterexample to conjecture R, a query that `idcStarA` rejects and that is identifiable:
   `Examples/RCounter` (`Examples.RCounter.idcStarA_chain`,
-  `Examples.RCounter.identifiable_chain`). Lemma J, residual
+  `Examples.RCounter.identifiable_chain`). make-cg's merges, the rewrite of γ they allow,
+  and identifiability through it: `Ctf/Merge` (`Ctf.Merged.eval_eq`,
+  `Ctf.Rewrite.holds_append_iff`, `Ctf.prob_append_of_disjoint`, `Ctf.idcAll_of_rewrite`,
+  `Ctf.idcAll_of_rewrite_check`); B11's query and B10's two suspects as corollaries:
+  `Examples/MergeRewrite`. Lemma J, residual
   queries whose chain keeps δ′ possible are not identifiable, with a computable case test:
   `Ctf/LemmaJ` (`Ctf.lemmaJ`, `Ctf.not_idcCond_of_caseJ`, `Ctf.not_idcCond_of_caseJ_exo`).
   The exclusion restriction `Y(z, a) = Y(z', a)` holds in every model on the graph exactly when
