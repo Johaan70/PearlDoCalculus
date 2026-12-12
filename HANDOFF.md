@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.422` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.423` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1320,6 +1320,10 @@ The theorems are unaffected (`idcStarA` sound, exact outside the residual; lemma
 confirms it, R and R′ are false as stated. B10 (the search that met it) stopped:
 `verification/phase4b_four.py` is committed as it was, with no workflow. B9 is not started. No
 repair is designed. Work stops here for the owner.
+
+v4.423, check C3 is complete: the rerun at 9 000 s (run #7) settled the last three queries.
+Lean's `idcStarA` agrees with the C1 port on all 38 817 queries of D12, with 0 disagreement,
+0 timeout and 0 error, in about 1 550 000 Lean seconds over runs #2 to #7.
 
 The project now has 200 Lean files, 199 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 63 700 lines (v4.422). The largest file, `ADMG/MSep.lean`,

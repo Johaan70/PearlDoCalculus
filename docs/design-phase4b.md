@@ -2334,6 +2334,7 @@ Searched on 11 December 2026 (six web searches, and the sources below read).
   * **Three queries are undecided**: `d9-48-3`, `d9-263-0` and `d9-163-0`, all of D9. They
     are being run again at 9 000 s (run #7, `48823635591`; run #6 stopped at the check of
     its inputs and ran no query).
+  * Settled by run #7: see v4.423.
 * `v4.421`, **unit B8: case D-open** (asked by the owner; section "B8" above; no Lean).
   * **Independent noise separates none of the 139**, whatever the rates and laws [proved
     by lemma B8.1, given `idcStarA`'s YES on the chain's graph; checked on all 311 chains].
@@ -2360,3 +2361,11 @@ Searched on 11 December 2026 (six web searches, and the sources below read).
   * B10's script `verification/phase4b_four.py` is committed as it was; B10 has no workflow, and
     B9 is not started.
   * No repair is proposed. Stopped for the owner.
+* `v4.423`, **check C3 is complete** (reported by the owner). The rerun at 9 000 s (run #7,
+  `48823635591`) settled the last three queries, `d9-48-3`, `d9-263-0` and `d9-163-0`.
+  * **Lean's `idcStarA` agrees with the C1 port on all 38 817 queries of D12**: 0 disagree,
+    0 timeout, 0 error, 0 skipped.
+  * *Cost* over runs #2 to #7: about 1 550 000 Lean seconds (some 430 hours).
+  * What it shows: the Lean definition `idcStarA` and the Python port of C1 compute the same
+    answer on every query of D12's corpus, so D12's results about the port (exact on the
+    corpus, the residual of 8 219 queries) hold for Lean's `idcStarA` as well.
