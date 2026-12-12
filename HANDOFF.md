@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.427` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.428` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1360,6 +1360,12 @@ response functions of the ancestors of its vertex in `G_{S̄}` outside `S` (`SQu
 is `P(γ | δ)` (`idcAll_of_rewrite`, `idcAll_of_rewrite_idcStarA`); with (c), if the check says
 YES on γ' (`idcAll_of_rewrite_check`). Corollaries: B11's query on any graph of its shape, and
 B10's two suspects, identifiable for every set of values. No repair of IDC\* is designed.
+
+v4.428, B10: inputs for a second run (`docs/design-phase4b.md`, section "B10"). In
+`four-vertices.yml`, `part_a` = no skips part A; `a4_order` = reverse takes each shard's part A4
+order from its end, so it reaches the units the first run did not; `b_share` keeps a percent of
+the budget for part B; `previous`, the first run's id, makes the last job check that part A4 of
+the two runs is disjoint in every shard. The defaults keep the first run's behaviour.
 
 The project now has 202 Lean files, 201 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 64 200 lines (v4.427). The largest file, `ADMG/MSep.lean`,

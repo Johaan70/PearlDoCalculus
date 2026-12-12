@@ -1919,6 +1919,28 @@ finished without error, and the merge found no clash.
   identifiable query that T1 rejects because it does not merge copies. No residual query was
   found that is identifiable for another reason. R itself stays false as stated (B11).
 
+### Inputs for a second run (v4.428)
+
+Four inputs of `four-vertices.yml`, whose defaults keep the first run's behaviour:
+* `part_a` (`yes`/`no`): `no` skips part A, which the first run completed.
+* `a4_order` (`forward`/`reverse`): each shard takes its units for part A4 in a fixed random
+  order; `reverse` takes the same order from its end. Tasks start in that order, and every task
+  that starts either ends and is counted or is given up. So a run reached at most the first
+  `units of part A4 + tasks given up` units of its order. Two runs with opposite orders reached
+  disjoint sets in a shard when those numbers add up to at most the shard's units.
+* `b_share` (percent, 0 to 100): no task of part A or A4 starts in the last `b_share` percent of
+  the budget, which goes to part B. Part B now counts its queries by number of events
+  (`B queries of k events`), so the report shows whether five-event queries were reached.
+* `previous` (a run id, empty by default): the last job downloads that run's shard files and
+  checks the rule above in every shard; it fails if the two runs are not shown disjoint, or are
+  not comparable (another number of shards or units, or the same order).
+
+Tests here [checked]: shard 3 of 20 with 2 units and the defaults ran parts A, A4 and B as
+before (65 of 2 800 part-B queries had five events). The same with `part_a` = no, `a4_order` =
+reverse and `b_share` = 50 skipped part A. With `b_share` = 100 no A4 task started. The merge's
+check passed on files with 1 + 1 of 2 units, and failed on 2 + 2 of 2 and on two runs with the
+same order.
+
 ## B13: the general lemma behind B11, in Lean
 
 Asked by the owner (v4.427): B11's mechanism as one theorem, in four layers, with B11's query
@@ -2579,3 +2601,7 @@ That `idcStarA` says NO on the two suspects is B10's computation, not proved in 
     identifiable, for every set of values, as corollaries.
   * 530 lines in all (estimate about 450, limit 800). No repair of IDC\* is designed. Stopped
     for the owner.
+* `v4.428`, **B10: inputs for a second run** (asked by the owner; section "B10" above, "Inputs
+  for a second run"). `part_a`, `a4_order`, `b_share` and `previous` in `four-vertices.yml`,
+  with defaults that keep the first run's behaviour; the last job checks that part A4 is
+  disjoint from the first run's, shard by shard. Tested on a tiny shard.

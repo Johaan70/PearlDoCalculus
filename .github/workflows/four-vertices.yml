@@ -13,6 +13,11 @@ name: B10, search on four vertices
 # The last job adds up the shards and lists the suspects; it fails on an R suspect that neither
 # B11 test explains, a clash (separated, and identifiable by a B11 test), an error, or a missing
 # shard.
+# For a second run (v4.428): `part_a` = no skips part A; `a4_order` = reverse takes each shard's A4
+# order from its end, so it reaches the units the first run did not; `b_share` keeps that percent
+# of the budget for part B; `previous`, the id of the first run, makes the last job check that the
+# A4 units of the two runs are disjoint in every shard (and fail if not). The defaults keep the
+# behaviour of the first run.
 
 on:
   workflow_dispatch:
@@ -29,9 +34,26 @@ on:
         description: 'Units per shard (0 = all; 2 for a quick test)'
         required: true
         default: '0'
+      part_a:
+        description: 'Run part A (yes / no)'
+        required: true
+        default: 'yes'
+      a4_order:
+        description: 'Order of part A4 in each shard (forward = as the first run / reverse = from its end)'
+        required: true
+        default: 'forward'
+      b_share:
+        description: 'Percent of the budget kept for part B (0 to 100)'
+        required: true
+        default: '0'
+      previous:
+        description: 'Id of the run with the other A4 order, to check that the A4 units are disjoint (empty = no check)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
+  actions: read # to download the shards of the previous run
 
 jobs:
   plan:
@@ -45,13 +67,21 @@ jobs:
           N: ${{ inputs.shards }}
           B: ${{ inputs.budget }}
           U: ${{ inputs.units }}
+          PA: ${{ inputs.part_a }}
+          AO: ${{ inputs.a4_order }}
+          BS: ${{ inputs.b_share }}
+          PR: ${{ inputs.previous }}
         run: |
           set -euo pipefail
-          for x in "$N" "$B" "$U"; do
+          case "$PA" in yes|no) ;; *) echo "part_a must be yes or no"; exit 1;; esac
+          case "$AO" in forward|reverse) ;; *) echo "a4_order must be forward or reverse"; exit 1;; esac
+          case "$PR" in *[!0-9]*) echo "previous must be a run id (a number) or empty"; exit 1;; esac
+          for x in "$N" "$B" "$U" "$BS"; do
             case "$x" in ''|*[!0-9]*) echo "inputs must be numbers"; exit 1;; esac
           done
           if [ "$N" -lt 1 ] || [ "$N" -gt 20 ]; then echo "shards must be 1 to 20"; exit 1; fi
           if [ "$B" -lt 1 ] || [ "$B" -gt 300 ]; then echo "budget must be 1 to 300"; exit 1; fi
+          if [ "$BS" -gt 100 ]; then echo "b_share must be 0 to 100"; exit 1; fi
           echo "shards=$(python3 -c "print(list(range($N)))")" >> "$GITHUB_OUTPUT"
 
   shard:
@@ -71,12 +101,17 @@ jobs:
           N: ${{ inputs.shards }}
           B: ${{ inputs.budget }}
           U: ${{ inputs.units }}
+          PA: ${{ inputs.part_a }}
+          AO: ${{ inputs.a4_order }}
+          BS: ${{ inputs.b_share }}
         run: |
           set -euo pipefail
           python3 --version; nproc
           units=(); if [ "$U" -gt 0 ]; then units=(--units "$U"); fi
+          pa=1; if [ "$PA" = no ]; then pa=0; fi
           python3 -I verification/phase4b_four.py verification shard "$SHARD" "$N" \
-            "shard-$SHARD.json" --budget "$((B * 60))" "${units[@]}"
+            "shard-$SHARD.json" --budget "$((B * 60))" "${units[@]}" --part-a "$pa" \
+            --a4-order "$AO" --b-share "$(python3 -c "print($BS / 100)")"
 
       - name: Upload the shard's results
         if: always()
@@ -100,14 +135,26 @@ jobs:
           merge-multiple: true
           path: shards
 
+      - name: Download the previous run's shards
+        if: inputs.previous != ''
+        uses: actions/download-artifact@v8
+        with:
+          pattern: four-vertices-shard-*
+          merge-multiple: true
+          run-id: ${{ inputs.previous }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: previous
+
       - name: Add up the shards and list the suspects
         env:
           N: ${{ inputs.shards }}
+          PR: ${{ inputs.previous }}
         run: |
           set -euo pipefail
           mkdir -p shards
+          prev=(); if [ -n "$PR" ]; then prev=(--previous previous); fi
           python3 -I verification/phase4b_four.py verification merge shards --shards "$N" \
-            --summary "$GITHUB_STEP_SUMMARY" | tee report.txt
+            --summary "$GITHUB_STEP_SUMMARY" "${prev[@]}" | tee report.txt
 
       - name: Upload the report and the shards' results
         if: always()

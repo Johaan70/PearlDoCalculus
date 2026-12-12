@@ -4,14 +4,20 @@ conjectures R and R' on graphs with four observed vertices, in shards on GitHub 
 
 Usage:
   python3 -I verification/phase4b_four.py verification shard K N OUT [--budget S] [--jobs J]
-          [--units L] [--full 0]
+          [--units L] [--full 0] [--part-a 0] [--a4-order reverse] [--b-share F]
       Shard K of N. Part A: its share of the full corpus; then, until S seconds are used up
       (default 14400), part A4 on the same units in random order, then part B: samples.
       --units L: only the first L units (a test). --full 0: no part A or A4. --jobs J:
-      processes (default: the number of CPUs).
+      processes (default: the number of CPUs). --part-a 0: no part A. --a4-order reverse:
+      part A4 takes the same order from its end, so that it reaches the units a run with the
+      default order did not (checked by merge --previous). --b-share F: the last fraction F of
+      the budget (0 to 1, default 0) is kept for part B; no task of part A or A4 starts then.
   python3 -I verification/phase4b_four.py verification merge DIR [--shards N] [--summary F]
+          [--previous PDIR]
       Adds up the shards' results and lists the suspects. Exit 1 if there is an R suspect that
-      neither B11 test explains, a clash, an error, or fewer than N shard files.
+      neither B11 test explains, a clash, an error, or fewer than N shard files. --previous
+      PDIR: the shard files of an earlier run with the other A4 order; exit 1 unless, in every
+      shard, the units part A4 reached in the two runs are disjoint.
   python3 -I verification/phase4b_four.py verification query PA BI GAMMA DELTA
       One query, as a suspect is printed: what the search finds for its line-5 pair.
 
@@ -340,7 +346,9 @@ def part_b(arg):
                 k = rng.choice((1, 1, 2))
                 g, d = rng.sample(ev, k), rng.sample(ev, 4 - k)
                 part = 'B other'
-            query(D, sorted(set(g)), sorted(set(d)), part, st, bad)
+            g, d = sorted(set(g)), sorted(set(d))
+            st[f'B queries of {len(g) + len(d)} events'] += 1
+            query(D, g, d, part, st, bad)
     return st, bad
 
 
@@ -356,6 +364,11 @@ def run(task):
 def shard(k, N_, out, opt):
     t0, GS = time.time(), graphs()
     deadline = t0 + float(opt.get('--budget', 14400))
+    share = float(opt.get('--b-share', 0))
+    assert 0 <= share <= 1, '--b-share must be between 0 and 1'
+    switch = deadline - share * (deadline - t0)  # no task of part A or A4 starts after this
+    reverse = opt.get('--a4-order', 'forward') == 'reverse'
+    assert opt.get('--a4-order', 'forward') in ('forward', 'reverse')
     units = []
     if opt.get('--full', '1') != '0':
         for pa, bi in GS:
@@ -368,9 +381,15 @@ def shard(k, N_, out, opt):
     st, bad = Counter(), []
 
     def tasks():
-        for u in mine:
-            yield 'A', u
-        for u in random.Random(f'A4|{k}').sample(mine, len(mine)):
+        if opt.get('--part-a', '1') != '0':
+            for u in mine:
+                if time.time() >= switch:
+                    break
+                yield 'A', u
+        order = random.Random(f'A4|{k}').sample(mine, len(mine))
+        for u in (order[::-1] if reverse else order):
+            if time.time() >= switch:
+                break
             yield 'A4', u
         for j in itertools.count():
             yield 'B', (f'{k}|{j}', 400, GS)
@@ -394,7 +413,7 @@ def shard(k, N_, out, opt):
                 break
     with open(out, 'w', encoding='utf-8') as fh:
         json.dump({'shard': k, 'of': N_, 'units': len(mine), 'seconds': round(time.time() - t0),
-                   'stats': st, 'list': bad}, fh)
+                   'a4 order': 'reverse' if reverse else 'forward', 'stats': st, 'list': bad}, fh)
     report([st], bad, len(mine))
     return 0
 
@@ -429,14 +448,50 @@ def merge(d, opt):
     text = report([Counter(x['stats']) for x in data], bad, sum(x['units'] for x in data))
     missing = int(opt.get('--shards', 0)) - len(data)
     fail = missing > 0 or any(b[0] in ('R', 'clash', 'error') for b in bad)
+    ok = True
+    if '--previous' in opt:
+        ok, text2 = previous(data, opt['--previous'])
+        print(text2)
+        text += '\n\n' + text2
     last = f'B10: {len(data)} shards' + (f', {missing} MISSING' if missing > 0 else '') + \
         (': LOOK AT THE SUSPECTS, CLASHES AND ERRORS' if fail else
-         ': no R suspect that the B11 tests do not explain, no clash')
+         ': no R suspect that the B11 tests do not explain, no clash') + \
+        ('' if ok else '; PART A4 NOT SHOWN DISJOINT FROM THE PREVIOUS RUN')
+    fail = fail or not ok
     print(last)
     if '--summary' in opt:
         with open(opt['--summary'], 'a', encoding='utf-8') as fh:
             fh.write(f'**{last}**\n\n```\n{text}\n```\n')
     return 1 if fail else 0
+
+
+def previous(data, pdir):
+    """Part A4 takes the units of a shard in one fixed order (forward) or from its end (reverse).
+    Tasks start in order, and a task that started either ends and is counted, or is given up, so
+    the units a run reached lie in the first `done + given up` of its order. Two runs with opposite
+    orders reached disjoint sets of units in a shard if those two numbers add up to at most the
+    shard's units."""
+    old = {}
+    for f in sorted(f for f in os.listdir(pdir) if f.endswith('.json')):
+        with open(os.path.join(pdir, f), encoding='utf-8') as fh:
+            x = json.load(fh)
+        old[x['shard']] = x
+    lines, ok = [], True
+    for x in sorted(data, key=lambda x: x['shard']):
+        y = old.get(x['shard'])
+        reach = lambda z: z['stats'].get('units of part A4', 0) + z['stats'].get('tasks given up', 0)
+        if y is None or y['of'] != x['of'] or y['units'] != x['units'] or \
+                y.get('a4 order', 'forward') == x.get('a4 order', 'forward'):
+            ok = False
+            lines.append(f'shard {x["shard"]}: NOT COMPARABLE with the previous run')
+            continue
+        a, b = reach(y), reach(x)
+        ok = ok and a + b <= x['units']
+        lines.append(f'shard {x["shard"]}: part A4 reached at most {a} (previous) + {b} (this run) '
+                     f'of {x["units"]} units: ' + ('disjoint' if a + b <= x['units'] else 'MAY OVERLAP'))
+    head = ('part A4: DISJOINT from the previous run in every shard' if ok else
+            'part A4: NOT SHOWN DISJOINT from the previous run')
+    return ok, '\n'.join([head] + lines)
 
 
 def main():
