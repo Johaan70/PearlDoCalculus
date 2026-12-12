@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.424` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.425` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1334,6 +1334,12 @@ forces values that, by make-cg's merges, rewrite gamma, and `decide` says YES); 
 it does not explain, and clashes, are listed apart and fail the run. Tested here on a tiny
 shard, and on D12's 8 219 residual queries (no clash). The owner starts it. No repair is
 designed. Work stops here for the owner.
+
+v4.425, B10's test extended. The owner's test run (2 shards of 2 units) had no error and no
+clash; B11 explained 5 R suspects and 2 not. Both are identifiable when gamma's own events help
+force the value (`docs/design-phase4b.md`, section "B10"). The second test `b11_gamma` rewrites
+one event of gamma with the merges given δ and the rest of gamma, which it keeps; its rows are
+"R, B11 with gamma". Neither test says YES on D12's 8 219 residual queries.
 
 The project now has 200 Lean files, 199 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 63 700 lines (v4.422). The largest file, `ADMG/MSep.lean`,

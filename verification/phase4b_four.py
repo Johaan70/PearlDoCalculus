@@ -11,7 +11,7 @@ Usage:
       processes (default: the number of CPUs).
   python3 -I verification/phase4b_four.py verification merge DIR [--shards N] [--summary F]
       Adds up the shards' results and lists the suspects. Exit 1 if there is an R suspect that
-      B11 does not explain, a clash, an error, or fewer than N shard files.
+      neither B11 test explains, a clash, an error, or fewer than N shard files.
   python3 -I verification/phase4b_four.py verification query PA BI GAMMA DELTA
       One query, as a suspect is printed: what the search finds for its line-5 pair.
 
@@ -44,8 +44,10 @@ B11's mechanism, on every case-D query (`b11`): make-cg's merges on every variab
 delta, give the variables equal wherever delta holds (composition and exclusion, with the
 values delta forces). If delta forces gamma's labels, or gamma rewritten with such variables
 gets YES from `decide` (on the query, else on its line-5 pair), the query is identifiable
-(idcStarA is sound). An R suspect so explained is listed apart ("R, B11"); a separated query
-that B11 explains is a "clash", which means a bug.
+(idcStarA is sound). If not, `b11_gamma` tries the same with gamma's own events: one event of
+gamma is rewritten with the merges given delta and the rest of gamma, which is kept. An R
+suspect so explained is listed apart ("R, B11", "R, B11 with gamma"); a separated query that
+either explains is a "clash", which means a bug.
 """
 import itertools
 import json
@@ -221,6 +223,34 @@ def b11(D, g, d, cap=64):
     return None
 
 
+def b11_gamma(D, g, d, cap=64):
+    """B11's mechanism with gamma's own events: one event e of gamma is rewritten with the
+    merges given delta and the rest of gamma. The rest is kept in gamma', so gamma' and delta
+    is the same event as gamma and delta. Returns how, as `b11`, or None."""
+    g, d = O.R.norm(D.G, g), O.R.norm(D.G, d)
+    if g is None or d is None:
+        return None  # b11 has decided these
+    g = sorted(set(g))
+    for i, (v, s, x) in enumerate(g):
+        rest = g[:i] + g[i + 1:]
+        m = merged_classes(D.G, rest + d)
+        if not m:
+            return 'gamma and delta impossible'
+        U, find, value = m
+        c = find((v, s))
+        if c in value and value[c] != x:
+            return 'gamma and delta impossible'
+        tries = [rest] if c in value else [
+            sorted(set(rest + [(*u, x)])) for u in
+            sorted((u for u in U if find(u) == c and u != (v, s)), key=lambda u: (-len(u[1]), u))]
+        for g2 in tries[:cap]:
+            if not g2:
+                return 'forced'
+            if D.decide(g2, d)[0] == 'YES':
+                return repr(g2)
+    return None
+
+
 def query(D, g, d, part, st, bad):
     st[part + ' queries'] += 1
     _, how, pair, _ = D.decide(g, d)
@@ -235,17 +265,22 @@ def query(D, g, d, part, st, bad):
     st[part + ' case D, no chain built'] += chains == 0
     notes, t0 = [], time.time()
     kind = classify(D, *pair, st, notes)
-    hb = b11(D, g, d)
-    if hb is None and list(pair) != [g, d]:
-        hb = b11(D, *pair)
-        hb = hb and 'on the line-5 pair: ' + hb
-    st[f'{part} case D: {kind}' + (', B11 says YES' if hb else '')] += 1
+    hb, how = None, ''
+    for test, name in ((b11, 'B11'), (b11_gamma, 'B11 with gamma')):
+        hb = test(D, g, d)
+        if hb is None and list(pair) != [g, d]:
+            hb = test(D, *pair)
+            hb = hb and 'on the line-5 pair: ' + hb
+        if hb:
+            how = name
+            break
+    st[f'{part} case D: {kind}' + (f', {how} says YES' if hb else '')] += 1
     st['seconds on case D'] += round(time.time() - t0, 3)
     row = [[list(x) for x in D.G.pa], D.G.bi, repr(g), repr(d), repr(pair)]
     if kind is None:
-        bad.append(['R', None, *row] if hb is None else ['R, B11', 'B11 ' + hb, *row])
+        bad.append(['R', None, *row] if hb is None else [f'R, {how}', f'{how} {hb}', *row])
     elif hb:  # a witness, and a YES: one of the two is wrong
-        bad.append(['clash', f'{kind}; B11 {hb}', *row])
+        bad.append(['clash', f'{kind}; {how} {hb}', *row])
     elif kind not in ('rescue 1', 'rescue 2', 'noise'):
         bad.append(['correlated' if kind == 'correlated' else "R'", kind, *row])
     if notes:
@@ -369,9 +404,10 @@ def report(stats, bad, units):
     lines = [f'part A: {st["units of part A"]} of {units} units done',
              f'part A4: {st["units of part A4"]} of {units} units done', '']
     lines += [f'{a}: {round(st[a])}' for a in sorted(st)] + ['']
-    for tag, what in (('R', 'R SUSPECTS NOT EXPLAINED BY B11: nothing separates, B11 says no'),
-                      ('clash', 'CLASHES: separated, and identifiable by B11'),
+    for tag, what in (('R', 'R SUSPECTS NOT EXPLAINED: nothing separates, both B11 tests say no'),
+                      ('clash', 'CLASHES: separated, and identifiable by a B11 test'),
                       ('R, B11', 'R suspects explained by B11: identifiable'),
+                      ('R, B11 with gamma', 'R suspects explained by B11 with gamma: identifiable'),
                       ("R'", "R' suspects: only D12's generators separate"),
                       ('fact (a)', 'fact (a) of B7.2 fails on some chain'), ('error', 'ERRORS'),
                       ('correlated', 'only correlated noise separates')):
@@ -395,7 +431,7 @@ def merge(d, opt):
     fail = missing > 0 or any(b[0] in ('R', 'clash', 'error') for b in bad)
     last = f'B10: {len(data)} shards' + (f', {missing} MISSING' if missing > 0 else '') + \
         (': LOOK AT THE SUSPECTS, CLASHES AND ERRORS' if fail else
-         ': no R suspect that B11 does not explain, no clash')
+         ': no R suspect that the B11 tests do not explain, no clash')
     print(last)
     if '--summary' in opt:
         with open(opt['--summary'], 'a', encoding='utf-8') as fh:
@@ -416,7 +452,8 @@ def main():
     print(v, how, pair, RC.case_of(D, *pair) if how == 'residual' else '')
     if how == 'residual':
         print('separated by:', classify(D, *pair, st, []), dict(st))
-        print('B11:', b11(D, g, d), '| on the line-5 pair:', b11(D, *pair))
+        for test in (b11, b11_gamma):
+            print(test.__name__, test(D, g, d), '| on the line-5 pair:', test(D, *pair))
     return 0
 
 

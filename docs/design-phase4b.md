@@ -1853,6 +1853,14 @@ A suspect so explained is listed as "R, B11". An **R suspect that B11 does not e
 listed apart and fails the run, and so does a **clash**: a query that something separates and
 that B11 explains, which would mean a bug.
 
+**B11 with gamma** (v4.425, `b11_gamma`), tried when the first test says no. The value that
+rewrites gamma may be forced by δ together with gamma's own events. One event `e` of gamma at a
+time is rewritten with the merges given δ and the rest of gamma, and the rest is kept in γ′
+[argued: on `(γ ∖ e) ∧ δ` the merged variables are equal, by step 1, so `γ′ ∧ δ` and `γ ∧ δ`
+are the same event]. If the rest and δ force `e`'s label, γ′ is the rest (or the query has
+probability 0). Its rows are listed as "R, B11 with gamma"; a YES on a separated query is a
+clash, as before.
+
 ### Tests here [checked]
 
 * B11's query: explained on both graphs, by `γ′ = V3_{v0=0} = 1` (equal to γ wherever δ holds).
@@ -1862,6 +1870,31 @@ that B11 explains, which would mean a bug.
   5 323 A4 queries and 2 800 of part B; no suspect, no clash, no error. The merge passed on it,
   and failed, as it should, on a missing shard and on a made-up unexplained R suspect.
 * The workflow itself was not run here: GitHub Actions only.
+
+### The owner's test run, and its two suspects
+
+The owner ran the workflow with 2 shards of 2 units (v4.424's code): 4 units of parts A and A4,
+and 68 400 queries of part B. No error, no clash. Five R suspects were explained by B11, all
+four-event queries of part B, so B11's query is not a single case. **Two were not**, both in
+part B; both are explained by B11 with gamma [argued by hand; `decide` says YES on γ′, checked]:
+
+1. Chain `V0 → V1 → V2 → V3` with `V0 ↔ V3`:
+   `P(V0 = 1, V3 = 1 | V2_{v0=1} = 0, V2_{v1=0} = 1)`.
+   Gamma's `V0 = 1` gives `V2 = V2_{v0=1}` by consistency, and δ makes it `0`; so `V3 = V3_{v2=0}`
+   on γ ∧ δ. With `γ′ = {V0 = 1, V3_{v2=0} = 1}`, γ′ reads `U0`, `U3` and the latent of
+   `V0 ↔ V3`, δ reads `U1` and `U2`, so `P(γ | δ) = P(V0 = 1, V3_{v2=0} = 1)`, which is identified.
+2. `V0 → V1`, `V0, V1 → V2`, `V2 → V3`, no latents:
+   `P(V1_{v0=0} = 1, V3_{v0=0} = 1 | V2_{v0=0,v1=1} = 1, V2_{v1=0} = 0)`.
+   Gamma's `V1_{v0=0} = 1` gives `V2_{v0=0} = V2_{v0=0,v1=1}`, and δ makes it `1`; so
+   `V3_{v0=0} = V3_{v2=1}` on γ ∧ δ. γ′ = `{V1_{v0=0} = 1, V3_{v2=1} = 1}` reads `U1` and `U3`,
+   δ reads `U0` and `U2`, so `P(γ | δ) = P(V1 = 1 | V0 = 0) · P(V3 = 1 | V2 = 1)`.
+
+In both, the event that the merge uses stays in γ′. `b11_gamma` picks other members of the same
+classes (`V3_{v0=1}`, `V3_{v0=0,v1=1}`), equal to γ's variable on γ ∧ δ, and `decide` says YES.
+
+Tests of v4.425 [checked]: both suspects are explained by B11 with gamma and tagged so; B11's
+query is still explained by the first test; both tests say no on all of D12's 8 219 residual
+queries (no clash); a tiny shard and its merge ran without error.
 
 ## Progress
 
@@ -2429,3 +2462,10 @@ that B11 explains, which would mean a bug.
   * **B11's test** on every case-D query; R suspects it does not explain, and clashes, are
     listed apart and fail the run.
   * Tested here on a tiny shard and on D12; the full run is the owner's. Stopped for the owner.
+* `v4.425`, **B10's test extended: B11 with gamma** (asked by the owner after the test run of
+  v4.424; section "B10" above).
+  * The owner's run of 2 shards of 2 units: no error, no clash, 5 R suspects explained by B11,
+    2 not. Both are explained by hand when δ and gamma's own events force the value.
+  * `b11_gamma`: one event of gamma is rewritten with the merges given δ and the rest of gamma,
+    which is kept. Listed as "R, B11 with gamma".
+  * D12's 8 219 residual queries: no YES from either test. The full run is the owner's.
