@@ -1896,6 +1896,29 @@ Tests of v4.425 [checked]: both suspects are explained by B11 with gamma and tag
 query is still explained by the first test; both tests say no on all of D12's 8 219 residual
 queries (no clash); a tiny shard and its merge ran without error.
 
+### The full run [reported by the owner]
+
+The owner ran `four-vertices.yml` with v4.425's code (B11's test and B11 with gamma). Every shard
+finished without error, and the merge found no clash.
+
+| part | units | queries | case D | R suspects | B11 | B11 with gamma | unexplained | clash | error |
+|---|---|---|---|---|---|---|---|---|---|
+| A, whole corpus | 16 056 of 16 056 | 12 031 508 | 398 438 | 0 | 0 | 0 | 0 | 0 | 0 |
+| A4, uniform sample | 7 897 of 16 056 | 40 060 485 | | 5 404 | 5 404 | 0 | 0 | 0 | 0 |
+| B | not reached | | | | | | | | |
+
+* **Part A is complete.** On every query of two or three events on four observed vertices
+  (labels in {0, 1}, at most two subscript vertices) conjecture R has **no suspect at all**:
+  every residual query of case D has an exact witness.
+* **Part A4** reached 7 897 of the 16 056 units, a uniform sample, each unit complete. All 5 404
+  R suspects are explained by B11's first test (merges given δ); none needed gamma's own events,
+  and none is unexplained.
+* **Part B** was not reached: part A4 used the time. The two suspects of the owner's test run,
+  which came from part B, are therefore the only ones known that need B11 with gamma.
+* What it says [argued]: on this corpus every counterexample to R found is of B11's kind, an
+  identifiable query that T1 rejects because it does not merge copies. No residual query was
+  found that is identifiable for another reason. R itself stays false as stated (B11).
+
 ## Progress
 
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
@@ -2469,3 +2492,9 @@ queries (no clash); a tiny shard and its merge ran without error.
   * `b11_gamma`: one event of gamma is rewritten with the merges given δ and the rest of gamma,
     which is kept. Listed as "R, B11 with gamma".
   * D12's 8 219 residual queries: no YES from either test. The full run is the owner's.
+* `v4.426`, **B10's full run** (reported by the owner; section "B10" above, "The full run").
+  * Part A, the whole corpus: 16 056 units, 12 031 508 queries, 398 438 in case D, **no R
+    suspect**.
+  * Part A4, a uniform sample: 7 897 of 16 056 units, 40 060 485 queries, 5 404 R suspects, all
+    explained by B11 (merges given δ), 0 by B11 with gamma, 0 unexplained.
+  * 0 clashes, 0 errors. Part B was not reached.
