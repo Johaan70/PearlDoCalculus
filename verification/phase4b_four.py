@@ -6,18 +6,21 @@ Usage:
   python3 -I verification/phase4b_four.py verification shard K N OUT [--budget S] [--jobs J]
           [--units L] [--full 0]
       Shard K of N. Part A: its share of the full corpus; then, until S seconds are used up
-      (default 14400), part B: samples. --units L: only the first L units of part A (a
-      test). --full 0: no part A. --jobs J: processes (default: the number of CPUs).
+      (default 14400), part A4 on the same units in random order, then part B: samples.
+      --units L: only the first L units (a test). --full 0: no part A or A4. --jobs J:
+      processes (default: the number of CPUs).
   python3 -I verification/phase4b_four.py verification merge DIR [--shards N] [--summary F]
-      Adds up the shards' results and lists the suspects. Exit 1 if there is an R suspect, an
-      error, or fewer than N shard files.
+      Adds up the shards' results and lists the suspects. Exit 1 if there is an R suspect that
+      B11 does not explain, a clash, an error, or fewer than N shard files.
   python3 -I verification/phase4b_four.py verification query PA BI GAMMA DELTA
       One query, as a suspect is printed: what the search finds for its line-5 pair.
 
 Part A: every ADMG with four observed vertices, up to renaming (1 567), and on it every query of
 two or three events, gamma and delta nonempty, at most two subscript vertices per event, labels
 in {0, 1}, up to swapping the two labels at a vertex. A unit is a graph and a first event of
-gamma. Part B: random queries of four or five events. Three in four are `linked`: a path of two
+gamma. Part A4: on the same units, every query of four events with gamma one event and delta
+three (the shape of B11's query); it does not fit in one run, and the units it reaches are a
+uniform sample, since each shard takes its units in random order. Part B: random queries of four or five events. Three in four are `linked`: a path of two
 or three bidirected edges a - b - c (- d) whose nonadjacent vertices share no latent; gamma is
 one event at a descendant of a, and delta has an event at a descendant of each inner vertex
 (so that the path can be open given delta) and one or two at descendants of the last.
@@ -36,6 +39,13 @@ a counterexample: the search is random. All arithmetic is exact, so whatever sep
 proof for that query, by lemmas B8.2 and B8.4 (their P* agreement is not recomputed here).
 Fact (a) of B7.2 is checked on every chain that is tried; where it fails, the query is listed
 ("fact (a)").
+
+B11's mechanism, on every case-D query (`b11`): make-cg's merges on every variable of G, given
+delta, give the variables equal wherever delta holds (composition and exclusion, with the
+values delta forces). If delta forces gamma's labels, or gamma rewritten with such variables
+gets YES from `decide` (on the query, else on its line-5 pair), the query is identifiable
+(idcStarA is sound). An R suspect so explained is listed apart ("R, B11"); a separated query
+that B11 explains is a "clash", which means a bug.
 """
 import itertools
 import json
@@ -146,6 +156,71 @@ def classify(D, g, d, st, notes):
     return w[0] if w else None
 
 
+def merged_classes(G, d):
+    """make-cg's merges (SP08, Lemma 24) on every variable (v, s) of G, given delta: two
+    copies of a vertex are merged when each parent is fixed to, observed (by a class that
+    delta fixes) to be, or merged into the same thing. Merged variables are equal wherever
+    delta holds. Returns (variables, find, value), value[class] the label delta forces; None
+    if delta forces two labels on one class."""
+    U = set()
+    for v in range(G.n):
+        others = [u for u in range(G.n) if u != v]
+        for k in range(G.n):
+            for X in itertools.combinations(others, k):
+                for xs in itertools.product((0, 1), repeat=k):
+                    U.add((v, P.minimize(G, v, tuple(zip(X, xs)))))
+    up, value = {u: u for u in U}, {}
+
+    def find(u):
+        while up[u] != u:
+            u = up[u]
+        return u
+    for v, s, x in d:
+        if value.setdefault(find((v, s)), x) != x:
+            return None
+
+    def key(w, s):
+        sd = dict(s)
+        return tuple(sd[p] if p in sd else value.get(c, ('c', c))
+                     for p in G.pa[w] for c in [None if p in sd else find((p, P.minimize(G, p, s)))])
+    changed = True
+    while changed:
+        changed, first = False, {}
+        for u in sorted(U):
+            a, b = find(first.setdefault((u[0], key(*u)), u)), find(u)
+            if a != b:
+                if a in value and b in value and value[a] != value[b]:
+                    return None
+                up[b], changed = a, True
+                if b in value:
+                    value[a] = value.pop(b)
+    return U, find, value
+
+
+def b11(D, g, d, cap=64):
+    """B11's mechanism: delta forces values that, by composition (the merges), give gamma's
+    variables other subscripts. Returns how, if some rewriting gamma' has P(gamma | delta) =
+    P(gamma' | delta) and decide says YES on (gamma', delta) (sound, as idcStarA is), or
+    delta forces gamma's labels (P = 0 or 1); else None."""
+    g, d = O.R.norm(D.G, g), O.R.norm(D.G, d)
+    m = d is not None and merged_classes(D.G, d)
+    if not m:
+        return 'delta impossible'
+    if g is None:
+        return 'forced'
+    U, find, value = m
+    cls = [find((v, s)) for v, s, _ in g]
+    if all(c in value for c in cls):
+        return 'forced'
+    opts = [[(v, s)] + sorted((u for u in U if find(u) == c and u != (v, s)),
+                              key=lambda u: (-len(u[1]), u)) for (v, s, _), c in zip(g, cls)]
+    for choice in itertools.islice(itertools.product(*opts), 1, cap + 1):
+        g2 = sorted(set((v, s, x) for (v, s), (_, _, x) in zip(choice, g)))
+        if D.decide(g2, d)[0] == 'YES':
+            return repr(g2)
+    return None
+
+
 def query(D, g, d, part, st, bad):
     st[part + ' queries'] += 1
     _, how, pair, _ = D.decide(g, d)
@@ -160,11 +235,19 @@ def query(D, g, d, part, st, bad):
     st[part + ' case D, no chain built'] += chains == 0
     notes, t0 = [], time.time()
     kind = classify(D, *pair, st, notes)
-    st[f'{part} case D: {kind}'] += 1
+    hb = b11(D, g, d)
+    if hb is None and list(pair) != [g, d]:
+        hb = b11(D, *pair)
+        hb = hb and 'on the line-5 pair: ' + hb
+    st[f'{part} case D: {kind}' + (', B11 says YES' if hb else '')] += 1
     st['seconds on case D'] += round(time.time() - t0, 3)
-    if kind not in ('rescue 1', 'rescue 2', 'noise'):
-        tag = 'R' if kind is None else 'correlated' if kind == 'correlated' else "R'"
-        bad.append([tag, kind, [list(x) for x in D.G.pa], D.G.bi, repr(g), repr(d), repr(pair)])
+    row = [[list(x) for x in D.G.pa], D.G.bi, repr(g), repr(d), repr(pair)]
+    if kind is None:
+        bad.append(['R', None, *row] if hb is None else ['R, B11', 'B11 ' + hb, *row])
+    elif hb:  # a witness, and a YES: one of the two is wrong
+        bad.append(['clash', f'{kind}; B11 {hb}', *row])
+    elif kind not in ('rescue 1', 'rescue 2', 'noise'):
+        bad.append(['correlated' if kind == 'correlated' else "R'", kind, *row])
     if notes:
         bad.append(['fact (a)', kind, [list(x) for x in D.G.pa], D.G.bi, repr(g), repr(d),
                     repr(pair) + ' ' + notes[0]])
@@ -173,7 +256,7 @@ def query(D, g, d, part, st, bad):
 # ------------------------------------------------------------------ the two parts
 
 
-def part_a(unit):
+def part_a(unit, part='A'):
     (pa, bi), i = unit
     D = O.Decider(P.ADMG(n, [list(p) for p in pa], bi))
     ev, st, bad = events(D.G), Counter(), []
@@ -181,10 +264,12 @@ def part_a(unit):
     rest = [x for x in ev if x != e]
     qs = ((([e], list(d)) for k in (1, 2) for d in itertools.combinations(rest, k)),
           (([e, f], [x]) for f in ev[i + 1:] for x in rest if x != f))
+    if part == 'A4':
+        qs = [([e], list(d)) for d in itertools.combinations(rest, 3)],
     for g, d in itertools.chain(*qs):
         if least(g, d):
-            query(D, g, d, 'A', st, bad)
-    st['units of part A'] += 1
+            query(D, g, d, part, st, bad)
+    st[f'units of part {part}'] += 1
     return st, bad
 
 
@@ -227,7 +312,7 @@ def part_b(arg):
 def run(task):
     part, arg = task
     try:
-        return (part_a if part == 'A' else part_b)(arg)
+        return part_b(arg) if part == 'B' else part_a(arg, part)
     except Exception:  # an error is reported, and the search goes on
         return Counter({'errors': 1}), [['error', None, None, None, '', '', repr(arg)[:300] + ' ' +
                                          traceback.format_exc()[-1500:]]]
@@ -250,6 +335,8 @@ def shard(k, N_, out, opt):
     def tasks():
         for u in mine:
             yield 'A', u
+        for u in random.Random(f'A4|{k}').sample(mine, len(mine)):
+            yield 'A4', u
         for j in itertools.count():
             yield 'B', (f'{k}|{j}', 400, GS)
 
@@ -279,15 +366,18 @@ def shard(k, N_, out, opt):
 
 def report(stats, bad, units):
     st = sum(stats, Counter())
-    lines = [f'part A: {st["units of part A"]} of {units} units done', '']
+    lines = [f'part A: {st["units of part A"]} of {units} units done',
+             f'part A4: {st["units of part A4"]} of {units} units done', '']
     lines += [f'{a}: {round(st[a])}' for a in sorted(st)] + ['']
-    for tag, what in (('R', 'R SUSPECTS: nothing separates'),
+    for tag, what in (('R', 'R SUSPECTS NOT EXPLAINED BY B11: nothing separates, B11 says no'),
+                      ('clash', 'CLASHES: separated, and identifiable by B11'),
+                      ('R, B11', 'R suspects explained by B11: identifiable'),
                       ("R'", "R' suspects: only D12's generators separate"),
                       ('fact (a)', 'fact (a) of B7.2 fails on some chain'), ('error', 'ERRORS'),
                       ('correlated', 'only correlated noise separates')):
         rows = sorted((b for b in bad if b[0] == tag), key=lambda b: len(str(b)))
         lines.append(f'{what}: {len(rows)}')
-        for _, kind, pa, bi, g, d, pair in rows[:200 if tag in ('R', "R'") else 5]:
+        for _, kind, pa, bi, g, d, pair in rows[:200 if tag in ('R', 'clash', "R'") else 20]:
             lines.append(f'  {kind}: pa {pa} bi {bi} gamma {g} delta {d} line-5 pair {pair}')
     text = '\n'.join(lines)
     print(text, flush=True)
@@ -302,9 +392,10 @@ def merge(d, opt):
     bad = [b for x in data for b in x['list']]
     text = report([Counter(x['stats']) for x in data], bad, sum(x['units'] for x in data))
     missing = int(opt.get('--shards', 0)) - len(data)
-    fail = missing > 0 or any(b[0] in ('R', 'error') for b in bad)
+    fail = missing > 0 or any(b[0] in ('R', 'clash', 'error') for b in bad)
     last = f'B10: {len(data)} shards' + (f', {missing} MISSING' if missing > 0 else '') + \
-        (': LOOK AT THE SUSPECTS AND ERRORS' if fail else ': no R suspect')
+        (': LOOK AT THE SUSPECTS, CLASHES AND ERRORS' if fail else
+         ': no R suspect that B11 does not explain, no clash')
     print(last)
     if '--summary' in opt:
         with open(opt['--summary'], 'a', encoding='utf-8') as fh:
@@ -325,6 +416,7 @@ def main():
     print(v, how, pair, RC.case_of(D, *pair) if how == 'residual' else '')
     if how == 'residual':
         print('separated by:', classify(D, *pair, st, []), dict(st))
+        print('B11:', b11(D, g, d), '| on the line-5 pair:', b11(D, *pair))
     return 0
 
 

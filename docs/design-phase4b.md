@@ -1808,8 +1808,60 @@ Searched on 11 December 2026 (six web searches, and the sources below read).
   as it was, `verification/phase4b_four.py`. The pilot looked at some 5 700 sampled queries,
   422 of them in case D, and found this one suspect. The workflow
   `four-vertices.yml` that the script's docstring names was **not** made, and the full
-  search was not run.
+  search was not run (it was made in v4.424: section "B10").
 * **B9** (R′ by the path channel) was not started.
+
+## B10: the search on four vertices
+
+Asked by the owner (v4.424): run B10's search on the whole four-vertex corpus, and test every
+suspect against B11's mechanism. No repair is designed here. Script
+`verification/phase4b_four.py`, workflow `.github/workflows/four-vertices.yml` (by hand only).
+
+### What is searched
+
+* **Units.** The 1 567 ADMGs on four observed vertices, up to renaming, and on each the events
+  with at most two subscript vertices and labels in {0, 1}. A unit is a graph and an event of
+  gamma whose labels are all 0: 16 056 units.
+* **Part A, the whole corpus**: every query of two or three events on every unit, up to
+  swapping labels; about 13 million queries (by a sample of 30 units). Measured here at about
+  2.3 s a unit, some 10 processor-hours: it fits many times over.
+* **Part A4, a uniform sample**: every query of four events with gamma one event (the shape of
+  B11's query) on the same units, which each shard takes in random order after part A. It does
+  **not** fit: units took 3.6 s, 7.4 s, 268 s and more than 5 minutes here, the time going to
+  the separation search (0.6 s a case-D query), not to the B11 test. The report says how many
+  of the 16 056 units part A4 reached; those are a uniform sample of units, each complete.
+* **Part B**, random samples of four or five events, as in the pilot, if time is left.
+* **Size of a run.** 20 shards of 300 minutes, on runners that had 4 processors in C3: about 400
+  processor-hours. A task running at the budget may take 40 minutes more, so a job ends within
+  about 345 minutes, under its limit of 355 and under 6 hours.
+
+### B11's test
+
+For every residual query in case D, whatever separates it [checked by `b11`]:
+1. make-cg's merges (SP08, Lemma 24) are run on **every** variable `(v, s)` of `G`, given δ: two
+   copies of `v` are merged when each parent is fixed to, or observed by δ (through its class)
+   to be, or merged into the same thing. Merged variables are equal in every unit where δ holds,
+   in every model on `G` [argued: induction in topological order, as SP08's Lemma 24; this is
+   composition and exclusion with the values δ forces].
+2. If δ forces the labels of all of gamma's variables, `P(γ | δ)` is 0 or 1. Otherwise gamma's
+   events are rewritten with other members of their classes (at most 64 choices), so that
+   `γ′ ∧ δ` and `γ ∧ δ` are the same event, and `decide` is run on `(γ′, δ)`; it is tried on
+   the query and then on its line-5 pair.
+3. A YES is sound, since `idcStarA` is: the query is identifiable.
+
+A suspect so explained is listed as "R, B11". An **R suspect that B11 does not explain** is
+listed apart and fails the run, and so does a **clash**: a query that something separates and
+that B11 explains, which would mean a bug.
+
+### Tests here [checked]
+
+* B11's query: explained on both graphs, by `γ′ = V3_{v0=0} = 1` (equal to γ wherever δ holds).
+* D12's 8 219 residual queries, which all have exact witnesses: B11 says no on every one (no
+  clash), in 8 seconds.
+* A tiny shard (shard 3 of 20, 2 units, budget 60 s, 2 processes, 140 s): parts A, A4 and B ran,
+  5 323 A4 queries and 2 800 of part B; no suspect, no clash, no error. The merge passed on it,
+  and failed, as it should, on a missing shard and on a made-up unexplained R suspect.
+* The workflow itself was not run here: GitHub Actions only.
 
 ## Progress
 
@@ -2369,3 +2421,11 @@ Searched on 11 December 2026 (six web searches, and the sources below read).
   * What it shows: the Lean definition `idcStarA` and the Python port of C1 compute the same
     answer on every query of D12's corpus, so D12's results about the port (exact on the
     corpus, the residual of 8 219 queries) hold for Lean's `idcStarA` as well.
+* `v4.424`, **unit B10: the search on four vertices, ready to run** (asked by the owner;
+  section "B10" above).
+  * `.github/workflows/four-vertices.yml`, by hand only: at most 20 shards, each under 6 hours.
+    Part A, every query of two or three events, is the **whole** corpus; part A4, four events
+    with gamma one event, is a **uniform sample** of units, as large as fits; part B samples.
+  * **B11's test** on every case-D query; R suspects it does not explain, and clashes, are
+    listed apart and fail the run.
+  * Tested here on a tiny shard and on D12; the full run is the owner's. Stopped for the owner.

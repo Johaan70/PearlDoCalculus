@@ -1,0 +1,117 @@
+name: B10, search on four vertices
+
+# Phase 4b, unit B10 (docs/design-phase4b.md, section "B10"). Searches the queries on graphs with
+# four observed vertices for residual queries in case D that nothing separates, and tests each
+# such suspect against B11's mechanism (verification/phase4b_four.py). Python only: no Lean.
+# Started by hand only (Actions tab, "B10, search on four vertices", "Run workflow"); never on a
+# push or a tag. Each of the `shards` jobs (at most 20) takes every shards-th unit (a graph and
+# the first event of gamma): part A, every query of 2 or 3 events on them (the whole corpus
+# when shards = 20 and units = 0); then, until `budget` minutes are used, part A4 (4 events,
+# gamma one event) on the same units in random order, a uniform sample; then part B, random
+# samples. A task still running at the budget may take 40 minutes more; then it is given up.
+# The last job adds up the shards and lists the suspects; it fails on an R suspect that B11
+# does not explain, a clash (separated, and identifiable by B11), an error, or a missing shard.
+
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: 'Shards (1 to 20; 20 = the whole corpus of part A)'
+        required: true
+        default: '20'
+      budget:
+        description: 'Minutes of search per shard (1 to 300); the job may take 40 more'
+        required: true
+        default: '300'
+      units:
+        description: 'Units per shard (0 = all; 2 for a quick test)'
+        required: true
+        default: '0'
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.list.outputs.shards }}
+    steps:
+      - id: list
+        name: Check the inputs
+        env:
+          N: ${{ inputs.shards }}
+          B: ${{ inputs.budget }}
+          U: ${{ inputs.units }}
+        run: |
+          set -euo pipefail
+          for x in "$N" "$B" "$U"; do
+            case "$x" in ''|*[!0-9]*) echo "inputs must be numbers"; exit 1;; esac
+          done
+          if [ "$N" -lt 1 ] || [ "$N" -gt 20 ]; then echo "shards must be 1 to 20"; exit 1; fi
+          if [ "$B" -lt 1 ] || [ "$B" -gt 300 ]; then echo "budget must be 1 to 300"; exit 1; fi
+          echo "shards=$(python3 -c "print(list(range($N)))")" >> "$GITHUB_OUTPUT"
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run shard ${{ matrix.shard }}
+        env:
+          SHARD: ${{ matrix.shard }}
+          N: ${{ inputs.shards }}
+          B: ${{ inputs.budget }}
+          U: ${{ inputs.units }}
+        run: |
+          set -euo pipefail
+          python3 --version; nproc
+          units=(); if [ "$U" -gt 0 ]; then units=(--units "$U"); fi
+          python3 -I verification/phase4b_four.py verification shard "$SHARD" "$N" \
+            "shard-$SHARD.json" --budget "$((B * 60))" "${units[@]}"
+
+      - name: Upload the shard's results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: four-vertices-shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.json
+          if-no-files-found: warn
+
+  merge:
+    needs: [plan, shard]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download every shard's results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: four-vertices-shard-*
+          merge-multiple: true
+          path: shards
+
+      - name: Add up the shards and list the suspects
+        env:
+          N: ${{ inputs.shards }}
+        run: |
+          set -euo pipefail
+          mkdir -p shards
+          python3 -I verification/phase4b_four.py verification merge shards --shards "$N" \
+            --summary "$GITHUB_STEP_SUMMARY" | tee report.txt
+
+      - name: Upload the report and the shards' results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: four-vertices-report
+          path: |
+            report.txt
+            shards/

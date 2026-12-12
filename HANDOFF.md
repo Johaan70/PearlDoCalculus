@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.423` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.424` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1325,6 +1325,16 @@ v4.423, check C3 is complete: the rerun at 9 000 s (run #7) settled the last thr
 Lean's `idcStarA` agrees with the C1 port on all 38 817 queries of D12, with 0 disagreement,
 0 timeout and 0 error, in about 1 550 000 Lean seconds over runs #2 to #7.
 
+v4.424, unit B10: the search on four vertices, ready to run (`docs/design-phase4b.md`, section
+"B10"). `.github/workflows/four-vertices.yml`, by hand only, runs `verification/phase4b_four.py`
+in at most 20 shards of under 6 hours: every query of two or three events on the 16 056 units
+(the whole corpus), then four-event queries with gamma one event (a uniform sample of units,
+as many as fit), then random samples. Every case-D query is tested against B11's mechanism (δ
+forces values that, by make-cg's merges, rewrite gamma, and `decide` says YES); R suspects that
+it does not explain, and clashes, are listed apart and fail the run. Tested here on a tiny
+shard, and on D12's 8 219 residual queries (no clash). The owner starts it. No repair is
+designed. Work stops here for the owner.
+
 The project now has 200 Lean files, 199 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 63 700 lines (v4.422). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2468,7 +2478,8 @@ them.
   `phase4b_dchain.py` (B7, the noisy chain models of case D as exact polynomials) and
   `phase4b_dopen.py` (B8, the same with independent and correlated noise, joint rescues) and
   `phase4b_rcounter.py` (B11, the published IDC\* on the suspected counterexample to R) and
-  `phase4b_four.py` (B10's search on four vertices, stopped; no output and no workflow) and
+  `phase4b_four.py` (B10's search on four vertices with B11's test, run by
+  `.github/workflows/four-vertices.yml`, by hand only) and
   `exclusion_checks.py` (X1, the path condition against exclusion, on every small graph) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with

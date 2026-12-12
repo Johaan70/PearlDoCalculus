@@ -240,6 +240,10 @@ sanity examples. No 4b code before phase V (verification); phase V closed at v4.
   four vertices, that `idcStarA` says NO and that the query is identifiable. The published IDC\*
   can say YES on it (`verification/phase4b_rcounter.py`). B10's search stopped there
   (`verification/phase4b_four.py`); B9 is not started. Stop for the owner.
+* **Unit B10** (v4.424, `docs/design-phase4b.md`, section "B10"): the search on four vertices,
+  `.github/workflows/four-vertices.yml`, started by hand. The whole corpus of two and three
+  events, a uniform sample of four; every suspect is tested against B11's mechanism. Stop for
+  the owner to run it.
 * **Unit X1** (v4.418, `docs/design-exclusion.md`, `Ctf/Exclusion`; not part of 4b): the
   exclusion restriction `Y(z, a) = Y(z', a)` holds in every model on the graph exactly when
   every directed path from `Z` to `Y` passes through `A`. Stop for the owner's review.
