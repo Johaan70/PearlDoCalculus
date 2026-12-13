@@ -1,0 +1,22 @@
+B11's query, chain	YES	12
+B11's query, chain03	YES	9
+B10 test run, suspect 1	YES	8
+B10 test run, suspect 2	YES	8
+B15, (a, b) = (0, 1)	YES	232
+B15, (a, b) = (1, 0)	YES	197
+d9-154-1	L1	587
+d9-33-4	L1	572
+d9-196-0	L2	388
+d9-154-4	timeout	1200
+d9-153-0	YES	13
+d9-82-0	YES	8
+d9-64-1	residual	318
+d9-201-1	residual	754
+s-24911	L1	78
+s-12579	timeout	1200
+s-128	L2	82
+s-25563	timeout	1200
+s-20337	YES	10
+s-18048	YES	8
+s-6993	timeout	1200
+s-13876	residual	1159

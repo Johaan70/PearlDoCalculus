@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.430` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.431` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1396,8 +1396,24 @@ only with fixed nodes read as constants, G4's repair and the fixed parent kept d
 succeed. If the port reads Fig. 12 right, the published IDC\* is incomplete on this query.
 Step (b) was not taken; no new test, no repair. Work stops here for the owner.
 
-The project now has 204 Lean files, 203 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 64 600 lines (v4.430). The largest file, `ADMG/MSep.lean`,
+v4.431, unit B14: **the repair, `idcStarM`** (`Ctf/IdcMerged`, `verification/phase4b_b14.py`;
+`docs/design-phase4b.md`, section "B14"). `idcStarM` is `idcStarA` with one step, M, before line
+4 in every round: the events of δ are rewritten by make-cg's merges given the rest of δ, then
+those of γ given the rewritten δ and the rest of γ (each event moved to the most-fixed merged
+copy, every observed strict ancestor that the merges force set to its label), and δ keeps only
+the events linked to γ by shared response functions; the rest cancels, as in B15. Line 4 is T1
+as before. The merges (`mergedN`) are a congruence closure by recursion on the parents; a true
+answer is a derivation of B13's `Merged` (`mergedN_sound`). M is a `RatioStep`
+(`ratioStep_mergeStep`), so `idcStarM` is sound (`idcStarM_sound`, `idcStarM_sound_exo`; 491
+lines, no new axiom). Tests [checked]: on D12's 38 817 queries `idcStarM` gives `idcStarA`'s
+class every time (no YES lost, no new YES, no clash); B11's query, B10's two test-run suspects
+and B15's suspect get YES, with the right value in random models; Lean's `#eval` agrees with the
+port. B10's full suspect lists are in the runs' artifacts, which need a sign-in: the new
+workflow `b14-recheck.yml` rechecks them. `phase4b_four.py` and `four-vertices.yml` can search
+with `idcStarM` (`decider` = m) and cap each worker's memory (`mem_mb`, default 2 500 MiB).
+
+The project now has 205 Lean files, 204 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 65 100 lines (v4.431). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -2465,7 +2481,13 @@ them.
   `idcCond_of_split`, `idcAll_of_split`, `idcAll_of_split_check`), `Examples/DeltaSplit` (the
   suspect of B10's second run, identifiable: `g15`, `U15`, `root15`, `gamma15`, `delta15`,
   `merged_latent`, `merged_v3`, `merged_v2`, `holds_delta15`, `labels15`, `observed15`,
-  `identifiable`, `identifiable_01`, `identifiable_10`), `Ctf/LemmaJ` (phase 4b, unit B6,
+  `identifiable`, `identifiable_01`, `identifiable_10`), `Ctf/IdcMerged` (phase 4b, unit B14,
+  the amended IDC\* with make-cg's merges: `nodeW`, `forcedW`, `mergedN`, `rwSub`, `rwAtom`,
+  `rwSeq`, `readsClos`, `linkedA`, `mergeStep`, `idcStarMN`, `idcStarM`, `nodeW_sound`,
+  `forcedW_sound`, `mergedN_sound`, `forcedW_label`, `rwAtom_spec`, `rwAtom_sub`,
+  `rwAtom_obs`, `holds_rwAtom`, `holds_rwSeq`, `rwSeq_atoms`, `labelsAt_of_atoms`,
+  `rwSeq_observed`, `ratioStep_rw`, `ratioStep_split`, `ratioStep_mergeStep`,
+  `idcStarMN_sound`, `idcStarM_sound`, `idcStarM_sound_exo`), `Ctf/LemmaJ` (phase 4b, unit B6,
   lemma J: `line5PairN_spec`, `not_idcCond_of_line5`, `lemmaJ`, `cutSeed`, `sg_cutSeed`,
   `named_of_unread`, `holds_of_unread`, `prob_delta_ne_zero`, `chain_of_path`, `unreadB`,
   `badB`, `latAdjB`, `caseJ`, `UnreadChain`, `exists_chain_unread`, `not_idcCond_of_chain`,
@@ -2557,6 +2579,9 @@ them.
   `.github/workflows/four-vertices.yml`, by hand only) and
   `phase4b_b15.py` (B15, the suspect of B10's second run: `decide`, the merges in δ, the
   published IDC\* and the formula, exactly) and
+  `phase4b_b14.py` (B14, the port of `idcStarM`: regression on D12, the known suspects, Lean's
+  `#eval`, and `recheck` of B10's suspect lists, run by `.github/workflows/b14-recheck.yml`,
+  by hand only) and
   `exclusion_checks.py` (X1, the path condition against exclusion, on every small graph) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with

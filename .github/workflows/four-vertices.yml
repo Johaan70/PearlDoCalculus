@@ -18,6 +18,10 @@ name: B10, search on four vertices
 # of the budget for part B; `previous`, the id of the first run, makes the last job check that the
 # A4 units of the two runs are disjoint in every shard (and fail if not). The defaults keep the
 # behaviour of the first run.
+# Unit B14 (v4.431): `decider` = m searches with idcStarM (verification/phase4b_b14.py) instead of
+# idcStarA, in the search and in the B11 tests; `mem_mb` caps each worker process's address space
+# (a query that runs out is listed as 'memory', not searched, and the search goes on), so that a
+# runner is not lost as shard 7 of the second run was.
 
 on:
   workflow_dispatch:
@@ -50,6 +54,14 @@ on:
         description: 'Id of the run with the other A4 order, to check that the A4 units are disjoint (empty = no check)'
         required: false
         default: ''
+      decider:
+        description: 'Procedure searched with (a = idcStarA / m = idcStarM, unit B14)'
+        required: true
+        default: 'a'
+      mem_mb:
+        description: 'Memory cap of each worker process, in MiB (0 = none)'
+        required: true
+        default: '2500'
 
 permissions:
   contents: read
@@ -71,12 +83,15 @@ jobs:
           AO: ${{ inputs.a4_order }}
           BS: ${{ inputs.b_share }}
           PR: ${{ inputs.previous }}
+          DC: ${{ inputs.decider }}
+          MM: ${{ inputs.mem_mb }}
         run: |
           set -euo pipefail
           case "$PA" in yes|no) ;; *) echo "part_a must be yes or no"; exit 1;; esac
+          case "$DC" in a|m) ;; *) echo "decider must be a or m"; exit 1;; esac
           case "$AO" in forward|reverse) ;; *) echo "a4_order must be forward or reverse"; exit 1;; esac
           case "$PR" in *[!0-9]*) echo "previous must be a run id (a number) or empty"; exit 1;; esac
-          for x in "$N" "$B" "$U" "$BS"; do
+          for x in "$N" "$B" "$U" "$BS" "$MM"; do
             case "$x" in ''|*[!0-9]*) echo "inputs must be numbers"; exit 1;; esac
           done
           if [ "$N" -lt 1 ] || [ "$N" -gt 20 ]; then echo "shards must be 1 to 20"; exit 1; fi
@@ -104,14 +119,17 @@ jobs:
           PA: ${{ inputs.part_a }}
           AO: ${{ inputs.a4_order }}
           BS: ${{ inputs.b_share }}
+          DC: ${{ inputs.decider }}
+          MM: ${{ inputs.mem_mb }}
         run: |
           set -euo pipefail
-          python3 --version; nproc
+          python3 --version; nproc; free -m
           units=(); if [ "$U" -gt 0 ]; then units=(--units "$U"); fi
           pa=1; if [ "$PA" = no ]; then pa=0; fi
           python3 -I verification/phase4b_four.py verification shard "$SHARD" "$N" \
             "shard-$SHARD.json" --budget "$((B * 60))" "${units[@]}" --part-a "$pa" \
-            --a4-order "$AO" --b-share "$(python3 -c "print($BS / 100)")"
+            --a4-order "$AO" --b-share "$(python3 -c "print($BS / 100)")" \
+            --decider "$DC" --mem-mb "$MM"
 
       - name: Upload the shard's results
         if: always()

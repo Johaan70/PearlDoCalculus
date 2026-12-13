@@ -1,0 +1,69 @@
+name: B14, recheck B10's suspects with idcStarM
+
+# Phase 4b, unit B14 (docs/design-phase4b.md, section "B14"). Downloads the shard files of the
+# given runs of "B10, search on four vertices" (four-vertices.yml) and decides every R suspect
+# listed there (explained by a B11 test or not) again with idcStarM
+# (verification/phase4b_b14.py recheck). Fails unless every one gets YES. Python only: no Lean.
+# Started by hand only (Actions tab, "B14, recheck B10's suspects with idcStarM", "Run workflow").
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: 'Ids of four-vertices.yml runs, separated by spaces (default: the first and the second run)'
+        required: true
+        default: '48991661967 49066714807'
+
+permissions:
+  contents: read
+  actions: read # to download the shards of other runs
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      runs: ${{ steps.list.outputs.runs }}
+    steps:
+      - id: list
+        name: Check the input
+        env:
+          RUNS: ${{ inputs.runs }}
+        run: |
+          set -euo pipefail
+          for r in $RUNS; do
+            case "$r" in *[!0-9]*) echo "run ids must be numbers"; exit 1;; esac
+          done
+          echo "runs=$(python3 -c "import sys; print(sys.argv[1:])" $RUNS | tr "'" '"')" >> "$GITHUB_OUTPUT"
+
+  recheck:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      matrix:
+        run: ${{ fromJSON(needs.plan.outputs.runs) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the run's shards
+        uses: actions/download-artifact@v8
+        with:
+          pattern: four-vertices-shard-*
+          merge-multiple: true
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: shards
+
+      - name: Decide every R suspect with idcStarM
+        run: |
+          set -euo pipefail
+          echo "## Run ${{ matrix.run }}" >> "$GITHUB_STEP_SUMMARY"
+          python3 -I verification/phase4b_b14.py verification recheck shards \
+            --summary "$GITHUB_STEP_SUMMARY" | tee recheck.txt
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: b14-recheck-${{ matrix.run }}
+          path: recheck.txt

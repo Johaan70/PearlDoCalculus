@@ -2209,6 +2209,240 @@ No witness search (step (b)), since the query is identifiable. No proof in Lean 
 `idcStarA` says NO on it (B10's computation and part 1 of `phase4b_b15.py`), as in B13. No new
 test in `phase4b_four.py`, and no repair of IDC\*. Stopped for the owner.
 
+## B14: the repair, `idcStarM`
+
+Asked by the owner (v4.431): repair `idcStarA` where both known failures come from, make-cg's
+merges, which T1 ignores (B11 and B13: the merges given δ rewrite γ; B15: they rewrite δ, and a
+part of δ splits off). Before line 4, and every time line 4 is tried again, apply the sound
+merges of `Ctf/Merge` to γ and δ, drop the part of δ that reads no response function of γ or
+of the rest of δ (`Ctf/MergeDelta`), then run T1 as before. Files
+`PearlDoCalculus/Ctf/IdcMerged.lean` (491 lines; estimated at about 400 before writing, the limit 800),
+`verification/phase4b_b14.py` (the port and its tests, output `phase4b_b14_output.txt`),
+`.github/workflows/b14-recheck.yml`, and changes to `verification/phase4b_four.py` and
+`four-vertices.yml`. Marks: **[proved in Lean]**, **[argued]** (on paper), **[checked]** (by a
+script).
+
+### Verdict
+
+| statement | status |
+|---|---|
+| `idcStarM` is sound: a YES means `P(γ \| δ)` is identifiable, for every set of values (`idcStarM_sound`, `idcStarM_sound_exo`) | [proved in Lean] |
+| the Python port of `idcStarM` agrees with Lean's `#eval` on the six known suspects and a sample of D12 | [checked] |
+| on D12's 38 817 queries `idcStarM` gives `idcStarA`'s class every time: no YES lost, no new YES, no clash | [checked] |
+| B11's query (both graphs), B10's two test-run suspects and B15's suspect (both label versions) get YES, with the right value in random models | [checked] |
+| every R suspect of B10's two runs gets YES | **not run here**: the lists are in the runs' artifacts; `b14-recheck.yml` runs it |
+| the step M does not depend on the order of the events, except when the evidence is contradictory | [argued], and [checked] on D12, B14.3 |
+| a sample of B10's part A4 on chain graphs: 4 R suspects, all YES under `idcStarM` | [checked] |
+
+* **What is new is one step, M, not a new test.** Line 4 is still T1 on the twin graph without
+  merges; M moves the events of γ and δ to merged copies first, where T1 and the split see what
+  the merges know. Line 5 is unchanged.
+* **What stays**: `idcStarA` and every theorem about it. `idcStarM` is a new definition; it is
+  not proved exact outside a residual (B14.6).
+
+### B14.1 The algorithm
+
+```
+idcStarM(γ, δ):                                      Lean: idcStarMN, fuel δ.length
+  1  if zeroQ(δ):        YES                          as idcStarA
+  2  γ′ := S2(γ, δ)                                   as idcStarA (dropImplied)
+  3  if zeroQ(γ′ ∧ δ):   YES;   if γ′ = ∅: YES        as idcStarA
+  M  (γ″, δ″) := mergeStep(γ′, δ)                     new
+  4  if an event e of δ″ passes test4 on (γ″, δ″):    T1, as idcStarA
+        move it (step4) and go to 1
+  5  return ctfCheck(γ″ ∧ δ″) && ctfCheck(δ″)        as idcStarA (line5A)
+```
+
+**M.1 The merges** (`nodeW`, `forcedW`, `mergedN`) [defined in Lean]. Given evidence `E`, a list
+of events, and fuel `n`, for a vertex `w` and two subscripts `s`, `t`:
+* the node of `w_s` equals that of `w_t` (`nodeW`) when neither subscript sets `w` and every
+  parent `p` of `w` in the latent DAG (latents included) has `p_s` and `p_t` merged at fuel
+  `n − 1`;
+* `w_s` is **forced** to the label `c` (`forcedW`) when `s` sets `w` to `c`, or else when the
+  first event `w_{s′} = c` of `E` that does not set `w` has a node equal to `w_s`'s;
+* `w_s` and `w_t` are **merged** (`mergedN`) when both are forced to one label, or their nodes
+  are equal. At fuel 0 nothing is merged. The fuel used is `|V|`, latents included.
+
+This is a congruence closure computed by recursion on the parents, the hash-consing form of
+make-cg's merges (SP08, Lemma 24) and of B10's `merged_classes`: give `w_s` the **key**
+`const c` when it is forced to `c`, and `node(w, keys of its parents under s)` otherwise. Then
+[argued]:
+* forcing depends only on the node, since `nodeW` compares nodes, so the key is well defined;
+* at a fuel at least the height of `w` plus one, `mergedN` is exactly equality of keys, so it
+  is reflexive, symmetric and transitive. With fuel `|V|` that holds at every vertex, since a
+  path has at most `|V| − 1` edges.
+
+Soundness does not need any of this. **A true answer of `mergedN` is a derivation of B13's
+`Merged`** (`mergedN_sound`) [proved in Lean]:
+* a forced copy `w_s` is merged with any copy that sets `w` to `c`, by the rule `set`, or by
+  `parents` and `obs` through the event `w_{s′} = c` and `trans`;
+* two copies forced to one label meet at a copy that sets `w` to it (`trans`, `symm`);
+* equal nodes are the rule `parents`.
+
+So merged copies are equal on every unit where `E` holds (`Merged.eval_eq`).
+
+**M.2 The rewrite of one event** (`rwSub`, `rwAtom`) [defined in Lean]. For an event `v_s = x`
+that does not set `v`:
+1. at every **observed strict ancestor** `w` of `v` in `G` with the incoming edges of `s`'s
+   vertices cut (`ancCut`), that `s` does not set, put the label the merges force on `w_s`,
+   if there is one;
+2. minimize the result for `v`, as the check does (`minimize`).
+
+The event becomes `v_t = x` only if `mergedN` says that `v_s` and `v_t` are merged (a check
+that keeps the proof short); otherwise it stays. So the rewrite is always a merged copy
+(`rwAtom_spec`) [proved in Lean]. The check never fails on a copy built this way [argued]: at
+each parent the two copies are either forced to the same label, or both unset with merged
+parents. This is the **largest** rewrite the merges allow: every value they know on the way to
+`v` is set, so the event reads as few response functions as possible. B11's γ (`V3_{v1=0}`)
+becomes `V3_{v2=0}`, and B15's δ events become `V2_{v1=0}` and `V3_{v0=b,v1=0,v2=0}`, as by
+hand.
+
+**M.3 In turn** (`rwSeq`) [defined in Lean]. The events of a list are rewritten one at a time,
+left to right. The evidence for an event is a fixed list, the events already rewritten and
+the events still to do (all but the event itself):
+* δ first, with no fixed list: **δ is rewritten by the merges given δ**;
+* then γ, with the rewritten δ fixed: **γ is rewritten by the merges given δ and the other
+  events of γ**, which stay in γ″ (as rewritten copies of themselves).
+
+Each step is B15's (e) for one event: the evidence is in the list before and after, so the
+list is the same event (`holds_rwAtom`, from `Rewrite.holds_iff_of_kept`). By induction, δ″
+and δ hold on the same units, and so do `γ″ ∧ δ″` and `γ ∧ δ` (`holds_rwSeq`) [proved in
+Lean]. The labels of the new subscripts are labels of the query, and they set no latent
+[proved in Lean].
+
+**M.4 The split** (`readsClos`, `linkedA`) [defined in Lean]. Starting from the response
+functions γ″ reads (`SQuery.reads`, B13), add those of every event of δ″ that shares one with
+the set, `|δ″|` times. The events of δ″ that read the final set are **linked** to γ″ (`δa`),
+the others are not (`δb`). If `γ″ ∧ δa` and `δb` read disjoint sets (checked by the
+algorithm, again to keep the proof short), δ″ becomes `δa`; otherwise it stays.
+
+* **The check always passes** [argued]: after `|δ″|` rounds the set is closed (each round
+  that changes it adds an event), so an event outside it shares nothing with it.
+* **`δa` is the least possible** [argued]: any split `δ″ = δa′ ∧ δb′` with `γ″ ∧ δa′` and
+  `δb′` reading disjoint sets has `δa′ ⊇ δa`, since every event linked to γ″ by a chain must
+  be on γ″'s side. So the rule is canonical.
+* **It keeps the conditional**: `P(γ″ ∧ δ″) = P(γ″ ∧ δa) P(δb)` and `P(δ″) = P(δa) P(δb)`, so
+  `P(γ″ | δ″) = P(γ″ | δa)` wherever δ is possible (B15's `cond_eq_of_split`), and `δa` is
+  then possible too [proved in Lean].
+
+**M is a step that keeps the conditional** (`ratioStep_mergeStep`: the rewrite, then the split,
+as `RatioStep`s of `Ctf/CondExact`) [proved in Lean].
+
+### B14.2 Termination and size
+
+Every function terminates by its definition [proved, by Lean's acceptance of the definitions]:
+`mergedN` by its fuel, `rwSeq` on the list, `readsClos` on its count, `idcStarMN` on its fuel
+`δ.length`. M never adds an event to δ (the rewrite keeps the length, the split filters), and
+every move of line 4 removes at least one, so `δ.length` rounds suffice, as for `idcStarA`
+[argued]; soundness does not use it. Without memoization `mergedN` can take time exponential
+in the height of the graph (at each level two forced tests that scan `E`, and one test per
+parent). On four observed vertices that is small; the Python port memoizes, which gives the
+same answers.
+
+### B14.3 Order independence [argued]
+
+* **Of the merges.** By M.1, at full fuel `mergedN` is equality of keys, and the label forced
+  on a node is that of the first event of `E` with that node. If `E` has no two events with the
+  same node and different labels, the forced labels depend on `E` only as a set of nodes and
+  labels, and an event of `E` replaced by a merged copy of itself (as `rwSeq` does to the
+  events already rewritten) has the same node and label. So every event's rewrite is the same
+  whatever the order of the events in the list and whatever has been rewritten before.
+* **The exception**: if `E` has two events with the same node and different labels, `E` holds
+  on no unit of any model (they are merged copies with different values), so δ, or `γ ∧ δ`
+  when the conflict needs γ's events, is impossible in every model. Which of the two `forcedW`
+  sees first can then depend on the order; every answer is still sound, since soundness holds
+  for every order.
+* **Checked**: where M runs (δ and `γ ∧ δ` not `zeroQ`), on all 31 278 such queries of D12, the
+  known suspects and the rechecked lists, M on the events in the given order, reversed and
+  shuffled gives the same sets of events. Applied to all of D12 regardless of lines 1–3, it
+  differed on 104 queries, all with δ `zeroQ` (for example `V0 = 0` and `V0 = 1` in δ): the
+  exception above, which line 1 answers before M runs.
+* **Of the split**: `δa` is the least set (M.4), so it does not depend on the order.
+* **Line 4** still moves the first event that passes, as `idcStarA` does; D12's order test
+  (four random orders of S2 and S4 per query) is about that, and is not repeated here.
+
+### B14.4 Soundness [proved in Lean]
+
+`idcStarMN_sound`, `idcStarM_sound`, as `idcStarAN_sound`: lines 1–3 by `sound_prefix`, M by
+`ratioStep_mergeStep`, line 4 by `ratioStep_step4`, each carried back by
+`RatioStep.idcCond_back`, and line 5 by `cond_of_check`. On every latent DAG,
+`idcStarM_sound_exo` runs it on `exo G U`, as `idcStarA_sound_exo`. No `sorry`, no new axiom.
+The proof uses B13's `Merged`, `Rewrite`, `Rewrite.holds_iff_of_kept` (B15's (e)),
+`SQuery.reads` and B15's `cond_eq_of_split`; from `idcStarA`, `sound_prefix`, `line5A` and the
+steps of its soundness proof.
+
+### B14.5 The tests [checked]
+
+`verification/phase4b_b14.py` ports `idcStarM` line by line (its `run`, with `merge` off, is
+C1's port of `idcStarA`, asserted on the whole corpus).
+
+| test | result |
+|---|---|
+| D12, 38 817 queries: `idcStarA` YES 13 656, L1 16 779, L2 163, residual 8 219 | `idcStarM` the same, query by query: 0 YES lost, 0 new YES, 0 clash |
+| D12: queries where M rewrote an event, or dropped events of δ, in some round | 4 548 rewrote, 3 632 dropped |
+| D12: M on the events in the given, reversed and shuffled order, where M runs (δ and `γ ∧ δ` not `zeroQ`) | the same sets on all 31 278; the other 7 539 skipped |
+| B11's query (chain, chain03), B10's test-run suspects 1 and 2, B15's suspect (two label versions) | 6 of 6 YES (residual under `idcStarA`); the value through the line-5 pair equals `P(γ \| δ)` in every random binary model where δ is possible |
+| B10's part A4 (with `idcStarA`, as run) on the first 2 units of a fixed random sample of the units whose graph has the chain `V0 → V1 → V2 → V3` (12 922 queries) | 4 R suspects, all explained by B11; all 4 YES under `idcStarM`, the value right in random models |
+| Lean's `idcStarM` (`#eval`) against the port: the six known suspects, and two queries of D12 per corpus and class of the port (at most five Lean vertices) | 18 of 22 agree (the six known suspects YES in Lean too, 8 to 232 s), 0 disagree, 4 timeouts at 1 200 s; about 3 hours of Lean, cached in `phase4b_b14_lean.txt` |
+
+* A local sample of B10's part A4 had no R suspect in 7 units of the whole corpus (12 s to
+  4 minutes each here), so the sample is taken from graphs with the chain that both mechanisms
+  need; 8 units ran, the first 2 gave the 4 suspects (recorded with `--units 2`).
+* **No new YES on D12 is what D12 predicts**: every NO there is exact (L1 and L2 by theorems,
+  every residual query by a verified witness), so a new YES would be a clash. M rewrites
+  events on D12 and drops parts of δ (row 2) without changing any answer.
+* **The suspect lists of B10's two runs** (5 404, 3 787 and 115 R suspects explained by B11's
+  tests, and B15's two) are in the runs' artifacts, which need a sign-in to download; they
+  could not be fetched here. `phase4b_b14.py recheck DIR` decides every R suspect in a
+  directory of shard files with `idcStarM` and fails unless each gets YES (the value is
+  checked in random models for the first 200). `.github/workflows/b14-recheck.yml` (by hand,
+  input `runs`, the run ids; by default the first and the second run) downloads the shard files
+  and runs it, one job per run. Tested here on a shard file made of the six known suspects (all
+  YES) and on one that adds a residual query of D12 as an `R` row (it fails, as it should). The
+  workflow itself runs only on GitHub Actions.
+
+### B14.6 What `idcStarM` does not claim
+
+* **Exactness outside its residual is not proved.** It would follow as for `idcStarA`: M is a
+  `RatioStep`, and Lemma T (`idcCond_iff_of_step`) carries non-identifiability back along it
+  too. Not asked for, so not done.
+* **R for `idcStarM`** (every residual query of `idcStarM` is not identifiable) is open. The
+  search of B10 with `idcStarM` (below) tests it on four vertices.
+* **The published IDC\*** is not changed or compared further: `idcStarM` keeps T1 on the twin
+  graph and adds only rewrites that hold on every unit where the evidence holds.
+
+### B14.7 The search with `idcStarM`
+
+`verification/phase4b_four.py` takes `--decider m` (search and B11 tests with `idcStarM`;
+default `a`, `idcStarA` as before), and `four-vertices.yml` the input `decider` (default `a`).
+**The memory cap**: each worker process gets an address-space limit (`--mem-mb`, input
+`mem_mb`, default 2 500 MiB; 4 workers on a runner with 16 GB). A query that runs out raises
+`MemoryError`; it is caught per query, the worker's caches are emptied, the query is listed as
+`memory` (not searched) and counted, and the search goes on. Before each part B task the
+cache of deciders (`phase4b_dopen.DEC`, whose memos grew without bound over a shard's part B)
+is emptied. B10's "The second run" argued that shard 7 was lost to memory; whether it was one
+query growing without bound or the deciders' caches growing over hours is not known, and
+neither can now exhaust the runner [argued: each worker is capped, and the caps add up to
+10 GB of the runner's 16]. Tests here [checked]:
+* shard 3 of 20, 2 units, `--decider m`: parts A, A4 and B ran (617, 5 323 and 800 queries, as
+  v4.424's test for A and A4); no suspect, clash, error or query out of memory; the merge
+  reports the decider and passes;
+* the same with the default decider: the same counts for parts A and A4;
+* 1 unit with a cap of 160 MiB: no query ran out (the search's own needs are small);
+* one query run under a cap 300 MiB above the process's size, with an allocation of 10 GB
+  added: it is listed as `memory`, counted, and the next query runs normally.
+
+The workflows themselves run only on GitHub Actions.
+
+**Inputs for an overnight run** (proposed; the owner starts it):
+* `four-vertices.yml`: `shards` 20, `budget` 300, `units` 0, `part_a` yes (the whole corpus of
+  two and three events again, now decided by `idcStarM`; about 10 processor-hours), `a4_order`
+  forward, `b_share` 30, `previous` empty, `decider` m, `mem_mb` 2500. The run fails on an R
+  suspect that neither B11 test explains, a clash, an error or a missing shard; queries out of
+  memory are listed, not failed.
+* `b14-recheck.yml`: `runs` = `48991661967 49066714807` (the default), at any time; it fails
+  unless every R suspect of the two runs gets YES.
+
 ## Progress
 
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
@@ -2824,3 +3058,15 @@ test in `phase4b_four.py`, and no repair of IDC\*. Stopped for the owner.
     under all eight readings of B11.3; only with fixed nodes read as constants, G4's repair
     and the fixed parent kept does one order succeed.
   * Step (b) not taken; no new test, no repair. Stopped for the owner.
+* `v4.431`, **unit B14: the repair, `idcStarM`** (asked by the owner; section "B14" above).
+  * **The algorithm**: `idcStarA` with a step M before line 4 in every round: δ rewritten by
+    make-cg's merges given δ, γ by the merges given the rewritten δ and γ, and δ cut to the
+    events linked to γ by shared response functions. T1 and line 5 unchanged.
+  * **`Ctf/IdcMerged`** (491 lines; estimate about 400, limit 800): the merges (`mergedN`, sound
+    into B13's `Merged`), the rewrite, the split, M as a `RatioStep`, and `idcStarM_sound`,
+    `idcStarM_sound_exo`. No `sorry`, no new axiom.
+  * **`verification/phase4b_b14.py`**: D12's 38 817 queries keep their class (0 YES lost,
+    0 new YES, 0 clash); the six known suspects get YES with the right value; Lean's `#eval`
+    agrees with the port. B10's suspect lists: `b14-recheck.yml`, for the owner to start.
+  * **`phase4b_four.py`, `four-vertices.yml`**: `decider` (a or m) and `mem_mb` (a memory cap
+    per worker, default 2 500 MiB). Tested on tiny shards. Stopped for the owner.

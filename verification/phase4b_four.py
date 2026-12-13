@@ -5,6 +5,7 @@ conjectures R and R' on graphs with four observed vertices, in shards on GitHub 
 Usage:
   python3 -I verification/phase4b_four.py verification shard K N OUT [--budget S] [--jobs J]
           [--units L] [--full 0] [--part-a 0] [--a4-order reverse] [--b-share F]
+          [--decider m] [--mem-mb M]
       Shard K of N. Part A: its share of the full corpus; then, until S seconds are used up
       (default 14400), part A4 on the same units in random order, then part B: samples.
       --units L: only the first L units (a test). --full 0: no part A or A4. --jobs J:
@@ -12,13 +13,18 @@ Usage:
       part A4 takes the same order from its end, so that it reaches the units a run with the
       default order did not (checked by merge --previous). --b-share F: the last fraction F of
       the budget (0 to 1, default 0) is kept for part B; no task of part A or A4 starts then.
+      --decider m: search with idcStarM (unit B14, phase4b_b14.decide_m) instead of idcStarA (the
+      oracle's `decide`, the default 'a'), in the search and in the B11 tests. --mem-mb M: each
+      worker process may use at most M MiB of address space (default 2500; 0 = no cap); a query
+      that runs out is listed as 'memory' (not searched), the worker's caches are emptied, and
+      the search goes on (v4.431, after shard 7 of the second run was lost).
   python3 -I verification/phase4b_four.py verification merge DIR [--shards N] [--summary F]
           [--previous PDIR]
       Adds up the shards' results and lists the suspects. Exit 1 if there is an R suspect that
       neither B11 test explains, a clash, an error, or fewer than N shard files. --previous
       PDIR: the shard files of an earlier run with the other A4 order; exit 1 unless, in every
       shard, the units part A4 reached in the two runs are disjoint.
-  python3 -I verification/phase4b_four.py verification query PA BI GAMMA DELTA
+  python3 -I verification/phase4b_four.py verification query PA BI GAMMA DELTA [--decider m]
       One query, as a suspect is printed: what the search finds for its line-5 pair.
 
 Part A: every ADMG with four observed vertices, up to renaming (1 567), and on it every query of
@@ -31,9 +37,9 @@ or three bidirected edges a - b - c (- d) whose nonadjacent vertices share no la
 one event at a descendant of a, and delta has an event at a descendant of each inner vertex
 (so that the path can be open given delta) and one or two at descendants of the last.
 
-For each query: `decide` (phase4b_oracle, idcStarA's port). Only the residual queries in case D
-matter: the others are decided by theorems (case J by lemma J). For case D, in this order,
-on the line-5 pair, until something separates:
+For each query: `decide` (phase4b_oracle, idcStarA's port; with --decider m, idcStarM's port,
+phase4b_b14). Only the residual queries in case D matter: the others are decided by theorems
+(case J by lemma J). For case D, in this order, on the line-5 pair, until something separates:
   rescue 1, rescue 2   a joint rescue (lemma B8.4) at one vertex, or at two vertices that
                        share a latent (phase4b_dopen.find_rescue);
   noise                the chain models with independent generic noise: Delta != 0;
@@ -60,6 +66,7 @@ import json
 import multiprocessing
 import os
 import random
+import resource
 import sys
 import time
 import traceback
@@ -72,6 +79,30 @@ import phase4b_dopen as N  # noqa: E402
 O, RC = N.O, N.RC
 P, n = O.P, 4
 PAIRS = list(itertools.combinations(range(n), 2))
+DECIDER = 'a'  # 'a': idcStarA (the oracle's decide); 'm': idcStarM (phase4b_b14); set by shard()
+
+
+def decide(D, g, d):
+    """The procedure searched with: (verdict, how, pair, moves)."""
+    if DECIDER == 'm':
+        import phase4b_b14 as M
+        return M.decide_m(D, g, d)
+    return D.decide(g, d)
+
+
+def limit_memory(mb):
+    """Run in each worker: cap its address space, so that a query that grows without bound
+    raises MemoryError instead of starving the runner."""
+    if mb:
+        resource.setrlimit(resource.RLIMIT_AS, (mb << 20, mb << 20))
+
+
+def forget():
+    """Empty the caches a worker keeps between queries (after a MemoryError, and before each
+    part B task)."""
+    N.DEC.clear()
+    if 'phase4b_b14' in sys.modules:
+        sys.modules['phase4b_b14'].DEC.clear()
 
 
 def graphs():
@@ -224,7 +255,7 @@ def b11(D, g, d, cap=64):
                               key=lambda u: (-len(u[1]), u)) for (v, s, _), c in zip(g, cls)]
     for choice in itertools.islice(itertools.product(*opts), 1, cap + 1):
         g2 = sorted(set((v, s, x) for (v, s), (_, _, x) in zip(choice, g)))
-        if D.decide(g2, d)[0] == 'YES':
+        if decide(D, g2, d)[0] == 'YES':
             return repr(g2)
     return None
 
@@ -252,14 +283,24 @@ def b11_gamma(D, g, d, cap=64):
         for g2 in tries[:cap]:
             if not g2:
                 return 'forced'
-            if D.decide(g2, d)[0] == 'YES':
+            if decide(D, g2, d)[0] == 'YES':
                 return repr(g2)
     return None
 
 
 def query(D, g, d, part, st, bad):
     st[part + ' queries'] += 1
-    _, how, pair, _ = D.decide(g, d)
+    try:
+        query1(D, g, d, part, st, bad)
+    except MemoryError:
+        D.memo.clear()
+        forget()
+        st[part + ' queries out of memory'] += 1
+        bad.append(['memory', None, [list(x) for x in D.G.pa], D.G.bi, repr(g), repr(d), ''])
+
+
+def query1(D, g, d, part, st, bad):
+    _, how, pair, _ = decide(D, g, d)
     if how != 'residual':
         return
     st[part + ' residual'] += 1
@@ -324,6 +365,7 @@ def linked_paths(G):
 def part_b(arg):
     seed, count, GS = arg
     rng, st, bad = random.Random(f'B10|{seed}'), Counter(), []
+    forget()
     while count:
         pa, bi = rng.choice(GS)
         D = N.decider(pa, bi)
@@ -356,13 +398,21 @@ def run(task):
     part, arg = task
     try:
         return part_b(arg) if part == 'B' else part_a(arg, part)
+    except MemoryError:  # outside a query: the task is lost, and reported
+        forget()
+        return Counter({'tasks out of memory': 1}), [['memory', None, None, None, '', '',
+                                                       repr(arg)[:300]]]
     except Exception:  # an error is reported, and the search goes on
         return Counter({'errors': 1}), [['error', None, None, None, '', '', repr(arg)[:300] + ' ' +
                                          traceback.format_exc()[-1500:]]]
 
 
 def shard(k, N_, out, opt):
+    global DECIDER
     t0, GS = time.time(), graphs()
+    DECIDER = opt.get('--decider', 'a')
+    assert DECIDER in ('a', 'm'), '--decider must be a or m'
+    mem = int(opt.get('--mem-mb', 2500))
     deadline = t0 + float(opt.get('--budget', 14400))
     share = float(opt.get('--b-share', 0))
     assert 0 <= share <= 1, '--b-share must be between 0 and 1'
@@ -396,7 +446,7 @@ def shard(k, N_, out, opt):
 
     jobs = int(opt.get('--jobs', os.cpu_count() or 1))
     todo, live = tasks(), set()
-    with multiprocessing.Pool(jobs) as pool:
+    with multiprocessing.Pool(jobs, limit_memory, (mem,)) as pool:
         while time.time() < deadline or live:
             while len(live) < jobs + 2 and time.time() < deadline:
                 live.add(pool.apply_async(run, (next(todo),)))
@@ -413,7 +463,8 @@ def shard(k, N_, out, opt):
                 break
     with open(out, 'w', encoding='utf-8') as fh:
         json.dump({'shard': k, 'of': N_, 'units': len(mine), 'seconds': round(time.time() - t0),
-                   'a4 order': 'reverse' if reverse else 'forward', 'stats': st, 'list': bad}, fh)
+                   'a4 order': 'reverse' if reverse else 'forward', 'decider': DECIDER,
+                   'mem mb': mem, 'stats': st, 'list': bad}, fh)
     report([st], bad, len(mine))
     return 0
 
@@ -429,10 +480,11 @@ def report(stats, bad, units):
                       ('R, B11 with gamma', 'R suspects explained by B11 with gamma: identifiable'),
                       ("R'", "R' suspects: only D12's generators separate"),
                       ('fact (a)', 'fact (a) of B7.2 fails on some chain'), ('error', 'ERRORS'),
-                      ('correlated', 'only correlated noise separates')):
+                      ('correlated', 'only correlated noise separates'),
+                      ('memory', 'queries or tasks OUT OF MEMORY (not searched)')):
         rows = sorted((b for b in bad if b[0] == tag), key=lambda b: len(str(b)))
         lines.append(f'{what}: {len(rows)}')
-        for _, kind, pa, bi, g, d, pair in rows[:200 if tag in ('R', 'clash', "R'") else 20]:
+        for _, kind, pa, bi, g, d, pair in rows[:200 if tag in ('R', 'clash', "R'", 'memory') else 20]:
             lines.append(f'  {kind}: pa {pa} bi {bi} gamma {g} delta {d} line-5 pair {pair}')
     text = '\n'.join(lines)
     print(text, flush=True)
@@ -446,6 +498,9 @@ def merge(d, opt):
             data.append(json.load(fh))
     bad = [b for x in data for b in x['list']]
     text = report([Counter(x['stats']) for x in data], bad, sum(x['units'] for x in data))
+    deciders = sorted(set(x.get('decider', 'a') for x in data))
+    text = f'decider: {", ".join(deciders)} (a = idcStarA, m = idcStarM)\n' + text
+    print(text.split('\n')[0])
     missing = int(opt.get('--shards', 0)) - len(data)
     fail = missing > 0 or any(b[0] in ('R', 'clash', 'error') for b in bad)
     ok = True
@@ -456,6 +511,8 @@ def merge(d, opt):
     last = f'B10: {len(data)} shards' + (f', {missing} MISSING' if missing > 0 else '') + \
         (': LOOK AT THE SUSPECTS, CLASHES AND ERRORS' if fail else
          ': no R suspect that the B11 tests do not explain, no clash') + \
+        (f'; {sum(b[0] == "memory" for b in bad)} out of memory' if any(b[0] == 'memory' for b in bad)
+         else '') + \
         ('' if ok else '; PART A4 NOT SHOWN DISJOINT FROM THE PREVIOUS RUN')
     fail = fail or not ok
     print(last)
@@ -501,9 +558,11 @@ def main():
         return shard(int(args[1]), int(args[2]), args[3], opt)
     if args[0] == 'merge':
         return merge(args[1], opt)
+    global DECIDER
+    DECIDER = opt.get('--decider', 'a')
     pa, bi, g, d = map(literal_eval, args[1:5])
     D, st = O.Decider(P.ADMG(len(pa), [list(p) for p in pa], bi)), Counter()
-    v, how, pair, _ = D.decide(g, d)
+    v, how, pair, _ = decide(D, g, d)
     print(v, how, pair, RC.case_of(D, *pair) if how == 'residual' else '')
     if how == 'residual':
         print('separated by:', classify(D, *pair, st, []), dict(st))
