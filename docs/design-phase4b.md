@@ -1941,6 +1941,64 @@ reverse and `b_share` = 50 skipped part A. With `b_share` = 100 no A4 task start
 check passed on files with 1 + 1 of 2 units, and failed on 2 + 2 of 2 and on two runs with the
 same order.
 
+### The second run [reported by the owner]
+
+Run #4 of `four-vertices.yml` (id 49066714807), with v4.428's code: `part_a` = no, `a4_order` =
+reverse, `b_share` = 50, `previous` = run #3 (id 48991661967, the first run). The search itself
+(`query`, `classify`, both B11 tests) is the first run's: v4.428 changed only the scheduling and
+part B's counts [checked: `git diff 7428379 11add36`].
+
+| part | units | queries | five events | B11 | B11 with gamma | unexplained | clash | error |
+|---|---|---|---|---|---|---|---|---|
+| A | skipped | | | | | | | |
+| A4, reverse order | 4 458 | 21.8 M | | | | | | |
+| B | | 16.6 M | 398 296 | | | | | |
+| all | | | | 3 787 | 115 | **2** | 0 | 0 |
+
+* **Two R suspects are not explained**, the same query up to swapping `V0`'s labels, on
+  `V0 → V1 → V2`, `V0, V1, V2 → V3`, `V0 ↔ V2`, `V1 ↔ V3` (pa `[[],[0],[1],[0,1,2]]`, bi
+  `[[0,2],[1,3]]`):
+  `P(V0 = 0 | V1_{v0=0} = 0, V2_{v0=0} = 0, V3_{v0=1,v1=0} = 0)`. Unit B15 decides it: it is
+  **identifiable**, by a mechanism that B11's tests do not cover (section "B15").
+* **Where it was found** [checked, by recomputing the orders]: its unit (this graph, γ's
+  event `V0 = 0`) is in shard 14, at place 749 of 803 in the forward order of part A4 and 55
+  in the reverse one. The first run (forward, about 395 units a shard) could not reach it; the
+  second reached it early. The version with `V0 = 1` in γ is not of part A4's form (γ's event
+  there has label 0), so it came from part B [argued, from the code].
+* **B11 with gamma** now explains 115 suspects (none in the first run): part B reached
+  queries with two events in γ, and only those can need it [argued: with one event in γ, the
+  rest of γ is empty and the test is B11's first one].
+* **Only 19 of the 20 shards are counted**; shard 7 is lost (below). The merge job failed, as
+  it should: an unexplained R suspect, a missing shard, and part A4 not shown disjoint.
+
+**Why the disjointness check has no line for shard 7** [checked, from the run's public record].
+The job of shard 7 ran 354.3 minutes; the others ran 300 to 310. Its step "Run shard 7" never
+ended, and GitHub's annotation reads: "The hosted runner lost communication with the server.
+Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or
+blocks its network access can cause this error." So no `shard-7.json` was written and no
+artifact `four-vertices-shard-7` exists (the other 19 do). `previous` writes one line for each
+shard file of the current run, so shard 7 has none; the merge counted 19 files, so it also
+reported the missing shard. Why the runner was lost is not in the public record (the job's log
+needs a sign-in). The likeliest cause is memory [argued]: a part B task of five events whose
+search grew without bound, since the script sets no memory limit; the rule that gives up tasks
+40 minutes after the budget did not save the shard, so the runner was already unresponsive.
+What is lost: the second run's part A4 units and part B queries of shard 7, and any suspect
+among them. The first run's results for shard 7 stand.
+
+**Why shards 15 and 19 may overlap with the first run** [proved, from the code and the job
+times]. The check is a bound: a run reached at most `units of part A4 + tasks given up` units
+of its order, and it says "MAY OVERLAP" when the two runs' bounds add up to more than the
+shard's units (803 in shards 0 to 15, 802 in shards 16 to 19). A task is given up only 40
+minutes after the budget, at 340 minutes. No shard of either run got there (first run: 301 to
+320 minutes; second run: 300 to 310, shard 7 apart), so no task was given up, and the bound is
+exact: the first run took exactly the first `a` units of the order and the second exactly the
+last `b`. So the two runs **share exactly `a + b − 803` units in shard 15 and `a + b − 802` in
+shard 19** (`a` and `b` are the two numbers on the report's line). Those units were searched
+twice with the same code and the same seeds (the witness search is seeded by the query), so
+the two results agree; they are counted twice, and nothing is lost or wrong. They are the only
+shards where the two runs met. Over both runs, part A4 reached `7 897 + 4 458` units minus those two
+overlaps, without shard 7's second run.
+
 ## B13: the general lemma behind B11, in Lean
 
 Asked by the owner (v4.427): B11's mechanism as one theorem, in four layers, with B11's query
@@ -2605,3 +2663,11 @@ That `idcStarA` says NO on the two suspects is B10's computation, not proved in 
   for a second run"). `part_a`, `a4_order`, `b_share` and `previous` in `four-vertices.yml`,
   with defaults that keep the first run's behaviour; the last job checks that part A4 is
   disjoint from the first run's, shard by shard. Tested on a tiny shard.
+* `v4.429`, **B10's second run** (reported by the owner; section "B10" above, "The second run").
+  * Part A skipped; part A4 in reverse order, 4 458 units, 21.8 M queries; part B 16.6 M
+    queries, 398 296 of five events.
+  * R suspects explained by B11: 3 787; by B11 with gamma: 115; clashes 0; errors 0.
+    **Two not explained**, one query up to swapping `V0`'s labels; unit B15 decides it.
+  * Shard 7's runner was lost (354 minutes, no shard file), so the disjointness check has no
+    line for it. Shards 15 and 19 overlap with the first run in exactly `a + b − units` units,
+    searched twice with the same result: no task was given up in either run.

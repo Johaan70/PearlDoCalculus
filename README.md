@@ -14,7 +14,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.428. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.429. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 ## The Aanderaa Architecture

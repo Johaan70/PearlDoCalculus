@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.428` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.429` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1366,6 +1366,17 @@ v4.428, B10: inputs for a second run (`docs/design-phase4b.md`, section "B10"). 
 order from its end, so it reaches the units the first run did not; `b_share` keeps a percent of
 the budget for part B; `previous`, the first run's id, makes the last job check that part A4 of
 the two runs is disjoint in every shard. The defaults keep the first run's behaviour.
+
+v4.429, B10's second run (reported by the owner; `docs/design-phase4b.md`, section "B10", "The
+second run"). Part A skipped, part A4 in reverse order (4 458 units, 21.8 M queries), half the
+budget for part B (16.6 M queries, 398 296 of five events). R suspects explained by B11: 3 787,
+by B11 with gamma: 115; no clash, no error. **Two R suspects are not explained**, one query up to
+swapping `V0`'s labels, `P(V0 = 0 | V1_{v0=0} = 0, V2_{v0=0} = 0, V3_{v0=1,v1=0} = 0)` on
+`V0 → V1 → V2`, `V0, V1, V2 → V3`, `V0 ↔ V2`, `V1 ↔ V3`; unit B15 decides it. Shard 7's runner
+was lost (354 minutes, no shard file), so the disjointness check has no line for it and its
+second-run results are missing. Shards 15 and 19 share exactly `a + b − units` units with the
+first run: no task was given up in either run, so the check's bound is exact; those units were
+searched twice, with the same result.
 
 The project now has 202 Lean files, 201 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 64 200 lines (v4.427). The largest file, `ADMG/MSep.lean`,
