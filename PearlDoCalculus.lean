@@ -182,6 +182,8 @@ public import PearlDoCalculus.Examples.W4Smallest
 public import PearlDoCalculus.Examples.RCounter
 public import PearlDoCalculus.Ctf.Merge
 public import PearlDoCalculus.Examples.MergeRewrite
+public import PearlDoCalculus.Ctf.MergeDelta
+public import PearlDoCalculus.Examples.DeltaSplit
 public import PearlDoCalculus.Ctf.LemmaJ
 public import PearlDoCalculus.Ctf.Exclusion
 public import PearlDoCalculus.Examples.Exclusion
@@ -363,7 +365,9 @@ themselves print no axioms).
   and identifiability through it: `Ctf/Merge` (`Ctf.Merged.eval_eq`,
   `Ctf.Rewrite.holds_append_iff`, `Ctf.prob_append_of_disjoint`, `Ctf.idcAll_of_rewrite`,
   `Ctf.idcAll_of_rewrite_check`); B11's query and B10's two suspects as corollaries:
-  `Examples/MergeRewrite`. Lemma J, residual
+  `Examples/MergeRewrite`. The merges in δ, and a part of δ that drops out: `Ctf/MergeDelta`
+  (`Ctf.cond_eq_of_split`, `Ctf.idcAll_of_split_check`); the suspect of B10's second run is
+  identifiable: `Examples/DeltaSplit` (`Examples.DeltaSplit.identifiable_01`). Lemma J, residual
   queries whose chain keeps δ′ possible are not identifiable, with a computable case test:
   `Ctf/LemmaJ` (`Ctf.lemmaJ`, `Ctf.not_idcCond_of_caseJ`, `Ctf.not_idcCond_of_caseJ_exo`).
   The exclusion restriction `Y(z, a) = Y(z', a)` holds in every model on the graph exactly when

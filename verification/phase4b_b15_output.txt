@@ -1,0 +1,55 @@
+== (a, b) = (0, 1) ==
+  decide on the query: NO residual, case ('D', 2, True)
+  separated by: None | B11: None | B11 with gamma: None
+  decide on (gamma, delta1 (V3 rewritten)): YES line5
+  decide on (gamma, delta2 (V2 too)): YES line5
+  decide on (gamma, delta_a): YES line5
+  make-cg merges V2_{v0=b,v1=0} (V3's parent in V3_{v0=b,v1=0}) with V2_{v0=a}: True
+    const=0 cond=0 subst=0 keep=random: moves none | line 5 gets P( V0=0 | V1_{v0=0}=0, V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=0 cond=0 subst=0 keep=fixed: moves V1_{v0=0}=0 | line 5 gets P( V0=0 | V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=0 cond=0 subst=1 keep=random: moves none | line 5 gets P( V0=0 | V1_{v0=0}=0, V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=0 cond=0 subst=1 keep=fixed: moves V1_{v0=0}=0 | line 5 gets P( V0=0 | V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=random: moves none | line 5 gets P( V0=0 | V1_{v0=0}=0, V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves none | line 5 gets P( V0=0 | V1_{v0=0}=0, V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=random: moves none | line 5 gets P( V0=0 | V1_{v0=0}=0, V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves none | line 5 gets P( V0=0 | V1_{v0=0}=0, V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=random: moves none | line 5 gets P( V0=0 | V1_{v0=0}=0, V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=fixed: moves V1_{v0=0}=0 | line 5 gets P( V0=0 | V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=0 subst=1 keep=random: moves none | line 5 gets P( V0=0 | V1_{v0=0}=0, V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=0 subst=1 keep=fixed: moves V1_{v0=0}=0 | line 5 gets P( V0=0 | V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=random: moves none | line 5 gets P( V0=0 | V1_{v0=0}=0, V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V1_{v0=0}=0 | line 5 gets P( V0=0 | V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V3_{v0=1,v1=0}=0, V1_{v0=0}=0 | line 5 gets P( V0=0 | V2_{v0=0}=0 ) | {'WRONG': 28, 'right': 12}
+    const=1 cond=1 subst=1 keep=random: moves none | line 5 gets P( V0=0 | V1_{v0=0}=0, V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V1_{v0=0}=0 | line 5 gets P( V0=0 | V2_{v0=0}=0, V3_{v0=1,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V3_{v0=1,v1=0}=0, V1_{v0=0}=0 | line 5 gets P( V0=0 | V2_{v0=0,v1=0}=0 ) | {'right': 40}
+  runs that say YES: 1; runs with a WRONG value: 1
+== (a, b) = (1, 0) ==
+  decide on the query: NO residual, case ('D', 2, True)
+  separated by: None | B11: None | B11 with gamma: None
+  decide on (gamma, delta1 (V3 rewritten)): YES line5
+  decide on (gamma, delta2 (V2 too)): YES line5
+  decide on (gamma, delta_a): YES line5
+  make-cg merges V2_{v0=b,v1=0} (V3's parent in V3_{v0=b,v1=0}) with V2_{v0=a}: True
+    const=0 cond=0 subst=0 keep=random: moves none | line 5 gets P( V0=1 | V1_{v0=1}=0, V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=0 cond=0 subst=0 keep=fixed: moves V1_{v0=1}=0 | line 5 gets P( V0=1 | V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=0 cond=0 subst=1 keep=random: moves none | line 5 gets P( V0=1 | V1_{v0=1}=0, V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=0 cond=0 subst=1 keep=fixed: moves V1_{v0=1}=0 | line 5 gets P( V0=1 | V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=random: moves none | line 5 gets P( V0=1 | V1_{v0=1}=0, V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves none | line 5 gets P( V0=1 | V1_{v0=1}=0, V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=random: moves none | line 5 gets P( V0=1 | V1_{v0=1}=0, V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves none | line 5 gets P( V0=1 | V1_{v0=1}=0, V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=random: moves none | line 5 gets P( V0=1 | V1_{v0=1}=0, V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=fixed: moves V1_{v0=1}=0 | line 5 gets P( V0=1 | V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=0 subst=1 keep=random: moves none | line 5 gets P( V0=1 | V1_{v0=1}=0, V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=0 subst=1 keep=fixed: moves V1_{v0=1}=0 | line 5 gets P( V0=1 | V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=random: moves none | line 5 gets P( V0=1 | V1_{v0=1}=0, V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V1_{v0=1}=0 | line 5 gets P( V0=1 | V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V3_{v0=0,v1=0}=0, V1_{v0=1}=0 | line 5 gets P( V0=1 | V2_{v0=1}=0 ) | {'WRONG': 26, 'right': 14}
+    const=1 cond=1 subst=1 keep=random: moves none | line 5 gets P( V0=1 | V1_{v0=1}=0, V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V1_{v0=1}=0 | line 5 gets P( V0=1 | V2_{v0=1}=0, V3_{v0=0,v1=0}=0 ) | {'FAIL': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V3_{v0=0,v1=0}=0, V1_{v0=1}=0 | line 5 gets P( V0=1 | V2_{v0=1,v1=0}=0 ) | {'right': 40}
+  runs that say YES: 1; runs with a WRONG value: 1
+== the formula, exactly ==
+  196 of 196 (model, query) pairs with a positive observed law and P(delta) > 0: P(gamma | delta) equals the formula exactly
+B15: as stated

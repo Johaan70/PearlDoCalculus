@@ -1958,8 +1958,8 @@ part B's counts [checked: `git diff 7428379 11add36`].
 * **Two R suspects are not explained**, the same query up to swapping `V0`'s labels, on
   `V0 → V1 → V2`, `V0, V1, V2 → V3`, `V0 ↔ V2`, `V1 ↔ V3` (pa `[[],[0],[1],[0,1,2]]`, bi
   `[[0,2],[1,3]]`):
-  `P(V0 = 0 | V1_{v0=0} = 0, V2_{v0=0} = 0, V3_{v0=1,v1=0} = 0)`. Unit B15 decides it: it is
-  **identifiable**, by a mechanism that B11's tests do not cover (section "B15").
+  `P(V0 = 0 | V1_{v0=0} = 0, V2_{v0=0} = 0, V3_{v0=1,v1=0} = 0)`. Unit B15 (v4.430) decides
+  it: it is **identifiable**, by a mechanism that B11's tests do not cover (section "B15").
 * **Where it was found** [checked, by recomputing the orders]: its unit (this graph, γ's
   event `V0 = 0`) is in shard 14, at place 749 of 803 in the forward order of part A4 and 55
   in the reverse one. The first run (forward, about 395 units a shard) could not reach it; the
@@ -2068,6 +2068,146 @@ In each, γ′ and δ read disjoint response functions and the check says YES on
 `decide +kernel`), so `P(γ | δ) = P(γ′)`, identified for every set of values. For B11's query
 this reproves `RCounter.identifiable` from the general lemma; `RCounter` itself is unchanged.
 That `idcStarA` says NO on the two suspects is B10's computation, not proved in Lean.
+
+## B15: the suspect of B10's second run, decided
+
+Asked by the owner (v4.430): decide exactly the query that neither of B11's tests explains in
+B10's second run; (a) if it is identifiable, give the argument, how it differs from B11's
+mechanism, and a Lean proof, and stop at once; (b) if not, a witness. **It is (a).** Step (b)
+was not taken. Files `PearlDoCalculus/Ctf/MergeDelta.lean` (141 lines),
+`PearlDoCalculus/Examples/DeltaSplit.lean` (197 lines), `verification/phase4b_b15.py` (output
+`phase4b_b15_output.txt`). Marks: **[proved in Lean]**, **[proved]** (on paper), **[argued]**,
+**[checked]** (by a script).
+
+### The query
+
+On `g15`: `V0 → V1 → V2`, `V0, V1, V2 → V3`, `V0 ↔ V2` (latent `L`), `V1 ↔ V3` (latent `M`),
+for `(a, b) = (0, 1)` and `(1, 0)` (the two suspects, one query up to swapping `V0`'s labels):
+
+`P(V0 = a | V1_{v0=a} = 0, V2_{v0=a} = 0, V3_{v0=b,v1=0} = 0)`
+
+### Verdict
+
+| statement | status |
+|---|---|
+| `decide` (idcStarA's port) says NO, residual, case D; nothing separates; both B11 tests say no | [checked] |
+| the query is identifiable, for every set of values, both label versions | [proved in Lean] |
+| `P(γ \| δ) = P(V0 = a) P(V2 = 0 \| V0 = a, V1 = 0) / Σ_v P(V0 = v) P(V2 = 0 \| V0 = v, V1 = 0)` | [proved] on paper; [checked] exactly in 196 models |
+| `decide` says YES once one event of δ is rewritten by the merges | [checked] |
+| the published IDC\* says YES | **no**, under all eight readings of B11.3; only under a ninth convention [checked, with our port] |
+
+* **This is a second mechanism**, in the sense of the owner's question: B11's tests, and
+  B13's lemma, rewrite γ and need all of δ to drop out. Here γ (`V0 = a`, an event on a root)
+  has nothing to rewrite; the merges rewrite **δ**, and only a part of δ drops out.
+* **Its root is B11's**: our test T1 reads the twin graph without make-cg's merges. With one
+  event of δ moved to a merged copy, `decide` says YES (B15.3).
+* **The published IDC\* fails on it** with our port, under every reading that B11.3 tried,
+  where on B11's query some runs said YES. This is the new fact that matters before anything
+  is sent (B15.4).
+* **What stays**: every Lean theorem; `idcStarA` is sound. R and R′ were already false as
+  stated (B11).
+
+### B15.1 The argument
+
+Write `f_v` for the response function of `V_v`: `f0(U0, L)`, `f1(v0, U1, M)`, `f2(v1, U2, L)`,
+`f3(v0, v1, v2, U3, M)` [proved; the Lean steps are named]:
+1. **Merge in δ, V3's event.** On δ, `V1_{v0=a} = 0`, so `V2_{v0=a} = f2(0, ·)`; and
+   `V2_{v0=b,v1=0} = f2(0, ·)` too, since `V2`'s only observed parent is `V1`. So
+   `V2_{v0=b,v1=0} = V2_{v0=a} = 0` on δ, and `V3_{v0=b,v1=0} = V3_{v0=b,v1=0,v2=0}`: δ becomes
+   δ₁ (`merged_v3`, the rule `obs` of B13's `Merged`, with evidence `V1_{v0=a} = 0` and
+   `V2_{v0=a} = 0`).
+2. **Merge in δ, V2's event.** Given `V1_{v0=a} = 0`, `V2_{v0=a} = V2_{v1=0}`: δ₁ becomes
+   `δ₂ = {V1_{v0=a} = 0, V2_{v1=0} = 0, V3_{v0=b,v1=0,v2=0} = 0}` (`merged_v2`). In both
+   rewrites the evidence is made of events that δ and its rewrite both keep, so the event is
+   the same (`Rewrite.holds_iff_of_kept`, `holds_delta15`).
+3. **The split.** δ₂ is `δa ∧ δb` with `δa = {V2_{v1=0} = 0}`, reading `f2` and `L`, and
+   `δb = {V1_{v0=a} = 0, V3_{v0=b,v1=0,v2=0} = 0}`, reading `f1`, `f3` and `M`. γ reads `f0` and
+   `L`. So `γ ∧ δa` and `δb` read disjoint response functions (by `decide +kernel`), and
+   `P(γ ∧ δ) = P(γ ∧ δa) P(δb)`, `P(δ) = P(δa) P(δb)`: wherever δ is possible,
+   `P(γ | δ) = P(γ | δa) = P(V0 = a | V2_{v1=0} = 0)` (`cond_eq_of_split`). The factor
+   `P(δb)`, a cross-world event on `V1 ↔ V3` (`V1` under `v0 = a`, `V3` under `v0 = b`),
+   cancels; the proof never needs its value.
+4. **Line 5.** The check says YES on `γ ∧ δa` and on `δa` (by `decide +kernel`), so
+   `P(γ | δa)` is identifiable (`cond_of_check`), and so is `P(γ | δ)`
+   (`idcAll_of_split_check`; `identifiable_01`, `identifiable_10`). By back-door adjustment on
+   `V0` this is the formula of the verdict [proved on paper; checked exactly, (4) below].
+
+It is not vacuous [checked]: in 196 random models with a positive observed law, δ is possible
+and `P(γ | δ)` equals the formula exactly (`phase4b_b15.py`, part 4; value sets of 2 and 3).
+
+The general lemmas are in `Ctf/MergeDelta` [proved in Lean, standard axioms only]:
+* (e) `Rewrite.holds_iff_of_kept`: B13's `Rewrite`, applied to δ, keeps the event δ when its
+  evidence lies in δ and in the rewrite;
+* (f) `cond_eq_of_split`: if δ is the event `δa ∧ δb` and `γ ∧ δa` and `δb` read disjoint
+  response functions, `P(γ | δ) = P(γ | δa)`;
+* (g) `idcCond_of_split`, `idcAll_of_split`, `idcAll_of_split_check`.
+
+### B15.2 How it differs from B11
+
+| | B11 (and B13) | B15 |
+|---|---|---|
+| what the merges rewrite | γ | δ |
+| what drops out | all of δ | a part `δb` of δ |
+| the result | `P(γ \| δ) = P(γ′)` | `P(γ \| δ) = P(γ \| δa)` |
+| evidence for the merges | δ, and events of γ kept in γ′ | events of δ kept in the rewrite |
+| B11's tests | YES | no: γ has nothing to rewrite |
+
+B13's (c) is the case `δa = []` of (f), after a rewrite of γ. The two can combine (rewrite both,
+then split); no query seen so far needs that.
+
+### B15.3 What `decide` sees [checked]
+
+`phase4b_b15.py`, parts 1 and 2, on both label versions:
+* on the query: NO, residual, case D (`('D', 2, True)`); nothing separates (rescues, noise,
+  correlated noise, W1, W1+, W3, W4), and both B11 tests return nothing;
+* on `(γ, δ₁)`, only V3's event rewritten: **YES** (line 5 on `(γ, δa)`): line 4 of
+  `idcStarA` then moves `V3_{v0=b,v1=0,v2=0}` and `V1_{v0=a}` itself;
+* on `(γ, δ₂)` and on `(γ, δa)`: YES.
+
+So a test that also rewrites the events of δ by the merges given δ would explain it. None is
+designed here.
+
+### B15.4 The published IDC\* [checked, with our port]
+
+`phase4b_b15.py`, part 3, with B11.3's machinery (`phase4b_rcounter.py`: our port of make-cg
+and of Fig. 12's line 4, every order of picking events, 20 random exact models):
+1. **make-cg merges `V2_{v0=b,v1=0}` with `V2_{v0=a}`**, the merge of step 1, and also, from γ's
+   own event `V0 = a`, `V1_{v0=a}` with `V1` and `V2_{v0=a}` with `V2`.
+2. **Every run FAILS under B11.3's eight readings** (printed or repaired line 4, the random or
+   the fixed parent kept). On B11's query, some runs said YES; here none does.
+3. **A ninth convention**, that a fixed node is a constant (no edge out of it carries
+   dependence; SP08 does not say), gives one run that says YES with the right value: G4's
+   repair, the fixed parent kept, V3's event moved first, then V1's. With the same convention
+   and the half repair (conditioning, no new subscripts), the same order returns **wrong**
+   values (in 28 of 40 and 26 of 40 evaluations), which is G4's known defect (D6b).
+4. Why [argued]: γ's `V0 = a` merges the classes that δ observes with `V1` and `V2` of the
+   actual world, which are next to γ's node (`V0 → V1`, `V0 ↔ V2`). Kept with its random parent,
+   `V1`'s class is a child of γ's node, so its event never moves; kept with its fixed parent,
+   that constant node is shared by `V2`'s class and by `V3_{v0=b,v1=0}`, and read as a node it
+   keeps V3's event connected to γ. Only when it is read as a constant does V3's event move.
+
+So, **if our port reads Fig. 12 right, the published IDC\* is incomplete on this query**: it
+says FAIL on a query that is identifiable, under every reading of B11.3. That is stronger than
+B11, where the published algorithm could succeed. The caveats of B11.3 stand: the port of
+make-cg is ours, the readings are ours, and the R package of T22 was not run. No source was
+searched for this case.
+
+### B15.5 Why B10 did not explain it
+
+* **B11's tests** rewrite only γ (`b11`: γ by the merges given δ; `b11_gamma`: one event of γ,
+  with the rest of γ as evidence). γ is `V0 = a`, whose class holds only `V0`'s copies under
+  subscripts that do not touch it, so no rewrite helps; δ is never rewritten [checked: both
+  return nothing].
+* **Nothing separates it**, since it is identifiable [proved in Lean]: every witness search
+  must fail.
+* **The first run did not meet it**: four events (not in part A), its unit at place 749 of 803
+  in shard 14's forward order of part A4 (not reached), and no part B (B10, "The second run").
+
+### What was not done
+
+No witness search (step (b)), since the query is identifiable. No proof in Lean that
+`idcStarA` says NO on it (B10's computation and part 1 of `phase4b_b15.py`), as in B13. No new
+test in `phase4b_four.py`, and no repair of IDC\*. Stopped for the owner.
 
 ## Progress
 
@@ -2671,3 +2811,16 @@ That `idcStarA` says NO on the two suspects is B10's computation, not proved in 
   * Shard 7's runner was lost (354 minutes, no shard file), so the disjointness check has no
     line for it. Shards 15 and 19 overlap with the first run in exactly `a + b − units` units,
     searched twice with the same result: no task was given up in either run.
+* `v4.430`, **unit B15: the suspect of B10's second run, decided** (asked by the owner;
+  section "B15" above). **Case (a): identifiable**, by a second mechanism.
+  * The merges given δ rewrite δ (not γ); the rewritten δ splits into `δa = V2_{v1=0} = 0`
+    and a part that reads no response function of `γ ∧ δa`, which cancels:
+    `P(γ | δ) = P(V0 = a | V2_{v1=0} = 0)`.
+  * `Ctf/MergeDelta`: the rewrite of δ (`Rewrite.holds_iff_of_kept`), the split
+    (`cond_eq_of_split`) and identifiability (`idcAll_of_split_check`).
+    `Examples/DeltaSplit`: both label versions identifiable, for every set of values
+    (`identifiable_01`, `identifiable_10`). 338 lines.
+  * `decide` says YES once V3's event of δ is rewritten. Our port of the published IDC\* FAILS
+    under all eight readings of B11.3; only with fixed nodes read as constants, G4's repair
+    and the fixed parent kept does one order succeed.
+  * Step (b) not taken; no new test, no repair. Stopped for the owner.

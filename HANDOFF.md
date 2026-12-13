@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.429` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.430` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1378,8 +1378,26 @@ second-run results are missing. Shards 15 and 19 share exactly `a + b − units`
 first run: no task was given up in either run, so the check's bound is exact; those units were
 searched twice, with the same result.
 
-The project now has 202 Lean files, 201 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 64 200 lines (v4.427). The largest file, `ADMG/MSep.lean`,
+v4.430, unit B15: **the suspect of B10's second run is identifiable, by a second mechanism**
+(`Ctf/MergeDelta`, `Examples/DeltaSplit`, `verification/phase4b_b15.py`;
+`docs/design-phase4b.md`, section "B15"). For `(a, b) = (0, 1)` and `(1, 0)`,
+`P(V0 = a | V1_{v0=a} = 0, V2_{v0=a} = 0, V3_{v0=b,v1=0} = 0) = P(V0 = a | V2_{v1=0} = 0)`,
+identified by back-door adjustment on `V0`. make-cg's merges given δ rewrite **δ**, not γ
+(`V3_{v0=b,v1=0}` becomes `V3_{v0=b,v1=0,v2=0}`, `V2_{v0=a}` becomes `V2_{v1=0}`); the rewritten
+δ splits into `δa = {V2_{v1=0} = 0}` and a part `δb` that reads no response function that γ or
+`δa` reads, so `P(δb)` cancels. In Lean: (e) a rewrite of δ whose evidence it keeps is the same
+event (`Rewrite.holds_iff_of_kept`), (f) `P(γ | δ) = P(γ | δa)` when `γ ∧ δa` and `δb` read
+disjoint response functions (`cond_eq_of_split`), (g) identifiability through line 5
+(`idcAll_of_split_check`); both label versions identifiable for every set of values
+(`identifiable_01`, `identifiable_10`). B11's tests rewrite only γ, which here (`V0 = a`) has
+nothing to rewrite. `decide` says YES once V3's event of δ is rewritten. Our port of the
+published IDC\* FAILS on it under all eight readings of B11.3 (on B11's query some said YES);
+only with fixed nodes read as constants, G4's repair and the fixed parent kept does one order
+succeed. If the port reads Fig. 12 right, the published IDC\* is incomplete on this query.
+Step (b) was not taken; no new test, no repair. Work stops here for the owner.
+
+The project now has 204 Lean files, 203 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 64 600 lines (v4.430). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -2441,7 +2459,13 @@ them.
   `idcAll_of_rewrite_idcStarA`, `idcCond_of_rewrite_indep`, `idcAll_of_rewrite_indep`,
   `idcAll_of_rewrite_check`), `Examples/MergeRewrite` (B11's query and B10's two suspects
   from the merges: `merged_b11`, `identifiable`, `identifiable_chain`, `identifiable_chain03`,
-  `merged_s1`, `identifiable_s1`, `med3`, `merged_s2`, `identifiable_s2`), `Ctf/LemmaJ` (phase 4b, unit B6,
+  `merged_s1`, `identifiable_s1`, `med3`, `merged_s2`, `identifiable_s2`), `Ctf/MergeDelta`
+  (phase 4b, unit B15, the merges in δ and a part of δ that drops out:
+  `Rewrite.holds_iff_of_kept`, `holds_instF_perm`, `SQuery.reads_append`, `cond_eq_of_split`,
+  `idcCond_of_split`, `idcAll_of_split`, `idcAll_of_split_check`), `Examples/DeltaSplit` (the
+  suspect of B10's second run, identifiable: `g15`, `U15`, `root15`, `gamma15`, `delta15`,
+  `merged_latent`, `merged_v3`, `merged_v2`, `holds_delta15`, `labels15`, `observed15`,
+  `identifiable`, `identifiable_01`, `identifiable_10`), `Ctf/LemmaJ` (phase 4b, unit B6,
   lemma J: `line5PairN_spec`, `not_idcCond_of_line5`, `lemmaJ`, `cutSeed`, `sg_cutSeed`,
   `named_of_unread`, `holds_of_unread`, `prob_delta_ne_zero`, `chain_of_path`, `unreadB`,
   `badB`, `latAdjB`, `caseJ`, `UnreadChain`, `exists_chain_unread`, `not_idcCond_of_chain`,
@@ -2531,6 +2555,8 @@ them.
   `phase4b_rcounter.py` (B11, the published IDC\* on the suspected counterexample to R) and
   `phase4b_four.py` (B10's search on four vertices with B11's test, run by
   `.github/workflows/four-vertices.yml`, by hand only) and
+  `phase4b_b15.py` (B15, the suspect of B10's second run: `decide`, the merges in δ, the
+  published IDC\* and the formula, exactly) and
   `exclusion_checks.py` (X1, the path condition against exclusion, on every small graph) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with
