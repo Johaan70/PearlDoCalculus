@@ -2059,6 +2059,50 @@ no answer; the witness search is seeded by the query, part B by shard and task n
   R suspect, a clash, an error, a missing shard, or a task with another decider; queries out of
   memory are listed, not failed.
 
+### Run #5's 8 queries out of memory, decided (v4.433)
+
+Decided here one at a time, with `nice -n 19`, by `verification/phase4b_run5_memory.py` (output
+`phase4b_run5_memory_output.txt`; the server has 2 processors and 3.9 GB). All eight have five
+events, γ one event at `V2` and δ four, so they came from part B [argued: part A has at most
+three events, part A4 four]. γ and δ are in the script; the witness column gives W1's two
+values of `P(γ | δ)` (a random model against its independent recoupling, noise 1/10).
+
+| # | pa | bi | idcStarM | idcStarA | case | B11, B11 with gamma | witness | noise step at 2 500 MiB |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `[[],[0],[1],[0,1,2]]` | `[[0,2],[0,3],[1,3]]` | NO, residual | NO, residual | D | no, no | W1, `1662241/21841761` vs `6463088719/13554821433` | out, 146 s |
+| 2 | `[[],[0],[1],[0,1,2]]` | `[[0,1],[1,3],[2,3]]` | NO, residual | NO, residual | D | no, no | W1, `342292862/1191388887` vs `1916132617/2721439116` | out, 140 s |
+| 3 | `[[],[0],[1],[0,1,2]]` | `[[0,2],[1,3],[2,3]]` | NO, residual | NO, residual | D | no, no | W1, `2143108/9864627` vs `20713500235/26382483339` | out, 138 s |
+| 4 | `[[],[0],[1],[0,1,2]]` | `[[0,1],[0,2],[2,3]]` | NO, residual | NO, residual | D | no, no | W1, `260488776/267103097` vs `883976277/1099667819` | out, 131 s |
+| 5 | `[[],[0],[0],[0,1,2]]` | `[[0,3],[1,2],[1,3]]` | NO, residual | NO, residual | D | no, no | W1, `14311865/14485543` vs `2681403262/2961646839` | out, 128 s |
+| 6 | `[[],[0],[0,1],[0,1,2]]` | `[[0,1],[0,3],[2,3]]` | NO, residual | NO, residual | D | no, no | W1, `7637789/544146019` vs `546029856/3429041555` | separates (independent noise), 148 s |
+| 7 | `[[],[0],[0,1],[0,1,2]]` | `[[0,3],[1,2],[1,3]]` | NO, residual | NO, residual | D | no, no | W1, `5744745227/6424627920` vs `108055355935981/186124863787050` | out, 118 s |
+| 8 | `[[],[],[0,1],[0,2]]` | `[[0,3],[1,2],[2,3]]` | NO, residual | NO, residual | D | no, no | W1, `4213/5912` vs `219705951/290005724` | out, 144 s |
+
+* **`idcStarM` says NO on all eight** (residual), as `idcStarA` does: M rewrites no event and
+  drops none, and the line-5 pair is the query itself [checked].
+* **None is identifiable** [checked]: D12's witness search (`find_witness`) on the line-5 pair
+  finds a W1 witness for each one in under 10 s and under 45 MiB: two models with the same P\*,
+  a positive observed law, δ possible in both, and different values of `P(γ | δ)`, all in exact
+  arithmetic. So they are not suspects for R, under either procedure, and no B11 or B15
+  explanation is needed (both B11 tests say no, as they must on a query that is not
+  identifiable).
+* **Where the memory went** [checked]: in the search's order (rescues, then noise, then D12's
+  witness search) the step that runs out is the **noise step** (`noise_kind`: generic noise,
+  independent and then correlated, with up to 99 values a coordinate on the chain models).
+  Alone at 2 500 MiB it runs out on seven of the eight after 120 to 150 s. On query 6 it
+  separates by independent noise just under the cap (about 2 470 MiB, 148 s). A worker of the run
+  also holds its caches, so query 6 too ran out there. The joint rescues of query 1 took
+  642 s and 79 MiB and found none (80 chains).
+* **Query 1 by hand** [checked with the oracle's `verify_pair`, ε = 1/10: 1 against 0]. γ = `V2_{v1=0} = 0` and δ's event `V2_{v1=1} = 1` ask for the
+  joint response of `V2` to `V1` at two values, which no interventional distribution sees. Take
+  `V0`, `V1` uniform, `V3 = (1 − V0) ⊕ N3` with `P(N3 = 1) = ε`, and `V2` either `V1` or `1 − V1`
+  with probability ½ each (model A), or a fair coin that ignores `V1` (model B). Both models
+  have the same, positive, interventional distributions. δ holds exactly when `V0 = 1`,
+  `N3 = 0` and `V2_{v1=1} = 1`, so `P(γ | δ)` is 1 in A and 0 in B.
+* **For later runs** (proposed, not done): the search could catch a `MemoryError` in the noise
+  step and go on to D12's witness search, which is cheap on all eight. Such queries would then
+  be decided in the run instead of listed as out of memory.
+
 ## B13: the general lemma behind B11, in Lean
 
 Asked by the owner (v4.427): B11's mechanism as one theorem, in four layers, with B11's query
@@ -3145,3 +3189,9 @@ superseded by B10's "Inputs for a run with `idcStarM` (v4.432)".
     forkserver, spawn and fork.
   * Run #5 stands as an `idcStarA` run that repeats runs #3 and #4 (shard 7's part B apart).
     Inputs for a run with `idcStarM` in section "B10". The 8 queries out of memory: next.
+* `v4.433`, **B10: run #5's 8 queries out of memory, decided** (asked by the owner; section
+  "B10" above, "Run #5's 8 queries out of memory"; `verification/phase4b_run5_memory.py`).
+  * All eight: `idcStarM` NO (residual, case D), as `idcStarA`; both B11 tests no; a verified
+    W1 witness each, so **none is identifiable** and none is a suspect for R.
+  * The memory went to the noise step: alone at 2 500 MiB it runs out on seven, and separates
+    query 6 just under the cap. Query 1 also by hand, checked exactly.

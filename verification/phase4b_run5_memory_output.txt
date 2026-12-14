@@ -1,0 +1,41 @@
+query 1: pa [[], [0], [1], [0, 1, 2]] bi [[0, 2], [0, 3], [1, 3]] gamma [(2, ((1, 0),), 0)] delta [(2, ((1, 1),), 1), (3, (), 0), (3, ((0, 0),), 1), (3, ((0, 1), (1, 0)), 0)]
+  idcStarM: NO residual; M changed nothing: True; idcStarA: NO residual; the line-5 pair is the query: True
+  case: D; B11: None; B11 with gamma: None
+  witness: ('W1', 'orig', 'indep', '1/10', '1662241/21841761', '6463088719/13554821433'), 2 s
+  noise step: OUT OF MEMORY at 2500 MiB after 146 s
+query 2: pa [[], [0], [1], [0, 1, 2]] bi [[0, 1], [1, 3], [2, 3]] gamma [(2, ((1, 0),), 0)] delta [(2, (), 0), (3, ((0, 0), (1, 0)), 0), (3, ((0, 1),), 1), (3, ((0, 1), (1, 1)), 1)]
+  idcStarM: NO residual; M changed nothing: True; idcStarA: NO residual; the line-5 pair is the query: True
+  case: D; B11: None; B11 with gamma: None
+  witness: ('W1', 'orig', 'indep', '1/10', '342292862/1191388887', '1916132617/2721439116'), 1 s
+  noise step: OUT OF MEMORY at 2500 MiB after 140 s
+query 3: pa [[], [0], [1], [0, 1, 2]] bi [[0, 2], [1, 3], [2, 3]] gamma [(2, ((1, 1),), 0)] delta [(2, ((0, 0),), 1), (3, (), 0), (3, ((0, 1), (1, 1)), 0), (3, ((0, 1), (2, 1)), 1)]
+  idcStarM: NO residual; M changed nothing: True; idcStarA: NO residual; the line-5 pair is the query: True
+  case: D; B11: None; B11 with gamma: None
+  witness: ('W1', 'orig', 'indep', '1/10', '2143108/9864627', '20713500235/26382483339'), 1 s
+  noise step: OUT OF MEMORY at 2500 MiB after 138 s
+query 4: pa [[], [0], [1], [0, 1, 2]] bi [[0, 1], [0, 2], [2, 3]] gamma [(2, ((0, 1),), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 1)), 0), (3, ((0, 1),), 0), (3, ((2, 1),), 1)]
+  idcStarM: NO residual; M changed nothing: True; idcStarA: NO residual; the line-5 pair is the query: True
+  case: D; B11: None; B11 with gamma: None
+  witness: ('W1', 'orig', 'indep', '1/10', '260488776/267103097', '883976277/1099667819'), 0 s
+  noise step: OUT OF MEMORY at 2500 MiB after 131 s
+query 5: pa [[], [0], [0], [0, 1, 2]] bi [[0, 3], [1, 2], [1, 3]] gamma [(2, ((0, 1),), 0)] delta [(2, (), 0), (3, ((0, 0), (1, 0)), 0), (3, ((0, 0), (2, 0)), 1), (3, ((0, 1), (1, 0)), 1)]
+  idcStarM: NO residual; M changed nothing: True; idcStarA: NO residual; the line-5 pair is the query: True
+  case: D; B11: None; B11 with gamma: None
+  witness: ('W1', 'orig', 'indep', '1/10', '14311865/14485543', '2681403262/2961646839'), 1 s
+  noise step: OUT OF MEMORY at 2500 MiB after 128 s
+query 6: pa [[], [0], [0, 1], [0, 1, 2]] bi [[0, 1], [0, 3], [2, 3]] gamma [(2, ((0, 1), (1, 1)), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, (), 1), (3, ((0, 1), (1, 1)), 1), (3, ((1, 0),), 0)]
+  idcStarM: NO residual; M changed nothing: True; idcStarA: NO residual; the line-5 pair is the query: True
+  case: D; B11: None; B11 with gamma: None
+  witness: ('W1', 'orig', 'indep', '1/10', '7637789/544146019', '546029856/3429041555'), 1 s
+  noise step: noise, 148 s
+query 7: pa [[], [0], [0, 1], [0, 1, 2]] bi [[0, 3], [1, 2], [1, 3]] gamma [(2, ((0, 1), (1, 1)), 0)] delta [(2, ((0, 0), (1, 0)), 1), (3, ((0, 1),), 0), (3, ((0, 1), (1, 1)), 0), (3, ((1, 0),), 1)]
+  idcStarM: NO residual; M changed nothing: True; idcStarA: NO residual; the line-5 pair is the query: True
+  case: D; B11: None; B11 with gamma: None
+  witness: ('W1', 'orig', 'indep', '1/10', '5744745227/6424627920', '108055355935981/186124863787050'), 2 s
+  noise step: OUT OF MEMORY at 2500 MiB after 118 s
+query 8: pa [[], [], [0, 1], [0, 2]] bi [[0, 3], [1, 2], [2, 3]] gamma [(2, ((0, 0), (1, 0)), 0)] delta [(3, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 1), (3, ((0, 1), (1, 1)), 1), (3, ((1, 0),), 0)]
+  idcStarM: NO residual; M changed nothing: True; idcStarA: NO residual; the line-5 pair is the query: True
+  case: D; B11: None; B11 with gamma: None
+  witness: ('W1', 'orig', 'indep', '1/10', '4213/5912', '219705951/290005724'), 0 s
+  noise step: OUT OF MEMORY at 2500 MiB after 144 s
+run #5 memory queries: 8 of 8 not identifiable (verified witness)

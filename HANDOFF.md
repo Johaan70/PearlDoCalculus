@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.432` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.433` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1421,8 +1421,16 @@ part B by its seeds) except shard 7's part B; its "0 unexplained" is about `idcS
 yet been searched with `idcStarM`. Fix in `verification/phase4b_four.py`: the pool's initializer sets
 the decider in every worker, every task counts the decider it ran with, and the merge fails on a
 task with another decider or a shard file without the count; tested under forkserver, spawn and fork.
-The inputs for a run with `idcStarM` are in the same section. The 8 queries of run #5 that ran out of
-memory are being decided here.
+The inputs for a run with `idcStarM` are in the same section.
+
+v4.433, B10: **run #5's 8 queries out of memory are not identifiable** (`docs/design-phase4b.md`,
+section "B10", "Run #5's 8 queries out of memory"; `verification/phase4b_run5_memory.py`). All eight
+have five events (part B). `idcStarM` says NO on each (residual, case D), as `idcStarA` does, with M
+changing nothing; both B11 tests say no; D12's witness search finds a verified W1 witness for each
+in seconds and under 45 MiB. The memory went to the search's noise step (generic noise on the chain
+models): alone at 2 500 MiB it runs out on seven of them, and separates the eighth just under the
+cap. Query 1 also has a witness by hand (the joint response of `V2` to two values of `V1`),
+checked exactly. None is a suspect for R.
 
 The project now has 205 Lean files, 204 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 100 lines (v4.431). The largest file, `ADMG/MSep.lean`,
@@ -2590,6 +2598,8 @@ them.
   `phase4b_four.py` (B10's search on four vertices with B11's test, run by
   `.github/workflows/four-vertices.yml`, by hand only; since v4.432 every worker sets the decider
   itself, and the merge checks it) and
+  `phase4b_run5_memory.py` (run #5's 8 queries out of memory: `idcStarM`, the B11 tests, D12's
+  witness search, and the noise step under a memory cap) and
   `phase4b_b15.py` (B15, the suspect of B10's second run: `decide`, the merges in δ, the
   published IDC\* and the formula, exactly) and
   `phase4b_b14.py` (B14, the port of `idcStarM`: regression on D12, the known suspects, Lean's
