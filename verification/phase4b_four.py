@@ -5,7 +5,7 @@ conjectures R and R' on graphs with four observed vertices, in shards on GitHub 
 Usage:
   python3 -I verification/phase4b_four.py verification shard K N OUT [--budget S] [--jobs J]
           [--units L] [--full 0] [--part-a 0] [--a4-order reverse] [--b-share F]
-          [--decider m] [--mem-mb M]
+          [--decider m] [--mem-mb M] [--start METHOD]
       Shard K of N. Part A: its share of the full corpus; then, until S seconds are used up
       (default 14400), part A4 on the same units in random order, then part B: samples.
       --units L: only the first L units (a test). --full 0: no part A or A4. --jobs J:
@@ -17,11 +17,15 @@ Usage:
       oracle's `decide`, the default 'a'), in the search and in the B11 tests. --mem-mb M: each
       worker process may use at most M MiB of address space (default 2500; 0 = no cap); a query
       that runs out is listed as 'memory' (not searched), the worker's caches are emptied, and
-      the search goes on (v4.431, after shard 7 of the second run was lost).
+      the search goes on (v4.431, after shard 7 of the second run was lost). --start METHOD:
+      the start method of the worker processes (fork, forkserver or spawn; default Python's);
+      every worker sets the decider itself, so the answer does not depend on it (v4.432).
   python3 -I verification/phase4b_four.py verification merge DIR [--shards N] [--summary F]
           [--previous PDIR]
       Adds up the shards' results and lists the suspects. Exit 1 if there is an R suspect that
-      neither B11 test explains, a clash, an error, or fewer than N shard files. --previous
+      neither B11 test explains, a clash, an error, fewer than N shard files, or a task whose
+      worker searched with another decider than its shard asked for (or a shard file from
+      before v4.432, which cannot show it). --previous
       PDIR: the shard files of an earlier run with the other A4 order; exit 1 unless, in every
       shard, the units part A4 reached in the two runs are disjoint.
   python3 -I verification/phase4b_four.py verification query PA BI GAMMA DELTA [--decider m]
@@ -80,6 +84,9 @@ O, RC = N.O, N.RC
 P, n = O.P, 4
 PAIRS = list(itertools.combinations(range(n), 2))
 DECIDER = 'a'  # 'a': idcStarA (the oracle's decide); 'm': idcStarM (phase4b_b14); set by shard()
+# in the parent and by init_worker in every worker. A worker that is not forked from the parent
+# (Python 3.14's default start method on Linux is forkserver) imports this file afresh and would
+# see 'a': run #5 of four-vertices.yml searched with idcStarA although it asked for m (v4.432).
 
 
 def decide(D, g, d):
@@ -90,9 +97,12 @@ def decide(D, g, d):
     return D.decide(g, d)
 
 
-def limit_memory(mb):
-    """Run in each worker: cap its address space, so that a query that grows without bound
-    raises MemoryError instead of starving the runner."""
+def init_worker(mb, decider):
+    """Run in each worker: set the decider (a worker started by forkserver or spawn does not
+    inherit the parent's globals), and cap its address space, so that a query that grows
+    without bound raises MemoryError instead of starving the runner."""
+    global DECIDER
+    DECIDER = decider
     if mb:
         resource.setrlimit(resource.RLIMIT_AS, (mb << 20, mb << 20))
 
@@ -397,7 +407,9 @@ def part_b(arg):
 def run(task):
     part, arg = task
     try:
-        return part_b(arg) if part == 'B' else part_a(arg, part)
+        st, bad = part_b(arg) if part == 'B' else part_a(arg, part)
+        st[f'tasks run with decider {DECIDER}'] += 1  # checked by merge against the shard's
+        return st, bad
     except MemoryError:  # outside a query: the task is lost, and reported
         forget()
         return Counter({'tasks out of memory': 1}), [['memory', None, None, None, '', '',
@@ -446,7 +458,9 @@ def shard(k, N_, out, opt):
 
     jobs = int(opt.get('--jobs', os.cpu_count() or 1))
     todo, live = tasks(), set()
-    with multiprocessing.Pool(jobs, limit_memory, (mem,)) as pool:
+    ctx = multiprocessing.get_context(opt.get('--start') or None)
+    st['start method: ' + ctx.get_start_method()] += 1
+    with ctx.Pool(jobs, init_worker, (mem, DECIDER)) as pool:
         while time.time() < deadline or live:
             while len(live) < jobs + 2 and time.time() < deadline:
                 live.add(pool.apply_async(run, (next(todo),)))
@@ -499,16 +513,27 @@ def merge(d, opt):
     bad = [b for x in data for b in x['list']]
     text = report([Counter(x['stats']) for x in data], bad, sum(x['units'] for x in data))
     deciders = sorted(set(x.get('decider', 'a') for x in data))
-    text = f'decider: {", ".join(deciders)} (a = idcStarA, m = idcStarM)\n' + text
+    # every task records the decider its worker ran with (v4.432); files from before have none
+    wrong = sum(v for x in data for k, v in x['stats'].items()
+                if k.startswith('tasks run with decider ') and k != 'tasks run with decider ' +
+                x.get('decider', 'a'))
+    unchecked = sum(not any(k.startswith('tasks run with decider ') for k in x['stats'])
+                    for x in data)
+    text = (f'decider: {", ".join(deciders)} (a = idcStarA, m = idcStarM); tasks whose worker '
+            f'used another decider: {wrong}' + (f'; shard files without the check: {unchecked}'
+                                                if unchecked else '') + '\n' + text)
     print(text.split('\n')[0])
     missing = int(opt.get('--shards', 0)) - len(data)
-    fail = missing > 0 or any(b[0] in ('R', 'clash', 'error') for b in bad)
+    fail = missing > 0 or wrong > 0 or unchecked > 0 or \
+        any(b[0] in ('R', 'clash', 'error') for b in bad)
     ok = True
     if '--previous' in opt:
         ok, text2 = previous(data, opt['--previous'])
         print(text2)
         text += '\n\n' + text2
     last = f'B10: {len(data)} shards' + (f', {missing} MISSING' if missing > 0 else '') + \
+        (f', {wrong} TASKS WITH ANOTHER DECIDER' if wrong else '') + \
+        (f', {unchecked} SHARDS WITHOUT THE DECIDER CHECK' if unchecked else '') + \
         (': LOOK AT THE SUSPECTS, CLASHES AND ERRORS' if fail else
          ': no R suspect that the B11 tests do not explain, no clash') + \
         (f'; {sum(b[0] == "memory" for b in bad)} out of memory' if any(b[0] == 'memory' for b in bad)

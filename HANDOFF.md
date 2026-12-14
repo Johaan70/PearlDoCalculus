@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.431` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.432` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1412,6 +1412,18 @@ port. B10's full suspect lists are in the runs' artifacts, which need a sign-in:
 workflow `b14-recheck.yml` rechecks them. `phase4b_four.py` and `four-vertices.yml` can search
 with `idcStarM` (`decider` = m) and cap each worker's memory (`mem_mb`, default 2 500 MiB).
 
+v4.432, B10: **run #5 asked for `idcStarM` but searched with `idcStarA`** (`docs/design-phase4b.md`,
+section "B10", "Run #5"). `ubuntu-latest` is now Ubuntu 26.04 with Python 3.14, whose pool workers
+start by forkserver and do not inherit the global `DECIDER` that `shard()` sets in the parent; only
+the report said `m`, while the memory cap (an argument of the pool's initializer) did reach the
+workers. Run #5 is a correct run with `idcStarA` that repeats runs #3 and #4 (part A, part A4 forward,
+part B by its seeds) except shard 7's part B; its "0 unexplained" is about `idcStarA`; nothing has
+yet been searched with `idcStarM`. Fix in `verification/phase4b_four.py`: the pool's initializer sets
+the decider in every worker, every task counts the decider it ran with, and the merge fails on a
+task with another decider or a shard file without the count; tested under forkserver, spawn and fork.
+The inputs for a run with `idcStarM` are in the same section. The 8 queries of run #5 that ran out of
+memory are being decided here.
+
 The project now has 205 Lean files, 204 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 100 lines (v4.431). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2576,7 +2588,8 @@ them.
   `phase4b_dopen.py` (B8, the same with independent and correlated noise, joint rescues) and
   `phase4b_rcounter.py` (B11, the published IDC\* on the suspected counterexample to R) and
   `phase4b_four.py` (B10's search on four vertices with B11's test, run by
-  `.github/workflows/four-vertices.yml`, by hand only) and
+  `.github/workflows/four-vertices.yml`, by hand only; since v4.432 every worker sets the decider
+  itself, and the merge checks it) and
   `phase4b_b15.py` (B15, the suspect of B10's second run: `decide`, the merges in δ, the
   published IDC\* and the formula, exactly) and
   `phase4b_b14.py` (B14, the port of `idcStarM`: regression on D12, the known suspects, Lean's

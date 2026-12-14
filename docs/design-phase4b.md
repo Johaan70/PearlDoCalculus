@@ -1999,6 +1999,66 @@ the two results agree; they are counted twice, and nothing is lost or wrong. The
 shards where the two runs met. Over both runs, part A4 reached `7 897 + 4 458` units minus those two
 overlaps, without shard 7's second run.
 
+### Run #5: decider m was asked for, idcStarA was used (v4.432)
+
+Run #5 of `four-vertices.yml` (id 49122498087, v4.431's code `f68c738`, `decider` = m,
+`part_a` = yes, `a4_order` = forward, `b_share` = 30, `mem_mb` = 2500), reported by the owner:
+part A complete, part A4 5 519 units, part B 10.6 M queries; 4 320 R suspects explained by B11,
+70 by B11 with gamma, 0 unexplained, 0 clash, 0 error, 8 queries out of memory. The report's
+first line read `decider: m`.
+
+**What went wrong** [checked here; the runner's Python from the public record]. `DECIDER` is a
+module global of `phase4b_four.py`, set by `shard()` in the parent process. The search runs
+in a `multiprocessing.Pool`; a worker sees the parent's value only if it is **forked** from
+the parent after the assignment. Since November 2026 `ubuntu-latest` is Ubuntu 26.04, whose
+`python3` is 3.14 (actions/runner-images, issue 14748 and the image's readme), and Python 3.14's
+default start method on Linux is **forkserver**: each worker imports the script afresh, so
+`DECIDER` is `'a'` there. Here (Python 3.12) a worker reports `'m'` under fork and `'a'` under
+forkserver and spawn. So in run #5 **every query, and both B11 tests, were decided by
+`idcStarA`**. Only the parent's report said `m`. The memory cap did work: it is passed to the
+workers as an argument of the pool's initializer. This also explains the counts: a row "R, B11"
+needs `decide` to answer residual, and `b14-recheck` found `idcStarM` YES on all 9 308 such rows
+of runs #3 and #4; so under `idcStarM` rows like these would not have been R suspects at all.
+
+**The fix** (v4.432). The pool's initializer (`init_worker`) now sets the decider in every
+worker, whatever the start method. Every task counts the decider its worker ran with
+(`tasks run with decider X`), and the merge fails if any task of a shard ran with another
+decider than the shard asked for, or if a shard file has no such count (files from before
+v4.432). `--start` picks the start method, for tests. Tests here [checked]: shard 3 of 20,
+1 unit, budget 60 s, decider m, under `--start` forkserver, spawn and fork: in all three the
+same counts (A 466, A4 4 975 and B 2 800 queries) and `tasks run with decider m: 9`. The merge
+passes on such a file, and fails on the same file with the count renamed to decider a
+(`9 TASKS WITH ANOTHER DECIDER`) and on a file without the count.
+
+**What of run #5 still stands** [argued, from the code: v4.431 changed the search only by the
+decider, which the workers did not see, by the memory cap and by emptying caches, which change
+no answer; the witness search is seeded by the query, part B by shard and task number]:
+* Run #5 is a run **with `idcStarA`**, and as such it is correct, with the memory cap. But it
+  repeats earlier runs almost entirely. Part A repeats run #3's part A (0 R suspects again).
+  Part A4 forward took each shard's units in the order run #3 took them, and covered units
+  run #3 had already searched (the owner's statement), with the same answers. Part B task `j`
+  of shard `k` is the same set of queries in runs #4 and #5, so run #5's part B repeats the
+  first tasks of run #4's in each shard, except shard 7, whose runner was lost in run #4.
+  Run #4's part-B copy of B15's query lay beyond them, or in shard 7.
+* **"0 unexplained" is a result about `idcStarA`**: every residual query of case D that run #5
+  searched, if nothing separates it, is explained by a B11 test. It says nothing directly about
+  R for `idcStarM`. Once `b14-recheck` on run #5 (the owner's) gives YES on all 4 390 rows, it
+  says this: on the queries run #5 searched, an `idcStarM`-residual query in case D is separated
+  whenever `idcStarA` is residual on it too.
+* **Part A under `idcStarM` has not been run.** Neither has any part with `idcStarM`.
+* **The 8 queries out of memory** ran out under `idcStarA` (they are listed below).
+
+### Inputs for a run with `idcStarM` (v4.432)
+
+* A short test first (minutes): `shards` 2, `budget` 5, `units` 2, `part_a` yes, `a4_order`
+  forward, `b_share` 30, `previous` empty, `decider` m, `mem_mb` 2500. The merge's first line
+  must read `decider: m (a = idcStarA, m = idcStarM); tasks whose worker used another decider:
+  0`, and each shard file's stats have only `tasks run with decider m`.
+* The overnight run: `shards` 20, `budget` 300, `units` 0, `part_a` yes, `a4_order` forward,
+  `b_share` 30, `previous` empty, `decider` m, `mem_mb` 2500. The run fails on an unexplained
+  R suspect, a clash, an error, a missing shard, or a task with another decider; queries out of
+  memory are listed, not failed.
+
 ## B13: the general lemma behind B11, in Lean
 
 Asked by the owner (v4.427): B11's mechanism as one theorem, in four layers, with B11's query
@@ -2433,6 +2493,11 @@ neither can now exhaust the runner [argued: each worker is capped, and the caps 
   added: it is listed as `memory`, counted, and the next query runs normally.
 
 The workflows themselves run only on GitHub Actions.
+
+**Defect, found after run #5 (v4.432)**: on Python 3.14 (Ubuntu 26.04, now `ubuntu-latest`)
+the workers are not forked, and with this version's code they searched with `idcStarA` whatever
+`decider` said; the memory cap did reach them. See B10, "Run #5". The inputs below are
+superseded by B10's "Inputs for a run with `idcStarM` (v4.432)".
 
 **Inputs for an overnight run** (proposed; the owner starts it):
 * `four-vertices.yml`: `shards` 20, `budget` 300, `units` 0, `part_a` yes (the whole corpus of
@@ -3070,3 +3135,13 @@ The workflows themselves run only on GitHub Actions.
     agrees with the port. B10's suspect lists: `b14-recheck.yml`, for the owner to start.
   * **`phase4b_four.py`, `four-vertices.yml`**: `decider` (a or m) and `mem_mb` (a memory cap
     per worker, default 2 500 MiB). Tested on tiny shards. Stopped for the owner.
+* `v4.432`, **B10: run #5 searched with `idcStarA`** (asked by the owner; section "B10" above,
+  "Run #5").
+  * `ubuntu-latest` is Ubuntu 26.04 with Python 3.14; its pool workers start by forkserver and
+    did not see the decider `shard()` set in the parent. Every query and both B11 tests of run #5
+    were decided by `idcStarA`; the memory cap did reach the workers.
+  * Fix: the pool's initializer sets the decider in each worker; each task counts its decider,
+    and the merge fails on another decider or a shard file without the count. Tested under
+    forkserver, spawn and fork.
+  * Run #5 stands as an `idcStarA` run that repeats runs #3 and #4 (shard 7's part B apart).
+    Inputs for a run with `idcStarM` in section "B10". The 8 queries out of memory: next.
