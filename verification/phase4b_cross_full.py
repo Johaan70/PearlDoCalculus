@@ -1,10 +1,13 @@
 r"""Phase 4b, check C3 (docs/design-phase4b.md, Progress v4.414): Lean's idcStarA on every query
 of D12's corpus (38 817) against the Python port of check C1 (phase4b_cross.py), in shards on
 GitHub Actions (.github/workflows/lean-cross-full.yml, started by hand only).
+Check C5 (section "B14", B14.8): with --decider m, Lean's idcStarM against its port
+(phase4b_b14.run), the class of a NO read from `line5PairM`
+(.github/workflows/lean-cross-m.yml, started by hand only).
 
 Usage:
   python3 -I verification/phase4b_cross_full.py . shard K N OUT [--limit L] [--jobs J]
-          [--timeout T] [--budget S] [--batch B]
+          [--timeout T] [--budget S] [--batch B] [--decider a|m]
       Shard K of N (0 <= K < N) holds the queries whose index in the corpus is K modulo N,
       smallest graphs first. OUT's first JSON line describes the shard; then one line per
       query: the key, the number of Lean vertices, the seconds Lean took (as the runner saw
@@ -14,6 +17,7 @@ Usage:
       --limit L: only the first L queries of the shard (a test). --jobs J: Lean processes in
       parallel (default: the number of CPUs). --batch B: queries per Lean process (default 20).
       --only F (a rerun, check C4): the corpus is cut down to the keys listed in F first.
+      --decider m: Lean's idcStarM and the port of B14 (default a: idcStarA and C1's port).
   python3 -I verification/phase4b_cross_full.py . pending DIR OUT
       Writes to OUT the keys of the queries that timed out or were skipped in the results
       under DIR (the reports of earlier runs), one per line. Exit 1 if there is none.
@@ -22,8 +26,9 @@ Usage:
       Reads every *.jsonl under DIR (and, for a rerun, under P: the earlier runs, whose
       timeouts DIR's answers replace) and reports, by the port's class, how many queries agree,
       disagree, timed out, were skipped or failed, and every disagreement and error. Exit 1
-      if any query disagrees or failed, or if fewer than N shard files are found (a timeout
-      or a skip is reported, not a failure).
+      if any query disagrees or failed, or if fewer than N shard files are found, or if the
+      shard files were made with different deciders (a timeout or a skip is reported, not a
+      failure).
 
 One Lean process takes a batch of queries: one `#eval` per query, each appending its answer
 to a file as soon as it is computed. The runner watches the file; when one query runs over T
@@ -47,10 +52,20 @@ _argv = sys.argv
 sys.argv = [_argv[0], ROOT]
 sys.path.insert(0, os.path.join(ROOT, 'verification'))
 import phase4b_cross as X  # noqa: E402
+sys.argv = [_argv[0], os.path.join(ROOT, 'verification')]
+import phase4b_b14 as B  # noqa: E402
 sys.argv = _argv
 
-HEADER = X.LEAN_FILE.split('#eval show IO Unit')[0].replace(
-    'import PearlDoCalculus\n', 'import PearlDoCalculus.Ctf.IdcAmended\n')
+HEADERS = {'a': X.LEAN_FILE.split('#eval show IO Unit')[0].replace(
+    'import PearlDoCalculus\n', 'import PearlDoCalculus.Ctf.IdcAmended\n')}
+HEADERS['m'] = HEADERS['a'].replace(
+    'import PearlDoCalculus.Ctf.IdcAmended\n', 'import PearlDoCalculus.Ctf.IdcMerged\n').replace(
+    'if idcStarA G U γ δ then', 'if idcStarM G U γ δ then').replace(
+    'let p := line5Pair G U γ δ', 'let p := line5PairM G U γ δ').replace(
+    'class of `line5Pair`', 'class of `line5PairM`')
+assert HEADERS['m'].count('idcStarM') == 1 and 'idcStarA' not in HEADERS['m']
+assert HEADERS['m'].count('line5PairM') == 2
+DECIDER = ['a']  # set by `shard`
 CLASSES = ('YES', 'L1', 'L2', 'residual')
 STARTUP = 120  # seconds allowed for a Lean process to load the library
 SECS = {}  # seconds per query, as seen by the runner (the first of a batch includes loading)
@@ -58,7 +73,7 @@ SECS = {}  # seconds per query, as seen by the runner (the first of a batch incl
 
 def lean_file(out, items):
     """One `#eval` per query; each appends `key answer` to `out`."""
-    lines = [HEADER, 'def say (k a : String) : IO Unit :=',
+    lines = [HEADERS[DECIDER[0]], 'def say (k a : String) : IO Unit :=',
              f'  IO.FS.withFile "{out}" .append fun h => h.putStrLn (k ++ " " ++ a)', '']
     for line in items:
         k, n, es, rk, lat, g, d = line.split('|')
@@ -125,6 +140,8 @@ def shard(k, n, out, opt):
     t0 = time.time()
     deadline = t0 + float(opt.get('--budget', 16200))
     batch = int(opt.get('--batch', 20))
+    DECIDER[0] = opt.get('--decider', 'a')
+    assert DECIDER[0] in HEADERS, '--decider is a or m'
     rows = X.corpus()
     if '--only' in opt:
         with open(opt['--only'], encoding='utf-8') as fh:
@@ -140,8 +157,10 @@ def shard(k, n, out, opt):
     info, deciders = {}, {}
     for key, G, g, d in rows:
         D = deciders.setdefault((tuple(G.pa), tuple(G.bi)), X.O.Decider(G))
-        info[key] = (G.n + len(G.bi), X.cls(X.run(D, g, d, X.LEAN)), X.lean_line(key, G, g, d))
-    print(f'shard {k} of {n}: {len(rows)} queries, port computed in '
+        port = (B.cls(B.run(D, g, d, True)) if DECIDER[0] == 'm'
+                else X.cls(X.run(D, g, d, X.LEAN)))
+        info[key] = (G.n + len(G.bi), port, X.lean_line(key, G, g, d))
+    print(f'shard {k} of {n}, decider {DECIDER[0]}: {len(rows)} queries, port computed in '
           f'{time.time() - t0:.0f} s; {jobs} Lean processes', flush=True)
     todo = queue.Queue()
     for i in range(0, len(rows), batch):
@@ -173,7 +192,7 @@ def shard(k, n, out, opt):
     with open(out, 'w', encoding='utf-8') as fh:
         fh.write(json.dumps({'meta': {'shard': k, 'of': n, 'queries': total, 'limit': limit,
                                       'timeout': timeout, 'seconds': round(time.time() - t0),
-                                      'rerun': '--only' in opt}})
+                                      'rerun': '--only' in opt, 'decider': DECIDER[0]}})
                  + '\n')
         for key, _, _, _ in rows:
             size, port, _ = info[key]
@@ -237,6 +256,8 @@ def merge(d, opt):
     files = load(d)
     prev = load(opt['--previous']) if '--previous' in opt else []
     metas = [m for m, _ in prev + files if not m.get('rerun')]
+    decs = sorted(set(m.get('decider', 'a') for m, _ in prev + files))
+    name = {'a': 'C3: Lean idcStarA', 'm': 'C5: Lean idcStarM'}.get(''.join(decs), 'C3/C5')
     recs = combine(prev + files)
     expected = sum(m['queries'] for m in metas)
     st = Counter((r['port'], outcome(r['lean'], r['port'])) for r in recs)
@@ -248,7 +269,7 @@ def merge(d, opt):
     sh = sorted(m['shard'] for m in metas)
     of = sorted(set(m['of'] for m in metas))
     slow = sorted((r for r in recs if r.get('secs') is not None), key=lambda r: -r['secs'])
-    head = (f'C3: Lean idcStarA against the port, {len(recs)} queries from {len(files)} '
+    head = (f'{name} against the port (deciders {decs}), {len(recs)} queries from {len(files)} '
             f'shard files' + (f' (of {want} requested)' if want else '') +
             (f' and {len(prev)} of earlier runs' if prev else '') +
             f': shards {sh} of {of}, which hold {expected} of the corpus\'s {ncorp} queries. '
@@ -257,7 +278,11 @@ def merge(d, opt):
     table = ['| port class | ' + ' | '.join(cols) + ' |', '|---' * (len(cols) + 1) + '|']
     bad = [r for r in recs if outcome(r['lean'], r['port']) in ('DISAGREE', 'error')]
     missing = bool(want) and len(files) < int(want)
-    verdict = 'C3 OK' if not (bad or missing) else 'C3 FAILED'
+    mixed = len(decs) > 1
+    tag = name.split(':')[0]
+    verdict = f'{tag} OK' if not (bad or missing or mixed) else f'{tag} FAILED'
+    if mixed:
+        verdict += ' (shard files of different deciders)'
     if missing:
         verdict += f' ({int(want) - len(files)} shard files missing)'
     full = len(recs) == expected and not any(
@@ -279,7 +304,7 @@ def merge(d, opt):
     if '--summary' in opt:
         with open(opt['--summary'], 'a', encoding='utf-8') as fh:
             fh.write(text + '\n')
-    return 1 if bad or missing else 0
+    return 1 if bad or missing or mixed else 0
 
 
 def main():

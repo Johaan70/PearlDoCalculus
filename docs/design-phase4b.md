@@ -2103,6 +2103,44 @@ values of `P(γ | δ)` (a random model against its independent recoupling, noise
   step and go on to D12's witness search, which is cheap on all eight. Such queries would then
   be decided in the run instead of listed as out of memory.
 
+### Run #6, the first run with `idcStarM` [reported by the owner] (v4.434)
+
+Run #6 of `four-vertices.yml` with the inputs of "Inputs for a run with `idcStarM` (v4.432)"
+(`decider` m, `part_a` yes, `a4_order` forward, `b_share` 30, `mem_mb` 2500). The merge's
+count: **all 45 962 tasks ran with decider m**, so this time the workers searched with
+`idcStarM` (the defect of run #5 is fixed).
+
+| part | units | queries | of them | R suspects (any row) | clash | error | out of memory |
+|---|---|---|---|---|---|---|---|
+| A, whole corpus | 16 056 of 16 056 | 12 031 508 | 398 438 in case D | 0 | 0 | 0 | 0 |
+| A4, forward | 5 370 | 27 155 380 | | 0 | 0 | 0 | 0 |
+| B | | 9 814 400 | 236 062 with five events | 0 | 0 | 0 | 6 |
+| all | | 49 001 288 | | **0** | **0** | **0** | 6 |
+
+* **No R suspect of any kind**: no row "R, B11", "R, B11 with gamma" or unexplained. Every
+  residual query of `idcStarM` that the run decided was separated by an exact witness. Under
+  `idcStarA`, run #3 found 5 404 R suspects in part A4 (all B11's kind) in the same forward order
+  over 7 897 units; the 5 370 units of run #6 are the first of them in each shard [argued:
+  forward takes each shard's units in the same seeded order]. There `idcStarM` says YES where
+  `idcStarA` was residual, or the query would be an R suspect again.
+* **No clash**: no query got a YES and a witness. A YES there would contradict
+  `idcStarM_sound`.
+* **6 queries out of memory**, all with five events, so from part B [argued: part A has at
+  most three events, part A4 four]. Five are among run #5's eight,
+  decided in v4.433 (owner's statement). The sixth is new, query 9 of
+  `verification/phase4b_run5_memory.py`, decided below.
+
+**Query 9**, on `V0 → V1 → V2`, `V0, V1, V2 → V3`, `V0 ↔ V3`, `V1 ↔ V2`, `V2 ↔ V3`
+(pa `[[],[0],[1],[0,1,2]]`, bi `[[0,3],[1,2],[2,3]]`): γ = `V2_{v0=0} = 1`, δ = `V2 = 1`,
+`V3_{v0=0} = 1`, `V3_{v0=0,v1=1} = 1`, `V3_{v0=1,v2=0} = 0`. Decided as the eight were
+(`--only 9 --noise 2500`, output `phase4b_memory_query9_output.txt`) [checked]:
+* `idcStarM` NO, residual, as `idcStarA`; M changes nothing, and the line-5 pair is the query;
+  case D; B11 no, B11 with gamma no;
+* D12's witness search finds a verified W1 witness in under a second, `P(γ | δ)` =
+  `318889739/621345609` against `231521947/359046747` (a random model against its independent
+  recoupling, noise 1/10): **not identifiable**, so not a suspect for R;
+* the noise step alone runs out at 2 500 MiB after 128 s, as on seven of the eight.
+
 ## B13: the general lemma behind B11, in Lean
 
 Asked by the owner (v4.427): B11's mechanism as one theorem, in four layers, with B11's query
@@ -2337,12 +2375,14 @@ script).
 | every R suspect of B10's two runs gets YES | **not run here**: the lists are in the runs' artifacts; `b14-recheck.yml` runs it |
 | the step M does not depend on the order of the events, except when the evidence is contradictory | [argued], and [checked] on D12, B14.3 |
 | a sample of B10's part A4 on chain graphs: 4 R suspects, all YES under `idcStarM` | [checked] |
+| `idcStarM` is exact outside its residual: a NO whose line-5 pair is not residual and whose joint is not `zeroQ` means `P(γ \| δ)` is not identifiable for some sets of values (`idcStarM_exact`, `idcStarM_exact_exo`; v4.434, B14.8) | [proved in Lean] |
+| conjecture R_M, `idcStarM` is complete (v4.434, B14.9) | open; no counterexample in B10's run #6 |
 
 * **What is new is one step, M, not a new test.** Line 4 is still T1 on the twin graph without
   merges; M moves the events of γ and δ to merged copies first, where T1 and the split see what
   the merges know. Line 5 is unchanged.
-* **What stays**: `idcStarA` and every theorem about it. `idcStarM` is a new definition; it is
-  not proved exact outside a residual (B14.6).
+* **What stays**: `idcStarA` and every theorem about it. `idcStarM` is a new definition; since
+  v4.434 it is proved exact outside its residual too (B14.8).
 
 ### B14.1 The algorithm
 
@@ -2507,11 +2547,10 @@ C1's port of `idcStarA`, asserted on the whole corpus).
 
 ### B14.6 What `idcStarM` does not claim
 
-* **Exactness outside its residual is not proved.** It would follow as for `idcStarA`: M is a
-  `RatioStep`, and Lemma T (`idcCond_iff_of_step`) carries non-identifiability back along it
-  too. Not asked for, so not done.
-* **R for `idcStarM`** (every residual query of `idcStarM` is not identifiable) is open. The
-  search of B10 with `idcStarM` (below) tests it on four vertices.
+* **Exactness outside its residual** was not proved in v4.431; it is since v4.434 (B14.8), with
+  one more hypothesis than for `idcStarA`.
+* **R for `idcStarM`** (every residual query of `idcStarM` is not identifiable) is open:
+  conjecture R_M, B14.9.
 * **The published IDC\*** is not changed or compared further: `idcStarM` keeps T1 on the twin
   graph and adds only rewrites that hold on every unit where the evidence holds.
 
@@ -2551,6 +2590,102 @@ superseded by B10's "Inputs for a run with `idcStarM` (v4.432)".
   memory are listed, not failed.
 * `b14-recheck.yml`: `runs` = `48991661967 49066714807` (the default), at any time; it fails
   unless every R suspect of the two runs gets YES.
+
+### B14.8 Exactness outside the residual, and check C5 (v4.434)
+
+**The theorem** [proved in Lean, `Ctf/IdcMerged`, 90 lines; estimated at about 90, the limit
+400]. `line5PairMN`, `line5PairM`: the pair that line 5 of `idcStarM` receives, after M.
+`idcStarMN_exact`, `idcStarM_exact`: if `idcStarM` says NO, the line-5 pair is not residual and
+its joint `γ″ ∧ δ″` is not `zeroQ`, then `P(γ | δ)` is not identifiable for some sets of values;
+`idcStarM_exact_exo` on every latent DAG. The proof is `idcStarAN_exact`'s, with M in the chain of
+steps: S2, M and line 4 are `RatioStep`s, Lemma T (`idcCond_iff_of_step`) carries
+non-identifiability back along their composition (it needs only δ not `zeroQ`, which line 1
+gives), and line 5 is exact outside the residual by `not_idcAll_line5` (L1, L2).
+
+**Why the extra hypothesis.** "M only adds YES answers" is right for the answers, but line 3
+(`zeroQ` of the joint, YES) runs before M, not after it, and M can move an event of γ onto a
+copy that δ sets to another label. For `idcStarA` the joint at line 5 is the one line 3 has just
+checked, so `idcStarA_exact` needs no such hypothesis; for `idcStarM` it is the joint after M.
+* A residual pair satisfies the hypothesis (`ctfCheck` is `zeroQ || def6`, and a residual pair
+  fails `ctfCheck` on its joint), and so does an L1 pair (`ctfCheck` of δ″ passes, which does not
+  need it). Only an **L2 pair with a `zeroQ` joint** is left out: there `idcStarM` says NO while
+  `P(γ | δ) = 0` wherever δ is possible, so the query **is** identifiable (lines 1–3's
+  `idcCond_of_zeroQ_joint`, carried back), and `idcStarM` would be incomplete on it.
+* Whether that case occurs is not known. On D12 it does not [checked: of the 38 817 queries,
+  `idcStarM`'s port says NO on 25 161 (L1 16 779, L2 163, residual 8 219), and on none of them is
+  the joint at line 5 `zeroQ`; 36 s]. A fix, if wanted, is to run line 3 again after M (a YES
+  is then sound by `idcCond_of_zeroQ_joint`); this unit does not change `idcStarM`.
+
+**Check C5** (`.github/workflows/lean-cross-m.yml`, by hand only; not run). Like C3 for
+`idcStarA`: Lean's `idcStarM` (`#eval`) on every query of D12 against its port
+(`phase4b_b14.run`), the class of a NO read from `line5PairM`.
+`verification/phase4b_cross_full.py` takes `--decider m` (default a, C3 as before); each shard
+file records its decider, and the merge reports "C5" and fails on shard files of different
+deciders, besides a disagreement, an error or a missing shard. Tests here [checked]: shard 0
+of 60 with `--limit 4` (2 YES, 2 L1, all agree, 16 Lean seconds); two residual queries and one
+L2 by `--only` (`d9-15-3`, `d9-51-3`, `s-128`; all agree, 286 s); C3's own path on shard 1 of 60
+with `--limit 2` (agree); the merge of a C3 and a C5 shard file fails. The workflow itself runs
+only on GitHub Actions. `idcStarM` is slower in Lean than `idcStarA` (B14.5: 8 to 232 s on the
+known suspects, 4 timeouts at 1 200 s), so expect more timeouts than C3's 122, and reruns.
+
+**Inputs** (the same as C3's):
+* a short test: `parts` 3, `part` 0, `shards` 2, `limit` 5, `timeout` 600, `budget` 240, `rerun`
+  empty. It should report C5 OK, 10 queries, no disagreement or error;
+* the corpus: three runs, `parts` 3, `part` 0, 1 and 2, `shards` 20, `limit` 0, `timeout` 600,
+  `budget` 240, `rerun` empty;
+* then the timeouts and skips: `rerun` = the three run ids (spaces between), `shards` 20,
+  `rerun_timeout` 3600, `rerun_budget` 330; repeat with the new id added and a longer
+  `rerun_timeout` (C3 needed 9 000 s for its last three).
+
+### B14.9 Conjecture R_M (v4.434)
+
+**Conjecture R_M** (`idcStarM` is complete). For every latent DAG with roots `U` and every
+query with `(γ ++ δ).Observed U`: if `idcStarM G U γ δ = false`, then `P(γ | δ)` is not
+identifiable for some sets of values (`∃ β, ¬ CtfIdentifiableCond G U β γ δ`).
+
+By `idcStarM_exact` (B14.8) R_M is equivalent to two statements about the line-5 pair after M:
+* **(R_M.1)** every NO whose line-5 pair is residual is not identifiable for some sets of values
+  (R with `idcStarM` in place of `idcStarA`);
+* **(R_M.2)** no NO has an L2 line-5 pair with a `zeroQ` joint, since such a query is
+  identifiable.
+
+R itself (for `idcStarA`) is false (B11, B15); R_M is the statement that the merges are all it
+was missing.
+
+**What the searches support** [checked, or reported by the owner where marked]:
+* **Four observed vertices, labels in {0, 1}, at most two subscript vertices** (B10's units):
+  - every query of two or three events, on the whole corpus: 12 031 508 queries, 398 438 in
+    case D, **no residual query left unseparated** (run #6, owner);
+  - every query of four events with γ one event, on 5 370 of the 16 056 units: 27 155 380
+    queries, none left (run #6, owner); these are the first units of run #3's order, where
+    `idcStarA` had B11's suspects;
+  - 9 814 400 random queries of four and five events (236 062 with five): none left (run #6,
+    owner); six queries the run could not search for lack of memory are each not identifiable,
+    by a verified witness (v4.433 and B10, "Run #6").
+* **D12's corpus**, 38 817 queries on small latent DAGs (B1): `idcStarM`'s class equals
+  `idcStarA`'s on every query and every NO there is exact, so R_M holds on D12 [checked]; and no
+  NO has a `zeroQ` joint at line 5 (R_M.2 on D12, B14.8) [checked].
+* **Every known counterexample to R** gets YES from `idcStarM`: B11's query, B10's test-run
+  suspects, B15's suspect (B14.5) [checked]; the 9 308 R rows of runs #3 and #4 (the
+  owner's run of `b14-recheck.yml`, recorded in B10, "Run #5").
+* A witness of non-identifiability with binary values is enough for R_M (it asks for one set of
+  values), so binary labels in the models are no limit; the limit is in the queries searched.
+
+**What they do not support**:
+* **Anything beyond four observed vertices.** Graphs with five observed vertices, or with
+  latents that are not of the form `↔`, were not searched with `idcStarM` (D12 has small
+  latent DAGs, but D12 found nothing even for `idcStarA`, whose failures need B10's sizes).
+* **Labels beyond {0, 1} in the events**, subscripts on three or more vertices, and four-event
+  queries with γ of two events, or more than five events: not searched.
+* **Part A4 is a sample** (5 370 of 16 056 units, in a fixed seeded order) and **part B is
+  random**: no statement about every four- or five-event query.
+* **R_M.2 on B10's corpus**: the search looks only at residual queries; it reads L1 and L2 NOs
+  as exact, so an L2 NO with a `zeroQ` joint after M would not have been noticed there. It was
+  checked on D12 only.
+* **No proof.** R_M.1 has the same gap as R (B5, B7, B8: case D, conjecture R′); the merges
+  remove B11's and B15's counterexamples, not the gap in the proof.
+* **C5 has not run**: that Lean's `idcStarM` agrees with the port is checked on 22 queries
+  (B14.5) and the 7 of B14.8's tests. The searches use the port.
 
 ## Progress
 
@@ -3195,3 +3330,12 @@ superseded by B10's "Inputs for a run with `idcStarM` (v4.432)".
     W1 witness each, so **none is identifiable** and none is a suspect for R.
   * The memory went to the noise step: alone at 2 500 MiB it runs out on seven, and separates
     query 6 just under the cap. Query 1 also by hand, checked exactly.
+* `v4.434`, **B10's run #6, exactness of `idcStarM`, conjecture R_M, check C5** (asked by the
+  owner; sections "B10", "Run #6", and B14.8, B14.9).
+  * Run #6 (owner): the first search with `idcStarM`, 49 M queries, 0 R suspects, 0 clash,
+    0 error; of 6 queries out of memory, the new one (query 9) is not identifiable (witness).
+  * `idcStarM_exact`, `idcStarM_exact_exo` (`Ctf/IdcMerged`, 90 lines): exact outside the
+    residual, given that the joint at line 5 is not `zeroQ` (line 3 is not run after M). The
+    case left out does not occur on D12.
+  * Conjecture R_M stated, with what the searches support and what they do not.
+  * Check C5, `lean-cross-m.yml` (by hand only, not run): tested on tiny shards here.

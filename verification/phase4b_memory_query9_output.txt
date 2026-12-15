@@ -1,0 +1,6 @@
+query 9: pa [[], [0], [1], [0, 1, 2]] bi [[0, 3], [1, 2], [2, 3]] gamma [(2, ((0, 0),), 1)] delta [(2, (), 1), (3, ((0, 0),), 1), (3, ((0, 0), (1, 1)), 1), (3, ((0, 1), (2, 0)), 0)]
+  idcStarM: NO residual; M changed nothing: True; idcStarA: NO residual; the line-5 pair is the query: True
+  case: D; B11: None; B11 with gamma: None
+  witness: ('W1', 'orig', 'indep', '1/10', '318889739/621345609', '231521947/359046747'), 0 s
+  noise step: OUT OF MEMORY at 2500 MiB after 128 s
+memory queries: 1 of 1 not identifiable (verified witness)

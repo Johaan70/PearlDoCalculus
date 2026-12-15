@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.433` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.434` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1432,6 +1432,21 @@ models): alone at 2 500 MiB it runs out on seven of them, and separates the eigh
 cap. Query 1 also has a witness by hand (the joint response of `V2` to two values of `V1`),
 checked exactly. None is a suspect for R.
 
+v4.434, B10's run #6, **`idcStarM` exact outside its residual**, conjecture R_M, check C5
+(`docs/design-phase4b.md`, section "B10", "Run #6", and B14.8, B14.9). Run #6 (reported by the
+owner), the first search with `idcStarM` (all 45 962 tasks with decider m): part A complete
+(12 031 508 queries, 398 438 in case D), part A4 forward on 5 370 units (27 155 380 queries),
+part B 9 814 400 queries; **0 R suspects of any kind**, 0 clash, 0 error. Of its 6 queries out of
+memory five were decided in v4.433; the new one (query 9 of `phase4b_run5_memory.py`) is not
+identifiable (a verified W1 witness), so not a suspect. In Lean (`Ctf/IdcMerged`, 90 lines):
+`line5PairM`, `idcStarM_exact`, `idcStarM_exact_exo`, as `idcStarA_exact`, with one more
+hypothesis: the joint of the line-5 pair is not `zeroQ`. Line 3 runs before M, not after it, so an
+L2 pair whose joint M made `zeroQ` would be a NO on an identifiable query; it does not occur on
+D12 [checked], and the search does not look for it. Conjecture R_M (`idcStarM` is complete) is
+stated, with what the searches support and what they do not. Check C5: `lean-cross-m.yml`, by
+hand only and not run, compares Lean's `idcStarM` with its port on D12's whole corpus
+(`phase4b_cross_full.py --decider m`); tested here on tiny shards.
+
 The project now has 205 Lean files, 204 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 100 lines (v4.431). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2507,7 +2522,8 @@ them.
   `forcedW_sound`, `mergedN_sound`, `forcedW_label`, `rwAtom_spec`, `rwAtom_sub`,
   `rwAtom_obs`, `holds_rwAtom`, `holds_rwSeq`, `rwSeq_atoms`, `labelsAt_of_atoms`,
   `rwSeq_observed`, `ratioStep_rw`, `ratioStep_split`, `ratioStep_mergeStep`,
-  `idcStarMN_sound`, `idcStarM_sound`, `idcStarM_sound_exo`), `Ctf/LemmaJ` (phase 4b, unit B6,
+  `idcStarMN_sound`, `idcStarM_sound`, `idcStarM_sound_exo`, `line5PairMN`, `line5PairM`,
+  `idcStarMN_exact`, `idcStarM_exact`, `idcStarM_exact_exo`), `Ctf/LemmaJ` (phase 4b, unit B6,
   lemma J: `line5PairN_spec`, `not_idcCond_of_line5`, `lemmaJ`, `cutSeed`, `sg_cutSeed`,
   `named_of_unread`, `holds_of_unread`, `prob_delta_ne_zero`, `chain_of_path`, `unreadB`,
   `badB`, `latAdjB`, `caseJ`, `UnreadChain`, `exists_chain_unread`, `not_idcCond_of_chain`,
@@ -2589,7 +2605,8 @@ them.
   binary question) and `phase4b_binary_sort.py` (C2, D13's binary-YES queries sorted)
   and `phase4b_w4_lean.py` (W4-B, the Lean construction of lemma W4 against `w4_models`)
   and `phase4b_cross_full.py` (C3, Lean's `idcStarA` on the whole corpus in shards, run by
-  `.github/workflows/lean-cross-full.yml`, by hand only) and `phase4b_r_cases.py` (B5,
+  `.github/workflows/lean-cross-full.yml`, by hand only; with `--decider m`, C5, Lean's
+  `idcStarM`, run by `.github/workflows/lean-cross-m.yml`, by hand only) and `phase4b_r_cases.py` (B5,
   the residual queries sorted by lemma J into cases J, D-chain and D-open) and
   `phase4b_lemmaJ_cross.py` (B6, Lean's `caseJ` against that sorting) and
   `phase4b_dchain.py` (B7, the noisy chain models of case D as exact polynomials) and
@@ -2598,8 +2615,8 @@ them.
   `phase4b_four.py` (B10's search on four vertices with B11's test, run by
   `.github/workflows/four-vertices.yml`, by hand only; since v4.432 every worker sets the decider
   itself, and the merge checks it) and
-  `phase4b_run5_memory.py` (run #5's 8 queries out of memory: `idcStarM`, the B11 tests, D12's
-  witness search, and the noise step under a memory cap) and
+  `phase4b_run5_memory.py` (run #5's 8 queries out of memory, and run #6's new one as query 9:
+  `idcStarM`, the B11 tests, D12's witness search, and the noise step under a memory cap) and
   `phase4b_b15.py` (B15, the suspect of B10's second run: `decide`, the merges in δ, the
   published IDC\* and the formula, exactly) and
   `phase4b_b14.py` (B14, the port of `idcStarM`: regression on D12, the known suspects, Lean's

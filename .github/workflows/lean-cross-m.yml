@@ -1,0 +1,264 @@
+name: Lean cross-check of idcStarM, full corpus
+
+# Phase 4b, check C5 (docs/design-phase4b.md, section "B14", B14.8). Lean's idcStarM on every one
+# of D12's 38 817 queries against its Python port (verification/phase4b_b14.py), the class of a
+# NO read from `line5PairM`; verification/phase4b_cross_full.py with `--decider m`. Otherwise as
+# lean-cross-full.yml (check C3, idcStarA): started by hand only (Actions tab, "Lean cross-check
+# of idcStarM, full corpus", "Run workflow"); never on a push or a tag. The corpus is cut into
+# 20 x `parts` fixed shards (query index modulo 20 x parts); one run covers part `part`, at most
+# 20 shards. Each shard job uploads its results; the last job merges them and reports agree /
+# disagree / timeout / skipped / error by the port's class, and fails on a disagreement, an
+# error, a missing shard, or shard files of another decider.
+#
+# With `rerun` (the ids of earlier runs of this workflow, at most 5), only the queries that timed
+# out or were skipped in those runs are run again, as in check C4.
+
+on:
+  workflow_dispatch:
+    inputs:
+      parts:
+        description: 'Parts the corpus is cut into (1 to 4); each part is 20 shards and one run'
+        required: true
+        default: '3'
+      part:
+        description: 'Which part this run covers (0 to parts - 1)'
+        required: true
+        default: '0'
+      shards:
+        description: 'How many of the part''s 20 shards to run (1 to 20; 20 = the whole part)'
+        required: true
+        default: '20'
+      limit:
+        description: 'Queries per shard, smallest graphs first (0 = all; 5 for a quick test)'
+        required: true
+        default: '0'
+      timeout:
+        description: 'Seconds for one query in Lean before it counts as a timeout'
+        required: true
+        default: '600'
+      budget:
+        description: 'Minutes of Lean per shard; queries not reached are reported as skipped'
+        required: true
+        default: '240'
+      rerun:
+        description: 'RERUN: ids of earlier runs, with spaces between; only their timeouts are run (empty = ordinary run)'
+        required: false
+        default: ''
+      rerun_timeout:
+        description: 'RERUN: seconds for one query'
+        required: true
+        default: '3600'
+      rerun_budget:
+        description: 'RERUN: minutes of Lean per shard (at most 330)'
+        required: true
+        default: '330'
+
+permissions:
+  contents: read
+  actions: read # to download the reports of earlier runs
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.list.outputs.shards || steps.pending.outputs.shards }}
+      count: ${{ steps.list.outputs.count || steps.pending.outputs.count }}
+      rerun: ${{ steps.list.outputs.rerun }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: list
+        name: Check the inputs
+        env:
+          RERUN: ${{ inputs.rerun }}
+          RT: ${{ inputs.rerun_timeout }}
+          RB: ${{ inputs.rerun_budget }}
+          N: ${{ inputs.shards }}
+          PARTS: ${{ inputs.parts }}
+          PART: ${{ inputs.part }}
+        run: |
+          set -euo pipefail
+          for x in "$N" "$PARTS" "$PART" "$RT" "$RB"; do
+            case "$x" in ''|*[!0-9]*) echo "inputs must be numbers"; exit 1;; esac
+          done
+          if [ "$N" -lt 1 ] || [ "$N" -gt 20 ]; then echo "shards must be 1 to 20"; exit 1; fi
+          i=0
+          for r in ${RERUN//,/ }; do
+            case "$r" in *[!0-9]*) echo "rerun must be run ids (numbers)"; exit 1;; esac
+            i=$((i + 1)); echo "r$i=$r" >> "$GITHUB_OUTPUT"
+          done
+          if [ "$i" -gt 5 ]; then echo "rerun takes at most 5 run ids"; exit 1; fi
+          if [ "$i" -gt 0 ]; then
+            if [ "$RB" -gt 330 ]; then echo "rerun_budget must be at most 330"; exit 1; fi
+            echo "rerun=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ "$PARTS" -lt 1 ] || [ "$PARTS" -gt 4 ]; then echo "parts must be 1 to 4"; exit 1; fi
+          if [ "$PART" -ge "$PARTS" ]; then echo "part must be below parts"; exit 1; fi
+          echo "shards=$(python3 -c "import json; print(json.dumps([$PART * 20 + k for k in range($N)]))")" >> "$GITHUB_OUTPUT"
+          echo "count=$N" >> "$GITHUB_OUTPUT"
+
+      - name: Download the report of earlier run 1
+        if: steps.list.outputs.r1 != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: lean-cross-m-report
+          run-id: ${{ steps.list.outputs.r1 }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: previous/1
+
+      - name: Download the report of earlier run 2
+        if: steps.list.outputs.r2 != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: lean-cross-m-report
+          run-id: ${{ steps.list.outputs.r2 }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: previous/2
+
+      - name: Download the report of earlier run 3
+        if: steps.list.outputs.r3 != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: lean-cross-m-report
+          run-id: ${{ steps.list.outputs.r3 }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: previous/3
+
+      - name: Download the report of earlier run 4
+        if: steps.list.outputs.r4 != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: lean-cross-m-report
+          run-id: ${{ steps.list.outputs.r4 }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: previous/4
+
+      - name: Download the report of earlier run 5
+        if: steps.list.outputs.r5 != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: lean-cross-m-report
+          run-id: ${{ steps.list.outputs.r5 }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: previous/5
+
+      - id: pending
+        name: List the queries to run again
+        if: steps.list.outputs.rerun == 'true'
+        env:
+          N: ${{ inputs.shards }}
+        run: |
+          set -euo pipefail
+          python3 -I verification/phase4b_cross_full.py . pending previous previous/pending.txt
+          n=$(wc -l < previous/pending.txt)
+          if [ "$N" -gt "$n" ]; then N=$n; fi
+          echo "shards=$(python3 -c "print(list(range($N)))")" >> "$GITHUB_OUTPUT"
+          echo "count=$N" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the earlier results for the other jobs
+        if: steps.list.outputs.rerun == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: lean-cross-m-previous
+          path: previous/
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install elan and the toolchain pinned in lean-toolchain
+        run: |
+          set -euo pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain "$(tr -d '[:space:]' < lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Download the Mathlib cache
+        run: lake exe cache get
+
+      - name: Build idcStarM and what it imports
+        run: lake build PearlDoCalculus.Ctf.IdcMerged
+
+      - name: Download the earlier results
+        if: needs.plan.outputs.rerun == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: lean-cross-m-previous
+          path: previous
+
+      - name: Run shard ${{ matrix.shard }}
+        env:
+          SHARD: ${{ matrix.shard }}
+          PARTS: ${{ inputs.parts }}
+          LIMIT: ${{ inputs.limit }}
+          TIMEOUT: ${{ inputs.timeout }}
+          BUDGET: ${{ inputs.budget }}
+          RERUN: ${{ needs.plan.outputs.rerun }}
+          COUNT: ${{ needs.plan.outputs.count }}
+          RT: ${{ inputs.rerun_timeout }}
+          RB: ${{ inputs.rerun_budget }}
+        run: |
+          set -euo pipefail
+          if [ "$RERUN" = true ]; then
+            python3 -I verification/phase4b_cross_full.py . shard "$SHARD" "$COUNT" "shard-$SHARD.jsonl" \
+              --only previous/pending.txt --limit "$LIMIT" --timeout "$RT" --budget "$((RB * 60))" --batch 1 --decider m
+            exit 0
+          fi
+          python3 -I verification/phase4b_cross_full.py . shard "$SHARD" "$((PARTS * 20))" "shard-$SHARD.jsonl" \
+            --limit "$LIMIT" --timeout "$TIMEOUT" --budget "$((BUDGET * 60))" --decider m
+
+      - name: Upload the shard's results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lean-cross-m-shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.jsonl
+          if-no-files-found: warn
+
+  merge:
+    needs: [plan, shard]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download every shard's results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: lean-cross-m-shard-*
+          merge-multiple: true
+          path: shards
+
+      - name: Download the earlier results
+        if: needs.plan.outputs.rerun == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: lean-cross-m-previous
+          path: previous
+
+      - name: Merge and report by class
+        env:
+          N: ${{ needs.plan.outputs.count || inputs.shards }}
+          RERUN: ${{ needs.plan.outputs.rerun }}
+        run: |
+          set -euo pipefail
+          mkdir -p shards
+          prev=(); if [ "$RERUN" = true ]; then prev=(--previous previous); fi
+          python3 -I verification/phase4b_cross_full.py . merge shards --shards "$N" "${prev[@]}" \
+            --summary "$GITHUB_STEP_SUMMARY" | tee report.txt
+
+      - name: Upload the report and the merged results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lean-cross-m-report
+          path: |
+            report.txt
+            shards/

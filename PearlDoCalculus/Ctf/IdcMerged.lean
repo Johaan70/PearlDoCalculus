@@ -53,9 +53,14 @@ soundness goes as for `idcStarA` (`idcStarM_sound`): lines 1–3 by `sound_prefi
 event of δ, and M never adds one, so `δ.length` rounds of fuel suffice; soundness does not
 use it.
 
+**Exactness outside the residual** (`idcStarM_exact`, v4.434): as `idcStarA_exact`, Lemma T
+along S2, M and line 4, and line 5 exact on a pair that is not residual. One more hypothesis:
+the joint of the line-5 pair (`line5PairM`) is not `zeroQ`, since line 3 is not run after M.
+
 **Main results.** `nodeW`, `forcedW`, `mergedN`, `rwSub`, `rwAtom`, `rwSeq`, `readsClos`,
 `linkedA`, `mergeStep`, `idcStarMN`, `idcStarM`, `mergedN_sound`, `rwAtom_spec`,
-`holds_rwSeq`, `ratioStep_mergeStep`, `idcStarM_sound`, `idcStarM_sound_exo`.
+`holds_rwSeq`, `ratioStep_mergeStep`, `idcStarM_sound`, `idcStarM_sound_exo`, `line5PairM`,
+`idcStarM_exact`, `idcStarM_exact_exo`.
 -/
 
 @[expose] public section
@@ -157,6 +162,23 @@ def idcStarMN : ℕ → SQuery V → SQuery V → Bool
 
 /-- **The amended IDC\* with the merges.** -/
 def idcStarM (γ δ : SQuery V) : Bool := idcStarMN G U δ.length γ δ
+
+/-- The pair that line 5 of `idcStarMN` receives, after M, with fuel. -/
+def line5PairMN : ℕ → SQuery V → SQuery V → SQuery V × SQuery V
+  | 0, γ, δ => mergeStep G U (dropImplied G U γ δ) δ
+  | n + 1, γ, δ =>
+    match (mergeStep G U (dropImplied G U γ δ) δ).2.find?
+        (test4 G U (mergeStep G U (dropImplied G U γ δ) δ).1
+          (mergeStep G U (dropImplied G U γ δ) δ).2) with
+    | some e => line5PairMN n
+        (step4 G (mergeStep G U (dropImplied G U γ δ) δ).1
+          (mergeStep G U (dropImplied G U γ δ) δ).2 e).1
+        (step4 G (mergeStep G U (dropImplied G U γ δ) δ).1
+          (mergeStep G U (dropImplied G U γ δ) δ).2 e).2
+    | none => mergeStep G U (dropImplied G U γ δ) δ
+
+/-- **The pair that line 5 of `idcStarM` receives.** -/
+def line5PairM (γ δ : SQuery V) : SQuery V × SQuery V := line5PairMN G U δ.length γ δ
 
 end Defs
 
@@ -480,6 +502,79 @@ theorem idcStarM_sound {γ δ : SQuery V} (hq : (γ ++ δ).Observed U)
   idcStarMN_sound hroot _ hq h β
 
 end Sound
+
+/-! ## Exactness outside the residual -/
+
+section Exact
+
+variable {G : DAG V} {U : Finset V} (hroot : ∀ u ∈ U, ∀ w, ¬ G.edge w u)
+
+include hroot in
+theorem idcStarMN_exact : ∀ (n : ℕ) {γ δ : SQuery V}, (γ ++ δ).Observed U →
+    idcStarMN G U n γ δ = false →
+    ¬ Residual G U (line5PairMN G U n γ δ).1 (line5PairMN G U n γ δ).2 →
+    zeroQ G U ((line5PairMN G U n γ δ).1 ++ (line5PairMN G U n γ δ).2) = false →
+    ¬ IdcAll G U γ δ := by
+  intro n
+  induction n with
+  | zero =>
+    intro γ δ hq h hr hz
+    unfold line5PairMN at hr hz
+    obtain ⟨hzδ, -, hb⟩ := false_prefix h
+    have hs := ratioStep_dropImplied hroot hq
+    have hm := ratioStep_mergeStep (G := G) hs.observed
+    exact fun H => (not_idcAll_line5 hroot hm.observed hz hb hr)
+      ((idcCond_iff_of_step hroot (hs.trans hm) hq hzδ).mp H)
+  | succ n ih =>
+    intro γ δ hq h hr hz
+    have hs := ratioStep_dropImplied hroot hq
+    have hm := ratioStep_mergeStep (G := G) hs.observed
+    unfold idcStarMN at h
+    unfold line5PairMN at hr hz
+    split at h
+    · rename_i e hf
+      rw [hf] at hr hz
+      obtain ⟨hzδ, -, hb⟩ := false_prefix h
+      have h4 := ratioStep_step4 hroot hm.observed (List.mem_of_find?_eq_some hf)
+        (List.find?_some hf)
+      exact fun H => (ih h4.observed hb hr hz)
+        ((idcCond_iff_of_step hroot ((hs.trans hm).trans h4) hq hzδ).mp H)
+    · rename_i hf
+      rw [hf] at hr hz
+      obtain ⟨hzδ, -, hb⟩ := false_prefix h
+      exact fun H => (not_idcAll_line5 hroot hm.observed hz hb hr)
+        ((idcCond_iff_of_step hroot (hs.trans hm) hq hzδ).mp H)
+
+include hroot in
+/-- **The amended IDC\* with the merges is exact outside its residual**: if it fails, and the
+pair that line 5 receives is not residual and its joint is not `zeroQ`, `P(γ | δ)` is not
+identifiable for some sets of values. Line 3 is not run again after M, so the second
+condition is not implied by the NO (unlike for `idcStarA_exact`); a residual pair satisfies it,
+since `ctfCheck` contains `zeroQ`. -/
+theorem idcStarM_exact {γ δ : SQuery V} (hq : (γ ++ δ).Observed U)
+    (h : idcStarM G U γ δ = false)
+    (hr : ¬ Residual G U (line5PairM G U γ δ).1 (line5PairM G U γ δ).2)
+    (hz : zeroQ G U ((line5PairM G U γ δ).1 ++ (line5PairM G U γ δ).2) = false) :
+    ∃ (β : V → Type) (_ : ∀ v, Fintype (β v)) (_ : ∀ v, DecidableEq (β v)),
+      ¬ CtfIdentifiableCond G U β γ δ := by
+  by_contra hne
+  refine idcStarMN_exact hroot _ hq h hr hz fun β i1 i2 => ?_
+  by_contra hn
+  exact hne ⟨β, i1, i2, hn⟩
+
+end Exact
+
+/-- **Exactness outside the residual on every latent DAG**: `idcStarM`, run on `exo G U`. -/
+theorem idcStarM_exact_exo {G : DAG V} {U : Finset V} {γ δ : SQuery V}
+    (hq : (γ ++ δ).Observed U) (h : idcStarM (exo G U) U γ δ = false)
+    (hr : ¬ Residual (exo G U) U (line5PairM (exo G U) U γ δ).1 (line5PairM (exo G U) U γ δ).2)
+    (hz : zeroQ (exo G U) U
+      ((line5PairM (exo G U) U γ δ).1 ++ (line5PairM (exo G U) U γ δ).2) = false) :
+    ∃ (β : V → Type) (_ : ∀ v, Fintype (β v)) (_ : ∀ v, DecidableEq (β v)),
+      ¬ CtfIdentifiableCond G U β γ δ := by
+  obtain ⟨β, i1, i2, hn⟩ := idcStarM_exact (exo_root G U) hq h hr hz
+  exact ⟨embedTypes G U β, inferInstance, inferInstance,
+    fun h' => hn (ctfIdentifiableCond_of_sim simA4 hq h')⟩
 
 /-- **Soundness on every latent DAG**: the amended IDC\* with the merges, run on `exo G U`. -/
 theorem idcStarM_sound_exo {G : DAG V} {U : Finset V} {γ δ : SQuery V}
