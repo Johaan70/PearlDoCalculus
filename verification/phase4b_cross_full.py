@@ -22,13 +22,21 @@ Usage:
       Writes to OUT the keys of the queries that timed out or were skipped in the results
       under DIR (the reports of earlier runs), one per line. Exit 1 if there is none.
   python3 -I verification/phase4b_cross_full.py . merge DIR [--shards N] [--summary F]
-          [--previous P]
+          [--previous P] [--state F]
       Reads every *.jsonl under DIR (and, for a rerun, under P: the earlier runs, whose
       timeouts DIR's answers replace) and reports, by the port's class, how many queries agree,
       disagree, timed out, were skipped or failed, and every disagreement and error. Exit 1
       if any query disagrees or failed, or if fewer than N shard files are found, or if the
       shard files were made with different deciders (a timeout or a skip is reported, not a
-      failure).
+      failure). --state F appends `left=`, `settled=` and `bad=` lines to F (GITHUB_OUTPUT):
+      the queries still undecided over all the runs, those this run decided, and 1 on a failure.
+  python3 -I verification/phase4b_cross_full.py . next --left L --settled S --bad B
+          --rounds R --timeout T --rerun 0|1 --parts P [--out F]
+      Check C6, the chained reruns: whether a run (a rerun if --rerun 1, else a first run of
+      --parts parts) whose merge left L queries undecided, settled S of its own and failed
+      if B is 1, with R rounds allowed (reruns, this one included if it is one) and a timeout
+      of T s, starts the next rerun. Prints the reason; with --out, appends `dispatch=`,
+      `timeout=` (next on the ladder 3 600, 7 200, 9 000 s) and `rounds=` lines to F.
 
 One Lean process takes a batch of queries: one `#eval` per query, each appending its answer
 to a file as soon as it is computed. The runner watches the file; when one query runs over T
@@ -304,7 +312,44 @@ def merge(d, opt):
     if '--summary' in opt:
         with open(opt['--summary'], 'a', encoding='utf-8') as fh:
             fh.write(text + '\n')
+    if '--state' in opt:
+        left = sum(1 for r in recs if undecided(r))
+        settled = sum(1 for _, rs in files for r in rs if not undecided(r))
+        with open(opt['--state'], 'a', encoding='utf-8') as fh:
+            fh.write(f'left={left}\nsettled={settled}\nbad={int(bool(bad or missing or mixed))}\n')
     return 1 if bad or missing or mixed else 0
+
+
+LADDER = (3600, 7200, 9000)  # check C6: the timeout of each next rerun, up to the cap
+
+
+def next_round(left, settled, bad, rounds, timeout, rerun, parts):
+    """Check C6: (dispatch, reason, next timeout, rounds for the next run)."""
+    t = next((x for x in LADDER if x > timeout), LADDER[-1])
+    if bad:
+        return False, 'a disagreement, an error or a missing shard: the chain stops', t, 0
+    if left == 0:
+        return False, 'nothing is left: the chain is complete', t, 0
+    if not rerun and parts != 1:
+        return False, ('a first run of one part of several starts no chain: start a rerun '
+                       'with the ids of every part'), t, 0
+    if rerun and settled == 0:
+        return False, 'this round settled nothing new: the chain stops', t, 0
+    nxt = rounds - 1 if rerun else rounds
+    if nxt < 1:
+        return False, f'{left} queries are left, but no round is left: the chain stops', t, 0
+    return True, f'{left} queries are left: the next rerun runs them at {t} s', t, nxt
+
+
+def chain_next(opt):
+    go, why, t, r = next_round(int(opt['--left']), int(opt['--settled']), opt['--bad'] == '1',
+                               int(opt['--rounds']), float(opt['--timeout']),
+                               opt['--rerun'] == '1', int(opt['--parts']))
+    print(why)
+    if '--out' in opt:
+        with open(opt['--out'], 'a', encoding='utf-8') as fh:
+            fh.write(f'dispatch={str(go).lower()}\ntimeout={t}\nrounds={r}\nreason={why}\n')
+    return 0
 
 
 def main():
@@ -316,6 +361,8 @@ def main():
         return pending(args[1], args[2])
     if args[0] == 'merge':
         return merge(args[1], opt)
+    if args[0] == 'next':
+        return chain_next(opt)
     print(__doc__)
     return 2
 

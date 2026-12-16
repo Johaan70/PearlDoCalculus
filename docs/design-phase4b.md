@@ -2634,8 +2634,8 @@ known suspects, 4 timeouts at 1 200 s), so expect more timeouts than C3's 122, a
 * the corpus: three runs, `parts` 3, `part` 0, 1 and 2, `shards` 20, `limit` 0, `timeout` 600,
   `budget` 240, `rerun` empty;
 * then the timeouts and skips: `rerun` = the three run ids (spaces between), `shards` 20,
-  `rerun_timeout` 3600, `rerun_budget` 330; repeat with the new id added and a longer
-  `rerun_timeout` (C3 needed 9 000 s for its last three).
+  `rerun_timeout` 3600, `rerun_budget` 330; since v4.435 the reruns that follow start
+  themselves (check C6, B14.10).
 
 ### B14.9 Conjecture R_M (v4.434)
 
@@ -2686,6 +2686,71 @@ was missing.
   remove B11's and B15's counterexamples, not the gap in the proof.
 * **C5 has not run**: that Lean's `idcStarM` agrees with the port is checked on 22 queries
   (B14.5) and the 7 of B14.8's tests. The searches use the port.
+
+### B14.10 Check C6: the chained reruns (v4.435)
+
+**C5's first three runs** (started by the owner on 15 December, ended 16 December, all jobs
+green; report artifacts `lean-cross-m-report` kept until 15 March 2027):
+
+| run | id | covers |
+|---|---|---|
+| #1 | 49592011556 | the short test (2 shards) |
+| #2 | 49594782039 | part 0 (shards 0 to 19) |
+| #3 | 49595033405 | part 1 (shards 20 to 39) |
+| #4 | 49595107877 | part 2 (shards 40 to 59) |
+
+Part 2 alone has 5 627 agree, 0 disagree, 1 068 timeouts and 6 242 skipped (owner's figures).
+`idcStarM` is about twice as slow in Lean as `idcStarA`, so the timeouts and skips need several
+reruns at growing timeouts. C4 needed one rerun started by hand per round; C6 makes the reruns
+start one another.
+
+**The chain** (`lean-cross-m.yml`, job `chain`, after the merge):
+* A run that ends with queries still timed out or skipped starts the next rerun of the same
+  workflow (`workflow_dispatch` through the REST API, with the run's own `GITHUB_TOKEN` and
+  `actions: write` in that job only), on the same branch. It passes every earlier run id and
+  its own as `rerun`, and the same `shards`, `limit` and `rerun_budget`.
+* The per-query timeout goes one step up the ladder 3 600, 7 200, 9 000 s each round, and
+  stays at the cap 9 000 s (a first run at 600 s is followed by 3 600 s).
+* Input `rounds` (default 8): the most reruns in the chain from here, this one included if it
+  is a rerun; each round passes one less. 0 starts no chain.
+* The chain stops when nothing is left, when a rerun settles nothing new, when no round is
+  left, or on any disagreement, error, failed job or missing shard (the merge's exit status
+  and its new outputs `left`, `settled`, `bad`).
+* One chain at a time: every rerun, and every first run with `parts` 1, is in the concurrency
+  group `lean-cross-m-chain` (not cancelled in progress), so a started round waits for the
+  one before it. A run started by hand into the group while a chain runs waits too, and
+  replaces a round that is waiting (GitHub keeps one waiting run per group).
+* Never from elsewhere: the job runs only for event `workflow_dispatch`, attempt 1 (a
+  "Re-run jobs" starts no round), and checks that the workflow file is `lean-cross-m.yml`. A
+  first run starts a chain only if it covers the whole corpus (`parts` 1); runs of one part of
+  several leave that to one rerun of all parts. Each earlier id is checked to be a finished run
+  of `lean-cross-m.yml` before its report is downloaded (now by `gh run download`, so up to 40
+  ids; C4's limit was 5).
+* Each merge reports the totals over the whole chain (all earlier runs and this one), as C3's
+  reruns did, and the job `chain` writes its decision as an annotation ("C6 chain").
+
+The decision is `next_round` in `verification/phase4b_cross_full.py` (command `next`); the
+merge's `--state` writes `left`, `settled` and `bad`.
+
+**Tests.** Here [checked]: `next_round` on every way of stopping and on the ladder; a made-up
+chain of a first run and two rounds through `pending` and `merge --state` (totals over the
+three, `left` 1, `settled` 1), and with one disagreement (`bad` 1, exit 1).
+On GitHub [checked], on a branch `c6-test` with a temporary starter workflow (not in `main`),
+16 December, each step read from the runs' annotations:
+* chain A, a first run with `parts` 1, `shards` 2, `limit` 2, `budget` 0, `rounds` 2: run
+  49833663845 skipped its 4 queries and started 49834824419 (rerun of its id, 3 600 s, rounds 2),
+  which settled all 4 (agree) and stopped: "nothing is left: the chain is complete";
+* chain B, a rerun of 49833663845 with `shards` 1, `limit` 1, `rounds` 2: 49836469089 settled 1
+  of 4 and started 49837414282 (rerun of both ids, 7 200 s, rounds 1), which settled 1 more,
+  reported the totals over the chain (2 agree, 2 skipped) and stopped: "2 queries are left,
+  but no round is left". Each round waited for the one before it (concurrency group).
+
+**Starting the chain for C5** (the owner): Actions, "Lean cross-check of idcStarM, full
+corpus", "Run workflow" on `main`, with `rerun` = `49594782039 49595033405 49595107877`,
+`shards` 20, `limit` 0, `rerun_timeout` 3600, `rerun_budget` 330, `rounds` 8 (`parts`,
+`part`, `timeout`, `budget` are not used by a rerun). Each round takes up to about 6 hours.
+The last round's merge holds the totals over all runs. If 8 rounds end with queries left, start
+one more rerun with every id of the chain: the last round's `rerun` input and its own id.
 
 ## Progress
 
@@ -3339,3 +3404,12 @@ was missing.
     case left out does not occur on D12.
   * Conjecture R_M stated, with what the searches support and what they do not.
   * Check C5, `lean-cross-m.yml` (by hand only, not run): tested on tiny shards here.
+* `v4.435`, **check C6: C5's reruns chain themselves** (asked by the owner; section B14.10).
+  * C5's first runs recorded: #2 49594782039 (part 0), #3 49595033405 (part 1), #4 49595107877
+    (part 2); #1 49592011556 was the short test.
+  * `lean-cross-m.yml`: job `chain` starts the next rerun (timeout ladder 3 600, 7 200,
+    9 000 s; input `rounds`, default 8; stops on nothing left, nothing settled, no round left,
+    or any failure; one chain at a time). Up to 40 earlier ids, each checked to be a finished
+    run of the workflow.
+  * Tested here, and on GitHub on branch `c6-test` (two tiny chains, see B14.10). The owner
+    starts the C5 chain.

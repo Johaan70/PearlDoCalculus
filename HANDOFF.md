@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.434` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.435` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1447,6 +1447,18 @@ stated, with what the searches support and what they do not. Check C5: `lean-cro
 hand only and not run, compares Lean's `idcStarM` with its port on D12's whole corpus
 (`phase4b_cross_full.py --decider m`); tested here on tiny shards.
 
+v4.435, check C6: **C5's reruns chain themselves** (`docs/design-phase4b.md`, B14.10). C5's
+first runs (owner, 15 December) did not settle everything; part 2 alone has 5 627 agree,
+0 disagree, 1 068 timeouts and 6 242 skipped. Their ids: #2 49594782039 (part 0),
+#3 49595033405 (part 1), #4 49595107877 (part 2); #1 49592011556 was the short test.
+`lean-cross-m.yml` now has a job `chain`: a run that ends with queries timed out or skipped
+starts the next rerun itself, with every earlier run id, at the next timeout of 3 600, 7 200,
+9 000 s. It stops when nothing is left, when a round settles nothing, after `rounds` reruns
+(default 8), or on any disagreement, error or failed job. Only one chain runs at a time, and
+no round is started from a "Re-run jobs" attempt. The decision is
+`phase4b_cross_full.py next`. Tested here and on GitHub with two tiny chains. The owner starts
+the chain for C5 with one rerun of the three ids.
+
 The project now has 205 Lean files, 204 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 100 lines (v4.431). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2606,7 +2618,8 @@ them.
   and `phase4b_w4_lean.py` (W4-B, the Lean construction of lemma W4 against `w4_models`)
   and `phase4b_cross_full.py` (C3, Lean's `idcStarA` on the whole corpus in shards, run by
   `.github/workflows/lean-cross-full.yml`, by hand only; with `--decider m`, C5, Lean's
-  `idcStarM`, run by `.github/workflows/lean-cross-m.yml`, by hand only) and `phase4b_r_cases.py` (B5,
+  `idcStarM`, run by `.github/workflows/lean-cross-m.yml`, by hand only, its reruns chained
+  since v4.435, check C6) and `phase4b_r_cases.py` (B5,
   the residual queries sorted by lemma J into cases J, D-chain and D-open) and
   `phase4b_lemmaJ_cross.py` (B6, Lean's `caseJ` against that sorting) and
   `phase4b_dchain.py` (B7, the noisy chain models of case D as exact polynomials) and

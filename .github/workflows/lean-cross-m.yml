@@ -10,8 +10,18 @@ name: Lean cross-check of idcStarM, full corpus
 # disagree / timeout / skipped / error by the port's class, and fails on a disagreement, an
 # error, a missing shard, or shard files of another decider.
 #
-# With `rerun` (the ids of earlier runs of this workflow, at most 5), only the queries that timed
-# out or were skipped in those runs are run again, as in check C4.
+# With `rerun` (the ids of earlier runs of this workflow, at most 40), only the queries that
+# timed out or were skipped in those runs are run again, as in check C4.
+#
+# Check C6, the chain (docs/design-phase4b.md, B14.10): a rerun that ends with queries still timed
+# out or skipped starts the next rerun itself (job `chain`, workflow_dispatch with this run's
+# GITHUB_TOKEN), passing every earlier run id and its own, with the timeout one step up the
+# ladder 3 600, 7 200, 9 000 s. A first run starts a chain only when it covers the whole corpus
+# (parts = 1); for parts > 1, start one rerun with the ids of every part. The chain stops when
+# nothing is left, when a round settles nothing new, after `rounds` reruns, or on any
+# disagreement, error, failed job or missing shard. Only one chain runs at a time (concurrency
+# group lean-cross-m-chain; a run started by hand into it waits, and replaces a waiting round).
+# A run started again by "Re-run jobs" (attempt 2 or later) never starts a round.
 
 on:
   workflow_dispatch:
@@ -52,10 +62,18 @@ on:
         description: 'RERUN: minutes of Lean per shard (at most 330)'
         required: true
         default: '330'
+      rounds:
+        description: 'CHAIN: most reruns in the chain from here, this one included if it is a rerun (0 = no chain)'
+        required: true
+        default: '8'
 
 permissions:
   contents: read
   actions: read # to download the reports of earlier runs
+
+concurrency:
+  group: ${{ (inputs.rerun != '' || inputs.parts == '1') && 'lean-cross-m-chain' || format('lean-cross-m-{0}', github.run_id) }}
+  cancel-in-progress: false
 
 jobs:
   plan:
@@ -64,6 +82,7 @@ jobs:
       shards: ${{ steps.list.outputs.shards || steps.pending.outputs.shards }}
       count: ${{ steps.list.outputs.count || steps.pending.outputs.count }}
       rerun: ${{ steps.list.outputs.rerun }}
+      ids: ${{ steps.list.outputs.ids }}
     steps:
       - uses: actions/checkout@v7
 
@@ -76,20 +95,27 @@ jobs:
           N: ${{ inputs.shards }}
           PARTS: ${{ inputs.parts }}
           PART: ${{ inputs.part }}
+          ROUNDS: ${{ inputs.rounds }}
+          LIMIT: ${{ inputs.limit }}
+          TO: ${{ inputs.timeout }}
+          BU: ${{ inputs.budget }}
         run: |
           set -euo pipefail
-          for x in "$N" "$PARTS" "$PART" "$RT" "$RB"; do
+          for x in "$N" "$PARTS" "$PART" "$RT" "$RB" "$ROUNDS" "$LIMIT" "$TO" "$BU"; do
             case "$x" in ''|*[!0-9]*) echo "inputs must be numbers"; exit 1;; esac
           done
           if [ "$N" -lt 1 ] || [ "$N" -gt 20 ]; then echo "shards must be 1 to 20"; exit 1; fi
-          i=0
+          if [ "$RT" -gt 9000 ]; then echo "rerun_timeout must be at most 9000"; exit 1; fi
+          ids=""; i=0
           for r in ${RERUN//,/ }; do
             case "$r" in *[!0-9]*) echo "rerun must be run ids (numbers)"; exit 1;; esac
-            i=$((i + 1)); echo "r$i=$r" >> "$GITHUB_OUTPUT"
+            case " $ids " in *" $r "*) echo "run $r is given twice"; exit 1;; esac
+            ids="$ids $r"; i=$((i + 1))
           done
-          if [ "$i" -gt 5 ]; then echo "rerun takes at most 5 run ids"; exit 1; fi
+          if [ "$i" -gt 40 ]; then echo "rerun takes at most 40 run ids"; exit 1; fi
           if [ "$i" -gt 0 ]; then
             if [ "$RB" -gt 330 ]; then echo "rerun_budget must be at most 330"; exit 1; fi
+            echo "ids=${ids# }" >> "$GITHUB_OUTPUT"
             echo "rerun=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           if [ "$PARTS" -lt 1 ] || [ "$PARTS" -gt 4 ]; then echo "parts must be 1 to 4"; exit 1; fi
@@ -97,50 +123,27 @@ jobs:
           echo "shards=$(python3 -c "import json; print(json.dumps([$PART * 20 + k for k in range($N)]))")" >> "$GITHUB_OUTPUT"
           echo "count=$N" >> "$GITHUB_OUTPUT"
 
-      - name: Download the report of earlier run 1
-        if: steps.list.outputs.r1 != ''
-        uses: actions/download-artifact@v8
-        with:
-          name: lean-cross-m-report
-          run-id: ${{ steps.list.outputs.r1 }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: previous/1
-
-      - name: Download the report of earlier run 2
-        if: steps.list.outputs.r2 != ''
-        uses: actions/download-artifact@v8
-        with:
-          name: lean-cross-m-report
-          run-id: ${{ steps.list.outputs.r2 }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: previous/2
-
-      - name: Download the report of earlier run 3
-        if: steps.list.outputs.r3 != ''
-        uses: actions/download-artifact@v8
-        with:
-          name: lean-cross-m-report
-          run-id: ${{ steps.list.outputs.r3 }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: previous/3
-
-      - name: Download the report of earlier run 4
-        if: steps.list.outputs.r4 != ''
-        uses: actions/download-artifact@v8
-        with:
-          name: lean-cross-m-report
-          run-id: ${{ steps.list.outputs.r4 }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: previous/4
-
-      - name: Download the report of earlier run 5
-        if: steps.list.outputs.r5 != ''
-        uses: actions/download-artifact@v8
-        with:
-          name: lean-cross-m-report
-          run-id: ${{ steps.list.outputs.r5 }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: previous/5
+      - name: Download the reports of the earlier runs
+        if: steps.list.outputs.rerun == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IDS: ${{ steps.list.outputs.ids }}
+        run: |
+          set -euo pipefail
+          i=0
+          for r in $IDS; do
+            i=$((i + 1))
+            # only a finished run of this workflow; wait up to 10 minutes for the round before
+            for t in $(seq 20); do
+              info=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$r" --jq '.path + " " + .status')
+              if [ "$info" = ".github/workflows/lean-cross-m.yml completed" ]; then break; fi
+              sleep 30
+            done
+            if [ "$info" != ".github/workflows/lean-cross-m.yml completed" ]; then
+              echo "::error::run $r is not a finished run of this workflow ($info)"; exit 1
+            fi
+            gh run download "$r" -R "$GITHUB_REPOSITORY" -n lean-cross-m-report -D "previous/$i"
+          done
 
       - id: pending
         name: List the queries to run again
@@ -226,6 +229,10 @@ jobs:
     needs: [plan, shard]
     if: always()
     runs-on: ubuntu-latest
+    outputs:
+      left: ${{ steps.merge.outputs.left }}
+      settled: ${{ steps.merge.outputs.settled }}
+      bad: ${{ steps.merge.outputs.bad }}
     steps:
       - uses: actions/checkout@v7
 
@@ -243,7 +250,8 @@ jobs:
           name: lean-cross-m-previous
           path: previous
 
-      - name: Merge and report by class
+      - id: merge
+        name: Merge and report by class
         env:
           N: ${{ needs.plan.outputs.count || inputs.shards }}
           RERUN: ${{ needs.plan.outputs.rerun }}
@@ -251,8 +259,14 @@ jobs:
           set -euo pipefail
           mkdir -p shards
           prev=(); if [ "$RERUN" = true ]; then prev=(--previous previous); fi
+          set +e
           python3 -I verification/phase4b_cross_full.py . merge shards --shards "$N" "${prev[@]}" \
-            --summary "$GITHUB_STEP_SUMMARY" | tee report.txt
+            --summary "$GITHUB_STEP_SUMMARY" --state "$GITHUB_OUTPUT" > report.txt 2>&1
+          status=$?
+          set -e
+          cat report.txt
+          echo "::notice title=C5 merge::$(grep '^| all ' report.txt || true) $(tail -n 1 report.txt)"
+          exit "$status"
 
       - name: Upload the report and the merged results
         if: always()
@@ -262,3 +276,57 @@ jobs:
           path: |
             report.txt
             shards/
+
+  chain:
+    # check C6: start the next rerun, from a first run or a rerun of this workflow only
+    needs: [plan, shard, merge]
+    if: always() && github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && inputs.rounds != '0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write # to start the next run of this workflow
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: next
+        name: Decide whether the chain goes on
+        env:
+          LEFT: ${{ needs.merge.outputs.left }}
+          SETTLED: ${{ needs.merge.outputs.settled }}
+          BAD: ${{ (needs.plan.result != 'success' || needs.shard.result != 'success' || needs.merge.result != 'success' || needs.merge.outputs.bad != '0') && '1' || '0' }}
+          ROUNDS: ${{ inputs.rounds }}
+          TIMEOUT: ${{ needs.plan.outputs.rerun == 'true' && inputs.rerun_timeout || inputs.timeout }}
+          RERUN: ${{ needs.plan.outputs.rerun == 'true' && '1' || '0' }}
+          PARTS: ${{ inputs.parts }}
+        run: |
+          set -euo pipefail
+          case "$GITHUB_WORKFLOW_REF" in
+            "$GITHUB_REPOSITORY/.github/workflows/lean-cross-m.yml@"*) ;;
+            *) echo "::error::not a run of lean-cross-m.yml"; exit 1;;
+          esac
+          python3 -I verification/phase4b_cross_full.py . next --left "${LEFT:-0}" \
+            --settled "${SETTLED:-0}" --bad "$BAD" --rounds "$ROUNDS" --timeout "$TIMEOUT" \
+            --rerun "$RERUN" --parts "$PARTS" --out "$GITHUB_OUTPUT" | tee why.txt
+          echo "::notice title=C6 chain::left ${LEFT:-?}, settled ${SETTLED:-?} by this run: $(cat why.txt)"
+
+      - name: Start the next rerun
+        if: steps.next.outputs.dispatch == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IDS: ${{ needs.plan.outputs.ids }}
+          NT: ${{ steps.next.outputs.timeout }}
+          NR: ${{ steps.next.outputs.rounds }}
+          N: ${{ inputs.shards }}
+          LIMIT: ${{ inputs.limit }}
+          RB: ${{ inputs.rerun_budget }}
+        run: |
+          set -euo pipefail
+          ids="${IDS:+$IDS }$GITHUB_RUN_ID"
+          python3 -I -c 'import json, sys; print(json.dumps({"ref": sys.argv[1], "inputs": dict(
+              rerun=sys.argv[2], rerun_timeout=sys.argv[3], rounds=sys.argv[4], shards=sys.argv[5],
+              limit=sys.argv[6], rerun_budget=sys.argv[7])}))' \
+            "$GITHUB_REF_NAME" "$ids" "$NT" "$NR" "$N" "$LIMIT" "$RB" > dispatch.json
+          cat dispatch.json
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/lean-cross-m.yml/dispatches" \
+            --input dispatch.json
+          echo "::notice title=C6 chain::started the next rerun (rerun $ids, timeout $NT s, rounds $NR)"
