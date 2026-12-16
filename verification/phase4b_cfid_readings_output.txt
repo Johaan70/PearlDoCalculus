@@ -1,0 +1,218 @@
+== b11-chain: P(V3_{v1=0}=1 | V1_{v0=0}=0, V2_{v0=0}=0, V2_{v0=1}=1); Lean: identifiable (RCounter.identifiable_chain)
+    const=0 cond=0 subst=0 keep=random: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=0 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=0 subst=0 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=0 subst=0 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=0 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=0 subst=0 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=0 subst=1 keep=random: moves V1_{v0=0}=0, V2_{v0=0,v1=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=0 subst=1 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=0 subst=1 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=0 subst=1 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=1 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=0 subst=1 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=0 keep=random: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=1 subst=0 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=0 keep=random: moves V2_{v0=1}=1, V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=random: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves V2_{v0=1}=1, V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=random: moves V1_{v0=0}=0, V2_{v0=0,v1=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=random: moves V1_{v0=0}=0, V2_{v0=1}=1, V2_{v0=0,v1=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=random: moves V2_{v0=1}=1, V1_{v0=0}=0, V2_{v0=0,v1=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=random: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves V2_{v0=1}=1, V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=0 subst=0 keep=random: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=0 subst=0 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=0 subst=0 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=0 subst=0 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=0 subst=1 keep=random: moves V1_{v0=0}=0, V2_{v0=0,v1=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=0 subst=1 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=0 subst=1 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=0 subst=1 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=1 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=0 subst=1 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=random: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=random: moves V2_{v0=1}=1, V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=random: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V2_{v0=1}=1, V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=random: moves V1_{v0=0}=0, V2_{v0=0,v1=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=random: moves V1_{v0=0}=0, V2_{v0=1}=1, V2_{v0=0,v1=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=random: moves V2_{v0=1}=1, V1_{v0=0}=0, V2_{v0=0,v1=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=random: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V2_{v0=1}=1, V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+  runs: {'FAIL': 18, 'YES': 48}
+== b11-chain03: P(V3_{v1=0}=1 | V1_{v0=0}=0, V2_{v0=0}=0, V2_{v0=1}=1); Lean: identifiable (RCounter.identifiable_chain03)
+    const=0 cond=0 subst=0 keep=random: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=0 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=0 subst=0 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=0 subst=0 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=0 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=0 subst=0 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=0 subst=1 keep=random: moves V1_{v0=0}=0, V2_{v0=0,v1=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=0 subst=1 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=0 subst=1 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=0 subst=1 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=1 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=0 subst=1 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=0 keep=random: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=1 subst=0 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=0 keep=random: moves V2_{v0=1}=1, V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=random: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves V2_{v0=1}=1, V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=random: moves V1_{v0=0}=0, V2_{v0=0,v1=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=random: moves V1_{v0=0}=0, V2_{v0=1}=1, V2_{v0=0,v1=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=random: moves V2_{v0=1}=1, V1_{v0=0}=0, V2_{v0=0,v1=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=random: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves V2_{v0=1}=1, V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=0 subst=0 keep=random: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=0 subst=0 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=0 subst=0 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=0 subst=0 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=0 subst=1 keep=random: moves V1_{v0=0}=0, V2_{v0=0,v1=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=0 subst=1 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=0 subst=1 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=0 subst=1 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=1 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=0 subst=1 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=random: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=random: moves V2_{v0=1}=1, V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=random: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V2_{v0=1}=1, V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=random: moves V1_{v0=0}=0, V2_{v0=0,v1=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=random: moves V1_{v0=0}=0, V2_{v0=1}=1, V2_{v0=0,v1=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=random: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=random: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=random: moves V2_{v0=1}=1, V1_{v0=0}=0, V2_{v0=0,v1=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=random: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V2_{v0=0}=0, V1_{v0=0}=0, V2_{v0=1}=1 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V2_{v0=0}=0, V2_{v0=1}=1, V1_{v0=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V2_{v0=1}=1, V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V2_{v0=1}=1, V2_{v0=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+  runs: {'FAIL': 18, 'YES': 48}
+== b10-s1: P(V0=1, V3=1 | V2_{v0=1}=0, V2_{v1=0}=1); Lean: identifiable (MergeRewrite.identifiable_s1)
+    const=0 cond=0 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=0 keep=fixed: moves V2_{v0=1}=0, V2_{v1=0}=1 | YES {'right': 40}
+    const=0 cond=0 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=1 keep=fixed: moves V2_{v0=1}=0, V2_{v1=0}=1 | YES {'right': 40}
+    const=0 cond=1 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves V2_{v0=1}=0, V2_{v1=0}=1 | YES {'right': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves V2_{v1=0}=1, V2_{v0=1}=0 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves V2_{v0=1}=0, V2_{v1=0}=1 | YES {'right': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves V2_{v1=0}=1, V2_{v0=1}=0 | YES {'right': 40}
+    const=1 cond=0 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=fixed: moves V2_{v0=1}=0, V2_{v1=0}=1 | YES {'right': 40}
+    const=1 cond=0 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=1 keep=fixed: moves V2_{v0=1}=0, V2_{v1=0}=1 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V2_{v0=1}=0, V2_{v1=0}=1 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V2_{v1=0}=1, V2_{v0=1}=0 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V2_{v0=1}=0, V2_{v1=0}=1 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V2_{v1=0}=1, V2_{v0=1}=0 | YES {'right': 40}
+  runs: {'FAIL': 8, 'YES': 12}
+== b10-s2: P(V1_{v0=0}=1, V3_{v0=0}=1 | V2_{v0=0,v1=1}=1, V2_{v1=0}=0); Lean: identifiable (MergeRewrite.identifiable_s2)
+    const=0 cond=0 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=0 keep=fixed: moves none | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=1 keep=fixed: moves none | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves none | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves none | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=fixed: moves V2_{v0=0,v1=1}=1, V2_{v1=0}=0 | YES {'right': 40}
+    const=1 cond=0 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=1 keep=fixed: moves V2_{v0=0,v1=1}=1, V2_{v1=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V2_{v0=0,v1=1}=1, V2_{v1=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V2_{v1=0}=0, V2_{v0=0,v1=1}=1 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V2_{v0=0,v1=1}=1, V2_{v1=0}=0 | YES {'right': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V2_{v1=0}=0, V2_{v0=0,v1=1}=1 | YES {'right': 40}
+  runs: {'FAIL': 12, 'YES': 6}
+== b15-01: P(V0=0 | V1_{v0=0}=0, V2_{v0=0}=0, V3_{v0=1,v1=0}=0); Lean: identifiable (DeltaSplit.identifiable_01)
+    const=0 cond=0 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=0 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=1 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves none | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves none | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=1 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V3_{v0=1,v1=0}=0, V1_{v0=0}=0 | WRONG {'WRONG': 28, 'right': 12}
+    const=1 cond=1 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V1_{v0=0}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V3_{v0=1,v1=0}=0, V1_{v0=0}=0 | YES {'right': 40}
+  runs: {'FAIL': 16, 'WRONG': 1, 'YES': 1}
+== b15-10: P(V0=1 | V1_{v0=1}=0, V2_{v0=1}=0, V3_{v0=0,v1=0}=0); Lean: identifiable (DeltaSplit.identifiable_10)
+    const=0 cond=0 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=0 keep=fixed: moves V1_{v0=1}=0 | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=0 subst=1 keep=fixed: moves V1_{v0=1}=0 | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=0 keep=fixed: moves none | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=0 cond=1 subst=1 keep=fixed: moves none | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=0 keep=fixed: moves V1_{v0=1}=0 | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=0 subst=1 keep=fixed: moves V1_{v0=1}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V1_{v0=1}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=0 keep=fixed: moves V3_{v0=0,v1=0}=0, V1_{v0=1}=0 | WRONG {'WRONG': 26, 'right': 14}
+    const=1 cond=1 subst=1 keep=random: moves none | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V1_{v0=1}=0 | FAIL {'FAIL': 40}
+    const=1 cond=1 subst=1 keep=fixed: moves V3_{v0=0,v1=0}=0, V1_{v0=1}=0 | YES {'right': 40}
+  runs: {'FAIL': 16, 'WRONG': 1, 'YES': 1}

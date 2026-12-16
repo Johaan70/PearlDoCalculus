@@ -16,7 +16,8 @@ public import PearlDoCalculus.Examples.RCounter
 `P(V0 = a | V1_{v0=a} = 0, V2_{v0=a} = 0, V3_{v0=b,v1=0} = 0)`.
 
 B10's second run found it with `(a, b) = (0, 1)` and `(1, 0)`; `idcStarA` says NO on both,
-and neither of B11's tests explains them (B10's computation, not proved here).
+and neither of B11's tests explains them (B10's computation; the NO is proved in
+`Examples/IdcStarANo`, `idcStarA_01` and `idcStarA_10`).
 
 **Why it is identifiable** (`identifiable`, `identifiable_01`, `identifiable_10`):
 1. Given `V1_{v0=a} = 0` and `V2_{v0=a} = 0`, the copy `V2_{v0=b,v1=0}` is merged with

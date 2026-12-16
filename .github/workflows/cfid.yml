@@ -1,0 +1,100 @@
+name: C7, cfid on the IDC* findings
+
+# Check C7 (docs/design-phase4b.md, section "C7"). Runs the R package cfid (Tikka; CRAN, version
+# 0.2.0, its tarball checked by sha256) on B11's query (chain, chain03), B10's two test-run
+# suspects, B15's query (both label versions), and a sample of the R suspects of B10's runs
+# (downloaded from their artifacts), drawn with a fixed seed. cfid's formulas are checked exactly
+# in random models against P(gamma | delta). Fails on a NEW disagreement with our results (cfid
+# NO where Lean, or idcStarM's YES, says identifiable, other than the two known ones), a wrong
+# value or an error. verification/phase4b_cfid.py and phase4b_cfid.R; no Lean.
+# Started by hand only (Actions tab, "C7, cfid on the IDC* findings", "Run workflow").
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: 'Ids of four-vertices.yml runs whose R suspects are sampled (default: runs #3, #4, #5)'
+        required: true
+        default: '48991661967 49066714807 49122498087'
+      sample:
+        description: 'Number of suspects in the sample'
+        required: true
+        default: '20'
+      seed:
+        description: 'Seed of the sample'
+        required: true
+        default: '20261216'
+
+permissions:
+  contents: read
+  actions: read # to download the shards of other runs
+
+jobs:
+  cfid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CFID_VERSION: '0.2.0'
+      CFID_SHA256: '661a2f15037393abcb997580637ed53fd16c409c5ed4df95958c5d86dd6e64fc'
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the inputs
+        env:
+          RUNS: ${{ inputs.runs }}
+          SAMPLE: ${{ inputs.sample }}
+          SEED: ${{ inputs.seed }}
+        run: |
+          set -euo pipefail
+          for r in $RUNS $SAMPLE $SEED; do
+            case "$r" in ''|*[!0-9]*) echo "::error::runs, sample and seed must be numbers"; exit 1;; esac
+          done
+
+      - name: Download the shards of the runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: ${{ inputs.runs }}
+        run: |
+          set -euo pipefail
+          for r in $RUNS; do
+            gh run download "$r" -R "$GITHUB_REPOSITORY" -p 'four-vertices-shard-*' -D "shards/$r"
+            echo "run $r: $(find "shards/$r" -name '*.json' | wc -l) shard files"
+          done
+
+      - name: Install R and cfid
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends r-base-core
+          f="cfid_${CFID_VERSION}.tar.gz"
+          curl -fsSL -o "$f" "https://cloud.r-project.org/src/contrib/$f" ||
+            curl -fsSL -o "$f" "https://cloud.r-project.org/src/contrib/Archive/cfid/$f"
+          echo "$CFID_SHA256  $f" | sha256sum -c -
+          mkdir -p rlib
+          R CMD INSTALL -l rlib "$f"
+
+      - name: Write the queries
+        run: |
+          set -euo pipefail
+          python3 -I verification/phase4b_cfid.py verification prepare out --shards shards \
+            --sample "${{ inputs.sample }}" --seed "${{ inputs.seed }}"
+
+      - name: Run cfid
+        run: R_LIBS=rlib Rscript verification/phase4b_cfid.R out/calls.R out/cfid.jsonl
+
+      - name: Trace cfid on the six named queries
+        run: R_LIBS=rlib Rscript verification/phase4b_cfid_trace.R > out/trace.txt 2>&1
+
+      - name: Compare with our results
+        run: |
+          set -euo pipefail
+          echo "## C7, cfid $CFID_VERSION" >> "$GITHUB_STEP_SUMMARY"
+          python3 -I verification/phase4b_cfid.py verification evaluate out \
+            --summary "$GITHUB_STEP_SUMMARY" | tee out/report.txt
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cfid-report
+          path: out

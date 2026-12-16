@@ -1,0 +1,30 @@
+cfid 0.2.0, R version 4.6.2 (2026-10-29); data = "interventions" (from P*)
+== b11-chain: graph "V0 -> V1; V1 -> V2; V2 -> V3"; gamma conj(cf("V3", 1L, c(V1 = 0L))); delta conj(cf("V1", 0L, c(V0 = 0L)), cf("V2", 0L, c(V0 = 0L)), cf("V2", 1L, c(V0 = 1L)))
+   ours: Lean: identifiable (RCounter.identifiable_chain)
+   cfid: identifiable; P_{v2}(v3')
+   value: equal to P(gamma | delta) in 7 of 7 random models where delta is possible
+   verdict: agree
+== b11-chain03: graph "V0 -> V1; V1 -> V2; V2 -> V3; V0 <-> V3"; gamma conj(cf("V3", 1L, c(V1 = 0L))); delta conj(cf("V1", 0L, c(V0 = 0L)), cf("V2", 0L, c(V0 = 0L)), cf("V2", 1L, c(V0 = 1L)))
+   ours: Lean: identifiable (RCounter.identifiable_chain03)
+   cfid: identifiable; P_{v2}(v3')
+   value: equal to P(gamma | delta) in 10 of 10 random models where delta is possible
+   verdict: agree
+== b10-s1: graph "V0 -> V1; V1 -> V2; V2 -> V3; V0 <-> V3"; gamma conj(cf("V0", 1L), cf("V3", 1L)); delta conj(cf("V2", 0L, c(V0 = 1L)), cf("V2", 1L, c(V1 = 0L)))
+   ours: Lean: identifiable (MergeRewrite.identifiable_s1)
+   cfid: not identifiable
+   verdict: DISAGREE, known (C7)
+== b10-s2: graph "V0 -> V1; V0 -> V2; V1 -> V2; V2 -> V3"; gamma conj(cf("V1", 1L, c(V0 = 0L)), cf("V3", 1L, c(V0 = 0L))); delta conj(cf("V2", 1L, c(V0 = 0L, V1 = 1L)), cf("V2", 0L, c(V1 = 0L)))
+   ours: Lean: identifiable (MergeRewrite.identifiable_s2)
+   cfid: not identifiable
+   verdict: DISAGREE, known (C7)
+== b15-01: graph "V0 -> V1; V1 -> V2; V0 -> V3; V1 -> V3; V2 -> V3; V0 <-> V2; V1 <-> V3"; gamma conj(cf("V0", 0L)); delta conj(cf("V1", 0L, c(V0 = 0L)), cf("V2", 0L, c(V0 = 0L)), cf("V3", 0L, c(V0 = 1L, V1 = 0L)))
+   ours: Lean: identifiable (DeltaSplit.identifiable_01)
+   cfid: identifiable; P_{v1}(v0|v2)
+   value: equal to P(gamma | delta) in 18 of 18 random models where delta is possible
+   verdict: agree
+== b15-10: graph "V0 -> V1; V1 -> V2; V0 -> V3; V1 -> V3; V2 -> V3; V0 <-> V2; V1 <-> V3"; gamma conj(cf("V0", 1L)); delta conj(cf("V1", 0L, c(V0 = 1L)), cf("V2", 0L, c(V0 = 1L)), cf("V3", 0L, c(V0 = 0L, V1 = 0L)))
+   ours: Lean: identifiable (DeltaSplit.identifiable_10)
+   cfid: identifiable; P_{v1}(v0'|v2)
+   value: equal to P(gamma | delta) in 19 of 19 random models where delta is possible
+   verdict: agree
+C7: 6 queries; DISAGREE, known: 2, agree: 4; NOTHING NEW

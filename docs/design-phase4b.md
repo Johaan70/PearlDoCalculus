@@ -1774,7 +1774,7 @@ give the same result.
    [checked]. T2 is unsound on 4 queries of D12, so it is not a replacement for T1.
 
 The script reads the printed algorithm through our port of make-cg. The R package of T22 was
-not run.
+not run (it was in C7: cfid 0.2.0 says YES on this query, C7.2).
 
 ### B11.4 The literature
 
@@ -2328,6 +2328,9 @@ and of Fig. 12's line 4, every order of picking events, 20 random exact models):
    that constant node is shared by `V2`'s class and by `V3_{v0=b,v1=0}`, and read as a node it
    keeps V3's event connected to γ. Only when it is read as a constant does V3's event move.
 
+**Revisited in C7 (v4.436): the conclusion of this paragraph is withdrawn** (C7.4); cfid 0.2.0
+says YES on this query. As first written:
+
 So, **if our port reads Fig. 12 right, the published IDC\* is incomplete on this query**: it
 says FAIL on a query that is identifiable, under every reading of B11.3. That is stronger than
 B11, where the published algorithm could succeed. The caveats of B11.3 stand: the port of
@@ -2347,7 +2350,8 @@ searched for this case.
 
 ### What was not done
 
-No witness search (step (b)), since the query is identifiable. No proof in Lean that
+No witness search (step (b)), since the query is identifiable. (The NO is proved in Lean in C7,
+`Examples/IdcStarANo`.) No proof in Lean that
 `idcStarA` says NO on it (B10's computation and part 1 of `phase4b_b15.py`), as in B13. No new
 test in `phase4b_four.py`, and no repair of IDC\*. Stopped for the owner.
 
@@ -2751,6 +2755,206 @@ corpus", "Run workflow" on `main`, with `rerun` = `49594782039 49595033405 49595
 `part`, `timeout`, `budget` are not used by a rerun). Each round takes up to about 6 hours.
 The last round's merge holds the totals over all runs. If 8 rounds end with queries left, start
 one more rerun with every id of the chain: the last round's `rerun` input and its own id.
+
+## C7: cfid on the IDC\* findings
+
+Asked by the owner (v4.436): run an independent implementation of ID\* and IDC\*, the R package
+cfid (Tikka; CRAN), on B11's query, B10's two test-run suspects, B15's query and a sample of
+B10's R suspects; prove in Lean that `idcStarA` says NO on B15's query and on the two suspects.
+After the first answers (below), the owner's decision: cfid's NO on the two suspects is not a
+disagreement with Lean's results but **evidence that IDC\* as cfid implements it is
+incomplete**; record it as a finding under verification, trace its cause in cfid's code, and
+revisit what we said about the printed IDC\*. Marks as in B11.
+
+**Estimate, made before the work**: Lean about 250 to 300 lines (one lemma for the path to a
+NO, four instances, RCounter's `test4_false`); the cfid workflow about 350 lines. Actual: Lean
+419 lines (`Examples/IdcStarANo`; the walks became four general lemmas, since a walk built on
+a concrete graph makes Lean compute the twin graph while elaborating); Python 340, R 70 and 60,
+the workflow 100.
+
+### C7.1 cfid and the translation
+
+* **cfid 0.2.0** (CRAN, 26 November 2026; pure R, no dependencies), the source tarball with
+  sha256 `661a2f15037393abcb997580637ed53fd16c409c5ed4df95958c5d86dd6e64fc`. Its NEWS for
+  0.2.0 lists fixes to ID\* and IDC\* "that could result in non-identifiable conditional
+  counterfactual queries being reported as identifiable and vice versa", and a new line 4.
+  `identifiable(g, gamma, delta, data = "interventions")`: identification from P\*, as ours.
+* **The translation** (`verification/phase4b_cfid.py`, `graph_str`, `cf_str`): vertex `i` is the
+  variable `Vi`; an edge `p → v` is `Vp -> Vv`, a bidirected edge `Va <-> Vb`, a vertex without
+  edges is named alone. The event `(v, sub, x)`, `V{v}` under `do(sub)` equal to the label `x`,
+  is `cf("Vv", x, c(Vw = l, …))`. cfid's values are levels: two variables with the same name and
+  level have the same value, as our labels do. In the binary models of the checks a label is
+  its value.
+* **Here** [checked]: cfid installed from that tarball in Docker's `r-base` image (R 4.6.2). On
+  GitHub: `cfid.yml` (C7.6).
+
+### C7.2 What cfid answers on the six named queries [checked]
+
+`verification/phase4b_cfid_output.txt` (`prepare`, `phase4b_cfid.R`, `evaluate`, here). A formula
+is evaluated exactly in random binary models (`phase4_checks.SCM`), its summation variables
+bound by cfid's levels, against `P(γ | δ)` computed directly in the model.
+
+| query | cfid 0.2.0 | its formula, against `P(γ \| δ)` | Lean |
+|---|---|---|---|
+| B11, `chain` | identifiable | `P_{v2}(v3')`: equal in 7 of 7 models | identifiable (`RCounter`) |
+| B11, `chain03` | identifiable | `P_{v2}(v3')`: equal in 10 of 10 | identifiable (`RCounter`) |
+| B10 test run, suspect 1 | **not identifiable** | | identifiable (`MergeRewrite.identifiable_s1`) |
+| B10 test run, suspect 2 | **not identifiable** | | identifiable (`MergeRewrite.identifiable_s2`) |
+| B15, `(a, b) = (0, 1)` | identifiable | `P_{v1}(v0 \| v2)`: equal in 18 of 18 | identifiable (`DeltaSplit.identifiable_01`) |
+| B15, `(a, b) = (1, 0)` | identifiable | `P_{v1}(v0' \| v2)`: equal in 19 of 19 | identifiable (`DeltaSplit.identifiable_10`) |
+
+**Finding under verification: cfid 0.2.0 says NO on two identifiable queries.** Suspect 1,
+`P(V0 = 1, V3 = 1 | V2_{v0=1} = 0, V2_{v1=0} = 1)` on `chain03`, and suspect 2,
+`P(V1_{v0=0} = 1, V3_{v0=0} = 1 | V2_{v0=0,v1=1} = 1, V2_{v1=0} = 0)` on `med3`. Lean proves
+both identifiable, for every set of values. What was ruled out [checked]: the vertex names
+(the same answers with `A` to `D`), the order of γ and of δ, and `data = "both"`. Given Lean's
+rewritten γ′ (`V3_{v2=0}`, `V3_{v2=1}`), cfid says YES, with `P_{c}(a', d')` and
+`P_{a}(b') P_{c'}(d')`, Lean's values; and these equal `P(γ | δ)` exactly in 20 of 20 and 25 of 25
+random models where δ is possible. It becomes a finding only when the owner says so; it is a
+statement about cfid's implementation of IDC\*, not about the printed algorithm (C7.4).
+
+These are the two queries that needed "B11 with gamma" (B10): γ's own event is what forces the
+merge.
+
+### C7.3 Where cfid accepts and rejects [checked, in cfid's own code]
+
+`verification/phase4b_cfid_trace.R` (output `phase4b_cfid_trace_output.txt`) prints, with R's
+`trace()` at the exit of cfid's internal functions `idc_star`, `id_star`, `make_cg` and `dsep`,
+what each received and returned; nothing of cfid is copied or changed. cfid's `idc_star`
+(`R/algorithms.R`), as the trace shows it:
+1. **The denominator** is ID\* on the **original** δ.
+2. **Line 4** reads a graph **merged given δ only**: make-cg on γ's variables *without their
+   values* and δ, with `union_parents = TRUE` (a merged vertex keeps the parents of all its
+   copies). The test for an event of δ is d-separation from γ's vertices, given the fixed
+   vertices and the rest of δ, without the edges out of the event's vertex (G4's conditioning).
+   A move adds the subscript to the descendants of the event's vertex, in γ and in δ (G4's
+   subscripts), on the original events. The source's comment: "Line 4 uses a counterfactual
+   graph where vertices are merged based on the values in delta only. Otherwise the graph
+   could imply independencies that hold only for the specific values of gamma."
+3. **Line 5**: if no event moves, ID\* on γ′ ∧ δ′, merged given **γ and δ**, as the numerator;
+   the answer is YES only if numerator and denominator are both identified.
+4. **No cancellation**: no step drops a part of δ that is independent of γ (B15's split).
+
+On the queries:
+* **B11** (both graphs): given δ, `V2_{v0=0}` is merged with `V2_{v1=0}` (B11's merge), so in
+  line 4's graph `V1_{v0=0}` is separated from `V3_{v1=0}` by the merged `V2`, which δ observes:
+  it moves; then `V2_{v1=0}`, then `V2_{v0=1}`; ID\* on `V3_{v1=0,v2=0} = 1` gives `P_{v2}(v3')`.
+  So **cfid merges given δ** in line 4, which our T1 does not; that is B11's mechanism.
+* **B15**: line 4's graph, merged given δ, moves `V1_{v0=a}` (separated from `V0` given the rest
+  of δ and the fixed vertices), then `V3_{v0=b,v1=0}`; `V2_{v0=a,v1=0}` stays, and line 5 gives
+  `P_{v1}(v0, v2) / P_{v1}(v2)`. The moves remove the part of δ that B15's split cancels.
+* **Suspect 1**: the merge that matters, `V1` with `V1_{v0=1}` and so `V2` with `V2_{v0=1}`, needs
+  γ's `V0 = 1`; line 4's graph, merged given δ only, does not have it, and neither event of δ is
+  separated from `V0, V3`. Line 5: the numerator (merged given γ and δ) has the c-component
+  `{V2, V2_{v1=0}}`, whose copies need `V1` at two values, so ID\* fails; the denominator
+  `P(V2_{v0=1} = 0, V2_{v1=0} = 1)` is the joint response of `V2` and fails too. **cfid does
+  not merge given γ in line 4, by design, and has no step that cancels δ**; `idcStarM` does both
+  (its M rewrites γ given δ and the rest of γ, then splits δ).
+* **Suspect 2**: the same, with γ's `V1_{v0=0} = 1`.
+
+### C7.4 Our claims about the printed IDC\*, revisited
+
+`verification/phase4b_cfid.py readings` (output `phase4b_cfid_readings_output.txt`) runs our port
+of Fig. 12 (B11.3's machinery; line 4 on make-cg of **γ ∧ δ**, as printed) under the sixteen
+readings, every order, on the six queries [checked]. "all YES" means every order says YES with
+the right value; "kY/mF" counts the orders.
+
+| const | cond | subst | keep | B11 (both graphs) | suspect 1 | suspect 2 | B15 (both versions) |
+|---|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | fixed | 2Y/1F | all YES | all FAIL | all FAIL |
+| 0 | 0 | 0 | random | 2Y/1F | all FAIL | all FAIL | all FAIL |
+| 0 | 0 | 1 | fixed | 2Y/1F | all YES | all FAIL | all FAIL |
+| 0 | 0 | 1 | random | all YES | all FAIL | all FAIL | all FAIL |
+| 0 | 1 | 0 | fixed | 3Y/2F | all YES | all FAIL | all FAIL |
+| 0 | 1 | 0 | random | 3Y/2F | all FAIL | all FAIL | all FAIL |
+| 0 | 1 | 1 | fixed | 3Y/2F | all YES | all FAIL | all FAIL |
+| 0 | 1 | 1 | random | all YES | all FAIL | all FAIL | all FAIL |
+| 1 | 0 | 0 | fixed | 2Y/1F | all YES | all YES | all FAIL |
+| 1 | 0 | 0 | random | 2Y/1F | all FAIL | all FAIL | all FAIL |
+| 1 | 0 | 1 | fixed | 2Y/1F | all YES | all YES | all FAIL |
+| 1 | 0 | 1 | random | all YES | all FAIL | all FAIL | all FAIL |
+| 1 | 1 | 0 | fixed | 3Y/2F | all YES | all YES | 1 FAIL, 1 WRONG |
+| 1 | 1 | 0 | random | 3Y/2F | all FAIL | all FAIL | all FAIL |
+| 1 | 1 | 1 | fixed | 3Y/2F | all YES | all YES | 1Y/1F |
+| 1 | 1 | 1 | random | all YES | all FAIL | all FAIL | all FAIL |
+| cfid 0.2.0 | | | | YES | NO | NO | YES |
+
+**What still stands:**
+* **B11.3** in full [checked again]: under every reading some run says YES on B11's query, and
+  none returns a wrong value. cfid says YES on it too.
+* **B15.4.1 to B15.4.3** as statements about our port [checked again]: make-cg merges
+  `V2_{v0=b,v1=0}` with `V2_{v0=a}`; under each of B11.3's eight readings (`const` 0) every run
+  FAILS on B15's query; with fixed nodes as constants one run (G4's repair, fixed parent kept,
+  V3's event first) says YES and the half repair returns wrong values.
+* **G4 and D6b**: the half repair (conditioning without subscripts) returns wrong values on B15's
+  query (the row `1 1 0 fixed`), as before.
+
+**What is withdrawn:**
+* **B15.4's conclusion**, "if our port reads Fig. 12 right, the published IDC\* is incomplete on
+  this query", and B15's "it says FAIL on a query that is identifiable, under every reading of
+  B11.3". Two readings accept B15's query: ours with fixed nodes as constants (one order, as
+  B15.4.3 already said), and cfid's line 4 on a graph merged given δ only, with the parents of
+  all merged copies (a reading we had not tried; SP08's line 4 reads make-cg of γ ∧ δ). Read as
+  "some choice of `y_x` succeeds", the printed algorithm accepts B15's query under the first.
+  What stands is narrower: **under each of B11.3's eight readings, every run fails on B15's
+  query.**
+* **No query of ours shows the printed IDC\* incomplete under every reading.** The reading
+  `const 1, cond 1, subst 1, keep fixed` has a run with the right value on all six queries
+  [checked]. Each of the six is rejected under some readings, and cfid rejects suspects 1 and 2.
+
+**What is new:** cfid 0.2.0, an independent implementation of IDC\*, says NO on two identifiable
+queries (C7.2), for a cause found in its code (C7.3). The printed algorithm, under our port's
+readings with the fixed parent kept, says YES on suspect 1 (8 readings) and suspect 2 (4
+readings), which cfid's line 4 cannot see because it merges given δ only. Whether cfid's reading
+or the printed one is the intended IDC\* is not decided here.
+
+### C7.5 `idcStarA` says NO on the three queries [proved in Lean]
+
+`Examples/IdcStarANo` (419 lines). All four (suspect 1, suspect 2, B15 in both label versions)
+take the same path (`idcStarA_false_of_stuck`, `residual_of_stuck`): S2 keeps γ
+(`dropImplied_one`, `dropImplied_two`), lines 1 and 3 do not apply, line 4 moves no event, and
+the check fails on δ and on `γ ∧ δ`. Each event of δ stays by an open walk in the twin graph,
+from a general lemma: a fork at a response node (`test4_fork`; both suspects, all events),
+a fork at a latent (`test4_lat`; B15's `V2_{v0=a}`), a latent and a copy edge
+(`test4_lat_copy`; `V3_{v0=b,v1=0}`), and the walk through the collider `V3_{v0=b,v1=0}`, which δ
+observes (`test4_collider`; `V1_{v0=a}`). The facts about copies and the checks are computed by
+`decide +kernel` (`facts1`, `facts2`, `facts15_01`, `facts15_10`). Results: `idcStarA_s1`,
+`residual_s1`, `idcStarA_s2`, `residual_s2`, `idcStarA_01`, `idcStarA_10`, `residual_01`,
+`residual_10`; standard axioms only. So, with `MergeRewrite` and `DeltaSplit`, each is a
+counterexample to R proved in Lean, as B11's query is.
+
+### C7.6 The workflow and the sample
+
+`.github/workflows/cfid.yml`, by hand only (no Lean). It downloads the shard files of the given
+runs of `four-vertices.yml` (default runs #3 48991661967, #4 49066714807 and #5 49122498087:
+5 404 + 3 904 + 4 390 = 13 698 R rows; run #5 repeats much of runs #3 and #4, so the distinct
+queries are fewer, and the report gives both counts), installs R (`r-base-core`) and cfid
+0.2.0 from CRAN (sha256 checked), and runs:
+1. `phase4b_cfid.py prepare`: the six named queries and a sample of 20 distinct R suspects
+   (rows "R", "R, B11", "R, B11 with gamma"), drawn with `random.Random(20261216)` from the
+   distinct queries sorted; each decided again by the port's `idcStarA` and `idcStarM`. A
+   sampled query is claimed identifiable when `idcStarM` says YES (`idcStarM_sound`).
+2. `phase4b_cfid.R`: cfid's `identifiable()` on each, every formula written as a tree.
+3. `phase4b_cfid_trace.R`: the trace of C7.3, again, on the runner.
+4. `phase4b_cfid.py evaluate`: each formula against `P(γ | δ)` in 20 random binary models; the
+   run **fails** on a new disagreement (cfid NO where we claim identifiable, on a query other than
+   suspects 1 and 2), a wrong value, a formula no model could check, or an error. The report
+   (`cfid-report`) lists every query with its translation, cfid's answer and the verdict.
+
+Tested here [checked]: `prepare` with two made-up runs of shard files (the six named queries as
+R rows, one row in both runs: 7 rows, 6 distinct), cfid in Docker, `evaluate`: no new
+disagreement, the sampled copies of suspects 1 and 2 recognized as known, every formula right.
+The workflow itself runs only on GitHub Actions.
+
+**Starting it** (the owner): Actions, "C7, cfid on the IDC\* findings", "Run workflow" on `main`,
+with the defaults (`runs` = `48991661967 49066714807 49122498087`, `sample` 20, `seed`
+20261216). About 5 to 10 minutes.
+
+### What is not done
+
+The sample's results (the owner's run). No change to `idcStarM`, `decide` or the searches. No
+source was searched for cfid's line-4 reading or for these two queries. `lean-cross-m.yml` is
+unchanged (C5's chain is running).
 
 ## Progress
 
@@ -3413,3 +3617,13 @@ one more rerun with every id of the chain: the last round's `rerun` input and it
     run of the workflow.
   * Tested here, and on GitHub on branch `c6-test` (two tiny chains, see B14.10). The owner
     starts the C5 chain.
+* `v4.436`, **check C7: cfid on the IDC\* findings** (asked by the owner; section C7).
+  * cfid 0.2.0 says NO on B10's test-run suspects 1 and 2, which Lean proves identifiable: a
+    finding under verification; YES on B11's query and on B15's, with values checked exactly.
+  * The cause, traced in cfid's code: line 4 merges given δ only, and nothing cancels δ.
+  * B15.4's conclusion (the printed IDC\* incomplete on B15's query) withdrawn; what stands is
+    listed in C7.4.
+  * `Examples/IdcStarANo`: `idcStarA` says NO, and the query is residual, on both suspects and
+    on B15's query in both label versions.
+  * `cfid.yml` (by hand only): the six queries and a sample of 20 of the 13 698 R rows of runs
+    #3, #4 and #5. The owner starts it.

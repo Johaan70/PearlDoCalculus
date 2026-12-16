@@ -14,7 +14,7 @@ public import PearlDoCalculus.Examples.RCounter
 In each, make-cg's merges rewrite one event of γ, the rewritten γ′ reads response functions
 that δ does not read, and the check says YES on γ′. So `P(γ | δ) = P(γ′)` is identifiable,
 for every set of values (`idcAll_of_rewrite_check`). In all three, `idcStarA` says NO (for
-B11's query, proved in `Examples/RCounter`; for the two suspects, checked in B10).
+B11's query, proved in `Examples/RCounter`; for the two suspects, in `Examples/IdcStarANo`).
 
 * **B11's query** (`identifiable`, for any graph of `RCounter.Shape`;
   `identifiable_chain`, `identifiable_chain03`):

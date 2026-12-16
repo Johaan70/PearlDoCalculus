@@ -185,6 +185,7 @@ public import PearlDoCalculus.Examples.MergeRewrite
 public import PearlDoCalculus.Ctf.MergeDelta
 public import PearlDoCalculus.Ctf.IdcMerged
 public import PearlDoCalculus.Examples.DeltaSplit
+public import PearlDoCalculus.Examples.IdcStarANo
 public import PearlDoCalculus.Ctf.LemmaJ
 public import PearlDoCalculus.Ctf.Exclusion
 public import PearlDoCalculus.Examples.Exclusion
@@ -368,7 +369,9 @@ themselves print no axioms).
   `Ctf.idcAll_of_rewrite_check`); B11's query and B10's two suspects as corollaries:
   `Examples/MergeRewrite`. The merges in δ, and a part of δ that drops out: `Ctf/MergeDelta`
   (`Ctf.cond_eq_of_split`, `Ctf.idcAll_of_split_check`); the suspect of B10's second run is
-  identifiable: `Examples/DeltaSplit` (`Examples.DeltaSplit.identifiable_01`). The amended IDC\*
+  identifiable: `Examples/DeltaSplit` (`Examples.DeltaSplit.identifiable_01`). `idcStarA` says NO
+  on B10's two test-run suspects and on that query, and each is residual:
+  `Examples/IdcStarANo` (`Examples.IdcStarANo.idcStarA_s1`, `Examples.IdcStarANo.idcStarA_01`). The amended IDC\*
   with make-cg's merges before line 4, sound: `Ctf/IdcMerged` (`Ctf.idcStarM`,
   `Ctf.idcStarM_sound`, `Ctf.idcStarM_sound_exo`). Lemma J, residual
   queries whose chain keeps δ′ possible are not identifiable, with a computable case test:

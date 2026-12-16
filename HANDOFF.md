@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.435` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.436` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1459,8 +1459,27 @@ no round is started from a "Re-run jobs" attempt. The decision is
 `phase4b_cross_full.py next`. Tested here and on GitHub with two tiny chains. The owner starts
 the chain for C5 with one rerun of the three ids.
 
-The project now has 205 Lean files, 204 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 65 100 lines (v4.431). The largest file, `ADMG/MSep.lean`,
+v4.436, check C7: **cfid, an independent implementation of IDC\*, says NO on B10's two test-run
+suspects**, which Lean proves identifiable (`docs/design-phase4b.md`, section C7). cfid 0.2.0
+(Tikka; CRAN), run here in Docker: YES on B11's query and on B15's (both label versions), its
+formulas equal to `P(γ | δ)` exactly in random models; NO on suspects 1 and 2, robust to names,
+orders and `data`. The owner's reading: evidence that IDC\* as cfid implements it is incomplete,
+recorded as a finding under verification. The cause, traced in cfid's own code with R's
+`trace()` (`verification/phase4b_cfid_trace.R`): its line 4 reads a graph merged given δ only (so
+it has B11's merges but not those that need γ's values), and nothing cancels a part of δ; there
+the merge needs γ's own event. Our port of the printed Fig. 12 (sixteen readings, line 4 on
+make-cg of γ ∧ δ) says YES on suspect 1 under the 8 readings that keep the fixed parent, and on
+suspect 2 under 4. **B15.4's conclusion is withdrawn**: cfid says YES on B15's query, and so does
+one run of our port with fixed nodes as constants; what stands is that every run fails under
+B11.3's eight readings, and no query of ours fails under every reading (C7.4). In Lean
+(`Examples/IdcStarANo`, 419 lines): `idcStarA` says NO on both suspects and on B15's query in both
+versions, and each is residual (`idcStarA_s1`, `idcStarA_s2`, `idcStarA_01`, `idcStarA_10`). The
+workflow `cfid.yml` (by hand only) runs cfid on the six queries and on a sample of 20 of the 13 698
+R rows of B10's runs #3, #4 and #5, and fails on a new disagreement, a wrong value or an error.
+`lean-cross-m.yml` is unchanged. The owner starts `cfid.yml`.
+
+The project now has 206 Lean files, 205 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 65 600 lines (v4.436). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -2528,7 +2547,13 @@ them.
   `idcCond_of_split`, `idcAll_of_split`, `idcAll_of_split_check`), `Examples/DeltaSplit` (the
   suspect of B10's second run, identifiable: `g15`, `U15`, `root15`, `gamma15`, `delta15`,
   `merged_latent`, `merged_v3`, `merged_v2`, `holds_delta15`, `labels15`, `observed15`,
-  `identifiable`, `identifiable_01`, `identifiable_10`), `Ctf/IdcMerged` (phase 4b, unit B14,
+  `identifiable`, `identifiable_01`, `identifiable_10`), `Examples/IdcStarANo` (check C7,
+  `idcStarA` says NO on B10's two test-run suspects and on B15's query: `idcStarA_false_of_stuck`,
+  `residual_of_stuck`, `dropImplied_one`, `dropImplied_two`, `edge_lat`, `test4_fork`, `test4_lat`,
+  `test4_lat_copy`, `test4_collider`, `Facts1`, `facts1`, `test4_s1a`, `test4_s1b`, `test4_s1`, `idcStarA_s1`, `residual_s1`,
+  `Facts2`, `facts2`, `test4_s2a`, `test4_s2b`, `test4_s2`, `idcStarA_s2`, `residual_s2`, `Facts15`,
+  `facts15_01`, `facts15_10`, `test4_15_v1`, `test4_15_v2`, `test4_15_v3`, `test4_15`, `idcStarA_15`,
+  `residual_15`, `idcStarA_01`, `idcStarA_10`, `residual_01`, `residual_10`), `Ctf/IdcMerged` (phase 4b, unit B14,
   the amended IDC\* with make-cg's merges: `nodeW`, `forcedW`, `mergedN`, `rwSub`, `rwAtom`,
   `rwSeq`, `readsClos`, `linkedA`, `mergeStep`, `idcStarMN`, `idcStarM`, `nodeW_sound`,
   `forcedW_sound`, `mergedN_sound`, `forcedW_label`, `rwAtom_spec`, `rwAtom_sub`,
