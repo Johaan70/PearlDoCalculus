@@ -2956,6 +2956,129 @@ The sample's results (the owner's run). No change to `idcStarM`, `decide` or the
 source was searched for cfid's line-4 reading or for these two queries. `lean-cross-m.yml` is
 unchanged (C5's chain is running).
 
+## C8: cfid on the two classes of R suspects
+
+Asked by the owner (v4.437): record C7's run, add its new disagreement to the known cases, run
+cfid on every distinct "R, B11 with gamma" query of B10's runs #3, #4 and #5 and on a further
+sample of 100 "R, B11" queries, check our value exactly where cfid says NO, and find in cfid's
+code where the merge that γ forces is missed. Marks as in B11. `lean-cross-m.yml` is not
+touched.
+
+**Estimate, made before the work**: Python about 200 lines, the workflow about 100, no Lean.
+Actual: Python about 310 (the classes mode, the evaluation, `Sym`), the workflow 105, R 10.
+
+### C8.1 C7's run (the owner's)
+
+`cfid.yml`, run 49901080814 (16 December 2026, on `bba7681`), red as designed. The owner's
+report: **18 agree, 3 disagree, all three on "B11 with gamma" queries**; the new one is the
+sample's **sample-2**; **all 18 "R, B11" rows of the sample agree with cfid, with exact
+values**. (The run's log and artifact need a sign-in; the counts here are the owner's.)
+
+**sample-2**: on the chain `V0 → V1 → V2 → V3` (no latent),
+`P(V1_{v0=1} = 0, V3_{v0=1} = 1 | V2_{v1=0} = 0, V2_{v1=1} = 1)`. cfid 0.2.0 says NO.
+**By hand (the owner), it is identifiable**: on the event γ ∧ δ, γ's `V1_{v0=1} = 0` and δ's
+`V2_{v1=0} = 0` give `V2_{v0=1} = V2_{v1=0} = 0`, so `V3_{v0=1} = V3_{v2=0}`. The event is then
+`V1_{v0=1} = 0 ∧ V3_{v2=0} = 1 ∧ δ`, whose three parts read the response functions of `V1`, of
+`V3` and of `V2` alone; they are independent, `P(δ)` cancels, and
+`P(γ | δ) = P(V1 = 0 | V0 = 1) P(V3 = 1 | V2 = 0)`.
+[checked]: the port's `idcStarA` says NO (residual) and `idcStarM` says YES with the line-5 pair
+`V1_{v0=1} = 0, V3_{v2=0} = 1` and an empty δ (M's split cancels all of δ), whose product
+formula is `P_{v0=1}(V1=0) P_{v2=0}(V3=1)`, the owner's; it equals `P(γ | δ)` in 20 of 20 random
+binary models (`phase4b_cfid.py classes`, on test shards, C8.3).
+
+sample-2 is now a known case: in `phase4b_cfid.py` (`EXTRA`, `KNOWN_NO`; `prepare` writes it
+with the six named queries, so a rerun of `cfid.yml` reports it as "DISAGREE, known") and in
+`phase4b_cfid_trace.R`, with the same query after M's rewrite (C8.4). It is not in
+`phase4b_b14.py`'s `KNOWN`, whose recorded output is unchanged.
+
+### C8.2 The check: `cfid-classes.yml`
+
+`.github/workflows/cfid-classes.yml`, by hand only (no Lean). It downloads the shard files of
+the given runs of `four-vertices.yml` (default runs #3, #4 and #5, as C7), installs cfid 0.2.0
+(sha256 checked) and runs:
+1. `phase4b_cfid.py classes`: **every** distinct query of rows "R, B11 with gamma" (the gamma
+   class), and a sample of 100 distinct queries of rows "R, B11" (the B11 class), drawn with
+   `random.Random(20261217)` from those sorted, C7's sample of 20 (recomputed with C7's seed from
+   the same shards) left out. Each is decided again by the port's `idcStarA` and `idcStarM`.
+   Each query of the gamma class gets a **companion** (`-rw`): the same query after M's rewrite
+   in `idcStarM`'s first round (after lines 1 to 3; δ rewritten by make-cg's merges given the
+   rest of δ, then γ given the rewritten δ and the rest of γ; before the split). The two are the
+   same event (`Rewrite.holds_iff_of_kept`), so the companion has the same `P(γ | δ)`.
+2. `phase4b_cfid.R`: cfid on every query and companion.
+3. `phase4b_cfid_trace.R`: C7's trace, with sample-2 and its companion.
+4. `phase4b_cfid.py evaluate-classes`, item by item as the owner asked:
+   * how many of each class cfid accepts. **The expected pattern: cfid says NO on every query
+     of the gamma class and YES on every query of the B11 class.** Each exception is listed
+     ("EXCEPTION, cfid YES on a gamma-class query", "EXCEPTION, cfid NO on a B11-class
+     query") and the run fails; none is explained away.
+   * every formula of cfid is checked exactly (fractions) in 20 random binary models where δ is
+     possible, against `P(γ | δ)` of the original query (companions included).
+   * for every gamma query cfid rejects, **our value**: `idcStarM`'s YES, its line-5 pair, and
+     the product formula from P\* (ID\*, `phase4_checks.ctfid`), printed as text (class `Sym`)
+     and checked exactly in the same 20 models against `P(γ | δ)`.
+   * for every companion, cfid's answer and the check of its formula.
+
+   The run fails on an exception to the pattern, a wrong value (cfid's or ours), a query that
+   `idcStarM` does not decide YES, a formula that no model could check, or an error. The summary
+   line reads "C8: gamma class: cfid NO on a of b; B11 class: cfid YES on c of d; …"; the full
+   report, query by query, is in the artifact `cfid-classes-report` (`report.txt`).
+
+**Starting it** (the owner): Actions, "C8, cfid on the two classes of R suspects", "Run
+workflow" on `main`, with the defaults (`runs` = `48991661967 49066714807 49122498087`,
+`sample` 100, `seed` 20261217). About 10 to 20 minutes (about 185 queries of the gamma class and
+their companions, 100 of the B11 class).
+
+### C8.3 Tested here [checked]
+
+Made-up shard files of two runs: the six named queries, sample-2, the eight label versions of
+sample-2 as gamma rows, and the sixteen label versions of B11's query as B11 rows (31 rows, 29
+distinct, 10 in the gamma class). `classes` with `--sample 5` (3 left after C7's sample), cfid
+in Docker (`r-base`, R 4.6.2), `evaluate-classes`: cfid NO on 10 of 10 of the gamma class, YES on
+3 of 3 of the B11 class; our value right in 20 of 20 models on each of the 10; cfid YES on all
+10 companions, each formula equal to the original `P(γ | δ)` in 20 of 20; exit 0. With two
+classes swapped by hand in `queries.json`, both exceptions are listed and the exit is 1. The
+C7 path (`prepare`, `evaluate`) on the same shards: sample-2 reported as "DISAGREE, known (C7)".
+These test shards are not B10's rows: **the counts of item 2 and the checks of item 3 on runs
+#3, #4 and #5 come from the owner's run**, which needs the runs' artifacts.
+
+### C8.4 Where cfid misses the merge that γ forces [checked, in cfid's code]
+
+cfid 0.2.0, `R/algorithms.R`, function `idc_star` (lines 233 to 353):
+* **Lines 266 to 279**: line 4's graph is `make_cg` on `cfvars(gamma_orig)`, **γ's variables
+  without their values**, and δ, with `union_parents = TRUE`. So no merge that needs a value
+  of γ is made. The comment above it gives the reason: "Line 4 uses a counterfactual graph where
+  vertices are merged based on the values in delta only. Otherwise the graph could imply
+  independencies that hold only for the specific values of gamma."
+* **Lines 298 and 299**: the d-separation test of line 4 runs on that graph. On sample-2 it says
+  FALSE for both events of δ: `V3_{v0=1}` keeps its parent `V2_{v0=1}`, which shares `V2`'s
+  response function with `V2_{v1=0}` and `V2_{v1=1}` (the trace: "line 4 d-separation of
+  V2_{v1} from V1_{v0'} /\ V3_{v0'} … : FALSE", and the same for `V2_{v1'}`).
+* **Lines 320 and 321**: line 5's numerator is ID\* on γ′ ∧ δ′ from `make_cg` given **all** the
+  events (line 248), and there the merge is made (the trace: `v2_{v1}` becomes `v2_{v0'}`). But
+  δ is still in the query, and its two copies of `V2` need `V1` at two values: ID\* fails.
+* **Lines 237 and 327 to 328**: the denominator is ID\* on the original δ, and when it is not
+  identified the answer is NO. On sample-2, δ is the joint response of `V2` to `V1 = 0` and
+  `V1 = 1`, which is not identified. No step drops a part of δ (C7.3).
+
+So the merge that γ forces is made only at line 5, after line 4 has run on a graph without it,
+and line 5 needs δ itself identified. **Given M's rewrite** (`V3_{v0=1}` written `V3_{v2=0}`),
+cfid's own line 4 moves both events of δ and returns `P_{v0'}(v1) P_{v2}(v3')`, our value (the
+trace's last query). The companions of `cfid-classes.yml` test the same on the whole gamma
+class: if cfid says YES on every companion, the missing γ-merge in line 4 is the whole cause on
+that class.
+
+What the comment guards against, and why M is sound: a graph merged given γ's values, read for
+d-separation, can show independences that hold only on γ's event. `idcStarM` does not read
+such a graph; M rewrites the events themselves, each to an event that is the same on γ ∧ δ
+(`Rewrite.holds_iff_of_kept`, B13), and line 4 then runs on the rewritten query (`idcStarM_sound`,
+B14). Whether cfid could add such a step is not examined here.
+
+### What is not done
+
+The results of items 2 and 3 on B10's runs (the owner's run of `cfid-classes.yml`). No Lean;
+no proof that sample-2 is identifiable (by hand and by the port only). No change to `idcStarM`,
+`decide`, the searches, `cfid.yml` or `lean-cross-m.yml`.
+
 ## Progress
 
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
@@ -3627,3 +3750,12 @@ unchanged (C5's chain is running).
     on B15's query in both label versions.
   * `cfid.yml` (by hand only): the six queries and a sample of 20 of the 13 698 R rows of runs
     #3, #4 and #5. The owner starts it.
+* `v4.437`, **check C8: cfid on the two classes of R suspects** (asked by the owner; section C8).
+  * C7's run (owner, 49901080814): 18 agree, 3 disagree, all three "B11 with gamma"; the new one,
+    sample-2, identifiable by hand, now a known case (`phase4b_cfid.py`, the trace).
+  * `cfid-classes.yml` (by hand only): every distinct gamma-class query, each also after M's
+    rewrite, and 100 more B11-class queries; the expected pattern (cfid NO on the gamma class,
+    YES on the B11 class) checked, every exception listed; cfid's formulas and our value checked
+    exactly. Tested here on made-up shards. The owner starts it.
+  * Where cfid misses the merge: `R/algorithms.R` lines 266 to 279 (line 4's graph merged
+    without γ's values), then 298 and 299, 320 and 321, 237 and 327 to 328 (C8.4).

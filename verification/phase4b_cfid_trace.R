@@ -1,5 +1,6 @@
 # Check C7 (docs/design-phase4b.md, section "C7"): where cfid accepts or rejects the six named
-# queries, traced inside cfid's own code. Nothing of cfid is copied or changed: R's trace()
+# queries, and (C8) C7's sample-2 and the same query with gamma rewritten by idcStarM's M,
+# traced inside cfid's own code. Nothing of cfid is copied or changed: R's trace()
 # prints, at the exit of cfid's internal functions idc_star, id_star, make_cg and dsep, what they
 # received and returned. The recorded output is phase4b_cfid_trace_output.txt.
 #
@@ -60,3 +61,10 @@ run("B15, (a, b) = (0, 1)", g15, conj(cf("V0", 0)),
     conj(cf("V1", 0, c(V0 = 0)), cf("V2", 0, c(V0 = 0)), cf("V3", 0, c(V0 = 1, V1 = 0))))
 run("B15, (a, b) = (1, 0)", g15, conj(cf("V0", 1)),
     conj(cf("V1", 0, c(V0 = 1)), cf("V2", 0, c(V0 = 1)), cf("V3", 0, c(V0 = 0, V1 = 0))))
+# C8: C7's sample-2, and the same query with gamma rewritten by M (V3_{v0=1} becomes V3_{v2=0},
+# the merge that gamma's V1_{v0=1} = 0 forces, given delta's V2_{v1=0} = 0).
+run("C7 sample-2", chain, conj(cf("V1", 0, c(V0 = 1)), cf("V3", 1, c(V0 = 1))),
+    conj(cf("V2", 0, c(V1 = 0)), cf("V2", 1, c(V1 = 1))))
+run("C7 sample-2, gamma rewritten by M", chain,
+    conj(cf("V1", 0, c(V0 = 1)), cf("V3", 1, c(V2 = 0))),
+    conj(cf("V2", 0, c(V1 = 0)), cf("V2", 1, c(V1 = 1))))

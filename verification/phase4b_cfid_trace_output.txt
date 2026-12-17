@@ -179,3 +179,41 @@ Tracing function "dsep" in package "namespace:cfid"
     make-cg [merged given all its events] : v0' /\ v2_{v0',v1} -> v0' /\ v2_{v0',v1} 
     ID*( v0' /\ v2_{v0',v1} ) identifiable: TRUE 
   identifiable(): TRUE P_{v1}(v0'|v2) 
+== C7 sample-2 
+  IDC*(gamma = v1_{v0'} /\ v3'_{v0'} | delta = v2_{v1} /\ v2'_{v1'} )
+    make-cg [merged given all its events] : v2_{v1} /\ v2'_{v1'} -> v2_{v1} /\ v2'_{v1'} 
+    ID*( v2_{v1} /\ v2'_{v1'} ) identifiable: FALSE 
+    make-cg [merged given all its events] : v1_{v0'} /\ v3'_{v0'} /\ v2_{v1} /\ v2'_{v1'} -> v1_{v0'} /\ v3'_{v0'} /\ v2_{v0'} /\ v2'_{v1'} 
+    make-cg [line 4: merged given delta only] : V1_{v0'} /\ V3_{v0'} /\ v2_{v1} /\ v2'_{v1'} -> V1_{v0'} /\ V3_{v0'} /\ v2_{v1} /\ v2'_{v1'} 
+    line 4 d-separation of V2_{v1} from V1_{v0'} /\ V3_{v0'} given v0' /\ v1 /\ v1' /\ V2_{v1'} : FALSE 
+    line 4 d-separation of V2_{v1'} from V1_{v0'} /\ V3_{v0'} given v0' /\ v1 /\ v1' /\ V2_{v1} : FALSE 
+    make-cg [merged given all its events] : v1_{v0'} /\ v3'_{v0'} /\ v2_{v0'} /\ v2'_{v1'} -> v1_{v0'} /\ v3'_{v0'} /\ v2_{v0'} /\ v2'_{v1'} 
+    make-cg [merged given all its events] : v1_{v0',v2,v3} -> v1_{v0',v2,v3} 
+    ID*( v1_{v0',v2,v3} ) identifiable: TRUE 
+    make-cg [merged given all its events] : v2_{v0',v1,v3} /\ v2'_{v1',v3} -> v2_{v0',v1,v3} /\ v2'_{v1',v3} 
+    ID*( v2_{v0',v1,v3} /\ v2'_{v1',v3} ) identifiable: FALSE 
+    make-cg [merged given all its events] : v3'_{v0',v1,v2} -> v3'_{v0',v1,v2} 
+    ID*( v3'_{v0',v1,v2} ) identifiable: TRUE 
+    ID*( v1_{v0'} /\ v3'_{v0'} /\ v2_{v0'} /\ v2'_{v1'} ) identifiable: FALSE 
+  identifiable(): FALSE  
+== C7 sample-2, gamma rewritten by M 
+  IDC*(gamma = v1_{v0'} /\ v3'_{v2} | delta = v2_{v1} /\ v2'_{v1'} )
+    make-cg [merged given all its events] : v2_{v1} /\ v2'_{v1'} -> v2_{v1} /\ v2'_{v1'} 
+    ID*( v2_{v1} /\ v2'_{v1'} ) identifiable: FALSE 
+    make-cg [merged given all its events] : v1_{v0'} /\ v3'_{v2} /\ v2_{v1} /\ v2'_{v1'} -> v1_{v0'} /\ v3'_{v0'} /\ v2_{v0'} /\ v2'_{v1'} 
+    make-cg [line 4: merged given delta only] : V1_{v0'} /\ V3_{v2} /\ v2_{v1} /\ v2'_{v1'} -> V1_{v0'} /\ V3_{v2} /\ v2_{v1} /\ v2'_{v1'} 
+    line 4 d-separation of V2_{v1} from V1_{v0'} /\ V3_{v2} given v0' /\ v2 /\ v1 /\ v1' /\ V2_{v1'} : TRUE 
+  IDC*(gamma = v1_{v0'} /\ v3'_{v2} | delta = v2'_{v1'} )
+    make-cg [merged given all its events] : v2'_{v1'} -> v2'_{v1'} 
+    ID*( v2'_{v1'} ) identifiable: TRUE 
+    make-cg [merged given all its events] : v1_{v0'} /\ v3'_{v2} /\ v2'_{v1'} -> v1_{v0'} /\ v3'_{v2} /\ v2'_{v1'} 
+    make-cg [line 4: merged given delta only] : V1_{v0'} /\ V3_{v2} /\ v2'_{v1'} -> V1_{v0'} /\ V3_{v2} /\ v2'_{v1'} 
+    line 4 d-separation of V2_{v1'} from V1_{v0'} /\ V3_{v2} given v0' /\ v2 /\ v1' : TRUE 
+  IDC*(gamma = v1_{v0'} /\ v3'_{v2} | delta = (empty) )
+    make-cg [merged given all its events] : v1_{v0'} /\ v3'_{v2} -> v1_{v0'} /\ v3'_{v2} 
+    make-cg [merged given all its events] : v1_{v0',v3} -> v1_{v0',v3} 
+    ID*( v1_{v0',v3} ) identifiable: TRUE 
+    make-cg [merged given all its events] : v3'_{v2,v1} -> v3'_{v2,v1} 
+    ID*( v3'_{v2,v1} ) identifiable: TRUE 
+    ID*( v1_{v0'} /\ v3'_{v2} ) identifiable: TRUE 
+  identifiable(): TRUE P_{v0'}(v1)P_{v2}(v3') 

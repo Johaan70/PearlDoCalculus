@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.436` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.437` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1478,6 +1478,21 @@ workflow `cfid.yml` (by hand only) runs cfid on the six queries and on a sample 
 R rows of B10's runs #3, #4 and #5, and fails on a new disagreement, a wrong value or an error.
 `lean-cross-m.yml` is unchanged. The owner starts `cfid.yml`.
 
+v4.437, check C8: **cfid on the two classes of R suspects** (`docs/design-phase4b.md`, section C8).
+C7's run (owner, 49901080814) was red as designed: 18 agree, 3 disagree, all three "B11 with
+gamma" queries; all 18 "R, B11" rows of its sample agree, with exact values. The new
+disagreement, sample-2 (chain; γ `V1_{v0=1} = 0`, `V3_{v0=1} = 1`; δ `V2_{v1=0} = 0`,
+`V2_{v1=1} = 1`), is identifiable by hand, `P(V1 = 0 | V0 = 1) P(V3 = 1 | V2 = 0)`, the value of
+the port's `idcStarM` [checked]; it is now a known case. The workflow `cfid-classes.yml` (by hand
+only) runs cfid on every distinct "B11 with gamma" query of runs #3, #4 and #5, each also after
+M's rewrite, and on 100 more "R, B11" queries; it checks the expected pattern (cfid NO on the
+gamma class, YES on the B11 class), lists every exception, and checks cfid's formulas and, where
+cfid says NO, our product formula exactly against `P(γ | δ)`. Tested here on made-up shards;
+the owner starts it. Where cfid misses the merge (C8.4): line 4's graph is made from γ's
+variables without their values (`R/algorithms.R`, lines 266 to 279, by design), so its test
+fails; the merge is made only at line 5, which needs δ identified. Given M's rewrite of γ, cfid
+says YES on sample-2 with our value. `lean-cross-m.yml` is unchanged.
+
 The project now has 206 Lean files, 205 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 600 lines (v4.436). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2660,6 +2675,10 @@ them.
   `phase4b_b14.py` (B14, the port of `idcStarM`: regression on D12, the known suspects, Lean's
   `#eval`, and `recheck` of B10's suspect lists, run by `.github/workflows/b14-recheck.yml`,
   by hand only) and
+  `phase4b_cfid.py` (C7 and C8, the R package cfid on our IDC\* findings: the translation, our
+  port's readings of Fig. 12, the sample of C7 run by `.github/workflows/cfid.yml` and the two
+  classes of R suspects run by `.github/workflows/cfid-classes.yml`, both by hand only, with
+  `phase4b_cfid.R` and the trace `phase4b_cfid_trace.R`) and
   `exclusion_checks.py` (X1, the path condition against exclusion, on every small graph) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with
