@@ -3073,10 +3073,37 @@ such a graph; M rewrites the events themselves, each to an event that is the sam
 (`Rewrite.holds_iff_of_kept`, B13), and line 4 then runs on the rewritten query (`idcStarM_sound`,
 B14). Whether cfid could add such a step is not examined here.
 
+### C8.5 The run's result (the owner's run; v4.438)
+
+`cfid-classes.yml`, run **50088606463** (17 December 2026, on `915fe5b`, `v4.437`), **green**.
+The counts are the owner's report (the log and the artifact need a sign-in):
+
+| class | queries | cfid 0.2.0 | our value (`idcStarM`) | cfid after M's rewrite |
+|---|---|---|---|---|
+| "R, B11" (sample) | 100 | YES 100 | not evaluated (cfid says YES) | not run |
+| "R, B11 with gamma" (every distinct query of runs #3, #4, #5) | 114 | NO 114 | right 114 | YES 114 |
+
+* The expected pattern of C8.2 holds with no exception.
+* By the script, a green run also means that every formula cfid returned, on the B11 class and
+  on the rewritten queries, equals `P(γ | δ)` of the original query exactly, in every random
+  binary model in which it was checked (up to 20 per query, at least one).
+* "Our value right" means the same for the product formula of `idcStarM`'s line-5 pair.
+
+**Reading: cfid 0.2.0 is sound but not complete on the gamma class.** Sound: no formula it
+returned in the run is wrong. Not complete: it answers "not identifiable" on 114 queries that are
+identifiable (`idcStarM`, the port of the algorithm proved sound in Lean, says YES, and its value
+is right on each). Soundness is here an observation on these queries, not a theorem about cfid.
+
+**Where in the code**: cfid 0.2.0, `R/algorithms.R`, function `idc_star`, lines 266 to 279.
+Line 4 uses γ's variables without their values when it merges the counterfactual graph, so an
+independence that holds only given γ's values is not used (C8.4). This is a stated choice, with
+its reason in the code's comment: such a graph could imply independencies that hold only for
+those values. The last column supports C8.4's explanation on the whole class: once the merge that
+γ forces is written into the query, the same `idc_star` identifies all 114.
+
 ### What is not done
 
-The results of items 2 and 3 on B10's runs (the owner's run of `cfid-classes.yml`). No Lean;
-no proof that sample-2 is identifiable (by hand and by the port only). No change to `idcStarM`,
+No Lean; no proof that sample-2 is identifiable (by hand and by the port only). No change to `idcStarM`,
 `decide`, the searches, `cfid.yml` or `lean-cross-m.yml`.
 
 ## Progress
@@ -3759,3 +3786,8 @@ no proof that sample-2 is identifiable (by hand and by the port only). No change
     exactly. Tested here on made-up shards. The owner starts it.
   * Where cfid misses the merge: `R/algorithms.R` lines 266 to 279 (line 4's graph merged
     without γ's values), then 298 and 299, 320 and 321, 237 and 327 to 328 (C8.4).
+* `v4.438`, **check C8's result recorded** (owner's run 50088606463, green; section C8.5).
+  * B11 class: cfid YES on 100 of 100. Gamma class: 114 distinct queries, cfid NO on 114, our
+    value right on 114, and cfid YES on 114 after M's rewrite.
+  * Reading: cfid 0.2.0 is sound but not complete on the gamma class; line 4 of `idc_star` uses
+    γ's variables without their values (`R/algorithms.R`, lines 266 to 279). Documents only.

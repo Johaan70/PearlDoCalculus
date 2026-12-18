@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.437` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.438` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1492,6 +1492,14 @@ the owner starts it. Where cfid misses the merge (C8.4): line 4's graph is made 
 variables without their values (`R/algorithms.R`, lines 266 to 279, by design), so its test
 fails; the merge is made only at line 5, which needs δ identified. Given M's rewrite of γ, cfid
 says YES on sample-2 with our value. `lean-cross-m.yml` is unchanged.
+
+v4.438, **check C8's result** (`docs/design-phase4b.md`, section C8.5): the owner's run
+50088606463 of `cfid-classes.yml` (on `v4.437`) is green. B11 class: 100 queries, cfid YES on 100.
+Gamma class: 114 distinct queries, cfid NO on 114, our value right on 114, and cfid YES on 114
+after M's rewrite. So cfid 0.2.0 is sound but not complete on the gamma class: every formula it
+returned is right, and it does not identify these 114 identifiable queries. The place is
+`R/algorithms.R`, function `idc_star`, lines 266 to 279: line 4 uses γ's variables without their
+values, a choice stated in the code's comment. Documents only; no Lean.
 
 The project now has 206 Lean files, 205 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 600 lines (v4.436). The largest file, `ADMG/MSep.lean`,
