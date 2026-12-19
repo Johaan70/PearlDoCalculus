@@ -1,0 +1,111 @@
+corpus: 38817 queries; the ports of idcStarA and idcStarM, and idcStarM on the raw lists, give one class on every query
+the latents are roots and every event is observed, on every query
+normalised against raw: changed / changed: 7109, not reached / not reached: 9855, unchanged / changed: 249, unchanged / unchanged: 21604
+
+Whole corpus, port (38817 queries)
+| class | queries | M not reached | M runs, unchanged | M changes something | of these: rewrites only | drops only | both |
+|---|---|---|---|---|---|---|---|
+| YES | 13656 | 9855 | 1329 | 2472 | 643 | 1412 | 417 |
+| L1 | 16779 | 0 | 12612 | 4167 | 2371 | 1144 | 652 |
+| L2 | 163 | 0 | 160 | 3 | 3 | 0 | 0 |
+| residual | 8219 | 0 | 7752 | 467 | 460 | 4 | 3 |
+| all | 38817 | 9855 | 21853 | 7109 | 3477 | 2560 | 1072 |
+
+Whole corpus, raw lists (38817 queries)
+| class | queries | M not reached | M runs, unchanged | M changes something | of these: rewrites only | drops only | both |
+|---|---|---|---|---|---|---|---|
+| YES | 13656 | 9855 | 1195 | 2606 | 777 | 1330 | 499 |
+| L1 | 16779 | 0 | 12550 | 4229 | 2433 | 1134 | 662 |
+| L2 | 163 | 0 | 156 | 7 | 7 | 0 | 0 |
+| residual | 8219 | 0 | 7703 | 516 | 509 | 0 | 7 |
+| all | 38817 | 9855 | 21604 | 7358 | 3726 | 2464 | 1168 |
+
+left: 13752 queries, RECONSTRUCTED: the last in the order of the shards
+by Lean vertices: 5: 8543 of 14357, 6: 4980 of 4980, 7: 166 of 166, 8: 54 of 54, 9: 5 of 5, 10: 4 of 4
+
+Left, port (13752 queries)
+| class | queries | M not reached | M runs, unchanged | M changes something | of these: rewrites only | drops only | both |
+|---|---|---|---|---|---|---|---|
+| YES | 3890 | 3052 | 432 | 406 | 288 | 86 | 32 |
+| L1 | 6276 | 0 | 5092 | 1184 | 1036 | 89 | 59 |
+| L2 | 54 | 0 | 51 | 3 | 3 | 0 | 0 |
+| residual | 3532 | 0 | 3298 | 234 | 231 | 2 | 1 |
+| all | 13752 | 3052 | 8873 | 1827 | 1558 | 177 | 92 |
+
+Left, raw lists (13752 queries)
+| class | queries | M not reached | M runs, unchanged | M changes something | of these: rewrites only | drops only | both |
+|---|---|---|---|---|---|---|---|
+| YES | 3890 | 3052 | 381 | 457 | 339 | 73 | 45 |
+| L1 | 6276 | 0 | 5061 | 1215 | 1067 | 84 | 64 |
+| L2 | 54 | 0 | 49 | 5 | 5 | 0 | 0 |
+| residual | 3532 | 0 | 3267 | 265 | 262 | 0 | 3 |
+| all | 13752 | 3052 | 8758 | 1942 | 1673 | 157 | 112 |
+
+bounds from the sizes alone: 5209 left queries have over 5 Lean vertices, and 8543 of the 14357 with 5 are left
+| class | M does (raw) | at least | reconstructed | at most |
+|---|---|---|---|---|
+| YES | not reached | 1357 | 3052 | 4970 |
+| YES | unchanged | 205 | 381 | 702 |
+| YES | changed | 249 | 457 | 814 |
+| YES | any | 1811 | 3890 | 6486 |
+| L1 | not reached | 0 | 0 | 0 |
+| L1 | unchanged | 1689 | 5061 | 6645 |
+| L1 | changed | 434 | 1215 | 1728 |
+| L1 | any | 2559 | 6276 | 8373 |
+| L2 | not reached | 0 | 0 | 0 |
+| L2 | unchanged | 20 | 49 | 80 |
+| L2 | changed | 5 | 5 | 5 |
+| L2 | any | 25 | 54 | 85 |
+| residual | not reached | 0 | 0 | 0 |
+| residual | unchanged | 1114 | 3267 | 4261 |
+| residual | changed | 136 | 265 | 361 |
+| residual | any | 1250 | 3532 | 4622 |
+| all | not reached | 1357 | 3052 | 4970 |
+| all | unchanged | 5874 | 8758 | 11571 |
+| all | changed | 824 | 1942 | 2908 |
+| all | any | 13752 | 13752 | 13752 |
+
+corpus, rounds in which M runs: 0: 9855, 1: 28962
+corpus, moves of line 4: 0: 38817
+corpus, moves of line 4 in idcStarA: 0: 35197, 1: 2969, 2: 649, 3: 2
+left, rounds in which M runs: 0: 3052, 1: 10700
+left, moves of line 4: 0: 13752
+left, moves of line 4 in idcStarA: 0: 13483, 1: 233, 2: 35, 3: 1
+left, by Lean vertices, class and what M does (raw):
+   5 L1 changed 781
+   5 L1 unchanged 3372
+   5 L2 unchanged 29
+   5 YES changed 208
+   5 YES not reached 1695
+   5 YES unchanged 176
+   5 residual changed 129
+   5 residual unchanged 2153
+   6 L1 changed 402
+   6 L1 unchanged 1684
+   6 L2 changed 5
+   6 L2 unchanged 20
+   6 YES changed 181
+   6 YES not reached 1267
+   6 YES unchanged 197
+   6 residual changed 113
+   6 residual unchanged 1111
+   7 L1 changed 24
+   7 L1 unchanged 4
+   7 YES changed 54
+   7 YES not reached 61
+   7 YES unchanged 7
+   7 residual changed 13
+   7 residual unchanged 3
+   8 L1 changed 7
+   8 L1 unchanged 1
+   8 YES changed 12
+   8 YES not reached 25
+   8 YES unchanged 1
+   8 residual changed 8
+   9 L1 changed 1
+   9 YES changed 1
+   9 YES not reached 1
+   9 residual changed 2
+   10 YES changed 1
+   10 YES not reached 3
+C9 OK

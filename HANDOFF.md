@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.442` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.443` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1571,6 +1571,20 @@ settles R1 of section 8 negatively for `G` and adds a unit **B9.1′** ahead of 
 the `X`, `Y`, `W` of the twin graph from a case-D residual pair and prove the three
 disjointness facts there. Measurement and documents only; no Lean.
 
+v4.443, check C9: **what C3 covers of the queries C5 has left** (`docs/design-phase4b.md`, section
+C9; `verification/phase4b_c9.py`, 1 minute, recorded output `phase4b_c9_output.txt`). The chain has
+stopped: runs #12 (50028594933) and #14 (50422153529) lost shards, and #14 settled only 364
+queries in 6 hours; 25 065 agree, 0 disagree, 13 752 left. `lean-cross-m.yml` now tries the Mathlib
+cache download three times. Of the 13 752 (reconstructed from the shards' order; the exact list is in
+the artifacts, `--reports DIR`), M changes something on 1 942 (YES 457, L1 1 215, L2 5, residual 265) and
+nothing on 11 810. C3 never ran `mergeStep`, so it covers those 11 810 only if Lean's `mergeStep`
+changes nothing there either, which is unchecked. Without that premise: the answer NO of the 6 330 L1 and
+L2 queries is covered, by C3 with `idcStarA_exact` and `idcStarM_sound`. On D12 line 4 moves no event
+after M, so C5 never runs `idcStarM`'s second round. **Why C5 is slow**: M returns subscripts as
+closures, and every lookup runs the merges again; with tables four queries ran 16 to 61 times as fast.
+A targeted run with tables is proposed (about 1 to 2 hours), not built; restarting the present chain is
+not recommended. The owner decides. No Lean.
+
 The project now has 206 Lean files, 205 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 600 lines (v4.436). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2757,6 +2771,7 @@ them.
   port's readings of Fig. 12, the sample of C7 run by `.github/workflows/cfid.yml` and the two
   classes of R suspects run by `.github/workflows/cfid-classes.yml`, both by hand only, with
   `phase4b_cfid.R` and the trace `phase4b_cfid_trace.R`) and
+  `phase4b_c9.py` (C9, where the step M changes anything on D12, and on the queries C5 has left) and
   `exclusion_checks.py` (X1, the path condition against exclusion, on every small graph) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with

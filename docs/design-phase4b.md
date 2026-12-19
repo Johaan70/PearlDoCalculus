@@ -3106,6 +3106,193 @@ those values. The last column supports C8.4's explanation on the whole class: on
 No Lean; no proof that sample-2 is identifiable (by hand and by the port only). No change to `idcStarM`,
 `decide`, the searches, `cfid.yml` or `lean-cross-m.yml`.
 
+## C9: what C3 already covers of the queries C5 has left
+
+Asked by the owner (v4.443), after two rounds of the chain (C6) lost shards. Files:
+`verification/phase4b_c9.py` (the counts; 1 minute, output `phase4b_c9_output.txt`) and the cache
+step of `lean-cross-m.yml`. No Lean, no workflow started. Marks: **[proved in Lean]**, **[argued]**,
+**[checked]** (by a script, here), **[reported]** (the owner's runs), **[unchecked]**.
+
+### Verdict
+
+* **C3 alone covers the class of none of the left queries.** C3 ran `idcStarA`, never
+  `mergeStep`, and "M changes nothing on this query" is a statement about `mergeStep` that only the
+  port has made. It is the code C5 exists to check, so using the port for it is circular.
+* **The answer NO is covered for every L1 and L2 query, also where M changes something**: C3's
+  answer and two Lean theorems force `idcStarM` to say NO there (C9.3, (b)). About 6 330 of the
+  13 752.
+* **M changes something on about 1 942 of the 13 752** (14 %), on 457 of them with answer YES. Those
+  457 are the queries whose answer nothing covers.
+* **The slowness of C5 is not in the algorithm.** With the subscripts kept in tables, M takes under
+  a second on most queries, and the whole of `idcStarM` ran 16 to 61 times as fast on four queries (C9.4). So a
+  targeted run takes one round, and all 13 752 may fit in one or two.
+* **C5 on D12 never runs the second round of `idcStarM`**, even if it is completed: after M, line 4
+  moves no event on any of the 38 817 queries [checked, port] (C9.2).
+
+### C9.1 The state of C5, and the retry
+
+[reported; the public annotations of the runs agree] Three first runs (one per part)
+and six reruns so far. The reruns settled 2 466, 1 908, 2 016, 706 (#12, shard 0's runner lost), 500 and
+364 queries (#14, shards 5 and 17 lost), about 6 hours each. Total: 25 065 agree, 0 disagree, 93
+timeouts, 13 659 skipped, 0 error; 13 752 left. A lost shard stops the chain, as designed, so **no
+round is waiting**. At 364 a round the rest would take 38 rounds or more, some ten days, and the
+larger graphs are still to come.
+
+**The retry.** The step "Download the Mathlib cache" now tries `lake exe cache get` three times,
+60 s apart, and fails only after the third. Nothing else in the workflow is changed. Lake (its
+source, `Lake/Load/Materialize.lean`) updates a package that a failed try left behind, or deletes it
+and clones again, so the step does not clean up itself. Tested here with a stand-in for `lake` that
+fails 0, 1, 2 and 3 times [checked]; not run on GitHub [unchecked]. Two failures of 6 minutes, as
+in #14, and the pauses add about 14 minutes: with `rerun_budget` 330 the job still ends inside its
+355 minutes, with about 5 minutes to spare.
+
+### C9.2 The counts [checked, port]
+
+**What is counted.** For each query, over every round: M is *not reached* (lines 1 to 3 answer
+first), M runs and gives back the same lists (*unchanged*), or M rewrites or drops an event
+(*changed*; then `idcStarM`'s path differs from `idcStarA`'s).
+
+**Raw lists.** The port keeps subscripts minimized; Lean does not, and M minimizes what it rewrites.
+So Lean's M can change a list on which the port's does not. The script therefore also runs the port
+on the raw lists, as Lean's definitions read: 249 queries of the corpus are changed only there. All
+three (`idcStarA`, `idcStarM`, `idcStarM` on raw lists) give one class on all 38 817 queries. The
+tables below are for raw lists; the output has both.
+
+**Which queries are left is reconstructed.** The list is in the runs' artifacts, which need a
+sign-in. Every shard takes the smallest graphs first, then corpus order, so the 13 752 left are taken
+to be the last in that order: all 5 209 with six or more Lean vertices, and 8 543 of the 14 357 with
+five. Shards that ran ahead or were lost, and the 93 timeouts, blur the edge. **The exact counts**:
+unpack `lean-cross-m-previous` and `lean-cross-m-report` of run #14 under one directory and run
+`python3 -I verification/phase4b_c9.py . --reports DIR` (tested here on made-up reports).
+
+| left, by port class | queries | M not reached | M unchanged | M changed | changed, port as it is |
+|---|---|---|---|---|---|
+| YES | 3 890 | 3 052 | 381 | 457 | 406 |
+| L1 | 6 276 | 0 | 5 061 | 1 215 | 1 184 |
+| L2 | 54 | 0 | 49 | 5 | 3 |
+| residual | 3 532 | 0 | 3 267 | 265 | 234 |
+| all | 13 752 | 3 052 | 8 758 | **1 942** | 1 827 |
+
+So M changes nothing on 11 810 of them. Bounds that use only the order of the sizes: changed between
+824 and 2 908, changed with answer YES between 249 and 814. On the whole corpus: 9 855 not reached,
+21 604 unchanged, 7 358 changed (2 606, 4 229, 7 and 516 by class).
+
+**Line 4 after M.** `idcStarA` moves an event at line 4 on 3 620 queries of the corpus (269 of the
+left); `idcStarM` on none: M rewrites and drops first what line 4 would have moved. So D12 tests
+`test4` in `idcStarM` only where it fails, and never the branch `some e` of `idcStarMN`. Whether B10's
+corpus has queries that reach it was not looked at [unchecked].
+
+### C9.3 The argument
+
+Write `A` and `M*` for Lean's `idcStarA` and `idcStarM`, and "class" for what C3 and C5 compare: YES, or
+for a NO the class of `line5Pair`, respectively `line5PairM`.
+
+**The premises.**
+* (P1) Lean's class of `A` is the port's, on all 38 817 queries (C3) [reported].
+* (P2) The ports of `A` and `M*` give one class on all 38 817 [checked].
+* (P3) In the graphs that Lean gets, no edge enters a latent, and every event and subscript is on
+  observed vertices: the hypotheses `hroot` and `Observed U` of the theorems [checked, every query].
+
+**(a) Where M gives back its input, `M*` is `A`** [argued]. Let `q` be a query on which, in every
+round of Lean's `A` that passes lines 1 to 3, `mergeStep G U γ′ δ = (γ′, δ)`; call this **H(q)**. Then
+`M*` and `A` have the same answer, and for a NO the same line-5 pair. By induction on the fuel:
+`idcStarMN` is `idcStarAN` with `mergeStep G U γ′ δ` in place of `(γ′, δ)` in line 4's test, in `step4` and
+in line 5. With H(q) the two rounds are the same expression, and so are the arguments of the next
+round. The same holds for `line5PairMN` and `line5PairN`. With P1 and P2, Lean's class of `M*` is then
+the port's: what C5 would have found.
+* If lines 1 to 3 answer in round one, H(q) holds with nothing to check.
+* **H(q) is about Lean's `mergeStep` [unchecked]** on the left queries. C3 says nothing about it; C3
+  compared classes, not steps, so it does not even say that a YES came from lines 1 to 3. The
+  evidence for H is the port, and the 25 065 queries settled in C5, where Lean and the port agree
+  in class.
+
+**(b) L1 and L2: the answer is NO, with no premise on M** [proved in Lean, from P1 and P3]. By P1
+Lean's `A` says NO and `line5Pair` is not residual. `idcStarA_exact` gives sets of values for which
+`P(γ | δ)` is not identifiable. If `M*` said YES, `idcStarM_sound` would make it identifiable for every
+set of values. So `M*` says NO. This uses C3's evaluations as facts (Lean's `#eval`, not the kernel). It
+does not give the class of `line5PairM`.
+
+**(c) Residual: the answer is NO, by D12's witnesses** [checked, not proved]. `idcStarA_exact` does
+not apply. D12 has a witness of non-identifiability for each of the 8 219 residual queries, verified
+exactly in Python; with `idcStarM_sound`, `M*` says NO. The step from a Python witness to Lean's
+`¬ CtfIdentifiableCond` is not proved. For case J Lean has `not_idcCond_of_caseJ`, but B6 evaluated
+`caseJ` on the port's line-5 pair, and on Lean's own pair only for a sample.
+
+**(d) YES: nothing but H(q)** [argued]. By P1 and `idcStarA_sound` the query is identifiable. If `M*`
+said NO, then by `idcStarM_exact` its line-5 pair would be residual or have a `zeroQ` joint. No theorem
+rules that out: that is conjecture R_M. So a wrong NO is the one error in the answer that is possible
+here, and only (a) speaks against it.
+
+**What is covered**, for the 13 752 (reconstructed counts):
+
+| left queries | number | the answer (YES or NO) | the class |
+|---|---|---|---|
+| L1, L2, M unchanged | 5 110 | covered, (b) | covered if H(q) |
+| L1, L2, M changed | 1 220 | covered, (b) | **not covered** |
+| residual, M unchanged | 3 267 | covered by D12's witnesses, (c) | covered if H(q) |
+| residual, M changed | 265 | covered by D12's witnesses, (c) | **not covered** |
+| YES, M not reached | 3 052 | covered if H(q) | the same |
+| YES, M unchanged | 381 | covered if H(q) | the same |
+| YES, M changed | 457 | **not covered** | **not covered** |
+
+In short: with H(q) C3 covers 11 810 queries in full and leaves 1 942. Without it C3 covers the
+answer of 6 330 (b), with D12 that of 9 862 (c), and the class of none.
+
+### C9.4 A targeted run, proposed (not built)
+
+**Why C5 is slow** [checked on 4 queries; the cause argued]. A subscript is a function
+`V → Option ℕ`. M returns closures, and each lookup of a rewritten subscript runs the merges again,
+inside `test4`'s search. A scratch harness (not committed) that copies each subscript into an array
+before and after M, and then calls the library's own `mergeStep`, `test4` and `ctfCheck`:
+
+| query (Lean vertices, class, M) | with tables | the library's `idcStarM` |
+|---|---|---|
+| s-33001 (5, L1, changed) | 0.9 s | 14 s |
+| s-34385 (5, YES, changed) | 0.9 s | 55 s |
+| s-16751 (5, YES, unchanged) | 0.8 s | 18 s |
+| s-17091 (5, L1, unchanged) | 3.4 s | 73 s |
+
+The answers agreed. On 47 of the left queries on this server, one at a time, with the port's
+answer wherever the run finished (32; the others were stopped at 30 or 100 s, after M except one):
+* lines 1 to 3: under 0.3 s each;
+* M: 0.03 to 1.5 s with five or six Lean vertices, 0.3 to 16 s with seven to nine, over 30 s on the
+  one with ten; on each of the 46 where it finished, changed or unchanged as the port says;
+* `test4`: nearly all the rest. Five vertices: up to 59 s where M changes something, 1 to 141 s where
+  not. Six: 3 to 68 s, and three over 100 s. Seven and more: 6 to 18 s, and eleven over 30 s.
+
+**The harness must prove that it is `idcStarM`.** A table of a subscript is the subscript
+(`funext`, one `simp`), so the loop with tables equals `idcStarM` by a short theorem. It belongs in the
+generated test file, before the `#eval`s, not in the library. [unchecked: not written]
+
+**The run.** One run of 20 shards with four Lean processes each, in this order:
+1. **H(q) on all 13 752**: Lean's lines 1 to 3 and, where they do not answer, `mergeStep` on round
+   one; its output compared with the raw port's event by event, not only "changed" or not. About
+   2 processor-hours with the loading.
+2. **The 1 942 changed queries and the 381 YES with M unchanged, in full**, with tables. From the
+   sample: about 9 hours for five and six vertices without the 113 residual ones with six; those at
+   5 to 10 minutes each, 9 to 19 hours; the 131 with seven or more at 10 minutes each, 22 hours. So
+   **30 to 50 processor-hours**.
+
+With 80 processes and 5 minutes of setup that is **about 1 to 2 hours**, if GitHub's processors are
+like this server's; the longest single queries decide the end. Timeout 3 600 s, with a rerun at 9 000 s
+for what is left (C3 had 3 queries over 3 600 s in the whole corpus).
+
+**What it leaves** [argued]: the 8 377 NOs with M unchanged. Their answer is covered by (b) and (c), and
+step 1 checks H(q) in round one. Their class then needs that Lean, like the port, moves no event at
+line 4, which step 1 does not test.
+
+**Recommended: the same run, then the rest of the queries in full while the budget lasts.** The
+8 377 cost perhaps 100 to 250 processor-hours with tables, and one run has up to 440. That would finish C5
+as it was meant, with no premise left. This estimate is weak: it rests on 1 111 residual queries with
+six vertices, of which the one timed was stopped at 100 s. As an upper check, C3 took about 430 hours
+for the whole corpus, most of it the same `test4`.
+
+**Not recommended**: starting the present chain again.
+
+### What is not done
+
+No Lean and no harness in the repository; no workflow started; no exact list of the left queries.
+
 ## Progress
 
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
@@ -3791,3 +3978,11 @@ No Lean; no proof that sample-2 is identifiable (by hand and by the port only). 
     value right on 114, and cfid YES on 114 after M's rewrite.
   * Reading: cfid 0.2.0 is sound but not complete on the gamma class; line 4 of `idc_star` uses
     γ's variables without their values (`R/algorithms.R`, lines 266 to 279). Documents only.
+* `v4.443`, **check C9: what C3 covers of C5's left queries** (asked by the owner; section C9).
+  * `lean-cross-m.yml`: the Mathlib cache download is tried three times, a minute apart.
+  * `phase4b_c9.py`: of the 13 752 left (reconstructed; the list needs a sign-in), M changes
+    something on 1 942 (YES 457, L1 1 215, L2 5, residual 265) and nothing on 11 810.
+  * C3 covers the answer NO of every L1 and L2 query, by `idcStarA_exact` and `idcStarM_sound`; the
+    rest needs that Lean's `mergeStep` changes nothing where the port's does not, which is unchecked.
+  * C5 is slow because M returns subscripts as closures; with tables 16 to 61 times as fast on four
+    queries. A targeted run is proposed, about 1 to 2 hours; not built. No Lean.

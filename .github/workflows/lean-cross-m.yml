@@ -184,7 +184,17 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Download the Mathlib cache
-        run: lake exe cache get
+        # Three tries, a minute apart: in run 50422153529 two shards lost their whole round to a
+        # passing failure here (git exit 128). Lake updates or clones again a package that a
+        # failed try left half fetched.
+        run: |
+          set -euo pipefail
+          for try in 1 2 3; do
+            if lake exe cache get; then exit 0; fi
+            echo "::warning::lake exe cache get failed (try $try of 3)"
+            if [ "$try" -lt 3 ]; then sleep 60; fi
+          done
+          exit 1
 
       - name: Build idcStarM and what it imports
         run: lake build PearlDoCalculus.Ctf.IdcMerged
