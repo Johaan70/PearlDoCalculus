@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.438` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.439` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1500,6 +1500,23 @@ after M's rewrite. So cfid 0.2.0 is sound but not complete on the gamma class: e
 returned is right, and it does not identify these 114 identifiable queries. The place is
 `R/algorithms.R`, function `idc_star`, lines 266 to 279: line 4 uses γ's variables without their
 values, a choice stated in the code's comment. Documents only; no Lean.
+
+v4.439, unit B9.0: **no residual query of D12's corpus has `|δ′| = 1`**
+(`docs/design-b9.md`, section 6; `verification/phase4b_b90.py`, 27 s, recorded output
+`phase4b_b90_output.txt`). The script takes every residual query of the corpus, splits it by
+case with `phase4b_r_cases.case_of`, and histograms the line-5 pair. Case D: 0 queries with
+`|δ′| = 1`, 1 071 with 2, 10 with 3; case J: 0, 7 123, 15. `|γ′| = 1` in 1 080 of the 1 081
+case-D queries, the cross-tab `(1,2)`: 1 070, `(1,3)`: 10, `(2,2)`: 1. So **B9.2, the
+single-event case, is vacuous and is dropped**: the conjunction is not a later difficulty of
+B9 but its whole content, and the minimal real case is `|γ′| = 1`, `|δ′| = 2`, two channels
+into one bit under B8.4's single-`R` constraint (unit B9.2′). Side-result proposed as B9.5: a
+residual line-5 pair has `|δ′| ≥ 2`, which would make B9.2's vacuity a theorem (8 219 of 8 219
+in the corpus). `docs/design-b9.md` also argues that Lemma P absorbs path length and
+colliders, so the obstacles B8.5 names are not where B9 fails. B9.1 (go/no-go: is line 4's
+d-connecting path a `BPath`, and can `W` be kept disjoint from the query's subscripts?) is not
+started, and **B9.4 (R_M.2: line 3 after M, or M preserves non-`zeroQ`) is the recommended
+next unit**, being independent of all of B9 and the one part of R_M on which B10's searches
+give no evidence. Measurement and documents only; no Lean.
 
 The project now has 206 Lean files, 205 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 600 lines (v4.436). The largest file, `ADMG/MSep.lean`,
