@@ -29,10 +29,11 @@ Sizes: S is up to about 150 lines of Lean, M is 150 to 400, L is more than 400.
   condition is about δ′ as a whole. B8.5's own note that line 4's NO gives a d-connecting
   path *for each event of* δ′ is the warning: several channels, and the owner has already
   recorded (B7.2) that rescues can cancel, as the chain models cancel on D12's W4 cases.
-* **Recommended order:** a paper go/no-go (B9.1) before any Lean, then the single-event case
-  (B9.2) as the honest first theorem, then the conjunction (B9.3), which is the whole game.
-* **A cheap measurement decides how much B9.2 is worth** (section 6) and can be run before
-  any of it.
+* **B9.0 has been run** (section 6, `verification/phase4b_b90.py`): **no residual query of
+  D12's corpus has δ′ of one event at all**, in case D or case J. The single-event case is
+  vacuous, so the conjunction is not the crux but the entire problem.
+* **Recommended order: B9.4 first** (R_M.2, independent of all of this), then the minimal
+  real case the measurement exposes — `|γ′| = 1`, `|δ′| = 2`, which is 99 % of case D.
 
 ## 1. What has to be produced
 
@@ -116,32 +117,51 @@ If B9 fails, this is where. A counterexample to R′ should therefore be looked 
 with δ′ of several events whose paths share vertices — not, as B8.5 suggests, in long paths
 with many latents.
 
-## 6. A measurement to take first (no Lean)
+## 6. B9.0, the measurement: run, and decisive
 
-Before any of B9, measure on the existing corpora how many case-D residual queries have δ′ of
-**one** event, and among those with several, how often the paths of section 2 are
-vertex-disjoint. The scripts and corpora for this exist (`verification/phase4b_dopen.py`,
-`phase4b_four.py`, D12's corpus).
+`verification/phase4b_b90.py` (27 s; recorded output `phase4b_b90_output.txt`) takes every
+residual query of D12's corpus, splits it by case with `phase4b_r_cases.case_of`, and
+histograms the size of the line-5 pair.
 
-* If most case-D residual queries have δ′ of one event, B9.2 alone carries most of R′ and is
-  worth doing on its own.
-* If most have several, B9.2 is a small theorem and B9.3 is the whole problem. That changes
-  whether B9 is the right next unit at all.
+| | `|δ′| = 1` | `|δ′| = 2` | `|δ′| = 3` |
+| --- | --- | --- | --- |
+| case D (1 081) | **0** | 1 071 | 10 |
+| case J (7 138) | **0** | 7 123 | 15 |
 
-This measurement costs an afternoon and decides the size of the prize. It should precede
-B9.1.
+`|γ′| = 1` in 1 080 of the 1 081 case-D queries; the cross-tab is `(1,2)`: 1 070, `(1,3)`: 10,
+`(2,2)`: 1.
+
+**Three consequences.**
+
+1. **B9.2 is vacuous.** There is no single-event case to prove. The plan of section 4, as a
+   standalone first theorem, is dead.
+2. **The crux of section 5 is the whole problem**, not a later difficulty. Any theorem here
+   has to handle several channels from the start.
+3. **But the minimal real case is small and sharp**: one event of γ′, two of δ′, which is
+   99 % of case D. That is two channels into one bit, with B8.4's single-`R` constraint. It
+   is a far better-defined target than "the conjunction", and it is where B9 should start if
+   it starts at all.
+
+**A new side-result worth taking.** That no residual query anywhere in the corpus has
+`|δ′| = 1` — 8 219 of 8 219 — looks structural rather than accidental. A lemma *"a residual
+line-5 pair has `|δ′| ≥ 2`"* would turn the vacuity of B9.2 into a theorem and sharpen the
+statement of the phase. It is small, and nothing else here depends on it.
 
 ## 7. Units
 
 | Unit | Size | Content |
 | --- | --- | --- |
-| B9.0 | — | The measurement of section 6. Paper and scripts only. |
+| B9.0 | — | **Done** (section 6): no residual query has `|δ′| = 1`. |
 | B9.1 | S | Paper go/no-go: does line 4's d-connecting path satisfy `BPath`'s hypotheses, and can `W` always be chosen disjoint from the query's subscripts? If not, Lemma P needs a variant and B9 is re-scoped. |
-| B9.2 | M | The single-event case: embed the channel into `B[h]` (step 4) and derive the rescue condition. Partial R′. |
-| B9.3 | L | The conjunction: several channels, non-cancellation, and either a generalised B8.4 or an arrangement into one `R`. |
+| B9.2 | — | **Dropped as vacuous** by B9.0. |
+| B9.2′ | M | The minimal real case: `|γ′| = 1`, `|δ′| = 2`. Two channels into one bit, landing in one `R`. |
+| B9.3 | L | The general conjunction, if B9.2′ goes through. |
+| B9.5 | S | The side-result of section 6: a residual line-5 pair has `|δ′| ≥ 2`. |
 | B9.4 | S | R_M.2, independent of the above: run line 3 after M, or prove M preserves non-`zeroQ`, and drop the extra hypothesis of `idcStarM_exact`. |
 
-B9.4 does not depend on B9 at all and is the cheapest open item in the phase. It also closes
+Given B9.0, B9.4 is now the recommended next unit outright: B9.2 is gone, B9.2′ is a harder
+start than the note first assumed, and B9.4 does not depend on any of it. It is the cheapest
+open item in the phase. It also closes
 the one part of R_M on which B10's searches give no evidence, since the search reads L1 and
 L2 NOs as exact and would not have noticed an L2 NO with a `zeroQ` joint after M (B14.9).
 It should probably be done before B9 regardless of section 6's answer.
