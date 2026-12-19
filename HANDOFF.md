@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.440` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.441` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1537,6 +1537,22 @@ no change to the algorithm, only a statement discharging the extra hypothesis of
 searches do not bear on that, since they show only that M never exposes a new one. If that
 completeness fails, the fallback is to repeat line 3's test on `(γ″, δ″)` after M. Scope:
 four observed vertices, binary labels, `|δ| ≤ 3`, γ of one event, the Python port throughout.
+Measurement and documents only; no Lean.
+
+v4.441, unit B9.5: **`ctfCheck` never fails on a conjunction of at most one event**
+(`docs/design-b9.md`, section 10; `verification/phase4b_b95.py`, about 2 minutes, exit 1 on
+a failure; recorded output `phase4b_b95_output.txt`). B9.0's observation that no residual
+line-5 pair has `|δ′| = 1` is a corollary of a simpler statement about `ctfCheck` alone:
+every L2 and every residual pair has `|δ′| ≥ 2`, because both classes ask for
+`ctfCheck(δ′)` to fail, and L1 — the class that does not — has `|δ′|` of 0 and 1 in
+abundance (609 and 14 384 on D12). Exhaustively over all 1 567 graph classes on four
+vertices: 1 567 empty conjunctions and 62 744 single events, **no failure**, against 44 258
+failures among the pairs sampled as a control. The reason is that `vars` is a bi-union over
+the observed ancestors of each event's vertex, so one event gives many variables but all of
+the form `(w, minimize G a.sub w)` for the one subscript `a.sub`; `def6`'s conditions, via
+`slotW` and `slotVarW`, ask whether two subscripts agree where both are defined, and two
+minimizations of one subscript cannot disagree. One event is one world. What remains is the
+Lean lemma, which needs no graph theory and is the smallest open item in the phase.
 Measurement and documents only; no Lean.
 
 The project now has 206 Lean files, 205 under `PearlDoCalculus/` and the root

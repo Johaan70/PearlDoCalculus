@@ -156,7 +156,7 @@ statement of the phase. It is small, and nothing else here depends on it.
 | B9.2 | — | **Dropped as vacuous** by B9.0. |
 | B9.2′ | M | The minimal real case: `|γ′| = 1`, `|δ′| = 2`. Two channels into one bit, landing in one `R`. |
 | B9.3 | L | The general conjunction, if B9.2′ goes through. |
-| B9.5 | S | The side-result of section 6: a residual line-5 pair has `|δ′| ≥ 2`. |
+| B9.5 | S | **Searched** (section 10), and generalised: `ctfCheck` never fails below length 2. |
 | B9.4 | S | R_M.2: **searched** (section 9). The repair is a lemma, not a reordering. |
 
 Given B9.0, B9.4 is now the recommended next unit outright: B9.2 is gone, B9.2′ is a harder
@@ -269,3 +269,65 @@ on `(γ″, δ″)` after M, which is sound for the same reason line 3 is.
 Four observed vertices, binary labels, `|δ| ≤ 3`, γ of one event, part-A and part-A4 shapes
 only, and the Python port throughout — no Lean was built for this section. Nothing here
 searched γ of two events, five vertices, or labels beyond `{0, 1}`.
+
+
+## 10. B9.5: `ctfCheck` on short conjunctions
+
+`verification/phase4b_b95.py` (about 2 minutes; recorded output `phase4b_b95_output.txt`;
+exit 1 on a failure).
+
+Section 6 proposed a lemma *a residual line-5 pair has `|δ′| ≥ 2`*. The true statement is
+both stronger and simpler, and it is about `ctfCheck` alone, with no reference to the
+algorithm or to which states it can reach:
+
+> **Lemma.** `ctfCheck G U q = true` whenever `q` has at most one event.
+>
+> **Corollary (B9.5).** Every L2 and every residual line-5 pair has `|δ′| ≥ 2`, because both
+> classes ask for `ctfCheck(δ′)` to fail. L1 is the class that does not ask for it, and L1
+> pairs have `|δ′|` of 0 and 1 in abundance.
+
+### 10.1 The evidence
+
+Exhaustive, not a sample: all 1 567 graph classes on four vertices.
+
+| Length of the conjunction | `ok` | `zero` | `fail` |
+| --- | --- | --- | --- |
+| 0 | 1 567 | 0 | **0** |
+| 1 | 62 744 | 0 | **0** |
+| 2 (control) | 11 792 | 5 127 | 44 258 |
+
+`fail` is abundant one event higher, so the lemma is not an artefact of a weak check.
+
+At the level of the algorithm, on D12's corpus and on chain classes of B10's corpus, for
+`idcStarA` and `idcStarM` alike: L1 NOs have `|δ′| = 0` (609) and `|δ′| = 1` (14 384 on D12,
+7 881 on the four-vertex sample); **no L2 or residual pair has `|δ′| ≤ 1`, in any run.**
+
+### 10.2 Why
+
+`ctfCheck = zeroQ || def6`, and `def6` quantifies over pairs drawn from `vars G U q`:
+
+```lean
+def vars : Finset (V × SInterv V) :=
+  ((qvars G q).map fun x => (x.1, x.2.1)).toFinset.biUnion fun k =>
+    ((ancCut G k.2.dom k.1).filter fun w => w ∉ U ∧ k.2 w = none).image
+      fun w => (w, minimize G k.2 w)
+```
+
+A single event does **not** give a single variable: `vars` is a bi-union over the observed
+ancestors of the event's vertex, and there can be many. But every one of them has the form
+`(w, minimize G a.sub w)` for the one subscript `a.sub` of the one event. `def6`'s two
+conditions, through `slotW` and `slotVarW`, ask whether two subscripts agree where both are
+defined. **Two minimizations of one and the same subscript cannot disagree**, so both
+conditions hold for every pair, and `def6` is true. For `q = []`, `qvars` and `vars` are
+empty and the quantifiers are vacuous.
+
+One event is one world. Disagreement needs two.
+
+### 10.3 What remains
+
+The Lean lemma. It needs no graph theory and no part of the identification machinery: it
+unfolds `def6` and shows that `slotW` and `slotVarW` hold when both subscripts come from
+`minimize G a.sub`. Estimated S, and it is the smallest open item in the phase.
+
+Scope of the evidence: four observed vertices, binary labels, the Python port. The argument
+in 10.2 is read off the Lean definitions in `Ctf/Check.lean` and is not itself checked.

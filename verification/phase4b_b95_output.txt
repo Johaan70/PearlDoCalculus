@@ -1,0 +1,49 @@
+1567 graph classes on 4 vertices, 1264 with a directed chain
+
+== lemma: all 1567 classes, exhaustive, in 4s
+   length 0: ok: 1567
+   length 1: ok: 62744
+   length 2 (control): fail: 44258
+   length 2 (control): ok: 11792
+   length 2 (control): zero: 5127
+   failures at length <= 1: 0
+
+== corollary, D12's corpus, in 19s
+   idcStarA:
+     L1, |delta'| = 0: 609
+     L1, |delta'| = 1: 14384
+     L1, |delta'| = 2: 1781
+     L1, |delta'| = 3: 5
+     L2, |delta'| = 2: 161
+     L2, |delta'| = 3: 2
+     residual, |delta'| = 2: 8194
+     residual, |delta'| = 3: 25
+   idcStarM:
+     L1, |delta'| = 0: 609
+     L1, |delta'| = 1: 14382
+     L1, |delta'| = 2: 1779
+     L1, |delta'| = 3: 9
+     L2, |delta'| = 2: 160
+     L2, |delta'| = 3: 3
+     residual, |delta'| = 2: 8191
+     residual, |delta'| = 3: 28
+
+== corollary, first 15 chain classes, in 84s
+   idcStarA:
+     L1, |delta'| = 1: 7881
+     L1, |delta'| = 2: 5022
+     L1, |delta'| = 3: 5208
+     L2, |delta'| = 2: 330
+     L2, |delta'| = 3: 657
+     residual, |delta'| = 2: 21525
+     residual, |delta'| = 3: 124187
+   idcStarM:
+     L1, |delta'| = 1: 7818
+     L1, |delta'| = 2: 5121
+     L1, |delta'| = 3: 5172
+     L2, |delta'| = 2: 330
+     L2, |delta'| = 3: 657
+     residual, |delta'| = 2: 21525
+     residual, |delta'| = 3: 124183
+
+failures at length <= 1: 0; L2 or residual pairs with |delta'| <= 1: 0
