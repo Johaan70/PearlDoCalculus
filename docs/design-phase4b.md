@@ -3293,6 +3293,93 @@ for the whole corpus, most of it the same `test4`.
 
 No Lean and no harness in the repository; no workflow started; no exact list of the left queries.
 
+## C10: the tabled `idcStarM`, for the queries C5 has left
+
+Asked by the owner (v4.444) after C9. Files: `Ctf/IdcTable` (Lean), `--tabled` and `--targets` in
+`verification/phase4b_cross_full.py`, and the workflow `lean-cross-m-tabled.yml`. **Not run on
+GitHub.** Marks as in C9.
+
+### Verdict
+
+* **The tabled function is `idcStarM`** [proved in Lean], on every input, so a run with it is C5.
+* **All 13 752 queries left should fit in one run**: an estimate of 2 to 3 processor-hours, not the
+  100 to 250 that C9.4 gave for the untargeted ones. C9 put the events in tables, but not the nodes of
+  line 4's twin graph, and that is where its time went.
+
+### C10.1 The theorem
+
+`idcRunM G U γ δ`, on the vertices `Fin n`, is `idcStarM` with every subscript copied into a vector when
+it is made: the events at the start of each round and after S2, M and line 4, each event that M
+rewrites, and the copies that are the nodes of the twin graph (`varsT`, once a round). It returns
+the answer and the pair at line 5, so that a NO is computed once.
+
+* `idcStarMT_eq`: `idcStarMT G U γ δ = idcStarM G U γ δ`, for every `n`, `G`, `U`, `γ`, `δ`; no
+  hypothesis, also none on latents or on observed events.
+* `idcRunM_pair`: if `idcStarM G U γ δ = false`, the pair is `line5PairM G U γ δ`.
+
+The proof is that the table of a subscript is the subscript (`tabGet_ofFn`), so every step is the library's
+own step; nothing about the algorithm is used. `#print axioms` gives `propext`, `Classical.choice`
+and `Quot.sound` for both.
+
+**The harness's own function.** A shard evaluates `answerT`, text in and class out. The file that Lean
+gets also holds C5's `answer` and the theorem `answerT_eq`: the two are equal on every input.
+Before anything else a shard lets Lean check that file, with both equalities stated again, and
+reads the axioms. Unless Lean prints exactly the two axiom lines with the three standard axioms, the
+shard fails, runs nothing and writes no file.
+
+**What the theorem does not cover**: that Lean's evaluator computes what the definitions say. C5 relies
+on that as well.
+
+### C10.2 The run
+
+* **Which queries**: those that the runs given in `rerun` left timed out or skipped, read from
+  their reports (`lean-cross-m-report`), so the list is exact, not C9's reconstruction.
+* **Order**: `phase4b_c9.py --reports` finds, among them, the queries on which the port's M (on raw
+  lists) changes something and the YES queries on which M runs and changes nothing: 1 942 and 381
+  in C9's reconstruction. They are shared evenly among the shards and run first, smallest graphs first;
+  then the rest. After a timeout the rest of a batch keeps its place.
+* **The shard files** have C5's format and decider (`m`), with `tabled` in the first line and `first`
+  on the targeted queries. The merge reads them with the earlier reports, as in a rerun of C5:
+  an answer already there must be equal, or the merge stops. The report has C5's table over all the
+  runs, and one line on the targeted queries.
+* `lean-cross-m.yml` is unchanged, and the harness does for its inputs what it did [checked, C10.3].
+  It does not take the ids of runs of the new workflow; the new workflow takes both.
+* The new workflow starts no other run. The cache download has C9's three tries.
+
+### C10.3 Tested here [checked]
+
+One Lean process at a time, `MemoryMax=2500M`, `nice -n 19`, `LEAN_NUM_THREADS=1`.
+
+* **66 of the left queries**, at random, two of each size, class and kind of M (one where there is only
+  one): all with the port's answer; 3 ms to 9.5 s in Lean. The slowest are residual with eight
+  vertices; the three with ten took 0.03, 0.1 and 3.5 s. Weighted by the numbers in each group, 1.8 processor-hours for all 13 752
+  and 0.5 for the targeted ones, without loading. The estimate rests on two queries a group.
+* **The short test's two shards of five queries**, on made-up reports of the first runs (every query C9
+  takes as settled agrees, the others skipped): 10 agree, all targeted; after the merge 25 075 agree
+  and 13 742 are left; a plan that also gets this run finds 13 742; a missing shard fails the merge.
+* **The gate on the theorem** refuses, and writes no file, when `answerT` gives another class for L1,
+  and when the proof is `sorry`.
+* **Existing inputs**: for `--decider a`, `--decider m` and a rerun, the old and the new harness give
+  the same Lean files, in the same order, also after timeouts, and the same records; the merge of
+  the made-up reports prints the same text. Lean was replaced by a stand-in here.
+* **Not tested**: the workflow on GitHub, and the owner's real reports [unchecked].
+
+### C10.4 The inputs
+
+`rerun`, for both runs (the three first runs and the six reruns of C5):
+`49594782039 49595033405 49595107877 49846585065 49925283781 49976933738 50028594933 50364307715 50422153529`
+
+| input | short test | the run |
+|---|---|---|
+| rerun | the nine ids | the nine ids, and the id of the short test |
+| shards | 2 | 20 |
+| limit | 5 | 0 |
+| timeout | 600 | 3600 |
+| budget | 30 | 300 |
+
+The short test should end green with "C5 OK (incomplete ...)", 25 075 agree and 13 742 skipped or timed
+out, if C9's numbers are right.
+
 ## Progress
 
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
@@ -3986,3 +4073,10 @@ No Lean and no harness in the repository; no workflow started; no exact list of 
     rest needs that Lean's `mergeStep` changes nothing where the port's does not, which is unchecked.
   * C5 is slow because M returns subscripts as closures; with tables 16 to 61 times as fast on four
     queries. A targeted run is proposed, about 1 to 2 hours; not built. No Lean.
+* `v4.444`, **check C10: the tabled `idcStarM`** (asked by the owner; section C10).
+  * `Ctf/IdcTable`: `idcStarMT_eq`, `idcRunM_pair`: equal to `idcStarM` on every input, and the
+    line-5 pair for a NO; standard axioms only.
+  * `phase4b_cross_full.py --tabled 1 --targets F`: the shard checks the theorem in Lean first, then runs
+    the targeted queries, then the rest; C5's file format, merged with the earlier reports.
+  * `lean-cross-m-tabled.yml` (by hand only, not run): the queries the given runs left.
+    `lean-cross-m.yml` unchanged. Estimate for all 13 752: 2 to 3 processor-hours.

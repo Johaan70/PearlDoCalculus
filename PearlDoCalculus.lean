@@ -184,6 +184,7 @@ public import PearlDoCalculus.Ctf.Merge
 public import PearlDoCalculus.Examples.MergeRewrite
 public import PearlDoCalculus.Ctf.MergeDelta
 public import PearlDoCalculus.Ctf.IdcMerged
+public import PearlDoCalculus.Ctf.IdcTable
 public import PearlDoCalculus.Examples.DeltaSplit
 public import PearlDoCalculus.Examples.IdcStarANo
 public import PearlDoCalculus.Ctf.LemmaJ
@@ -373,7 +374,8 @@ themselves print no axioms).
   on B10's two test-run suspects and on that query, and each is residual:
   `Examples/IdcStarANo` (`Examples.IdcStarANo.idcStarA_s1`, `Examples.IdcStarANo.idcStarA_01`). The amended IDC\*
   with make-cg's merges before line 4, sound: `Ctf/IdcMerged` (`Ctf.idcStarM`,
-  `Ctf.idcStarM_sound`, `Ctf.idcStarM_sound_exo`). Lemma J, residual
+  `Ctf.idcStarM_sound`, `Ctf.idcStarM_sound_exo`); the same function with its subscripts in
+  tables, for evaluation: `Ctf/IdcTable` (`Ctf.idcStarMT_eq`). Lemma J, residual
   queries whose chain keeps δ′ possible are not identifiable, with a computable case test:
   `Ctf/LemmaJ` (`Ctf.lemmaJ`, `Ctf.not_idcCond_of_caseJ`, `Ctf.not_idcCond_of_caseJ_exo`).
   The exclusion restriction `Y(z, a) = Y(z', a)` holds in every model on the graph exactly when

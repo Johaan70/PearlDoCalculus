@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.443` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.444` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1585,8 +1585,20 @@ closures, and every lookup runs the merges again; with tables four queries ran 1
 A targeted run with tables is proposed (about 1 to 2 hours), not built; restarting the present chain is
 not recommended. The owner decides. No Lean.
 
-The project now has 206 Lean files, 205 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 65 600 lines (v4.436). The largest file, `ADMG/MSep.lean`,
+v4.444, check C10: **`idcStarM` with its subscripts in tables, for the queries C5 has left**
+(`docs/design-phase4b.md`, section C10; `Ctf/IdcTable`, `phase4b_cross_full.py --tabled 1`,
+`lean-cross-m-tabled.yml`). `idcStarMT_eq`: the tabled function returns what `idcStarM` returns, for
+every graph, latent set and query, with no hypothesis and the standard axioms only; `idcRunM_pair`: for a
+NO it also gives `line5PairM`. Every shard first lets Lean check the theorem for the very function that
+it evaluates (`answerT_eq`), and runs nothing if that fails. The copies in line 4's twin graph are
+tabled too, which is where the time went: 66 of the left queries, two of each size, class and kind,
+took 3 ms to 9.5 s, all with the port's answer, so all 13 752 are estimated at 2 to 3 processor-hours.
+The shard files have C5's format; the merge reads them with the earlier reports. The targeted queries
+run first. `lean-cross-m.yml` is unchanged. No workflow was started: the owner starts the short test and
+then the run (inputs in C10.4).
+
+The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
+`PearlDoCalculus.lean`: about 65 800 lines (v4.444). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -2667,7 +2679,10 @@ them.
   `rwAtom_obs`, `holds_rwAtom`, `holds_rwSeq`, `rwSeq_atoms`, `labelsAt_of_atoms`,
   `rwSeq_observed`, `ratioStep_rw`, `ratioStep_split`, `ratioStep_mergeStep`,
   `idcStarMN_sound`, `idcStarM_sound`, `idcStarM_sound_exo`, `line5PairMN`, `line5PairM`,
-  `idcStarMN_exact`, `idcStarM_exact`, `idcStarM_exact_exo`), `Ctf/LemmaJ` (phase 4b, unit B6,
+  `idcStarMN_exact`, `idcStarM_exact`, `idcStarM_exact_exo`), `Ctf/IdcTable` (check C10, `idcStarM`
+  with its subscripts in tables: `tabGet`, `tabGet_ofFn`, `tabAtom`, `tabQ`, `tabQ_eq`, `tabCopy`,
+  `rwAtomT`, `rwSeqT`, `mergeStepT`, `mergeStepT_eq`, `varsT`, `varsT_eq`, `test4K`, `test4K_eq`,
+  `idcRunMN`, `idcRunM`, `idcStarMT`, `idcRunMN_spec`, `idcStarMT_eq`, `idcRunM_pair`), `Ctf/LemmaJ` (phase 4b, unit B6,
   lemma J: `line5PairN_spec`, `not_idcCond_of_line5`, `lemmaJ`, `cutSeed`, `sg_cutSeed`,
   `named_of_unread`, `holds_of_unread`, `prob_delta_ne_zero`, `chain_of_path`, `unreadB`,
   `badB`, `latAdjB`, `caseJ`, `UnreadChain`, `exists_chain_unread`, `not_idcCond_of_chain`,
@@ -2751,7 +2766,8 @@ them.
   and `phase4b_cross_full.py` (C3, Lean's `idcStarA` on the whole corpus in shards, run by
   `.github/workflows/lean-cross-full.yml`, by hand only; with `--decider m`, C5, Lean's
   `idcStarM`, run by `.github/workflows/lean-cross-m.yml`, by hand only, its reruns chained
-  since v4.435, check C6) and `phase4b_r_cases.py` (B5,
+  since v4.435, check C6; with `--tabled 1`, C10, the queries C5 has left, run by
+  `.github/workflows/lean-cross-m-tabled.yml`, by hand only) and `phase4b_r_cases.py` (B5,
   the residual queries sorted by lemma J into cases J, D-chain and D-open) and
   `phase4b_lemmaJ_cross.py` (B6, Lean's `caseJ` against that sorting) and
   `phase4b_dchain.py` (B7, the noisy chain models of case D as exact polynomials) and

@@ -1,0 +1,224 @@
+name: Lean cross-check of idcStarM, the queries left, with tables
+
+# Phase 4b, check C10 (docs/design-phase4b.md, section "C10"). Check C5 compares Lean's idcStarM
+# with its Python port on D12's 38 817 queries (lean-cross-m.yml). This workflow runs the queries
+# that the runs in `rerun` left undecided, with idcStarM's subscripts kept in tables
+# (PearlDoCalculus/Ctf/IdcTable.lean), which is many times as fast. Each shard first lets Lean
+# check that the function it evaluates is C5's own on every input (`answerT_eq`, from
+# `idcStarMT_eq`), with the standard axioms only; if not, the shard fails and runs nothing.
+#
+# Order: the targeted queries (the port's M changes something, or the answer is YES and M runs
+# and changes nothing; verification/phase4b_c9.py finds them among the queries left) are shared
+# evenly among the shards and run first, smallest graphs first; then the rest, until the budget.
+#
+# The shard files have the format of lean-cross-m.yml, and the merge reads them together with the
+# reports of the runs in `rerun`. `rerun` takes runs of lean-cross-m.yml and of this workflow:
+# give every run whose answers are to count. By hand only; it starts no other run.
+
+on:
+  workflow_dispatch:
+    inputs:
+      rerun:
+        description: 'Ids of all earlier runs, with spaces between (at most 40); only what they left undecided is run'
+        required: true
+      shards:
+        description: 'Shards (1 to 20) that share the queries left'
+        required: true
+        default: '20'
+      limit:
+        description: 'Queries per shard, targeted first (0 = all; 5 for a quick test)'
+        required: true
+        default: '0'
+      timeout:
+        description: 'Seconds for one query in Lean before it counts as a timeout (at most 9000)'
+        required: true
+        default: '3600'
+      budget:
+        description: 'Minutes of Lean per shard (at most 330); queries not reached are reported as skipped'
+        required: true
+        default: '300'
+
+permissions:
+  contents: read
+  actions: read # to download the reports of earlier runs
+
+concurrency:
+  group: lean-cross-m-tabled
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.pending.outputs.shards }}
+      count: ${{ steps.pending.outputs.count }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: list
+        name: Check the inputs
+        env:
+          RERUN: ${{ inputs.rerun }}
+          N: ${{ inputs.shards }}
+          LIMIT: ${{ inputs.limit }}
+          TO: ${{ inputs.timeout }}
+          BU: ${{ inputs.budget }}
+        run: |
+          set -euo pipefail
+          for x in "$N" "$LIMIT" "$TO" "$BU"; do
+            case "$x" in ''|*[!0-9]*) echo "::error::inputs must be numbers"; exit 1;; esac
+          done
+          if [ "$N" -lt 1 ] || [ "$N" -gt 20 ]; then echo "::error::shards must be 1 to 20"; exit 1; fi
+          if [ "$TO" -gt 9000 ]; then echo "::error::timeout must be at most 9000"; exit 1; fi
+          if [ "$BU" -gt 330 ]; then echo "::error::budget must be at most 330"; exit 1; fi
+          ids=""; i=0
+          for r in ${RERUN//,/ }; do
+            case "$r" in *[!0-9]*) echo "::error::rerun must be run ids (numbers)"; exit 1;; esac
+            case " $ids " in *" $r "*) echo "::error::run $r is given twice"; exit 1;; esac
+            ids="$ids $r"; i=$((i + 1))
+          done
+          if [ "$i" -lt 1 ] || [ "$i" -gt 40 ]; then echo "::error::rerun takes 1 to 40 run ids"; exit 1; fi
+          echo "ids=${ids# }" >> "$GITHUB_OUTPUT"
+
+      - name: Download the reports of the earlier runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IDS: ${{ steps.list.outputs.ids }}
+        run: |
+          set -euo pipefail
+          i=0
+          for r in $IDS; do
+            i=$((i + 1))
+            info=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$r" --jq '.path + " " + .status')
+            case "$info" in
+              ".github/workflows/lean-cross-m.yml completed") ;;
+              ".github/workflows/lean-cross-m-tabled.yml completed") ;;
+              *) echo "::error::run $r is not a finished run of C5 or C10 ($info)"; exit 1;;
+            esac
+            gh run download "$r" -R "$GITHUB_REPOSITORY" -n lean-cross-m-report -D "previous/$i"
+          done
+
+      - id: pending
+        name: List the queries left, and which of them run first
+        env:
+          N: ${{ inputs.shards }}
+        run: |
+          set -euo pipefail
+          python3 -I verification/phase4b_cross_full.py . pending previous previous/pending.txt
+          python3 -I verification/phase4b_c9.py . --reports previous --keys previous/left.tsv > c9.txt
+          grep -A 8 '^Left, raw lists' c9.txt
+          test "$(wc -l < previous/left.tsv)" -eq "$(wc -l < previous/pending.txt)"
+          n=$(wc -l < previous/pending.txt)
+          if [ "$N" -gt "$n" ]; then N=$n; fi
+          echo "shards=$(python3 -c "print(list(range($N)))")" >> "$GITHUB_OUTPUT"
+          echo "count=$N" >> "$GITHUB_OUTPUT"
+          echo "::notice title=C10 plan::$n queries left, in $N shards"
+
+      - name: Keep the earlier results for the other jobs
+        uses: actions/upload-artifact@v7
+        with:
+          name: lean-cross-m-previous
+          path: previous/
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install elan and the toolchain pinned in lean-toolchain
+        run: |
+          set -euo pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain "$(tr -d '[:space:]' < lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Download the Mathlib cache
+        # Three tries, a minute apart, as in lean-cross-m.yml (check C9).
+        run: |
+          set -euo pipefail
+          for try in 1 2 3; do
+            if lake exe cache get; then exit 0; fi
+            echo "::warning::lake exe cache get failed (try $try of 3)"
+            if [ "$try" -lt 3 ]; then sleep 60; fi
+          done
+          exit 1
+
+      - name: Build the tabled idcStarM and what it imports
+        run: lake build PearlDoCalculus.Ctf.IdcTable
+
+      - name: Download the earlier results
+        uses: actions/download-artifact@v8
+        with:
+          name: lean-cross-m-previous
+          path: previous
+
+      - name: Run shard ${{ matrix.shard }}
+        env:
+          SHARD: ${{ matrix.shard }}
+          COUNT: ${{ needs.plan.outputs.count }}
+          LIMIT: ${{ inputs.limit }}
+          TIMEOUT: ${{ inputs.timeout }}
+          BUDGET: ${{ inputs.budget }}
+        run: |
+          set -euo pipefail
+          python3 -I verification/phase4b_cross_full.py . shard "$SHARD" "$COUNT" "shard-$SHARD.jsonl" \
+            --only previous/pending.txt --targets previous/left.tsv --limit "$LIMIT" \
+            --timeout "$TIMEOUT" --budget "$((BUDGET * 60))" --decider m --tabled 1
+
+      - name: Upload the shard's results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lean-cross-m-shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.jsonl
+          if-no-files-found: warn
+
+  merge:
+    needs: [plan, shard]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download every shard's results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: lean-cross-m-shard-*
+          merge-multiple: true
+          path: shards
+
+      - name: Download the earlier results
+        uses: actions/download-artifact@v8
+        with:
+          name: lean-cross-m-previous
+          path: previous
+
+      - name: Merge and report by class
+        env:
+          N: ${{ needs.plan.outputs.count }}
+        run: |
+          set -euo pipefail
+          mkdir -p shards
+          set +e
+          python3 -I verification/phase4b_cross_full.py . merge shards --shards "$N" \
+            --previous previous --summary "$GITHUB_STEP_SUMMARY" > report.txt 2>&1
+          status=$?
+          set -e
+          cat report.txt
+          echo "::notice title=C5 merge, with C10::$(grep '^| all ' report.txt || true) $(tail -n 1 report.txt)"
+          exit "$status"
+
+      - name: Upload the report and the merged results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lean-cross-m-report
+          path: |
+            report.txt
+            shards/

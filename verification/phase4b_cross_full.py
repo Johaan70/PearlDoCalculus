@@ -4,10 +4,14 @@ GitHub Actions (.github/workflows/lean-cross-full.yml, started by hand only).
 Check C5 (section "B14", B14.8): with --decider m, Lean's idcStarM against its port
 (phase4b_b14.run), the class of a NO read from `line5PairM`
 (.github/workflows/lean-cross-m.yml, started by hand only).
+Check C10 (section "C10"): C5's queries that are left, with --tabled 1: Lean evaluates
+`idcRunM`, idcStarM with its subscripts in tables (Ctf/IdcTable), and the shard runs only
+after Lean has proved that the function evaluated is C5's own, on every input
+(.github/workflows/lean-cross-m-tabled.yml, started by hand only).
 
 Usage:
   python3 -I verification/phase4b_cross_full.py . shard K N OUT [--limit L] [--jobs J]
-          [--timeout T] [--budget S] [--batch B] [--decider a|m]
+          [--timeout T] [--budget S] [--batch B] [--decider a|m] [--tabled 1 [--targets F]]
       Shard K of N (0 <= K < N) holds the queries whose index in the corpus is K modulo N,
       smallest graphs first. OUT's first JSON line describes the shard; then one line per
       query: the key, the number of Lean vertices, the seconds Lean took (as the runner saw
@@ -18,6 +22,14 @@ Usage:
       parallel (default: the number of CPUs). --batch B: queries per Lean process (default 20).
       --only F (a rerun, check C4): the corpus is cut down to the keys listed in F first.
       --decider m: Lean's idcStarM and the port of B14 (default a: idcStarA and C1's port).
+      --tabled 1 (with --decider m): Lean evaluates `answerT`, the tabled idcStarM. First one
+      Lean process checks `answerT_eq` (answerT = answer, the function of --decider m) and
+      `idcStarMT_eq`, and that they use the standard axioms only; if not, exit 1, nothing
+      is run and OUT is not written. The shard file has the same format, with 'tabled' in
+      its first line.
+      --targets F (with --tabled and --only): F is the file of `phase4b_c9.py --keys`. The
+      queries on which M changes something, and the YES queries on which M runs and changes
+      nothing, are shared evenly among the shards and run first; their records have 'first'.
   python3 -I verification/phase4b_cross_full.py . pending DIR OUT
       Writes to OUT the keys of the queries that timed out or were skipped in the results
       under DIR (the reports of earlier runs), one per line. Exit 1 if there is none.
@@ -73,6 +85,47 @@ HEADERS['m'] = HEADERS['a'].replace(
     'class of `line5Pair`', 'class of `line5PairM`')
 assert HEADERS['m'].count('idcStarM') == 1 and 'idcStarA' not in HEADERS['m']
 assert HEADERS['m'].count('line5PairM') == 2
+# Check C10: the same file with the tabled function, and the theorem that it is `answer`.
+HEADER_T = HEADERS['m'].replace(
+    'import PearlDoCalculus.Ctf.IdcMerged\n', 'import PearlDoCalculus.Ctf.IdcTable\n') + r'''
+/-- `answer`, evaluated with tables: one run gives the answer and the line-5 pair. -/
+def answerT (n : ℕ) [NeZero n] (es rk lat g d : String) : String :=
+  let G := mkG n (pairs es) (nats rk)
+  let U : Finset (Fin n) := ((nats lat).map (Fin.ofNat n)).toFinset
+  let r := idcRunM G U (evs n g) (evs n d)
+  if r.1 then "YES" else
+    match ctfCheck G U r.2.2, ctfCheck G U (r.2.1 ++ r.2.2) with
+    | true, false => "L1"
+    | false, true => "L2"
+    | false, false => "residual"
+    | true, true => "line5-both-pass"
+
+/-- What C10 evaluates is what C5 evaluates, for every input. -/
+theorem answerT_eq (n : ℕ) [NeZero n] (es rk lat g d : String) :
+    answerT n es rk lat g d = answer n es rk lat g d := by
+  have h1 := idcStarMT_eq (mkG n (pairs es) (nats rk))
+    ((nats lat).map (Fin.ofNat n)).toFinset (evs n g) (evs n d)
+  have h2 := @idcRunM_pair n (mkG n (pairs es) (nats rk))
+    ((nats lat).map (Fin.ofNat n)).toFinset (evs n g) (evs n d)
+  unfold idcStarMT at h1
+  simp only [answerT, answer, h1]
+  split
+  · rfl
+  · rename_i h
+    rw [h2 (Bool.eq_false_iff.mpr h)]
+
+'''
+PROOF = '''
+example : ∀ (n : ℕ) (G : DAG (Fin n)) (U : Finset (Fin n)) (γ δ : SQuery (Fin n)),
+    idcStarMT G U γ δ = idcStarM G U γ δ := fun _ => idcStarMT_eq
+example : ∀ (n : ℕ) [NeZero n] (es rk lat g d : String),
+    answerT n es rk lat g d = answer n es rk lat g d := answerT_eq
+#print axioms idcStarMT_eq
+#print axioms answerT_eq
+'''
+PROVED = [f"'{t}' depends on axioms: [propext, Classical.choice, Quot.sound]"
+          for t in ('PearlDoCalculus.Ctf.idcStarMT_eq', 'answerT_eq')]
+TABLED = [False]  # set by `shard`
 DECIDER = ['a']  # set by `shard`
 CLASSES = ('YES', 'L1', 'L2', 'residual')
 STARTUP = 120  # seconds allowed for a Lean process to load the library
@@ -81,13 +134,29 @@ SECS = {}  # seconds per query, as seen by the runner (the first of a batch incl
 
 def lean_file(out, items):
     """One `#eval` per query; each appends `key answer` to `out`."""
-    lines = [HEADERS[DECIDER[0]], 'def say (k a : String) : IO Unit :=',
+    fun = 'answerT' if TABLED[0] else 'answer'
+    lines = [HEADER_T if TABLED[0] else HEADERS[DECIDER[0]], 'def say (k a : String) : IO Unit :=',
              f'  IO.FS.withFile "{out}" .append fun h => h.putStrLn (k ++ " " ++ a)', '']
     for line in items:
         k, n, es, rk, lat, g, d = line.split('|')
-        lines.append(f'#eval say "{k}" (answer ({int(n) - 1} + 1) "{es}" "{rk}" "{lat}" '
+        lines.append(f'#eval say "{k}" ({fun} ({int(n) - 1} + 1) "{es}" "{rk}" "{lat}" '
                      f'"{g}" "{d}")')
     return '\n'.join(lines) + '\n'
+
+
+def proved():
+    """C10: Lean accepts HEADER_T with the two equalities, stated again in PROOF, and they use
+    the standard axioms only. Lean must print the two lines of PROVED and nothing else."""
+    with tempfile.TemporaryDirectory() as tmp:
+        fn = os.path.join(tmp, 'Proof.lean')
+        with open(fn, 'w', encoding='utf-8') as fh:
+            fh.write(HEADER_T + PROOF)
+        r = subprocess.run(['lake', 'env', 'lean', fn], cwd=ROOT, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, text=True)
+    ok = r.returncode == 0 and r.stdout.split('\n') == PROVED + ['']
+    print(r.stdout + ('the tabled function is proved equal to idcStarM' if ok else
+                      f'NOT PROVED (Lean exit {r.returncode}): nothing is run'), flush=True)
+    return ok
 
 
 def run_batch(items, timeout, deadline):
@@ -150,15 +219,23 @@ def shard(k, n, out, opt):
     batch = int(opt.get('--batch', 20))
     DECIDER[0] = opt.get('--decider', 'a')
     assert DECIDER[0] in HEADERS, '--decider is a or m'
-    rows = X.corpus()
+    TABLED[0] = opt.get('--tabled') == '1'
+    assert DECIDER[0] == 'm' or not TABLED[0], '--tabled needs --decider m'
+    assert '--targets' not in opt or (TABLED[0] and '--only' in opt)
+    if TABLED[0] and not proved():
+        return 1
+    rows, first = X.corpus(), set()
     if '--only' in opt:
         with open(opt['--only'], encoding='utf-8') as fh:
             only = set(fh.read().split())
         rows = [r for r in rows if r[0] in only]
         assert len(rows) == len(only), 'a key of --only is not in the corpus'
-        rows.sort(key=lambda r: r[1].n + len(r[1].bi))  # so that each shard gets every size
+        if '--targets' in opt:
+            first = targeted(opt['--targets']) & only
+        # so that each shard gets every size, and its share of the targeted queries
+        rows.sort(key=lambda r: (r[0] not in first, r[1].n + len(r[1].bi)))
     rows = [r for i, r in enumerate(rows) if i % n == k]
-    rows.sort(key=lambda r: r[1].n + len(r[1].bi))
+    rows.sort(key=lambda r: (r[0] not in first, r[1].n + len(r[1].bi)))
     total = len(rows)
     if limit:
         rows = rows[:limit]
@@ -170,15 +247,17 @@ def shard(k, n, out, opt):
         info[key] = (G.n + len(G.bi), port, X.lean_line(key, G, g, d))
     print(f'shard {k} of {n}, decider {DECIDER[0]}: {len(rows)} queries, port computed in '
           f'{time.time() - t0:.0f} s; {jobs} Lean processes', flush=True)
-    todo = queue.Queue()
+    # with --targets what is left of a stopped batch keeps its place, else it goes to the end
+    todo = queue.PriorityQueue() if first else queue.Queue()
+    place = {r[0]: i for i, r in enumerate(rows)}
     for i in range(0, len(rows), batch):
-        todo.put([r[0] for r in rows[i:i + batch]])
+        todo.put((i, [r[0] for r in rows[i:i + batch]]))
     res, lock = {}, threading.Lock()
 
     def worker():
         while True:
             try:
-                keys = todo.get_nowait()
+                keys = todo.get_nowait()[1]
             except queue.Empty:
                 return
             if time.time() > deadline:
@@ -188,7 +267,7 @@ def shard(k, n, out, opt):
             with lock:
                 res.update(got)
                 if rest:
-                    todo.put(rest)
+                    todo.put((place[rest[0]], rest))
                 if len(res) % 100 < len(got):
                     print(f'  {len(res)} done, {time.time() - t0:.0f} s', flush=True)
 
@@ -200,17 +279,27 @@ def shard(k, n, out, opt):
     with open(out, 'w', encoding='utf-8') as fh:
         fh.write(json.dumps({'meta': {'shard': k, 'of': n, 'queries': total, 'limit': limit,
                                       'timeout': timeout, 'seconds': round(time.time() - t0),
-                                      'rerun': '--only' in opt, 'decider': DECIDER[0]}})
+                                      'rerun': '--only' in opt, 'decider': DECIDER[0],
+                                      **({'tabled': True} if TABLED[0] else {})}})
                  + '\n')
         for key, _, _, _ in rows:
             size, port, _ = info[key]
             fh.write(json.dumps({'key': key, 'size': size, 'port': port,
                                  'lean': res.get(key, 'skipped'),
-                                 'secs': SECS.get(key)}) + '\n')
+                                 'secs': SECS.get(key),
+                                 **({'first': True} if key in first else {})}) + '\n')
     st = Counter(outcome(res.get(key, 'skipped'), info[key][1]) for key, *_ in rows)
     print(f'shard {k}: ' + ', '.join(f'{a} {st[a]}' for a in sorted(st)) +
           f'; {time.time() - t0:.0f} s')
     return 0
+
+
+def targeted(fn):
+    """C10: from the lines of `phase4b_c9.py --keys` (key, size, class, what M does), the
+    queries to run first: M changes something, or the answer is YES and M runs."""
+    with open(fn, encoding='utf-8') as fh:
+        rows = [ln.rstrip('\n').split('\t') for ln in fh]
+    return {k for k, _, c, m in rows if m == 'changed' or (c == 'YES' and m == 'unchanged')}
 
 
 def outcome(lean, port):
@@ -304,6 +393,15 @@ def merge(d, opt):
                 ', '.join(f'{o} {co[o]}' for o in cols) + '. Not decided: ' +
                 (', '.join(f'{r["key"]} ({r["port"]}, {r["size"]} Lean vertices)'
                            for r in recs if undecided(r)) or 'none') + '.\n\n' + head)
+    tab = [(m, rs) for m, rs in prev + files if m.get('tabled')]
+    if tab:
+        keys = {r['key'] for _, rs in tab for r in rs}
+        want1 = {r['key'] for _, rs in tab for r in rs if r.get('first')}
+        co = Counter(outcome(r['lean'], r['port']) for r in recs if r['key'] in want1)
+        head += (f'\n\nCheck C10: {len(tab)} of the shard files, with {len(keys)} queries, were '
+                 f'evaluated with tables (proved equal to idcStarM). Of these queries '
+                 f'{len(want1)} are targeted (run first): ' +
+                 ', '.join(f'{o} {co[o]}' for o in cols) + '.')
     text = '\n'.join([head, ''] + table + rows + [tot, ''] +
                      [f'{outcome(r["lean"], r["port"])}: {r["key"]} ({r["size"]} Lean '
                       f'vertices) port {r["port"]}, Lean {r["lean"][:300]}' for r in bad] +
