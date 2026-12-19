@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.439` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.440` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1517,6 +1517,27 @@ d-connecting path a `BPath`, and can `W` be kept disjoint from the query's subsc
 started, and **B9.4 (R_M.2: line 3 after M, or M preserves non-`zeroQ`) is the recommended
 next unit**, being independent of all of B9 and the one part of R_M on which B10's searches
 give no evidence. Measurement and documents only; no Lean.
+
+v4.440, unit B9.4: **R_M.2 searched, and the gap is line 5 rather than the order of the
+lines** (`docs/design-b9.md`, section 9; `verification/phase4b_b94.py`, about 5 minutes,
+graph-class bounds so a run is reproducible, exit 1 on a counterexample; recorded output
+`phase4b_b94_output.txt`). Line 3's rule is *joint `zeroQ` → YES* with no condition on δ,
+δ's own `zeroQ` being line 1's; line 5 asks for `ctfCheck` of **both** the joint and δ, so a
+pair whose joint is `zeroQ` while δ merely fails `ctfCheck` is answered NO although its
+conditional is 0 wherever δ is possible. That configuration is common — 81 616 of 740 635
+pairs over the first 150 graph classes, 11 % — and every one is caught at line 3, because
+line 3's `zeroQ` test is **evidence-aware** rather than syntactic: the smallest example, on
+the graph whose only edge is `V0 → V1`, needs γ's own `V0 = 0` to make `V1` and `V1_{v0=0}`
+one copy. `idcStarM` never reaches one: 706 237 runs (D12's corpus, and part-A and part-A4
+shapes on the chain graph classes of B10's corpus), 3 144 L2 NOs, M rewrote or dropped an
+event in 146 128 of them, zero occurrences. **So the repair is a lemma, not a reordering**:
+no change to the algorithm, only a statement discharging the extra hypothesis of
+`idcStarM_exact`, whose sketch is given in section 9.3. Its one open step is that line 3's
+`zeroQ` must be **complete** for evidence-forced contradictions and not merely sound; the
+searches do not bear on that, since they show only that M never exposes a new one. If that
+completeness fails, the fallback is to repeat line 3's test on `(γ″, δ″)` after M. Scope:
+four observed vertices, binary labels, `|δ| ≤ 3`, γ of one event, the Python port throughout.
+Measurement and documents only; no Lean.
 
 The project now has 206 Lean files, 205 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 600 lines (v4.436). The largest file, `ADMG/MSep.lean`,
