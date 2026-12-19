@@ -1,0 +1,17 @@
+38817 queries of D12's corpus (12s)
+
+  Disjoint X W: False: 111
+  Disjoint X W: True: 970
+  Disjoint Y W: False: 97
+  Disjoint Y W: True: 984
+  Disjoint Y X: False: 685
+  Disjoint Y X: True: 396
+  all three hold: 237
+  case-D residual pairs: 1081
+
+  first failure of each (gamma', delta', X, Y, W):
+    Disjoint X W: ([(0, (), 0)], [(2, (), 1), (2, ((0, 1),), 0), (3, ((2, 1),), 1)], [0, 2], [0], [2, 3])
+    Disjoint Y W: ([(1, (), 1)], [(1, ((0, 1),), 1), (2, (), 0), (3, ((1, 0), (2, 0)), 1)], [0, 1, 2], [1], [1, 2, 3])
+    Disjoint Y X: ([(0, (), 1)], [(2, ((0, 1), (1, 0)), 1), (2, ((1, 1),), 0)], [0, 1], [0], [2])
+
+28s

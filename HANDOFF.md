@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.441` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.442` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1554,6 +1554,22 @@ the form `(w, minimize G a.sub w)` for the one subscript `a.sub`; `def6`'s condi
 minimizations of one subscript cannot disagree. One event is one world. What remains is the
 Lean lemma, which needs no graph theory and is the smallest open item in the phase.
 Measurement and documents only; no Lean.
+
+v4.442, unit B9.1: **the channel of B9 cannot be built in `G`** (`docs/design-b9.md`,
+section 11; `verification/phase4b_b91.py`, about 30 seconds; recorded output
+`phase4b_b91_output.txt`). `Idc.exists_bpath` needs `Disjoint Y X`, `Disjoint Y W` and
+`Disjoint X W`, and `Idc.lemmaP` needs `Disjoint W X`; over the 1 081 case-D residual pairs
+of D12's corpus, reading `X` as the vertices the pair intervenes on, `Y` as the vertices of
+γ′ and `W` as those of δ′, all three hold for **237**, and `Disjoint Y X` alone fails for
+685. The dominant failure is intrinsic rather than accidental: a counterfactual query asks
+about a vertex that another of its events intervenes on (γ′ = `V0 = 1` against
+δ′ = `V2_{v0=1,v1=0} = 1`, `V2_{v1=1} = 0`), and in `G` those are one vertex. The channel
+therefore has to be built in the twin graph `Ctf.twinG G U K : DAG (TNode K)`, where the
+two are different nodes; `exists_bpath`, `BPath` and `lemmaP` are generic in the vertex type
+and apply there unchanged, and the twin graph is where ID\* and IDC\* already work. This
+settles R1 of section 8 negatively for `G` and adds a unit **B9.1′** ahead of B9.2′: produce
+the `X`, `Y`, `W` of the twin graph from a case-D residual pair and prove the three
+disjointness facts there. Measurement and documents only; no Lean.
 
 The project now has 206 Lean files, 205 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 600 lines (v4.436). The largest file, `ADMG/MSep.lean`,

@@ -152,7 +152,7 @@ statement of the phase. It is small, and nothing else here depends on it.
 | Unit | Size | Content |
 | --- | --- | --- |
 | B9.0 | — | **Done** (section 6): no residual query has `|δ′| = 1`. |
-| B9.1 | S | Paper go/no-go: does line 4's d-connecting path satisfy `BPath`'s hypotheses, and can `W` always be chosen disjoint from the query's subscripts? If not, Lemma P needs a variant and B9 is re-scoped. |
+| B9.1 | S | **Answered** (section 11): not in `G`; the channel must be built in the twin graph. |
 | B9.2 | — | **Dropped as vacuous** by B9.0. |
 | B9.2′ | M | The minimal real case: `|γ′| = 1`, `|δ′| = 2`. Two channels into one bit, landing in one `R`. |
 | B9.3 | L | The general conjunction, if B9.2′ goes through. |
@@ -331,3 +331,68 @@ unfolds `def6` and shows that `slotW` and `slotVarW` hold when both subscripts c
 
 Scope of the evidence: four observed vertices, binary labels, the Python port. The argument
 in 10.2 is read off the Lean definitions in `Ctf/Check.lean` and is not itself checked.
+
+
+## 11. B9.1: the channel cannot be built in `G`
+
+`verification/phase4b_b91.py` (about 30 seconds; recorded output `phase4b_b91_output.txt`).
+
+`Idc.exists_bpath` needs `Disjoint Y X`, `Disjoint Y W` and `Disjoint X W`; `Idc.lemmaP`
+needs `Disjoint W X` too. Section 8's risk R1 asked whether the rescue setting can meet
+them. It cannot, read in `G`.
+
+### 11.1 The measurement
+
+Over the 1 081 case-D residual pairs of D12's corpus, with the obvious reading — `X` the
+vertices the pair intervenes on, `Y` the vertices of γ′, `W` the vertices of δ′:
+
+| Hypothesis | Holds | Fails |
+| --- | --- | --- |
+| `Disjoint Y X` | 396 | **685** |
+| `Disjoint Y W` | 984 | 97 |
+| `Disjoint X W` | 970 | 111 |
+| all three | **237** | 844 |
+
+Only 22 % of the pairs qualify, and this is not a near miss that a better choice of `W`
+repairs.
+
+### 11.2 The dominant failure is intrinsic
+
+`Disjoint Y X` fails in 63 % of the pairs, and the first one shows why:
+
+```
+γ′ = V0 = 1
+δ′ = V2_{v0=1, v1=0} = 1,   V2_{v1=1} = 0
+```
+
+γ′ asks about `V0` while δ′ intervenes on `V0`. That is not a pathological query; it is what
+a counterfactual query *is*. In `G` those are one vertex, so the hypothesis is simply false,
+and no choice of sets inside `G` can rescue it.
+
+### 11.3 Where the channel does live
+
+In the twin graph. `Ctf/Twin.lean` gives `twinG G U K : DAG (TNode K)`, whose vertices are
+copies indexed by worlds; there γ′'s `V0` and the `V0` that δ′ intervenes on are **different
+nodes**, and the three hypotheses become statements that can hold.
+
+Two things make this a redirection rather than a setback:
+
+* `exists_bpath`, `BPath` and `lemmaP` are stated for `DAG V` with `X Y W : Finset V`,
+  generic in the vertex type. They apply to `twinG G U K` as a `DAG (TNode K)` unchanged.
+* The twin graph is where ID\* and IDC\* already work, so nothing new has to be built to
+  reach it.
+
+### 11.4 So B9.1's answer
+
+**Go, but only through the twin graph.** The first Lean task of B9 is no longer the channel:
+it is to produce the `X`, `Y`, `W` of `twinG G U K` from a case-D residual pair and prove
+the three disjointness facts there. Until that is done, section 4's step 2 has nothing to
+build on.
+
+This also sharpens R1 of section 8, which read the question as open. It is not open; it is
+settled negatively for `G`, and the work it implies — the transport of the pair into the
+twin graph — is a new unit, **B9.1′**, ahead of B9.2′ in the order.
+
+Scope: D12's corpus, the Python port, and the reading of `X`, `Y`, `W` given above. A
+different reading of those three sets in `G` was not searched, though 11.2 is an argument
+that none can work.
