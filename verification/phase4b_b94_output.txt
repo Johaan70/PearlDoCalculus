@@ -1,0 +1,41 @@
+1567 graph classes on 4 vertices, 1264 with a directed chain
+bounds: exists 150, part A 60, part A4 40 classes
+
+== exists (does the configuration exist): 740635 searched in 105s
+   joint fail / delta fail: 447570
+   joint fail / delta ok: 52598
+   joint ok / delta fail: 3751
+   joint ok / delta ok: 22573
+   joint zero / delta fail: 81616
+   joint zero / delta ok: 18921
+   joint zero / delta zero: 113606
+   the configuration: 81616
+   smallest examples (pa, bi, gamma, delta):
+     (((), (0,), (), ()), [], [(0, (), 0)], [(1, (), 0), (1, ((0, 0),), 1)])
+     (((), (0,), (), ()), [], [(0, (), 0)], [(0, (), 1), (1, (), 0), (1, ((0, 0),), 0)])
+     (((), (0,), (), ()), [], [(0, (), 0)], [(0, (), 1), (1, (), 0), (1, ((0, 0),), 1)])
+
+== d12 (does idcStarM reach one): 38817 searched in 17s
+   NO L1: 16779
+   NO L2: 163
+   NO residual: 8219
+   YES: 13656
+   REACHED: 0
+
+== four, part A shapes: 109980 searched in 22s
+   M rewrote or dropped an event: 23103
+   NO L1: 26604
+   NO L2: 880
+   NO residual: 53768
+   YES: 28728
+   REACHED: 0
+
+== four, part A4 shapes: 557440 searched in 158s
+   M rewrote or dropped an event: 123025
+   NO L1: 32310
+   NO L2: 2101
+   NO residual: 352212
+   YES: 170817
+   REACHED: 0
+
+R_M.2 counterexamples reached: 0

@@ -157,7 +157,7 @@ statement of the phase. It is small, and nothing else here depends on it.
 | B9.2′ | M | The minimal real case: `|γ′| = 1`, `|δ′| = 2`. Two channels into one bit, landing in one `R`. |
 | B9.3 | L | The general conjunction, if B9.2′ goes through. |
 | B9.5 | S | The side-result of section 6: a residual line-5 pair has `|δ′| ≥ 2`. |
-| B9.4 | S | R_M.2, independent of the above: run line 3 after M, or prove M preserves non-`zeroQ`, and drop the extra hypothesis of `idcStarM_exact`. |
+| B9.4 | S | R_M.2: **searched** (section 9). The repair is a lemma, not a reordering. |
 
 Given B9.0, B9.4 is now the recommended next unit outright: B9.2 is gone, B9.2′ is a harder
 start than the note first assumed, and B9.4 does not depend on any of it. It is the cheapest
@@ -179,7 +179,93 @@ structure has to accommodate the channel's coordinates.
 path. That line 4's path is a back-door path in `Idc/BackdoorPath`'s sense, and oriented the
 right way, is assumed here and not checked.
 
-**R4. Nothing here is verified.** This note was written from reading
+**R4. Nothing here is verified.** Section 9 aside, this note was written from reading
 `Idc/LemmaP`, `Idc/PathChannel` and `docs/design-phase4b.md` sections B7, B8 and B14, without
 building the library. Every claim about what `det_Me` and the collider chains absorb is a
 reading of their statements and documentation, not a proof that they apply here.
+
+
+## 9. B9.4: R_M.2 searched, and where the gap really is
+
+`verification/phase4b_b94.py` (about 5 minutes; recorded output `phase4b_b94_output.txt`;
+exit 1 on a counterexample).
+
+**The gap is in line 5, not in the order of the lines.** Line 3's rule is *joint zeroQ →
+YES*, with no condition on δ at all; δ's own zeroQ is line 1's business. Line 5 instead asks
+for **both** `ctfCheck(γ ∧ δ)` and `ctfCheck(δ)`:
+
+```python
+cd, cj = D.check(d) != 'fail', D.check(g + d) != 'fail'   # ctfCheck = zeroQ || def6
+if cd and cj: YES
+...
+NO, 'L2' if cj else NO, 'residual'
+```
+
+So a pair whose joint is zeroQ while δ merely fails `ctfCheck` is answered NO, although its
+conditional is 0 wherever δ is possible. That is R_M.2's whole content, and it is a weaker
+rule at line 5 than at line 3 — not a consequence of M running after line 3.
+
+### 9.1 The configuration is common
+
+Over the first 150 graph classes of B10's corpus, 740 635 pairs with γ one event and δ one to
+three: **81 616 have the joint zeroQ while δ fails `ctfCheck`**, 11 % of all pairs. The
+configuration is not exotic.
+
+The smallest, on the graph whose only edge is `V0 → V1`:
+
+```
+γ = V0 = 0
+δ = V1 = 0,  V1_{v0=0} = 1
+```
+
+δ alone is `fail`, not `zero`: its two events sit on syntactically different copies. Only
+**given γ's `V0 = 0`** are `V1` and `V1_{v0=0}` the same copy, and then they contradict each
+other — and `check` answers `zero` on the joint.
+
+**That is the point.** Line 3's zeroQ test is *evidence-aware*, not purely syntactic: it
+already sees the merges the evidence forces. Which is why all 81 616 are caught at line 3,
+before M runs at all.
+
+### 9.2 `idcStarM` never reaches one
+
+| Search | Runs | L2 NOs | M rewrote or dropped | Reached |
+| --- | --- | --- | --- | --- |
+| D12's corpus | 38 817 | 163 | — | **0** |
+| Four vertices, part-A shapes (`\|δ\| ≤ 2`) | 109 980 | 880 | 23 103 | **0** |
+| Four vertices, part-A4 shapes (`\|δ\| = 3`) | 557 440 | 2 101 | 123 025 | **0** |
+
+706 237 runs, 3 144 L2 NOs, M active in 146 128 of them, and the case does not occur once.
+Wider time-boxed runs over the same corpus (2.4 M queries, not recorded here because a time
+bound is not reproducible) found the same.
+
+### 9.3 So the repair is a lemma, not a reordering
+
+Section 7 offered two routes: run line 3 again after M, or prove M preserves non-`zeroQ`. The
+evidence points at the second, which is also the cheaper: **no change to the algorithm, only
+a lemma that discharges the extra hypothesis of `idcStarM_exact`.**
+
+> **R_M.2.** If `zeroQ(γ′ ∧ δ)` is false then `zeroQ(γ″ ∧ δ″)` is false, where
+> `(γ″, δ″) = mergeStep(γ′, δ)`.
+>
+> *Sketch.* By `mergedN_sound` every `rwAtom` moves an event to a copy that `Merged`
+> certifies equal under the evidence, and by `Merged.eval_eq` those copies agree on every
+> unit where the evidence holds. So `γ″ ∧ δ″` holds exactly where `γ′ ∧ δ` holds
+> (`holds_rwSeq`), apart from the dropped δb whose probability cancels (B15's
+> `cond_eq_of_split`). A `zeroQ` of `γ″ ∧ δ″` therefore certifies that `γ′ ∧ δ` holds on no
+> unit.
+
+**The open step, and it is the whole difficulty.** The sketch closes only if line 3's zeroQ
+is **complete** for evidence-forced contradictions, not merely sound: it must already decide
+every contradiction that the merges can expose. Section 9.1's example shows it catches at
+least one such. That it catches all of them is not shown, and nothing in the searches above
+bears on it — they show that M never *exposes* a new one, which is the same statement one
+level down.
+
+If that completeness fails, the fallback is the first route after all: repeat line 3's test
+on `(γ″, δ″)` after M, which is sound for the same reason line 3 is.
+
+### 9.4 Scope
+
+Four observed vertices, binary labels, `|δ| ≤ 3`, γ of one event, part-A and part-A4 shapes
+only, and the Python port throughout — no Lean was built for this section. Nothing here
+searched γ of two events, five vertices, or labels beyond `{0, 1}`.
