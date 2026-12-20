@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.445` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.446` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1609,6 +1609,15 @@ Recommended in C10.6, for the owner to decide: keep `lean-cross-m.yml` (the only
 the beginning; give `rounds` 0), and remove what is left of the temporary "C6 test starter" (two old
 runs on GitHub; its file is in no branch). Documents only; no Lean, no workflow started.
 
+v4.446, unit D1: **an entrance for reviewers, in the field's terms**. `docs/terminology.md` maps the
+terms of Shpitser and Pearl (JMLR 2008) to the Lean names and files, each term looked up in the
+paper, with its page. `docs/reviewers-guide.md` says in those terms what is proved, checked, searched,
+conjectured (R_M) and false (R), with B11 and B15 as step-by-step derivations by rule 3 and
+generalized consistency. Not confirmed in the paper, and marked so: "rule 3" of the potential-outcomes
+calculus (its source is cited), "zero-probability query", and "generalized consistency", whose source
+was not found under that name. If a result's status changes (R_M, the scope of C5 or of B10), change
+the guide too. Documents only; no Lean, no workflow, nothing renamed.
+
 The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 800 lines (v4.445). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2838,6 +2847,10 @@ them.
   `rocq/`, the independent formalization in Rocq (phase V, unit V5; its README lists the
   files and the gate `rocq/check.sh`), since v4.381;
   `auditing.md`, a guide for a mathematician who wants to audit the library, v4.387;
+  `terminology.md`, the standard terms of Shpitser and Pearl (2008), with pages, beside the Lean
+  names and files (unit D1), v4.446;
+  `reviewers-guide.md`, what is proved, checked, searched, conjectured and false, in those terms
+  (unit D1), v4.446;
   `review-rocq.md`, the material for the outside review of the Rocq definitions (phase V,
   unit V4): each definition's source quote, its Rocq code and the readings taken,
   self-contained, v4.395;

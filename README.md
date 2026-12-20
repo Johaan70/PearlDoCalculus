@@ -14,8 +14,12 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.445. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.446. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
+
+**For reviewers who know the field:** [docs/reviewers-guide.md](docs/reviewers-guide.md) says, in the
+terms of Shpitser and Pearl (2008), what is proved, checked, searched, conjectured and known to be
+false; [docs/terminology.md](docs/terminology.md) maps those terms to the Lean names.
 
 ## The Aanderaa Architecture
 
@@ -433,6 +437,11 @@ rejects the graph otherwise, and every generated file proves it first
 
 - [EXPLAINER.md](EXPLAINER.md): the project in plain language, for a non-specialist reader.
 - [docs/results.md](docs/results.md): the results in detail, scope, related work.
+- [docs/reviewers-guide.md](docs/reviewers-guide.md): the state of the results on counterfactual
+  identification for a reader who knows the field, each item marked proved, checked, searched or
+  conjectured.
+- [docs/terminology.md](docs/terminology.md): the standard terms, with pages in the literature,
+  beside the names used here.
 - [docs/auditing.md](docs/auditing.md): how to audit the library, step by step, for a
   mathematician who is not a specialist in causal inference.
 - [docs/definitions.md](docs/definitions.md): each core definition in plain words, beside
