@@ -3461,6 +3461,212 @@ been removed; the owner decides. The recommendations:
 The artifacts of run #2 (`lean-cross-m-report`, and the earlier reports in `lean-cross-m-previous`)
 are kept until 19 March 2027.
 
+## D2: freeze proposal for the reviewers' guide's statements
+
+Asked by the owner after D1 (v4.447). **A proposal only**: no gate file is changed, and no reference
+is written. To be frozen are the eight statements of [reviewers-guide.md](reviewers-guide.md) that no
+gate compares yet:
+
+| item | Lean name (`PearlDoCalculus.Ctf.`) | file |
+|---|---|---|
+| P9 | `idcStarA_sound` | `Ctf/IdcAmended.lean` |
+| P10 | `idcStarA_exact` | `Ctf/IdcAmended.lean` |
+| P12 | `idcStarM_sound` | `Ctf/IdcMerged.lean` |
+| P13 | `idcStarM_exact` | `Ctf/IdcMerged.lean` |
+| P14 | `Merged.eval_eq` | `Ctf/Merge.lean` |
+| P15 | `idcAll_of_rewrite_check` | `Ctf/Merge.lean` |
+| P16 | `idcAll_of_split_check` | `Ctf/MergeDelta.lean` |
+| P17 | `lemmaJ` | `Ctf/LemmaJ.lean` |
+
+**The way.** As for phases 1 to 4: a Lean file that prints the definitions, statements and axioms, a
+reference output, and one new line in `verification/phases.txt`:
+
+```
+guide    v4.448     verification/StatementsGuide.lean    verification/statements_guide.txt
+```
+
+* **The gate that fails is `scripts/check_phases.sh`**, with `PHASES FAILED`, not `scripts/check.sh`.
+  `check.sh` compares its own files with `v4.85`, so a statement cannot be added there without
+  changing that script too.
+* The name is `guide`, not `phase4b`: section 11 keeps `phase4b` for the end of the phase, and the
+  manifest is append-only.
+
+**The definitions printed** were found by a dependency search in Lean, from the eight statements
+through every definition of the library that they use. A statement's text can stay the same while a
+definition under it changes, so these are printed too:
+* 50 definitions that phase 4b uses, 23 of them for Lemma J;
+* 26 **core definitions that no earlier frozen file prints**, among them `DAG`, `DAG.CausalModel`,
+  `DAG.CausalModel.marginal`, `DoCalculus.doModel`, `IdAlgo.ancIn`, `IdAlgo.ccIn` and `Computable.dsepB`.
+  The statements frozen earlier rest on them too, so this closes an old gap as well.
+
+Left out: decidability, finiteness and equality instances, which cannot change what a statement says;
+structure fields, which are printed with their structure; and the compiler's auxiliary definitions.
+
+**The run.** The file below was run twice with `lake env lean` at v4.446: no errors, 733 lines, the
+same output both times, and all eight `#print axioms` lines standard.
+
+**For the owner to decide:**
+1. Freeze this list as it is?
+2. Keep the 26 core definitions? Recommended: without them, a changed `doModel` would change what the
+   eight statements mean, and the gates would not see it.
+3. Add the four forms for every latent DAG, `idcStarA_sound_exo`, `idcStarA_exact_exo`,
+   `idcStarM_sound_exo` and `idcStarM_exact_exo`? They are not in the owner's list, so they are not in
+   the file. They need no further definition: `exo` is frozen in phase 3b.
+
+**The commands**, after the owner's go-ahead. The assistant first writes the file below and the manifest
+line, on a branch. Then the owner, from the root of the repository on that branch:
+1. `scripts/check_phases.sh --baseline guide`, which must end in `PHASES OK` and writes
+   `verification/statements_guide.txt` (733 lines for the file below);
+2. `git status --short`, which must show that file as new, and no other file under `verification/` than
+   `StatementsGuide.lean` and `phases.txt`;
+3. `scripts/check_phases.sh`, which must end in `PHASES OK`.
+
+The assistant then runs both gates, commits, tags `v4.448`, pushes, and runs `check_phases.sh` again,
+since it compares the frozen files with the tag only once the tag exists.
+
+The proposed `verification/StatementsGuide.lean`:
+
+```lean
+/-
+The frozen statements P9, P10 and P12 to P17 of `docs/reviewers-guide.md` (conditional
+counterfactual queries): soundness and exactness of IDC* without and with merging, the
+merges and the two rewriting theorems, and Lemma J. `scripts/check_phases.sh` runs this file
+and compares its output with `verification/statements_guide.txt` (see
+`verification/phases.txt`). No later step may change any line of that output; only the
+owner changes this file and the reference.
+
+The definitions printed are those the eight statements depend on and that
+`verification/PublicStatements.lean` and the phase files do not already print (recursive
+ones by their defining equations). Left out: decidability, finiteness and equality
+instances, which cannot change what a statement says, and the compiler's auxiliary
+definitions. The `#print axioms` lines freeze the axioms as well.
+-/
+import PearlDoCalculus
+
+set_option pp.fullNames true
+set_option pp.proofs false
+
+/-! ## Core definitions that no earlier frozen file prints -/
+
+-- the graph and its ancestors
+#print PearlDoCalculus.DAG
+#print PearlDoCalculus.DAG.parents
+#print IdAlgo.ancStep
+#print IdAlgo.ancIn
+#print IdAlgo.ccStep
+#print IdAlgo.ccIn
+#print DoCalculus.cutIn
+#print DoCalculus.cutOut
+-- the causal model, its joint law and `do`
+#print PearlDoCalculus.DAG.CausalModel
+#print PearlDoCalculus.DAG.CausalModel.Assignment
+#print PearlDoCalculus.DAG.CausalModel.Assignment.restrict
+#print PearlDoCalculus.DAG.CausalModel.Assignment.extend
+#print PearlDoCalculus.DAG.maxRank
+#print PearlDoCalculus.DAG.verticesUpTo
+#print PearlDoCalculus.DAG.newAtRank
+#check @PearlDoCalculus.DAG.CausalModel.extendOverList.eq_def
+#check @PearlDoCalculus.DAG.CausalModel.jointUpTo.eq_def
+#print PearlDoCalculus.DAG.CausalModel.fullJoint
+#print PearlDoCalculus.DAG.CausalModel.marginal
+#print DoCalculus.doModel
+-- the computed d-separation of line 4
+#print BayesBall.BallDir
+#print BayesBall.BallState
+#print BayesBall.bbNext
+#print Computable.ancSet
+#print Computable.startSet
+#print Computable.dsepB
+
+/-! ## Definitions of phase 4b -/
+
+-- identifiability for every choice of finite value sets
+#print PearlDoCalculus.Ctf.IdcAll
+-- IDC* without merging
+#print PearlDoCalculus.Ctf.impliedB
+#check @PearlDoCalculus.Ctf.dropImpliedAux.eq_def
+#print PearlDoCalculus.Ctf.dropImplied
+#print PearlDoCalculus.Ctf.line5A
+#check @PearlDoCalculus.Ctf.idcStarAN.eq_def
+#print PearlDoCalculus.Ctf.idcStarA
+#check @PearlDoCalculus.Ctf.line5PairN.eq_def
+#print PearlDoCalculus.Ctf.line5Pair
+#print PearlDoCalculus.Ctf.Residual
+-- the merges and the rewriting
+#print PearlDoCalculus.Ctf.Merged
+#print PearlDoCalculus.Ctf.Rewrite
+#print PearlDoCalculus.Ctf.readsAt
+#print PearlDoCalculus.Ctf.SQuery.reads
+-- IDC* with merging
+#print PearlDoCalculus.Ctf.nodeW
+#print PearlDoCalculus.Ctf.forcedW
+#check @PearlDoCalculus.Ctf.mergedN.eq_def
+#print PearlDoCalculus.Ctf.rwSub
+#print PearlDoCalculus.Ctf.rwAtom
+#check @PearlDoCalculus.Ctf.rwSeq.eq_def
+#check @PearlDoCalculus.Ctf.readsClos.eq_def
+#print PearlDoCalculus.Ctf.linkedA
+#print PearlDoCalculus.Ctf.mergeStep
+#check @PearlDoCalculus.Ctf.idcStarMN.eq_def
+#print PearlDoCalculus.Ctf.idcStarM
+#check @PearlDoCalculus.Ctf.line5PairMN.eq_def
+#print PearlDoCalculus.Ctf.line5PairM
+-- the pair of models of Lemma J
+#print PearlDoCalculus.Ctf.labs
+#print PearlDoCalculus.Ctf.Name
+#print PearlDoCalculus.Ctf.nameOfP
+#print PearlDoCalculus.Ctf.nameOf
+#print PearlDoCalculus.Ctf.slotName
+#print PearlDoCalculus.Ctf.sN
+#print PearlDoCalculus.Ctf.tab
+#print PearlDoCalculus.Ctf.Val
+#print PearlDoCalculus.Ctf.nameVal
+#print PearlDoCalculus.Ctf.iota
+#print PearlDoCalculus.Ctf.Chain
+#print PearlDoCalculus.Ctf.Chain.Vals
+#print PearlDoCalculus.Ctf.Chain.argN
+#print PearlDoCalculus.Ctf.Chain.ybit
+#print PearlDoCalculus.Ctf.Chain.sbit
+#print PearlDoCalculus.Ctf.Chain.base
+#print PearlDoCalculus.Ctf.Chain.Seed
+#print PearlDoCalculus.Ctf.Chain.resp
+#print PearlDoCalculus.Ctf.Chain.bern
+#print PearlDoCalculus.Ctf.Chain.muW
+#print PearlDoCalculus.Ctf.Chain.mu
+#print PearlDoCalculus.Ctf.seedSCM
+#print PearlDoCalculus.Ctf.Chain.model
+
+/-! ## Statements -/
+
+-- P9
+#check @PearlDoCalculus.Ctf.idcStarA_sound
+-- P10
+#check @PearlDoCalculus.Ctf.idcStarA_exact
+-- P12
+#check @PearlDoCalculus.Ctf.idcStarM_sound
+-- P13
+#check @PearlDoCalculus.Ctf.idcStarM_exact
+-- P14
+#check @PearlDoCalculus.Ctf.Merged.eval_eq
+-- P15
+#check @PearlDoCalculus.Ctf.idcAll_of_rewrite_check
+-- P16
+#check @PearlDoCalculus.Ctf.idcAll_of_split_check
+-- P17
+#check @PearlDoCalculus.Ctf.lemmaJ
+
+/-! ## Axioms -/
+
+#print axioms PearlDoCalculus.Ctf.idcStarA_sound
+#print axioms PearlDoCalculus.Ctf.idcStarA_exact
+#print axioms PearlDoCalculus.Ctf.idcStarM_sound
+#print axioms PearlDoCalculus.Ctf.idcStarM_exact
+#print axioms PearlDoCalculus.Ctf.Merged.eval_eq
+#print axioms PearlDoCalculus.Ctf.idcAll_of_rewrite_check
+#print axioms PearlDoCalculus.Ctf.idcAll_of_split_check
+#print axioms PearlDoCalculus.Ctf.lemmaJ
+```
+
 ## Progress
 
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
@@ -4168,3 +4374,6 @@ are kept until 19 March 2027.
   * Scope: on D12 line 4 moves no event after M, so C5 never exercises `idcStarM`'s second round.
   * The C6 chain is retired. Recommended: keep `lean-cross-m.yml`, remove the rest of the temporary
     "C6 test starter" (C10.6). Nothing removed. Documents only.
+* `v4.447`, unit D2, part 1: **the freeze of the guide's eight statements proposed** (section D2), and
+  "consistency" in the guide and `terminology.md`, after MSR19's Proposition 1. No gate file is changed
+  and no reference is written; the owner decides. Documents only.

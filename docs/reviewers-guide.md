@@ -1,10 +1,10 @@
 # A reviewer's guide, in the standard terms
 
 *For a reader who knows identification of counterfactuals and has not seen this repository.
-Written at tag `v4.446` (unit D1). The terms are those of SP08 (Shpitser and Pearl, "Complete
-Identification Methods for the Causal Hierarchy", JMLR 9, 2008). [terminology.md](terminology.md)
-gives each term's page in SP08, the Lean name that stands for it, and the differences in meaning;
-it also lists the terms that SP08 does not have.*
+Written at tag `v4.446` (unit D1), revised at `v4.447` (unit D2). The terms are those of SP08
+(Shpitser and Pearl, "Complete Identification Methods for the Causal Hierarchy", JMLR 9, 2008).
+[terminology.md](terminology.md) gives each term's page in SP08, the Lean name that stands for it,
+and the differences in meaning; it also lists the terms that SP08 does not have.*
 
 Every item carries one mark:
 
@@ -76,7 +76,7 @@ The three repairs of P6 are listed in [design-phase4.md](design-phase4.md), sect
 | P11 **[proved]** | On `Z ↔ C ↔ Y` with no directed edges, `Y` and `Z` are d-separated without conditioning and not given `C`, and some model has `P(y \| z, c) ≠ P(y \| c)`. | `Examples.IdcStarG4.g4_witness` | `Examples/IdcStarG4.lean` |
 | P12 **[proved]** | IDC\* with merging is sound. | `idcStarM_sound` | `Ctf/IdcMerged.lean` |
 | P13 **[proved]** | If IDC\* with merging fails, `γ′ ∧ δ′` at line 5 is not inconsistent, and ID\* fails there on only one of `γ′ ∧ δ′` and `δ′`, then `P(γ \| δ)` is not identifiable. | `idcStarM_exact` | `Ctf/IdcMerged.lean` |
-| P14 **[proved]** | If a set of events forces two counterfactual variables to be equal by rule 3 and generalized consistency, then they are equal in every unit where the events hold. | `Merged.eval_eq` | `Ctf/Merge.lean` |
+| P14 **[proved]** | If a set of events forces two counterfactual variables to be equal by rule 3 and consistency, then they are equal in every unit where the events hold. | `Merged.eval_eq` | `Ctf/Merge.lean` |
 | P15 **[proved]** | Rewrite γ by such equalities, forced by δ and by the events of γ that are kept. If the new γ′ is independent of δ, and ID\* succeeds on γ′, then `P(γ \| δ)` is identifiable. | `idcAll_of_rewrite_check` | `Ctf/Merge.lean` |
 | P16 **[proved]** | Rewrite δ by the equalities that δ itself forces. If δ then splits into δ₁ and δ₂, with δ₂ independent of γ and δ₁ together, and ID\* succeeds on `γ ∧ δ₁` and on `δ₁`, then `P(γ \| δ)` is identifiable. | `idcAll_of_split_check` | `Ctf/MergeDelta.lean` |
 | P17 **[proved]** | Suppose two models have the same `P*`, taken from the completeness proof for `P(γ ∧ δ)`, and `P(γ ∧ δ)` is 0 in one and positive in the other. If δ is possible in both, `P(γ \| δ)` is not identifiable. | `lemmaJ` | `Ctf/LemmaJ.lean` |
@@ -158,7 +158,8 @@ lake env lean /tmp/ReviewAxioms.lean
 
 The statements of P1, P3 (in the form `idcCheck_iff_general`), P4 to P8 and P11 are also frozen as
 printed text in `verification/`, and the commit gates compare them. The others, among them all those
-on IDC\* with and without merging (P9, P10, P12 to P17), are not frozen.
+on IDC\* with and without merging (P9, P10, P12 to P17), are not frozen. A freeze of those eight is
+proposed in [design-phase4b.md](design-phase4b.md), section D2, and waits for the owner.
 
 ## 2. What is checked by computation
 
@@ -304,11 +305,11 @@ together are the refutation.
 For every unit `u` of every model on the diagram:
 * **Rule 3**, as an equality of variables: `Y_{x,z} = Y_x`, if no variable of `Z` is an ancestor of
   `Y` once the arrows into `X` are cut.
-* **Generalized consistency**: if `Z_x = z`, then `Y_x = Y_{x,z}`.
+* **Consistency**: if `Z_x = z`, then `Y_x = Y_{x,z}`. This is the form of Malinsky, Shpitser and
+  Richardson (2019), Proposition 1: `B(a) = b` implies `V(a, b) = V(a)`.
 
 Neither is a rule of SP08 under these names. SP08's closest statements are the Axiom of Composition
-and Lemma 24. The names' sources, and the one that was not confirmed, are in
-[terminology.md](terminology.md), section 1.
+and Lemma 24. The sources of both names are in [terminology.md](terminology.md), section 1.
 
 In Lean both are contained in `Merged` and `Merged.eval_eq` (`Ctf/Merge.lean`).
 
@@ -323,10 +324,10 @@ In Lean both are contained in `Merged` and `Merged.eval_eq` (`Ctf/Merge.lean`).
 
 | step | statement | by |
 |---|---|---|
-| 1 | `V2_{v0=0} = V2_{v0=0,v1=0}` | generalized consistency, from `V1_{v0=0} = 0` in δ |
+| 1 | `V2_{v0=0} = V2_{v0=0,v1=0}` | consistency, from `V1_{v0=0} = 0` in δ |
 | 2 | `V2_{v0=0,v1=0} = V2_{v1=0}` | rule 3: with `V1` set, `V0` is not an ancestor of `V2` |
 | 3 | `V2_{v1=0} = 0` | steps 1 and 2, and `V2_{v0=0} = 0` in δ |
-| 4 | `V3_{v1=0} = V3_{v1=0,v2=0}` | generalized consistency, from step 3 |
+| 4 | `V3_{v1=0} = V3_{v1=0,v2=0}` | consistency, from step 3 |
 | 5 | `V3_{v1=0,v2=0} = V3_{v2=0}` | rule 3: with `V2` set, `V1` is not an ancestor of `V3` |
 
 So `γ ∧ δ` holds exactly when `V3_{v2=0} = 1` and δ hold:
@@ -361,12 +362,12 @@ Both are **[proved]** in the same three respects: `identifiable_s1`, `identifiab
 (`Examples/IdcStarANo.lean`). In both, an event of γ itself is needed to force the equality.
 
 * **s1.** Diagram `V0 → V1 → V2 → V3`, `V0 ↔ V3`; query
-  `P(V0 = 1, V3 = 1 | V2_{v0=1} = 0, V2_{v1=0} = 1)`. From `V0 = 1` in γ, generalized consistency gives
-  `V2 = V2_{v0=1}`, which is 0 by δ. Then `V3 = V3_{v2=0}`, again by generalized consistency.
+  `P(V0 = 1, V3 = 1 | V2_{v0=1} = 0, V2_{v1=0} = 1)`. From `V0 = 1` in γ, consistency gives
+  `V2 = V2_{v0=1}`, which is 0 by δ. Then `V3 = V3_{v2=0}`, again by consistency.
 * **s2.** Diagram `V0 → V1`, `V0 → V2`, `V1 → V2`, `V2 → V3`; query
   `P(V1_{v0=0} = 1, V3_{v0=0} = 1 | V2_{v0=0,v1=1} = 1, V2_{v1=0} = 0)`. From `V1_{v0=0} = 1` in γ,
-  generalized consistency gives `V2_{v0=0} = V2_{v0=0,v1=1}`, which is 1 by δ. Then
-  `V3_{v0=0} = V3_{v0=0,v2=1}` by generalized consistency, and that is `V3_{v2=1}` by rule 3.
+  consistency gives `V2_{v0=0} = V2_{v0=0,v1=1}`, which is 1 by δ. Then
+  `V3_{v0=0} = V3_{v0=0,v2=1}` by consistency, and that is `V3_{v2=1}` by rule 3.
 
 ### 5.4 Counterexample B15
 
@@ -381,10 +382,10 @@ Here γ needs no rewriting. The equalities rewrite δ, and a part of it then can
 
 | step | statement | by |
 |---|---|---|
-| 1 | if `V1_{v0=a} = 0`, then `V2_{v0=a} = V2_{v0=a,v1=0}` | generalized consistency |
+| 1 | if `V1_{v0=a} = 0`, then `V2_{v0=a} = V2_{v0=a,v1=0}` | consistency |
 | 2 | `V2_{v0=a,v1=0} = V2_{v1=0}` | rule 3: with `V1` set, `V0` is not an ancestor of `V2` |
 | 3 | `V2_{v0=b,v1=0} = V2_{v1=0}` | rule 3, likewise |
-| 4 | if `V2_{v1=0} = 0`, then `V3_{v0=b,v1=0} = V3_{v0=b,v1=0,v2=0}` | step 3, then generalized consistency |
+| 4 | if `V2_{v1=0} = 0`, then `V3_{v0=b,v1=0} = V3_{v0=b,v1=0,v2=0}` | step 3, then consistency |
 
 So, given its first event, δ's second event is `V2_{v1=0} = 0` (steps 1 and 2); given that, its third
 is `V3_{v0=b,v1=0,v2=0} = 0` (step 4). Hence δ holds exactly when these three events hold:

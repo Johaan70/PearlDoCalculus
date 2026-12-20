@@ -1,9 +1,9 @@
 # Terminology: the standard terms and the names used here
 
 *For a reader who knows the literature on counterfactual identification and wants to find a
-notion in this repository. Written at tag `v4.446` (unit D1). The companion document is
-[reviewers-guide.md](reviewers-guide.md), which says what is proved, checked, searched and
-conjectured, in these terms.*
+notion in this repository. Written at tag `v4.446` (unit D1), revised at `v4.447` (unit D2). The
+companion document is [reviewers-guide.md](reviewers-guide.md), which says what is proved, checked,
+searched and conjectured, in these terms.*
 
 The standard terms are those of
 
@@ -27,11 +27,11 @@ SP08 does not have:
 Files are given relative to `PearlDoCalculus/`, and Lean names without the prefix
 `PearlDoCalculus.Ctf.` where the file is under `Ctf/`.
 
-## 1. Terms that could not be confirmed in SP08
+## 1. Terms that are not in SP08
 
 | term | what was found |
 |---|---|
-| **generalized consistency** | **Not confirmed.** The phrase is not in SP08, MSR19 or SRR20, and one web search did not find its source. The property meant here is what MSR19 (eq. 2) and SRR20 (eq. 2, p. 8) call *consistency*: for disjoint `A`, `B`, if `B(a) = b` then `V(a, b) = V(a)`. SP08 has the same fact as the Axiom of Composition (named pp. 1946 and 1960) and uses it in Lemma 24 (p. 1958). |
+| **consistency** | **Not in SP08 under this name.** It is MSR19's Proposition 1 (p. 2), whose form is the one used here: for disjoint `A` and `B`, if `B(a) = b` then `V(a, b) = V(a)`, for every variable `V` outside `A` and `B`. SRR20 has the same property (eq. 2, p. 8). The name is also used for the special case `a = ∅`, `B = b` implies `V(b) = V` (MSR19, footnote 2); `Ctf.consistency` (`Ctf/Axioms.lean`) is that case. SP08 has the same fact as the Axiom of Composition (named pp. 1946 and 1960) and uses it in Lemma 24 (p. 1958). |
 | **rule 3** of the potential-outcomes calculus | **Not in SP08**, where "rule 3" is the third rule of the do-calculus (p. 1947). The potential-outcomes rule is in MSR19 (section 4) and SRR20 (p. 16): `p(Y(x, z)) = p(Y(x))` when no `z` is an ancestor of `Y` in the graph where `x` and `z` are set. The derivations here use the stronger form, equality of the two *variables*, which SRR20 states in its footnote 23 (p. 16). |
 | **potential-outcomes calculus**, potential outcome | **Not in SP08**; MSR19 and SRR20. SP08 says *counterfactual*. |
 | **zero-probability query** | **The phrase is not in SP08.** SP08 says that γ is *inconsistent* "and so `P(γ) = 0`" (p. 1959), that make-cg returns INCONSISTENT (p. 1959), and that line 2 of ID\* returns "probability 0" (p. 1962). |
@@ -104,7 +104,7 @@ These names are the repository's own. The standard terms can describe them, not 
 | standard term | in SP08 | name here (file) | difference in meaning |
 |---|---|---|---|
 | rule 3 (exclusion) as an equality of variables: `Y_{x,z} = Y_x` when `Z` is not an ancestor of `Y` once `X` is set | **not in SP08** (section 1) | `eval_instSub_minimize` (`Ctf/Query.lean`); the constructors `Merged.set` and `Merged.parents` (`Ctf/Merge.lean`) | Holds for every unit. `Merged` builds it parent by parent. |
-| generalized consistency: `Z_x = z` implies `Y_x = Y_{x,z}` | **phrase not confirmed** (section 1); as Composition, pp. 1946 and 1960 | the constructors `Merged.obs` and `Merged.parents` (`Ctf/Merge.lean`) | Holds for every unit in which `Z_x = z`. `Merged.obs` is the case `Y = Z`, and `Merged.parents` carries it on to descendants. |
+| consistency: `Z_x = z` implies `Y_x = Y_{x,z}` | **not in SP08 under this name** (section 1; MSR19, Proposition 1); as Composition, pp. 1946 and 1960 | the constructors `Merged.obs` and `Merged.parents` (`Ctf/Merge.lean`) | Holds for every unit in which `Z_x = z`. `Merged.obs` is the case `Y = Z`, which Proposition 1 leaves out and which holds because `Z_{x,z} = z`; `Merged.parents` carries it on to descendants. |
 | independence of counterfactuals with no random part in common | p. 1944 (the `U` variables) | `readsAt`, `SQuery.reads`, `prob_append_of_disjoint` (`Ctf/Merge.lean`) | Decided from the set of random parts (response functions and latents) that an event can depend on. |
 | Axiom of Effectiveness, `X_x = x` | pp. 1946, 1962 | `Merged.set` (`Ctf/Merge.lean`); line 2 of ID\*, inside `zeroQ` (`Ctf/Check.lean`) | The same. |
 | do-calculus rule 2, on the parallel worlds graph | p. 1946; p. 1963 for line 4 | `twin_rule2` (`Ctf/Twin.lean`) | The same rule, for copies in several worlds. |

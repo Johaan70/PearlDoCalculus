@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.446` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.447` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1617,6 +1617,14 @@ generalized consistency. Not confirmed in the paper, and marked so: "rule 3" of 
 calculus (its source is cited), "zero-probability query", and "generalized consistency", whose source
 was not found under that name. If a result's status changes (R_M, the scope of C5 or of B10), change
 the guide too. Documents only; no Lean, no workflow, nothing renamed.
+
+v4.447, unit D2, part 1: **the term "consistency", and a freeze proposed**. `docs/terminology.md` and
+`docs/reviewers-guide.md` say "consistency" where v4.446 said "generalized consistency", after Malinsky,
+Shpitser and Richardson (2019), Proposition 1 (`B(a) = b` implies `V(a, b) = V(a)`), read in the paper.
+`docs/design-phase4b.md`, section D2, proposes to freeze the guide's P9, P10 and P12 to P17 as `guide` in
+`verification/phases.txt`, with the definitions they depend on, and gives the Lean file and the owner's
+commands. **Not frozen yet**: no gate file is changed, and the owner writes the reference. Documents
+only; no Lean in the library.
 
 The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 800 lines (v4.445). The largest file, `ADMG/MSep.lean`,
