@@ -1,9 +1,5 @@
 # PearlDoCalculus v5.0: release notes
 
-*Draft, prepared at `v4.450` (December 2026). The owner creates the tag `v5.0` and the GitHub
-release. No GitHub release has been made before, so these notes cover everything since `v4.0`
-(11 November 2026), the last version with a round number.*
-
 PearlDoCalculus is a Lean 4 formalization, on Mathlib, of causal identification for finite causal
 diagrams with finite value sets. No outside expert has reviewed its definitions yet.
 

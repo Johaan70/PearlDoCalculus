@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.450` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v5.0` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1655,8 +1655,19 @@ it fails the gate. `docs/results.md` has a new section on ID\* and IDC\* (proved
 counterexamples to R), and its Scope no longer says that counterfactuals are not covered.
 `EXPLAINER.md` has a section on the IDC\* finding. `docs/release-v5.0.md` holds the release notes; they count
 from v4.0, since no GitHub release exists. The tag `v5.0` and the release are the owner's.
-**For the owner**: step 1 of `scripts/check.sh` looks for `declaration uses 'sorry'`, but Lean 4.33 prints
-the word in backticks, so it never matches (section 8). No Lean in the library, no workflow.
+Found here: step 1 of `scripts/check.sh` looked for `declaration uses 'sorry'`, but Lean 4.33 prints
+the word in backticks, so it did not match (corrected in v5.0, unit D5). No Lean in the library, no
+workflow.
+
+v5.0, unit D5: **the gate's blind spot closed**. Step 1 of `scripts/check.sh` now counts the warning
+with `sorry` in straight quotes or in backticks. Negative test, in a scratch Lake project outside the
+library with Lean 4.33.0: on a theorem proved by `sorry` the old script counted 0, and the new one ends
+with `FAIL: 1 sorry warnings`. Step 4 compared the script itself with `v4.85`, so it would have rejected
+any correction: it now compares `AuditV480.lean`, `PublicStatements.lean` and `public_statements.txt`
+with `v4.85` as before, and the script with the tag in `GATE`, `v5.0`, once that tag exists. If the owner
+changes the script again, `GATE` must name the new tag. The owner approved and applied the change.
+`docs/release-v5.0.md` is no longer a draft. The tag `v5.0` and the release are the owner's. No Lean in
+the library, no workflow.
 
 The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 800 lines (v4.445). The largest file, `ADMG/MSep.lean`,
@@ -3032,10 +3043,6 @@ progress log of `docs/history/CLEANUP.md`):
 - **Many `omit … in`.** 59 declarations omit an unused section instance (v4.206). In
   `Soundness/AssignmentCasts` and `Soundness/Separator` about half the lemmas do;
   splitting their `variable` lines into two sections would be the alternative.
-- **The gate's test for `sorry` in the build log.** Step 1 of `scripts/check.sh` searches for
-  `declaration uses 'sorry'`; Lean 4.33 prints the word in backticks, so the pattern never matches. A
-  `sorry` in the library is still caught by step 2, the scan of the sources. The script is frozen:
-  only the owner can correct it (found at v4.450).
 - **Cuts inside one layer.** The cuts between `Soundness/AssignmentCasts`, `Factorizes`
   and `AncestralReduction` fall inside one layer of the Lauritzen route, because the
   layer is about 1 100 lines.

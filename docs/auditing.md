@@ -47,9 +47,10 @@ from `lean-toolchain`. The build compiles 186 library files (about 58 000 lines)
 of the downloaded Mathlib.
 
 **What `scripts/check.sh` does**, in four steps (read the script; it is short):
-1. a full build, with no error and no `declaration uses 'sorry'` in the log (Lean 4.33 prints the
-   word in backticks, so this pattern no longer matches; steps 2 and 3 are what rule out a
-   `sorry` in the library, and `verification/Headline.lean` is built with warnings as errors);
+1. a full build, with no error and no warning in the log that a declaration uses `sorry` (the word
+   in straight quotes or, as Lean 4.33 prints it, in backticks; before `v5.0` the script looked only
+   for straight quotes, so step 1 did not see it). Steps 2 and 3 rule out a `sorry` in the library
+   as well, and `verification/Headline.lean` is built with warnings as errors;
 2. a scan of every library file, comments removed, for `sorry`, `admit`, `axiom`,
    `native_decide`, `implemented_by`, `@[extern` and `unsafe`; there must be none;
 3. `verification/AuditV480.lean` prints the axioms of the public results; all 15 lines

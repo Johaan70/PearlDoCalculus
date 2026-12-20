@@ -4,7 +4,8 @@
 #   scripts/check.sh --baseline  (owner only) write verification/public_statements.txt
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
-BASE=v4.85   # tag where the gate and the reference statements were frozen
+BASE=v4.85   # tag where the reference statements were frozen
+GATE=v5.0    # tag where the owner last changed this script
 LOG=/tmp/pdc_check_build.log
 fail=0
 bad() { echo "FAIL: $*"; fail=1; }
@@ -13,7 +14,7 @@ echo "== 1. full build"
 lake build > "$LOG" 2>&1
 grep -q "Build completed successfully" "$LOG" || { tail -40 "$LOG"; echo "FAIL: build did not complete"; echo "CHECK FAILED"; exit 1; }
 if grep -nE "^error|: error" "$LOG" | head -5 | grep -q .; then bad "errors in build log"; fi
-n=$(grep -c "declaration uses 'sorry'" "$LOG"); [ "$n" -eq 0 ] || bad "$n sorry warnings"
+n=$(grep -c "declaration uses ['\`]sorry['\`]" "$LOG"); [ "$n" -eq 0 ] || bad "$n sorry warnings"
 
 echo "== 2. forbidden constructs (outside comments)"
 python3 - << 'PY' || fail=1
@@ -53,8 +54,13 @@ if [ "${1:-}" = "--baseline" ]; then
   echo "  baseline written ($(wc -l < verification/public_statements.txt) lines)"
 else
   diff -u verification/public_statements.txt /tmp/pdc_public.txt > /tmp/pdc_public.diff || { head -40 /tmp/pdc_public.diff; bad "a public statement changed"; }
-  git diff --quiet "$BASE" -- scripts/check.sh verification/AuditV480.lean verification/PublicStatements.lean verification/public_statements.txt \
+  git diff --quiet "$BASE" -- verification/AuditV480.lean verification/PublicStatements.lean verification/public_statements.txt \
     || bad "a frozen file differs from $BASE"
+  if git rev-parse -q --verify "refs/tags/$GATE" > /dev/null; then
+    git diff --quiet "$GATE" -- scripts/check.sh || bad "scripts/check.sh differs from $GATE"
+  else
+    echo "  scripts/check.sh: tag $GATE not created yet, not compared"
+  fi
 fi
 
 if [ "$fail" -eq 0 ]; then echo "CHECK OK"; else echo "CHECK FAILED"; exit 1; fi
