@@ -4244,3 +4244,7 @@ The file itself is now [StatementsGuide.lean](../verification/StatementsGuide.le
 * `v4.448`, unit D2, part 2: **the freeze** as `guide` (section D2), as the owner approved: the eight
   statements, the four `_exo` forms, 76 definitions and the axioms, 769 lines; the owner wrote the
   reference. No Lean in the library.
+* `v4.449`, unit D3: **the rest of the guide's theorems frozen** as `guide2`: P2, P3's own form,
+  `idcStarMT_eq`, the 25 theorems of the guide's section 5, and the four that show B11's diagrams satisfy
+  the hypotheses; 54 definitions and the axioms, 515 lines; the owner wrote the reference. No Lean in the
+  library.

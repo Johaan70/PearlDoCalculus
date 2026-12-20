@@ -1,7 +1,7 @@
 # A reviewer's guide, in the standard terms
 
 *For a reader who knows identification of counterfactuals and has not seen this repository.
-Written at tag `v4.446` (unit D1), revised at `v4.448` (unit D2). The terms are those of SP08
+Written at tag `v4.446` (unit D1), revised at `v4.449` (unit D3). The terms are those of SP08
 (Shpitser and Pearl, "Complete Identification Methods for the Causal Hierarchy", JMLR 9, 2008).
 [terminology.md](terminology.md) gives each term's page in SP08, the Lean name that stands for it,
 and the differences in meaning; it also lists the terms that SP08 does not have.*
@@ -159,7 +159,10 @@ lake env lean /tmp/ReviewAxioms.lean
 The statements of P1, P3 (in the form `idcCheck_iff_general`), P4 to P8 and P11 are also frozen as
 printed text in `verification/`, and the commit gates compare them. So, since `v4.448`, are P9, P10
 and P12 to P17, with the `_exo` forms of P9, P10, P12 and P13 and the definitions they all depend on
-([StatementsGuide.lean](../verification/StatementsGuide.lean)). Only P2 is not frozen.
+([StatementsGuide.lean](../verification/StatementsGuide.lean)). Since `v4.449` the rest are too: P2, P3
+in its own form, and the theorems marked **[proved]** in sections 2.2 and 5, with the definitions they
+depend on ([StatementsGuide2.lean](../verification/StatementsGuide2.lean)). So every theorem marked
+**[proved]** in this guide is frozen.
 
 ## 2. What is checked by computation
 
@@ -193,9 +196,10 @@ fail with ID\* failing only on `δ′`; 8 219 fail with ID\* failing on both. (`
 `Ctf/IdcAmended.lean`; `lean-cross-full.yml`.)
 
 **K3 [checked] (unit C5).** For IDC\* with merging, the same on all 38 817 queries, with the same four
-counts: 0 disagreements, 0 timeouts, 0 errors. 13 752 of them were evaluated by a faster function,
-proved equal to the original on every input (`idcStarM`, `Ctf/IdcMerged.lean`; `idcStarMT_eq`,
-`Ctf/IdcTable.lean`; `lean-cross-m.yml`, `lean-cross-m-tabled.yml`).
+counts: 0 disagreements, 0 timeouts, 0 errors. (`idcStarM`, `Ctf/IdcMerged.lean`; `lean-cross-m.yml`,
+`lean-cross-m-tabled.yml`.)
+* 13 752 of them were evaluated by a faster function. It equals `idcStarM` on every input **[proved]**
+  (`idcStarMT_eq`, `Ctf/IdcTable.lean`).
 * **Scope, from C10.5.** On this corpus line 4 never moves an event after the merging step, by the
   Python version. So **the branch that moves an event after merging and then starts again was never
   exercised**, and K3 is no evidence that Lean and Python agree there. The soundness of that branch
@@ -347,9 +351,9 @@ So `γ ∧ δ` holds exactly when `V3_{v2=0} = 1` and δ hold:
 | `P(γ \| δ)` is identifiable **[proved]** | `identifiable_chain` | `identifiable_chain03` |
 
 * All are in `Examples/RCounter.lean`, namespace `Examples.RCounter`. Steps 1 to 5 are
-  `Examples.RCounter.holds_joint_iff`, and step 8 is `Examples.RCounter.cond_eq`. The same equality of
-  `V3_{v1=0}` and `V3_{v2=0}`, from the general rules, is `Examples.MergeRewrite.merged_b11`
-  (`Examples/MergeRewrite.lean`).
+  `Examples.RCounter.holds_joint_iff` **[proved]**, and step 8 is `Examples.RCounter.cond_eq`
+  **[proved]**. The same equality of `V3_{v1=0}` and `V3_{v2=0}`, from the general rules, is
+  `Examples.MergeRewrite.merged_b11` **[proved]** (`Examples/MergeRewrite.lean`).
 * `Examples.RCounter.possible` **[proved]**: some model with a positive observed law gives `γ ∧ δ`
   positive probability, so the claim is not vacuous.
 * IDC\* with merging succeeds on this query **[checked]**, by the Python version and by Lean's evaluator
@@ -406,8 +410,8 @@ is `V3_{v0=b,v1=0,v2=0} = 0` (step 4). Hence δ holds exactly when these three e
 | at line 5, ID\* fails on both parts **[proved]** | `residual_01` | `residual_10` | `Examples/IdcStarANo.lean` |
 | `P(γ \| δ)` is identifiable **[proved]** | `identifiable_01` | `identifiable_10` | `Examples/DeltaSplit.lean` |
 
-* In `Examples/DeltaSplit.lean`, steps 1 and 2 are `merged_v2`, step 4 is `merged_v3`, and the
-  rewriting of δ is `holds_delta15`. The identifiability follows by P16.
+* In `Examples/DeltaSplit.lean`, steps 1 and 2 are `merged_v2` **[proved]**, step 4 is `merged_v3`
+  **[proved]**, and the rewriting of δ is `holds_delta15` **[proved]**. The identifiability follows by P16.
 * The expression of step 7 is not stated in Lean. It was compared with `P(γ | δ)` in exact arithmetic
   in 196 cases (a random model and one of the two queries), and was equal in all **[checked]**
   (`verification/phase4b_b15.py`).

@@ -14,7 +14,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v4.448. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v4.449. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 **For reviewers who know the field:** [docs/reviewers-guide.md](docs/reviewers-guide.md) says, in the
@@ -50,7 +50,7 @@ papers, and a second formalization in Rocq, still in progress.
 | **Cross-check** against Python references ([cross_check.py](verification/cross_check.py)) | **yes**, for the references written from the papers; [docs/results.md](docs/results.md#cross-check-of-the-computable-procedures) says which are only partly independent | the library's computable procedures (d- and m-separation, ID, IDC, fixing, the formulas, the hedge witness, the counterfactual checks) give the references' answers on about 2 000 random small graphs; formulas by their value in random positive models | not a proof; graphs of at most 7 vertices; the counterfactual references use binary values; IDC\* is checked for soundness only | every tag |
 | **Definitions sheet** ([docs/definitions.md](docs/definitions.md)), every equivalence it argued proved in Lean | **yes**: a human reading, beside the sources | each core definition in plain words, beside the source's text with page; the choices that differ from the literature; the six equivalences the sheet first argued in prose are theorems (unit V3b) | it is a reading, not a machine check; no outside expert has done it yet | updated by hand |
 | **Rocq formalization**, in progress ([rocq/](rocq/README.md)) | **yes, partly**: another system, kernel and library, written from the papers by an agent that does not read the Lean files; but the same model family writes both sides | so far (R2–R8): d-separation, SP08's causal models, the factorization, `Identifiable`, the bow not identifiable, the back-door and front-door formulas, the front-door effect identifiable, each proved in Rocq with no assumption; the ID algorithm of SP08 Fig. 4 as a computable check, proved to terminate, with the answers SP08 states for its Figs. 1, 2, 3 and 6; since R8, a corpus of 5 499 cases exported from Lean (2 497 d-separation, 2 902 ID and 100 formula cases, each formula in three positive models), checked by `vm_compute` against the Rocq definitions on every tag (Rocq corpus workflow): every case agrees, with three negative controls, which disagree as they must; the probabilities the check computes are proved equal to those of the Rocq causal model | not yet: the review of the Rocq definitions by another model family; never: the completeness theorems, a proof that Rocq's ID check decides Rocq's `Identifiable`, or a theorem that links the Lean and Rocq definitions | pushes that touch `rocq/`, and every tag |
-| **Frozen statements** per phase ([public_statements.txt](verification/public_statements.txt), [phases.txt](verification/phases.txt)) | **no**: Lean prints them | the printed statements, definitions and axioms of the public results and of phases 1, 2, 3, 3b and 4, and of the reviewers' guide's results on IDC\*, are unchanged, line for line, so no theorem can be weakened to make its proof pass | that the frozen statements are the right ones | every commit; every push to `main` |
+| **Frozen statements** per phase ([public_statements.txt](verification/public_statements.txt), [phases.txt](verification/phases.txt)) | **no**: Lean prints them | the printed statements, definitions and axioms of the public results and of phases 1, 2, 3, 3b and 4, and of the theorems of the reviewers' guide, are unchanged, line for line, so no theorem can be weakened to make its proof pass | that the frozen statements are the right ones | every commit; every push to `main` |
 
 How to audit the library with these layers, step by step: [docs/auditing.md](docs/auditing.md).
 
@@ -282,7 +282,8 @@ completeness of m-separation, the Verma converse; phase 3: fixing, the bridge to
 c-factors and the ID check, the global nested Markov property, the Verma constraint as a
 nested independence; phase 3b: the general invariance theorem, the nested factorization,
 A8 and the law statements for every latent DAG; phase 4: counterfactuals, the check, ID\*
-and IDC\*; `guide`: the reviewers' guide's results on IDC\* without and with merging). The output of a fresh-clone audit is in
+and IDC\*; `guide`: the reviewers' guide's results on IDC\* without and with merging; `guide2`:
+the rest of the guide's theorems, among them `docalc_triangle`). The output of a fresh-clone audit is in
 [audit_final_output.txt](verification/audit_final_output.txt).
 
 ## Running the check on your own graph

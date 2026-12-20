@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.448` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.449` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1632,8 +1632,20 @@ reference `statements_guide.txt` (769 lines). Frozen: P9, P10 and P12 to P17, th
 P12 and P13, 76 definitions and the axioms. 26 of the definitions are core ones that no frozen file
 printed before (`DAG`, `CausalModel`, `marginal`, `doModel`, ...), so a change to them now fails the gate
 too. The gate is `scripts/check_phases.sh` (`PHASES FAILED`); `check.sh` is unchanged. The name
-`phase4b` stays free for the end of that phase. Of the guide's theorems only P2 is not frozen. No Lean in
-the library.
+`phase4b` stays free for the end of that phase. Of the guide's items P1 to P17, P2 and P3's own form
+(`Idc.idcCheck_iff`) were still not frozen, nor were the theorems of its sections 2.2 and 5; unit D3 takes
+them (v4.449). No Lean in the library.
+
+v4.449, unit D3: **the rest of the guide's theorems are frozen**, as `guide2` in `phases.txt`, as the
+owner decided. `verification/StatementsGuide2.lean`; the owner wrote the reference `statements_guide2.txt`
+(515 lines). Frozen: P2 (`DoCalc.docalc_triangle`), P3's own form (`Idc.idcCheck_iff`),
+`Ctf.idcStarMT_eq`, the 25 theorems of the guide's section 5 (B11, s1, s2, B15), and `shape_chain`,
+`facts_chain`, `shape_chain03`, `facts_chain03`, which show that B11's two diagrams satisfy the
+hypotheses of `possible`, `holds_joint_iff`, `cond_eq` and `merged_b11`. With them 54 definitions that no
+frozen file printed before, among them `IdAlgo.identifyN` (under `idCheck`, so under P1 too), the walks
+and `SetSound.DSeparatedSet` (under `Derives`), and the axioms. In the guide, seven theorems got the mark
+**[proved]** that they lacked, and every theorem so marked is now frozen; a new one there needs a new
+phase. No Lean in the library.
 
 The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 800 lines (v4.445). The largest file, `ADMG/MSep.lean`,
@@ -2768,7 +2780,9 @@ them.
   phases 3 and 3b (v4.331, v4.344), and `StatementsPhase4.lean` with
   `statements_phase4.txt`, phase 4 frozen at v4.363: counterfactuals, the check, ID\*,
   IDC\* with G4 repaired, and CUT; and `StatementsGuide.lean` with `statements_guide.txt`,
-  the reviewers' guide's P9, P10 and P12 to P17 frozen as `guide` at v4.448; compared by
+  the reviewers' guide's P9, P10 and P12 to P17 frozen as `guide` at v4.448, and
+  `StatementsGuide2.lean` with `statements_guide2.txt`, the rest of the guide's theorems frozen as
+  `guide2` at v4.449; compared by
   the second gate `scripts/check_phases.sh`, run after `scripts/check.sh` and in CI), the audit of the
   completeness of the do-calculus `AuditDoCalc.lean` with its fresh-clone output
   `audit_docalc_output.txt`, the audit of the IDC check `AuditIdc.lean` with its

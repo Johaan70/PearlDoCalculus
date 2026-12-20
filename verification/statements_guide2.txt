@@ -1,0 +1,515 @@
+@IdAlgo.identifyN.eq_def : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U : Finset V) (x : ℕ) (x_1 x_2 : Finset V),
+  IdAlgo.identifyN G U x x_1 x_2 =
+    match x, x_1, x_2 with
+    | 0, x, x_3 => Bool.false
+    | n.succ, T, C =>
+      if IdAlgo.ancIn G T C = C then Bool.true
+      else
+        if IdAlgo.ancIn G T C = T then Bool.false else IdAlgo.identifyN G U n (IdAlgo.ccIn G U (IdAlgo.ancIn G T C) C) C
+def IdAlgo.identifyTop.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Bool :=
+fun {V} [DecidableEq V] [Fintype V] G U D => IdAlgo.identifyN G U (Fintype.card V + 1) (IdAlgo.ccIn G U Finset.univ D) D
+inductive PearlDoCalculus.DAG.Walk.{u} : {V : Type u} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → V → V → Type u
+number of parameters: 4
+constructors:
+PearlDoCalculus.DAG.Walk.nil : {V : Type u} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → {G : PearlDoCalculus.DAG V} → (v : V) → G.Walk v v
+PearlDoCalculus.DAG.Walk.fwd : {V : Type u} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] → {G : PearlDoCalculus.DAG V} → {a b c : V} → G.edge a b → G.Walk b c → G.Walk a c
+PearlDoCalculus.DAG.Walk.bwd : {V : Type u} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] → {G : PearlDoCalculus.DAG V} → {a b c : V} → G.edge b a → G.Walk b c → G.Walk a c
+@PearlDoCalculus.DAG.Walk.support.eq_def : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} (x x_1 : V) (x_2 : G.Walk x x_1),
+  x_2.support =
+    match x, x_1, x_2 with
+    | a, .(a), PearlDoCalculus.DAG.Walk.nil .(a) => [a]
+    | a, x, PearlDoCalculus.DAG.Walk.fwd a_1 rest => a :: rest.support
+    | a, x, PearlDoCalculus.DAG.Walk.bwd a_1 rest => a :: rest.support
+def PearlDoCalculus.DAG.Walk.IsPath.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → {G : PearlDoCalculus.DAG V} → {a b : V} → G.Walk a b → Prop :=
+fun {V} [DecidableEq V] [Fintype V] {G} {a b} p => p.support.Nodup
+def PearlDoCalculus.DAG.Reaches.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → V → V → Prop :=
+fun {V} [DecidableEq V] [Fintype V] G => Relation.ReflTransGen G.edge
+inductive PearlDoCalculus.DAG.Incoming : Type
+number of parameters: 0
+constructors:
+PearlDoCalculus.DAG.Incoming.start : PearlDoCalculus.DAG.Incoming
+PearlDoCalculus.DAG.Incoming.fwd : PearlDoCalculus.DAG.Incoming
+PearlDoCalculus.DAG.Incoming.bwd : PearlDoCalculus.DAG.Incoming
+@PearlDoCalculus.DAG.Walk.blockedAux.eq_def : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} (Z : Finset V) (x : PearlDoCalculus.DAG.Incoming) (x_1 x_2 : V) (x_3 : G.Walk x_1 x_2),
+  PearlDoCalculus.DAG.Walk.blockedAux Z x x_3 =
+    match x, x_1, x_2, x_3 with
+    | x, x_4, .(x_4), PearlDoCalculus.DAG.Walk.nil .(x_4) => False
+    | PearlDoCalculus.DAG.Incoming.start, x, x_4, PearlDoCalculus.DAG.Walk.fwd a rest =>
+      PearlDoCalculus.DAG.Walk.blockedAux Z PearlDoCalculus.DAG.Incoming.fwd rest
+    | PearlDoCalculus.DAG.Incoming.start, x, x_4, PearlDoCalculus.DAG.Walk.bwd a rest =>
+      PearlDoCalculus.DAG.Walk.blockedAux Z PearlDoCalculus.DAG.Incoming.bwd rest
+    | PearlDoCalculus.DAG.Incoming.fwd, m, x, PearlDoCalculus.DAG.Walk.fwd a rest =>
+      m ∈ Z ∨ PearlDoCalculus.DAG.Walk.blockedAux Z PearlDoCalculus.DAG.Incoming.fwd rest
+    | PearlDoCalculus.DAG.Incoming.bwd, m, x, PearlDoCalculus.DAG.Walk.fwd a rest =>
+      m ∈ Z ∨ PearlDoCalculus.DAG.Walk.blockedAux Z PearlDoCalculus.DAG.Incoming.fwd rest
+    | PearlDoCalculus.DAG.Incoming.fwd, m, x, PearlDoCalculus.DAG.Walk.bwd a rest =>
+      (∀ z ∈ Z, ¬G.Reaches m z) ∨ PearlDoCalculus.DAG.Walk.blockedAux Z PearlDoCalculus.DAG.Incoming.bwd rest
+    | PearlDoCalculus.DAG.Incoming.bwd, m, x, PearlDoCalculus.DAG.Walk.bwd a rest =>
+      m ∈ Z ∨ PearlDoCalculus.DAG.Walk.blockedAux Z PearlDoCalculus.DAG.Incoming.bwd rest
+def PearlDoCalculus.DAG.Walk.Blocked.{u} : {V : Type u} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] → {G : PearlDoCalculus.DAG V} → Finset V → {s t : V} → G.Walk s t → Prop :=
+fun {V} [DecidableEq V] [Fintype V] {G} Z {s t} p =>
+  PearlDoCalculus.DAG.Walk.blockedAux Z PearlDoCalculus.DAG.Incoming.start p
+def PearlDoCalculus.DAG.DSeparatedPath.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → V → V → Prop :=
+fun {V} [DecidableEq V] [Fintype V] G Z x y => ∀ (p : G.Walk x y), p.IsPath → PearlDoCalculus.DAG.Walk.Blocked Z p
+def SetSound.DSeparatedSet.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Finset V → Prop :=
+fun {V} [DecidableEq V] [Fintype V] G Z X Y => ∀ x ∈ X, ∀ y ∈ Y, G.DSeparatedPath Z x y
+def PearlDoCalculus.ancestors.{u} : {V : Type u} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G S => {v | ∃ s ∈ S, G.Reaches v s}
+def Rule3.Z2.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G Z W => {z ∈ Z | z ∉ PearlDoCalculus.ancestors G W}
+def DoCalc.Expr.query.{u_1} : {V : Type u_1} → Finset V → Finset V → DoCalc.Expr V :=
+fun {V} Y X => DoCalc.Expr.prob Y ∅ X
+@DoCalc.Expr.free.eq_def : ∀ {V : Type u_1} [inst : DecidableEq V] (x : DoCalc.Expr V),
+  x.free =
+    match x with
+    | DoCalc.Expr.prob Y Z X => Y ∪ Z ∪ X
+    | DoCalc.Expr.one => ∅
+    | e₁.mul e₂ => e₁.free ∪ e₂.free
+    | e₁.div e₂ => e₁.free ∪ e₂.free
+    | DoCalc.Expr.sum S e => e.free \ S
+@DoCalc.Expr.Positive.eq_def : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (U : Finset V)
+  (x : DoCalc.Expr V),
+  DoCalc.Expr.Positive U x =
+    match x with
+    | DoCalc.Expr.prob Y Z X => Y ∪ Z ∪ X ⊆ Uᶜ
+    | DoCalc.Expr.one => True
+    | e₁.mul e₂ => DoCalc.Expr.Positive U e₁ ∧ DoCalc.Expr.Positive U e₂
+    | e₁.div e₂ => DoCalc.Expr.Positive U e₁ ∧ DoCalc.Expr.Positive U e₂
+    | DoCalc.Expr.sum S e => DoCalc.Expr.Positive U e
+def PearlDoCalculus.Ctf.tabGet : {n : ℕ} → Vector (Option ℕ) n → PearlDoCalculus.Ctf.SInterv (Fin n) :=
+fun {n} t v => t[v]
+def PearlDoCalculus.Ctf.tabAtom : {n : ℕ} → PearlDoCalculus.Ctf.SAtom (Fin n) → PearlDoCalculus.Ctf.SAtom (Fin n) :=
+fun {n} a =>
+  have t := Vector.ofFn a.sub;
+  { v := a.v, sub := PearlDoCalculus.Ctf.tabGet t, val := a.val }
+def PearlDoCalculus.Ctf.tabQ : {n : ℕ} → PearlDoCalculus.Ctf.SQuery (Fin n) → PearlDoCalculus.Ctf.SQuery (Fin n) :=
+fun {n} q => List.map PearlDoCalculus.Ctf.tabAtom q
+def PearlDoCalculus.Ctf.tabCopy : {n : ℕ} →
+  Fin n × PearlDoCalculus.Ctf.SInterv (Fin n) → Fin n × PearlDoCalculus.Ctf.SInterv (Fin n) :=
+fun {n} k =>
+  have t := Vector.ofFn k.2;
+  (k.1, PearlDoCalculus.Ctf.tabGet t)
+def PearlDoCalculus.Ctf.rwAtomT : {n : ℕ} →
+  PearlDoCalculus.DAG (Fin n) →
+    Finset (Fin n) →
+      PearlDoCalculus.Ctf.SQuery (Fin n) → PearlDoCalculus.Ctf.SAtom (Fin n) → PearlDoCalculus.Ctf.SAtom (Fin n) :=
+fun {n} G U E a =>
+  have b := PearlDoCalculus.Ctf.tabAtom { v := a.v, sub := PearlDoCalculus.Ctf.rwSub G U E a, val := a.val };
+  if a.sub a.v = Option.none ∧ PearlDoCalculus.Ctf.mergedN G E (Fintype.card (Fin n)) a.v a.sub b.sub = Bool.true then b
+  else a
+@PearlDoCalculus.Ctf.rwSeqT.eq_def : ∀ {n : ℕ} (G : PearlDoCalculus.DAG (Fin n)) (U : Finset (Fin n))
+  (fixed x x_1 : PearlDoCalculus.Ctf.SQuery (Fin n)),
+  PearlDoCalculus.Ctf.rwSeqT G U fixed x x_1 =
+    match x, x_1 with
+    | done, [] => done
+    | done, e :: rest =>
+      PearlDoCalculus.Ctf.rwSeqT G U fixed (done ++ [PearlDoCalculus.Ctf.rwAtomT G U (fixed ++ done ++ rest) e]) rest
+def PearlDoCalculus.Ctf.mergeStepT : {n : ℕ} →
+  PearlDoCalculus.DAG (Fin n) →
+    Finset (Fin n) →
+      PearlDoCalculus.Ctf.SQuery (Fin n) →
+        PearlDoCalculus.Ctf.SQuery (Fin n) → PearlDoCalculus.Ctf.SQuery (Fin n) × PearlDoCalculus.Ctf.SQuery (Fin n) :=
+fun {n} G U γ δ =>
+  have δ₁ := PearlDoCalculus.Ctf.rwSeqT G U [] [] δ;
+  have γ₁ := PearlDoCalculus.Ctf.rwSeqT G U δ₁ [] γ;
+  have δa := List.filter (PearlDoCalculus.Ctf.linkedA G γ₁ δ₁) δ₁;
+  if
+      Disjoint (PearlDoCalculus.Ctf.SQuery.reads G (γ₁ ++ δa))
+        (PearlDoCalculus.Ctf.SQuery.reads G (List.filter (fun e => !PearlDoCalculus.Ctf.linkedA G γ₁ δ₁ e) δ₁)) then
+    (γ₁, δa)
+  else (γ₁, δ₁)
+def PearlDoCalculus.Ctf.varsT : {n : ℕ} →
+  PearlDoCalculus.DAG (Fin n) →
+    Finset (Fin n) → PearlDoCalculus.Ctf.SQuery (Fin n) → Finset (Fin n × PearlDoCalculus.Ctf.SInterv (Fin n)) :=
+fun {n} G U q =>
+  (List.map (fun x => PearlDoCalculus.Ctf.tabCopy (x.1, x.2.1)) (PearlDoCalculus.Ctf.qvars G q)).toFinset.biUnion
+    fun k =>
+    Finset.image (fun w => PearlDoCalculus.Ctf.tabCopy (w, PearlDoCalculus.Ctf.minimize G k.2 w))
+      ({w ∈ PearlDoCalculus.Ctf.ancCut G (PearlDoCalculus.Ctf.Interv.dom k.2) k.1 | w ∉ U ∧ k.2 w = Option.none})
+def PearlDoCalculus.Ctf.test4K : {n : ℕ} →
+  PearlDoCalculus.DAG (Fin n) →
+    Finset (Fin n) →
+      Finset (Fin n × PearlDoCalculus.Ctf.SInterv (Fin n)) →
+        PearlDoCalculus.Ctf.SQuery (Fin n) →
+          PearlDoCalculus.Ctf.SQuery (Fin n) → PearlDoCalculus.Ctf.SAtom (Fin n) → Bool :=
+fun {n} G U K γ δ e =>
+  if hc : PearlDoCalculus.Ctf.copyOf G e ∈ K then
+    Decidable.decide (e.sub e.v = Option.none) &&
+        Decidable.decide (PearlDoCalculus.Ctf.copyOf G e ∉ PearlDoCalculus.Ctf.SQuery.copies G γ) &&
+      Computable.dsepSetB
+        (DoCalculus.cutOut (PearlDoCalculus.Ctf.twinG G U K) {Sum.inl ⟨PearlDoCalculus.Ctf.copyOf G e, hc⟩})
+        (PearlDoCalculus.Ctf.tSet
+          (PearlDoCalculus.Ctf.subSet K
+            ((PearlDoCalculus.Ctf.SQuery.copies G δ).erase (PearlDoCalculus.Ctf.copyOf G e))))
+        (PearlDoCalculus.Ctf.tSet
+          (PearlDoCalculus.Ctf.subSet K
+            (PearlDoCalculus.Ctf.SQuery.copies G γ \
+              (PearlDoCalculus.Ctf.SQuery.copies G δ).erase (PearlDoCalculus.Ctf.copyOf G e))))
+        {Sum.inl ⟨PearlDoCalculus.Ctf.copyOf G e, hc⟩}
+  else Bool.false
+@PearlDoCalculus.Ctf.idcRunMN.eq_def : ∀ {n : ℕ} (G : PearlDoCalculus.DAG (Fin n)) (U : Finset (Fin n)) (x : ℕ)
+  (x_1 x_2 : PearlDoCalculus.Ctf.SQuery (Fin n)),
+  PearlDoCalculus.Ctf.idcRunMN G U x x_1 x_2 =
+    match x, x_1, x_2 with
+    | 0, γ, δ =>
+      if PearlDoCalculus.Ctf.zeroQ G U δ = Bool.true then (Bool.true, [], [])
+      else
+        have γ' := PearlDoCalculus.Ctf.tabQ (PearlDoCalculus.Ctf.dropImplied G U γ δ);
+        if (PearlDoCalculus.Ctf.zeroQ G U (γ' ++ δ) || List.isEmpty γ') = Bool.true then (Bool.true, [], [])
+        else
+          have p := PearlDoCalculus.Ctf.mergeStepT G U γ' δ;
+          (PearlDoCalculus.Ctf.line5A G U p.1 p.2, p)
+    | m.succ, γ, δ =>
+      if PearlDoCalculus.Ctf.zeroQ G U δ = Bool.true then (Bool.true, [], [])
+      else
+        have γ' := PearlDoCalculus.Ctf.tabQ (PearlDoCalculus.Ctf.dropImplied G U γ δ);
+        if (PearlDoCalculus.Ctf.zeroQ G U (γ' ++ δ) || List.isEmpty γ') = Bool.true then (Bool.true, [], [])
+        else
+          have p := PearlDoCalculus.Ctf.mergeStepT G U γ' δ;
+          have K := PearlDoCalculus.Ctf.varsT G U (p.1 ++ p.2);
+          match List.find? (PearlDoCalculus.Ctf.test4K G U K p.1 p.2) p.2 with
+          | Option.some e =>
+            have s := PearlDoCalculus.Ctf.step4 G p.1 p.2 e;
+            PearlDoCalculus.Ctf.idcRunMN G U m (PearlDoCalculus.Ctf.tabQ s.1) (PearlDoCalculus.Ctf.tabQ s.2)
+          | Option.none => (PearlDoCalculus.Ctf.line5A G U p.1 p.2, p)
+def PearlDoCalculus.Ctf.idcRunM : {n : ℕ} →
+  PearlDoCalculus.DAG (Fin n) →
+    Finset (Fin n) →
+      PearlDoCalculus.Ctf.SQuery (Fin n) →
+        PearlDoCalculus.Ctf.SQuery (Fin n) →
+          Bool × PearlDoCalculus.Ctf.SQuery (Fin n) × PearlDoCalculus.Ctf.SQuery (Fin n) :=
+fun {n} G U γ δ =>
+  PearlDoCalculus.Ctf.idcRunMN G U (List.length δ) (PearlDoCalculus.Ctf.tabQ γ) (PearlDoCalculus.Ctf.tabQ δ)
+def PearlDoCalculus.Ctf.idcStarMT : {n : ℕ} →
+  PearlDoCalculus.DAG (Fin n) →
+    Finset (Fin n) → PearlDoCalculus.Ctf.SQuery (Fin n) → PearlDoCalculus.Ctf.SQuery (Fin n) → Bool :=
+fun {n} G U γ δ => (PearlDoCalculus.Ctf.idcRunM G U γ δ).1
+def Examples.RCounter.chain : PearlDoCalculus.DAG (Fin 4) :=
+{ edge := fun u v => u = 0 ∧ v = 1 ∨ u = 1 ∧ v = 2 ∨ u = 2 ∧ v = 3, decEdge := fun u v => instDecidableOr,
+  rank := fun v => ↑v, rank_strict_mono := Examples.RCounter.chain._proof_1 }
+def Examples.RCounter.chain03 : PearlDoCalculus.DAG (Fin 5) :=
+{ edge := fun u v => u = 0 ∧ v = 1 ∨ u = 1 ∧ v = 2 ∨ u = 2 ∧ v = 3 ∨ u = 4 ∧ (v = 0 ∨ v = 3),
+  decEdge := fun u v => instDecidableOr, rank := fun v => if v = 4 then 0 else ↑v + 1,
+  rank_strict_mono := Examples.RCounter.chain03._proof_1 }
+def Examples.RCounter.setAt : {V : Type} → [DecidableEq V] → V → ℕ → PearlDoCalculus.Ctf.SInterv V :=
+fun {V} [DecidableEq V] v n u => if u = v then Option.some n else Option.none
+def Examples.RCounter.gamma : {V : Type} → [DecidableEq V] → V → V → PearlDoCalculus.Ctf.SQuery V :=
+fun {V} [DecidableEq V] b d => [{ v := d, sub := Examples.RCounter.setAt b 0, val := 1 }]
+def Examples.RCounter.delta : {V : Type} → [DecidableEq V] → V → V → V → PearlDoCalculus.Ctf.SQuery V :=
+fun {V} [DecidableEq V] a b c =>
+  [{ v := b, sub := Examples.RCounter.setAt a 0, val := 0 }, { v := c, sub := Examples.RCounter.setAt a 0, val := 0 },
+    { v := c, sub := Examples.RCounter.setAt a 1, val := 1 }]
+structure Examples.RCounter.Shape {V : Type} [DecidableEq V] [Fintype V] (G : PearlDoCalculus.DAG V) (U : Finset V)
+  (a b c d : V) : Prop
+number of parameters: 9
+fields:
+  Examples.RCounter.Shape.root : ∀ u ∈ U, ∀ (w : V), ¬G.edge w u
+  Examples.RCounter.Shape.pb : ∀ (w : V), G.edge w b → w = a
+  Examples.RCounter.Shape.pc : ∀ (w : V), G.edge w c → w = b
+  Examples.RCounter.Shape.pd : ∀ (w : V), G.edge w d → w = c ∨ w ∈ U
+  Examples.RCounter.Shape.aU : a ∉ U
+  Examples.RCounter.Shape.bU : b ∉ U
+  Examples.RCounter.Shape.cU : c ∉ U
+  Examples.RCounter.Shape.dU : d ∉ U
+  Examples.RCounter.Shape.ab : a ≠ b
+  Examples.RCounter.Shape.ac : a ≠ c
+  Examples.RCounter.Shape.bc : b ≠ c
+  Examples.RCounter.Shape.bd : b ≠ d
+  Examples.RCounter.Shape.cd : c ≠ d
+constructor:
+  Examples.RCounter.Shape.mk {V : Type} [DecidableEq V] [Fintype V] {G : PearlDoCalculus.DAG V} {U : Finset V}
+    {a b c d : V} (root : ∀ u ∈ U, ∀ (w : V), ¬G.edge w u) (pb : ∀ (w : V), G.edge w b → w = a)
+    (pc : ∀ (w : V), G.edge w c → w = b) (pd : ∀ (w : V), G.edge w d → w = c ∨ w ∈ U) (aU : a ∉ U) (bU : b ∉ U)
+    (cU : c ∉ U) (dU : d ∉ U) (ab : a ≠ b) (ac : a ≠ c) (bc : b ≠ c) (bd : b ≠ d) (cd : c ≠ d) :
+    Examples.RCounter.Shape G U a b c d
+@[reducible] def Examples.RCounter.Cop : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V → Finset V → V → V → V → V → Finset (V × PearlDoCalculus.Ctf.SInterv V) :=
+fun {V} [DecidableEq V] [Fintype V] G U a b c d =>
+  PearlDoCalculus.Ctf.vars G U (Examples.RCounter.gamma b d ++ Examples.RCounter.delta a b c)
+structure Examples.RCounter.Facts {V : Type} [DecidableEq V] [Fintype V] (G : PearlDoCalculus.DAG V) (U : Finset V)
+  (a b c d : V) : Prop
+number of parameters: 9
+fields:
+  Examples.RCounter.Facts.kd : (d, Examples.RCounter.setAt b 0) ∈ Examples.RCounter.Cop G U a b c d
+  Examples.RCounter.Facts.kc : (c, Examples.RCounter.setAt b 0) ∈ Examples.RCounter.Cop G U a b c d
+  Examples.RCounter.Facts.kb0 : (b, Examples.RCounter.setAt a 0) ∈ Examples.RCounter.Cop G U a b c d
+  Examples.RCounter.Facts.kb1 : (b, Examples.RCounter.setAt a 1) ∈ Examples.RCounter.Cop G U a b c d
+  Examples.RCounter.Facts.kc0 : (c, Examples.RCounter.setAt a 0) ∈ Examples.RCounter.Cop G U a b c d
+  Examples.RCounter.Facts.kc1 : (c, Examples.RCounter.setAt a 1) ∈ Examples.RCounter.Cop G U a b c d
+  Examples.RCounter.Facts.eb : PearlDoCalculus.Ctf.copyOf G { v := b, sub := Examples.RCounter.setAt a 0, val := 0 } =
+      (b, Examples.RCounter.setAt a 0)
+  Examples.RCounter.Facts.ec0 : PearlDoCalculus.Ctf.copyOf G { v := c, sub := Examples.RCounter.setAt a 0, val := 0 } =
+      (c, Examples.RCounter.setAt a 0)
+  Examples.RCounter.Facts.ec1 : PearlDoCalculus.Ctf.copyOf G { v := c, sub := Examples.RCounter.setAt a 1, val := 1 } =
+      (c, Examples.RCounter.setAt a 1)
+  Examples.RCounter.Facts.ed : PearlDoCalculus.Ctf.copyOf G { v := d, sub := Examples.RCounter.setAt b 0, val := 1 } =
+      (d, Examples.RCounter.setAt b 0)
+  Examples.RCounter.Facts.m1 : PearlDoCalculus.Ctf.minimize G (Examples.RCounter.setAt b 0) c =
+      Examples.RCounter.setAt b 0
+  Examples.RCounter.Facts.m2 : PearlDoCalculus.Ctf.minimize G (Examples.RCounter.setAt a 1) b =
+      Examples.RCounter.setAt a 1
+  Examples.RCounter.Facts.bc : b ∈ G.parents c
+  Examples.RCounter.Facts.cd : c ∈ G.parents d
+  Examples.RCounter.Facts.imp : PearlDoCalculus.Ctf.impliedB G U ([] ++ [] ++ Examples.RCounter.delta a b c)
+        { v := d, sub := Examples.RCounter.setAt b 0, val := 1 } =
+      Bool.false
+  Examples.RCounter.Facts.z1 : PearlDoCalculus.Ctf.zeroQ G U (Examples.RCounter.delta a b c) = Bool.false
+  Examples.RCounter.Facts.z2 : PearlDoCalculus.Ctf.zeroQ G U
+        (Examples.RCounter.gamma b d ++ Examples.RCounter.delta a b c) =
+      Bool.false
+  Examples.RCounter.Facts.ck1 : PearlDoCalculus.Ctf.ctfCheck G U (Examples.RCounter.delta a b c) = Bool.false
+  Examples.RCounter.Facts.ck2 : PearlDoCalculus.Ctf.ctfCheck G U
+        (Examples.RCounter.gamma b d ++ Examples.RCounter.delta a b c) =
+      Bool.false
+constructor:
+  Examples.RCounter.Facts.mk {V : Type} [DecidableEq V] [Fintype V] {G : PearlDoCalculus.DAG V} {U : Finset V}
+    {a b c d : V} (kd : (d, Examples.RCounter.setAt b 0) ∈ Examples.RCounter.Cop G U a b c d)
+    (kc : (c, Examples.RCounter.setAt b 0) ∈ Examples.RCounter.Cop G U a b c d)
+    (kb0 : (b, Examples.RCounter.setAt a 0) ∈ Examples.RCounter.Cop G U a b c d)
+    (kb1 : (b, Examples.RCounter.setAt a 1) ∈ Examples.RCounter.Cop G U a b c d)
+    (kc0 : (c, Examples.RCounter.setAt a 0) ∈ Examples.RCounter.Cop G U a b c d)
+    (kc1 : (c, Examples.RCounter.setAt a 1) ∈ Examples.RCounter.Cop G U a b c d)
+    (eb :
+      PearlDoCalculus.Ctf.copyOf G { v := b, sub := Examples.RCounter.setAt a 0, val := 0 } =
+        (b, Examples.RCounter.setAt a 0))
+    (ec0 :
+      PearlDoCalculus.Ctf.copyOf G { v := c, sub := Examples.RCounter.setAt a 0, val := 0 } =
+        (c, Examples.RCounter.setAt a 0))
+    (ec1 :
+      PearlDoCalculus.Ctf.copyOf G { v := c, sub := Examples.RCounter.setAt a 1, val := 1 } =
+        (c, Examples.RCounter.setAt a 1))
+    (ed :
+      PearlDoCalculus.Ctf.copyOf G { v := d, sub := Examples.RCounter.setAt b 0, val := 1 } =
+        (d, Examples.RCounter.setAt b 0))
+    (m1 : PearlDoCalculus.Ctf.minimize G (Examples.RCounter.setAt b 0) c = Examples.RCounter.setAt b 0)
+    (m2 : PearlDoCalculus.Ctf.minimize G (Examples.RCounter.setAt a 1) b = Examples.RCounter.setAt a 1)
+    (bc : b ∈ G.parents c) (cd : c ∈ G.parents d)
+    (imp :
+      PearlDoCalculus.Ctf.impliedB G U ([] ++ [] ++ Examples.RCounter.delta a b c)
+          { v := d, sub := Examples.RCounter.setAt b 0, val := 1 } =
+        Bool.false)
+    (z1 : PearlDoCalculus.Ctf.zeroQ G U (Examples.RCounter.delta a b c) = Bool.false)
+    (z2 : PearlDoCalculus.Ctf.zeroQ G U (Examples.RCounter.gamma b d ++ Examples.RCounter.delta a b c) = Bool.false)
+    (ck1 : PearlDoCalculus.Ctf.ctfCheck G U (Examples.RCounter.delta a b c) = Bool.false)
+    (ck2 :
+      PearlDoCalculus.Ctf.ctfCheck G U (Examples.RCounter.gamma b d ++ Examples.RCounter.delta a b c) = Bool.false) :
+    Examples.RCounter.Facts G U a b c d
+def Examples.MergeRewrite.emp : PearlDoCalculus.Ctf.SInterv (Fin 5) :=
+fun x => Option.none
+def Examples.MergeRewrite.s01 : PearlDoCalculus.Ctf.SInterv (Fin 4) :=
+fun u => if u = 0 then Option.some 0 else if u = 1 then Option.some 1 else Option.none
+def Examples.MergeRewrite.med3 : PearlDoCalculus.DAG (Fin 4) :=
+{ edge := fun u v => u = 0 ∧ v = 1 ∨ u = 0 ∧ v = 2 ∨ u = 1 ∧ v = 2 ∨ u = 2 ∧ v = 3,
+  decEdge := fun u v => instDecidableOr, rank := fun v => ↑v, rank_strict_mono := Examples.MergeRewrite.med3._proof_1 }
+def Examples.MergeRewrite.γ1 : PearlDoCalculus.Ctf.SQuery (Fin 5) :=
+[{ v := 0, sub := Examples.MergeRewrite.emp, val := 1 }, { v := 3, sub := Examples.MergeRewrite.emp, val := 1 }]
+def Examples.MergeRewrite.δ1 : PearlDoCalculus.Ctf.SQuery (Fin 5) :=
+[{ v := 2, sub := Examples.RCounter.setAt 0 1, val := 0 }, { v := 2, sub := Examples.RCounter.setAt 1 0, val := 1 }]
+def Examples.MergeRewrite.γ2 : PearlDoCalculus.Ctf.SQuery (Fin 4) :=
+[{ v := 1, sub := Examples.RCounter.setAt 0 0, val := 1 }, { v := 3, sub := Examples.RCounter.setAt 0 0, val := 1 }]
+def Examples.MergeRewrite.δ2 : PearlDoCalculus.Ctf.SQuery (Fin 4) :=
+[{ v := 2, sub := Examples.MergeRewrite.s01, val := 1 }, { v := 2, sub := Examples.RCounter.setAt 1 0, val := 0 }]
+def Examples.DeltaSplit.g15 : PearlDoCalculus.DAG (Fin 6) :=
+{
+  edge := fun u v =>
+    u = 0 ∧ v = 1 ∨
+      u = 1 ∧ v = 2 ∨ u = 0 ∧ v = 3 ∨ u = 1 ∧ v = 3 ∨ u = 2 ∧ v = 3 ∨ u = 4 ∧ (v = 0 ∨ v = 2) ∨ u = 5 ∧ (v = 1 ∨ v = 3),
+  decEdge := fun u v => instDecidableOr, rank := fun v => if v = 4 ∨ v = 5 then 0 else ↑v + 1,
+  rank_strict_mono := Examples.DeltaSplit.g15._proof_1 }
+def Examples.DeltaSplit.U15 : Finset (Fin 6) :=
+{4, 5}
+def Examples.DeltaSplit.emp : PearlDoCalculus.Ctf.SInterv (Fin 6) :=
+fun x => Option.none
+def Examples.DeltaSplit.s3 : ℕ → PearlDoCalculus.Ctf.SInterv (Fin 6) :=
+fun b u => if u = 0 then Option.some b else if u = 1 then Option.some 0 else Option.none
+def Examples.DeltaSplit.s3' : ℕ → PearlDoCalculus.Ctf.SInterv (Fin 6) :=
+fun b u =>
+  if u = 0 then Option.some b else if u = 1 then Option.some 0 else if u = 2 then Option.some 0 else Option.none
+def Examples.DeltaSplit.gamma15 : ℕ → PearlDoCalculus.Ctf.SQuery (Fin 6) :=
+fun a => [{ v := 0, sub := Examples.DeltaSplit.emp, val := a }]
+def Examples.DeltaSplit.delta15 : ℕ → ℕ → PearlDoCalculus.Ctf.SQuery (Fin 6) :=
+fun a b =>
+  [{ v := 1, sub := Examples.RCounter.setAt 0 a, val := 0 }, { v := 2, sub := Examples.RCounter.setAt 0 a, val := 0 },
+    { v := 3, sub := Examples.DeltaSplit.s3 b, val := 0 }]
+def Examples.DeltaSplit.E1 : ℕ → PearlDoCalculus.Ctf.SQuery (Fin 6) :=
+fun a =>
+  [{ v := 1, sub := Examples.RCounter.setAt 0 a, val := 0 }, { v := 2, sub := Examples.RCounter.setAt 0 a, val := 0 }]
+def Examples.DeltaSplit.E2 : ℕ → PearlDoCalculus.Ctf.SQuery (Fin 6) :=
+fun a => [{ v := 1, sub := Examples.RCounter.setAt 0 a, val := 0 }]
+def Examples.DeltaSplit.deltaA : PearlDoCalculus.Ctf.SQuery (Fin 6) :=
+[{ v := 2, sub := Examples.RCounter.setAt 1 0, val := 0 }]
+def Examples.DeltaSplit.deltaB : ℕ → ℕ → PearlDoCalculus.Ctf.SQuery (Fin 6) :=
+fun a b =>
+  [{ v := 1, sub := Examples.RCounter.setAt 0 a, val := 0 }, { v := 3, sub := Examples.DeltaSplit.s3' b, val := 0 }]
+@DoCalc.docalc_triangle : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U X Y : Finset V),
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    X ⊆ Uᶜ →
+      Y ⊆ Uᶜ →
+        (∀ y ∈ Y, y ∉ X) →
+          [IdAlgo.idCheck G U X Y = Bool.true,
+              ∀ (α : V → Type) [∀ (v : V), Nonempty (α v)], Identification.Identifiable G α Uᶜ X Y,
+              ∃ e, e.DoFree ∧ e.vars ⊆ Uᶜ ∧ DoCalc.Derives G U (DoCalc.Expr.query Y X) e].TFAE
+@Idc.idcCheck_iff : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U X Y W : Finset V),
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    X ⊆ Uᶜ →
+      Y ⊆ Uᶜ →
+        W ⊆ Uᶜ →
+          Disjoint Y X →
+            Disjoint Y W →
+              Disjoint X W →
+                (Idc.idcCheck G U X Y W = Bool.true ↔
+                  ∀ (α : V → Type) [∀ (v : V), Nonempty (α v)], Idc.IdentifiableCond G α Uᶜ X Y ∅ W)
+@PearlDoCalculus.Ctf.idcStarMT_eq : ∀ {n : ℕ} (G : PearlDoCalculus.DAG (Fin n)) (U : Finset (Fin n))
+  (γ δ : PearlDoCalculus.Ctf.SQuery (Fin n)),
+  PearlDoCalculus.Ctf.idcStarMT G U γ δ = PearlDoCalculus.Ctf.idcStarM G U γ δ
+Examples.RCounter.idcStarA_chain : PearlDoCalculus.Ctf.idcStarA Examples.RCounter.chain ∅ (Examples.RCounter.gamma 1 3)
+    (Examples.RCounter.delta 0 1 2) =
+  Bool.false
+Examples.RCounter.residual_chain : PearlDoCalculus.Ctf.Residual Examples.RCounter.chain ∅
+  (PearlDoCalculus.Ctf.line5Pair Examples.RCounter.chain ∅ (Examples.RCounter.gamma 1 3)
+      (Examples.RCounter.delta 0 1 2)).1
+  (PearlDoCalculus.Ctf.line5Pair Examples.RCounter.chain ∅ (Examples.RCounter.gamma 1 3)
+      (Examples.RCounter.delta 0 1 2)).2
+Examples.RCounter.identifiable_chain : PearlDoCalculus.Ctf.IdcAll Examples.RCounter.chain ∅
+  (Examples.RCounter.gamma 1 3) (Examples.RCounter.delta 0 1 2)
+Examples.RCounter.idcStarA_chain03 : PearlDoCalculus.Ctf.idcStarA Examples.RCounter.chain03 {4}
+    (Examples.RCounter.gamma 1 3) (Examples.RCounter.delta 0 1 2) =
+  Bool.false
+Examples.RCounter.residual_chain03 : PearlDoCalculus.Ctf.Residual Examples.RCounter.chain03 {4}
+  (PearlDoCalculus.Ctf.line5Pair Examples.RCounter.chain03 {4} (Examples.RCounter.gamma 1 3)
+      (Examples.RCounter.delta 0 1 2)).1
+  (PearlDoCalculus.Ctf.line5Pair Examples.RCounter.chain03 {4} (Examples.RCounter.gamma 1 3)
+      (Examples.RCounter.delta 0 1 2)).2
+Examples.RCounter.identifiable_chain03 : PearlDoCalculus.Ctf.IdcAll Examples.RCounter.chain03 {4}
+  (Examples.RCounter.gamma 1 3) (Examples.RCounter.delta 0 1 2)
+Examples.RCounter.shape_chain : Examples.RCounter.Shape Examples.RCounter.chain ∅ 0 1 2 3
+Examples.RCounter.facts_chain : Examples.RCounter.Facts Examples.RCounter.chain ∅ 0 1 2 3
+Examples.RCounter.shape_chain03 : Examples.RCounter.Shape Examples.RCounter.chain03 {4} 0 1 2 3
+Examples.RCounter.facts_chain03 : Examples.RCounter.Facts Examples.RCounter.chain03 {4} 0 1 2 3
+@Examples.RCounter.possible : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} {a b c d : V},
+  Examples.RCounter.Shape G U a b c d →
+    Examples.RCounter.Facts G U a b c d →
+      ∃ β x x_1 ι M,
+        (∀ (x_2 : PearlDoCalculus.DAG.CausalModel.Assignment Uᶜ), (M.toCM.marginal Uᶜ) x_2 ≠ 0) ∧
+          PearlDoCalculus.Ctf.prob M ((Examples.RCounter.gamma b d ++ Examples.RCounter.delta a b c).instF ι.val) ≠ 0
+@Examples.RCounter.holds_joint_iff : ∀ {V : Type} [inst : DecidableEq V] {α : V → Type} [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V} {a b c d : V},
+  Examples.RCounter.Shape G U a b c d →
+    ∀ (f : (v : V) → ℕ → α v) (r : PearlDoCalculus.Ctf.Profile G α),
+      PearlDoCalculus.Ctf.Holds r ((Examples.RCounter.gamma b d ++ Examples.RCounter.delta a b c).instF f) ↔
+        PearlDoCalculus.Ctf.Holds r ((Examples.RCounter.gamma c d).instF f) ∧
+          PearlDoCalculus.Ctf.Holds r ((Examples.RCounter.delta a b c).instF f)
+@Examples.RCounter.cond_eq : ∀ {V : Type} [inst : DecidableEq V] {α : V → Type} [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V} {a b c d : V} [(v : V) → Fintype (α v)] [(v : V) → DecidableEq (α v)],
+  Examples.RCounter.Shape G U a b c d →
+    ∀ (f : (v : V) → ℕ → α v) (M : PearlDoCalculus.Ctf.SCM G α),
+      PearlDoCalculus.Ctf.prob M ((Examples.RCounter.delta a b c).instF f) ≠ 0 →
+        PearlDoCalculus.Ctf.prob M ((Examples.RCounter.gamma b d ++ Examples.RCounter.delta a b c).instF f) /
+            PearlDoCalculus.Ctf.prob M ((Examples.RCounter.delta a b c).instF f) =
+          PearlDoCalculus.Ctf.prob M ((Examples.RCounter.gamma c d).instF f)
+@Examples.MergeRewrite.merged_b11 : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V} {a b c d : V},
+  Examples.RCounter.Shape G U a b c d →
+    PearlDoCalculus.Ctf.Merged G (Examples.RCounter.delta a b c) d (Examples.RCounter.setAt b 0)
+      (Examples.RCounter.setAt c 0)
+Examples.IdcStarANo.idcStarA_s1 : PearlDoCalculus.Ctf.idcStarA Examples.RCounter.chain03 {4} Examples.MergeRewrite.γ1
+    Examples.MergeRewrite.δ1 =
+  Bool.false
+Examples.IdcStarANo.residual_s1 : PearlDoCalculus.Ctf.Residual Examples.RCounter.chain03 {4}
+  (PearlDoCalculus.Ctf.line5Pair Examples.RCounter.chain03 {4} Examples.MergeRewrite.γ1 Examples.MergeRewrite.δ1).1
+  (PearlDoCalculus.Ctf.line5Pair Examples.RCounter.chain03 {4} Examples.MergeRewrite.γ1 Examples.MergeRewrite.δ1).2
+Examples.MergeRewrite.identifiable_s1 : PearlDoCalculus.Ctf.IdcAll Examples.RCounter.chain03 {4}
+  Examples.MergeRewrite.γ1 Examples.MergeRewrite.δ1
+Examples.IdcStarANo.idcStarA_s2 : PearlDoCalculus.Ctf.idcStarA Examples.MergeRewrite.med3 ∅ Examples.MergeRewrite.γ2
+    Examples.MergeRewrite.δ2 =
+  Bool.false
+Examples.IdcStarANo.residual_s2 : PearlDoCalculus.Ctf.Residual Examples.MergeRewrite.med3 ∅
+  (PearlDoCalculus.Ctf.line5Pair Examples.MergeRewrite.med3 ∅ Examples.MergeRewrite.γ2 Examples.MergeRewrite.δ2).1
+  (PearlDoCalculus.Ctf.line5Pair Examples.MergeRewrite.med3 ∅ Examples.MergeRewrite.γ2 Examples.MergeRewrite.δ2).2
+Examples.MergeRewrite.identifiable_s2 : PearlDoCalculus.Ctf.IdcAll Examples.MergeRewrite.med3 ∅ Examples.MergeRewrite.γ2
+  Examples.MergeRewrite.δ2
+Examples.IdcStarANo.idcStarA_01 : PearlDoCalculus.Ctf.idcStarA Examples.DeltaSplit.g15 Examples.DeltaSplit.U15
+    (Examples.DeltaSplit.gamma15 0) (Examples.DeltaSplit.delta15 0 1) =
+  Bool.false
+Examples.IdcStarANo.residual_01 : PearlDoCalculus.Ctf.Residual Examples.DeltaSplit.g15 Examples.DeltaSplit.U15
+  (PearlDoCalculus.Ctf.line5Pair Examples.DeltaSplit.g15 Examples.DeltaSplit.U15 (Examples.DeltaSplit.gamma15 0)
+      (Examples.DeltaSplit.delta15 0 1)).1
+  (PearlDoCalculus.Ctf.line5Pair Examples.DeltaSplit.g15 Examples.DeltaSplit.U15 (Examples.DeltaSplit.gamma15 0)
+      (Examples.DeltaSplit.delta15 0 1)).2
+Examples.DeltaSplit.identifiable_01 : PearlDoCalculus.Ctf.IdcAll Examples.DeltaSplit.g15 Examples.DeltaSplit.U15
+  (Examples.DeltaSplit.gamma15 0) (Examples.DeltaSplit.delta15 0 1)
+Examples.IdcStarANo.idcStarA_10 : PearlDoCalculus.Ctf.idcStarA Examples.DeltaSplit.g15 Examples.DeltaSplit.U15
+    (Examples.DeltaSplit.gamma15 1) (Examples.DeltaSplit.delta15 1 0) =
+  Bool.false
+Examples.IdcStarANo.residual_10 : PearlDoCalculus.Ctf.Residual Examples.DeltaSplit.g15 Examples.DeltaSplit.U15
+  (PearlDoCalculus.Ctf.line5Pair Examples.DeltaSplit.g15 Examples.DeltaSplit.U15 (Examples.DeltaSplit.gamma15 1)
+      (Examples.DeltaSplit.delta15 1 0)).1
+  (PearlDoCalculus.Ctf.line5Pair Examples.DeltaSplit.g15 Examples.DeltaSplit.U15 (Examples.DeltaSplit.gamma15 1)
+      (Examples.DeltaSplit.delta15 1 0)).2
+Examples.DeltaSplit.identifiable_10 : PearlDoCalculus.Ctf.IdcAll Examples.DeltaSplit.g15 Examples.DeltaSplit.U15
+  (Examples.DeltaSplit.gamma15 1) (Examples.DeltaSplit.delta15 1 0)
+Examples.DeltaSplit.merged_v2 : ∀ (a : ℕ),
+  PearlDoCalculus.Ctf.Merged Examples.DeltaSplit.g15 (Examples.DeltaSplit.E2 a) 2 (Examples.RCounter.setAt 0 a)
+    (Examples.RCounter.setAt 1 0)
+Examples.DeltaSplit.merged_v3 : ∀ (a b : ℕ),
+  PearlDoCalculus.Ctf.Merged Examples.DeltaSplit.g15 (Examples.DeltaSplit.E1 a) 3 (Examples.DeltaSplit.s3 b)
+    (Examples.DeltaSplit.s3' b)
+Examples.DeltaSplit.holds_delta15 : ∀ (a b : ℕ) (β : Fin 6 → Type) (f : (v : Fin 6) → ℕ → β v)
+  (r : PearlDoCalculus.Ctf.Profile Examples.DeltaSplit.g15 β),
+  PearlDoCalculus.Ctf.Holds r ((Examples.DeltaSplit.delta15 a b).instF f) ↔
+    PearlDoCalculus.Ctf.Holds r ((Examples.DeltaSplit.deltaA ++ Examples.DeltaSplit.deltaB a b).instF f)
+'DoCalc.docalc_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Idc.idcCheck_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcStarMT_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.idcStarA_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.residual_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.identifiable_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.idcStarA_chain03' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.residual_chain03' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.identifiable_chain03' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.shape_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.facts_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.shape_chain03' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.facts_chain03' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.possible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.holds_joint_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.RCounter.cond_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.MergeRewrite.merged_b11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.IdcStarANo.idcStarA_s1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.IdcStarANo.residual_s1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.MergeRewrite.identifiable_s1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.IdcStarANo.idcStarA_s2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.IdcStarANo.residual_s2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.MergeRewrite.identifiable_s2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.IdcStarANo.idcStarA_01' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.IdcStarANo.residual_01' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.DeltaSplit.identifiable_01' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.IdcStarANo.idcStarA_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.IdcStarANo.residual_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.DeltaSplit.identifiable_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.DeltaSplit.merged_v2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.DeltaSplit.merged_v3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.DeltaSplit.holds_delta15' depends on axioms: [propext, Classical.choice, Quot.sound]

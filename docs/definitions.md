@@ -22,8 +22,8 @@ For each core definition it gives:
 
 The Lean quotations leave out the doc comments, which are in the files. Most quoted
 definitions are also frozen: their printed form is compared on every commit with
-`verification/public_statements.txt`, `verification/statements_phase*.txt` and
-`verification/statements_guide.txt` (by
+`verification/public_statements.txt`, `verification/statements_phase*.txt`,
+`verification/statements_guide.txt` and `verification/statements_guide2.txt` (by
 `scripts/check.sh` and `scripts/check_phases.sh`). So the quotations here cannot drift
 silently from the statements the theorems use. The line numbers can drift, though, when
 a file is edited.
