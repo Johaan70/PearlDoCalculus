@@ -2620,7 +2620,12 @@ checked, so `idcStarA_exact` needs no such hypothesis; for `idcStarM` it is the 
   the joint at line 5 `zeroQ`; 36 s]. A fix, if wanted, is to run line 3 again after M (a YES
   is then sound by `idcCond_of_zeroQ_joint`); this unit does not change `idcStarM`.
 
-**Check C5** (`.github/workflows/lean-cross-m.yml`, by hand only; not run). Like C3 for
+**Check C5: complete since v4.445.** All 38 817 queries agree, 0 disagree, 0 timeout, 0 skipped,
+0 error (last run 50541979145; the result and its scope: C10.5). On D12 line 4 moves no event
+after M, so C5 never exercises `idcStarM`'s second round. The rest of this section is as written at
+v4.434, before the first run.
+
+The check (`.github/workflows/lean-cross-m.yml`, by hand only). Like C3 for
 `idcStarA`: Lean's `idcStarM` (`#eval`) on every query of D12 against its port
 (`phase4b_b14.run`), the class of a NO read from `line5PairM`.
 `verification/phase4b_cross_full.py` takes `--decider m` (default a, C3 as before); each shard
@@ -2688,10 +2693,15 @@ was missing.
   checked on D12 only.
 * **No proof.** R_M.1 has the same gap as R (B5, B7, B8: case D, conjecture R′); the merges
   remove B11's and B15's counterexamples, not the gap in the proof.
-* **C5 has not run**: that Lean's `idcStarM` agrees with the port is checked on 22 queries
-  (B14.5) and the 7 of B14.8's tests. The searches use the port.
+* **The searches use the port.** That Lean's `idcStarM` agrees with it is checked on all of D12
+  (C5, complete since v4.445, C10.5), but not on B10's four-vertex queries, apart from the known
+  suspects of B14.5; and on D12 never in a second round.
 
-### B14.10 Check C6: the chained reruns (v4.435)
+### B14.10 Check C6: the chained reruns (v4.435; retired at v4.445)
+
+**Retired.** The chain stopped at run #14 with 13 752 queries left; C10 replaced it and settled
+them (C10.5). Do not start it again. What to do with the workflows: C10.6. The text below is the
+record of v4.435.
 
 **C5's first three runs** (started by the owner on 15 December, ended 16 December, all jobs
 green; report artifacts `lean-cross-m-report` kept until 15 March 2027):
@@ -3113,6 +3123,9 @@ Asked by the owner (v4.443), after two rounds of the chain (C6) lost shards. Fil
 step of `lean-cross-m.yml`. No Lean, no workflow started. Marks: **[proved in Lean]**, **[argued]**,
 **[checked]** (by a script, here), **[reported]** (the owner's runs), **[unchecked]**.
 
+*Since v4.445 C5 is complete (C10.5), so nothing is left and the coverage below is history. The
+finding on line 4 after M (C9.2) still limits what C5 shows.*
+
 ### Verdict
 
 * **C3 alone covers the class of none of the left queries.** C3 ran `idcStarA`, never
@@ -3296,8 +3309,9 @@ No Lean and no harness in the repository; no workflow started; no exact list of 
 ## C10: the tabled `idcStarM`, for the queries C5 has left
 
 Asked by the owner (v4.444) after C9. Files: `Ctf/IdcTable` (Lean), `--tabled` and `--targets` in
-`verification/phase4b_cross_full.py`, and the workflow `lean-cross-m-tabled.yml`. **Not run on
-GitHub.** Marks as in C9.
+`verification/phase4b_cross_full.py`, and the workflow `lean-cross-m-tabled.yml`. **Run by the owner
+on 19 December 2026: all 13 752 agree, and C5 is complete (C10.5).** C10.1 to C10.4 are as written
+before the run. Marks as in C9.
 
 ### Verdict
 
@@ -3379,6 +3393,73 @@ One Lean process at a time, `MemoryMax=2500M`, `nice -n 19`, `LEAN_NUM_THREADS=1
 
 The short test should end green with "C5 OK (incomplete ...)", 25 075 agree and 13 742 skipped or timed
 out, if C9's numbers are right.
+
+### C10.5 The result: C5 is complete (the owner's run; v4.445)
+
+Two runs of `lean-cross-m-tabled.yml`, both on `v4.444` (`49d7fad`), 19 December 2026. The figures
+are the owner's [reported]; the runs' public annotations give the same totals [checked], but
+not the split by class nor the targeted queries.
+
+| run | id | inputs | result |
+|---|---|---|---|
+| #1 | 50540527553 | the short test of C10.4 | 10 settled, all agree; 25 075 agree in all, 13 742 left |
+| #2 | 50541979145 | shards 20, limit 0, timeout 3600, budget 300, `rerun` = the nine ids and #1's | 13 742 agree, 0 disagree, 0 timeout, 0 skipped, 0 error |
+
+**C5 over the whole corpus**, all the runs merged: "C5 OK (complete, the whole corpus)".
+
+| port's class | queries | agree | disagree | timeout | skipped | error |
+|---|---|---|---|---|---|---|
+| YES | 13 656 | 13 656 | 0 | 0 | 0 | 0 |
+| L1 | 16 779 | 16 779 | 0 | 0 | 0 | 0 |
+| L2 | 163 | 163 | 0 | 0 | 0 | 0 |
+| residual | 8 219 | 8 219 | 0 | 0 | 0 | 0 |
+| all | 38 817 | 38 817 | 0 | 0 | 0 | 0 |
+
+* **How they were evaluated**: 25 065 by the library's `idcStarM` itself (`lean-cross-m.yml`), and 13 752
+  with tables (22 shard files: 2 of the short test, 20 of the run), which is `idcStarM` by
+  `idcStarMT_eq`.
+* **The targeted queries** (C10.2): 2 392 among the 13 752, all agree. That is the exact count, from
+  the runs' reports; C9's reconstruction gave 1 942 + 381 = 2 323.
+* Run #2 took 13 minutes from start to end, set-up included.
+
+**What it shows.** On every query of D12, Lean's `idcStarM` gives the port's class: YES, or for a NO
+the class of `line5PairM`. So what D12 says of the port's classes holds for Lean's `idcStarM`. C9's
+premise H(q) is no longer needed for any class, and the 457 YES queries that nothing covered (C9.3)
+are covered.
+
+**What it does not show.**
+* **The second round of `idcStarM` is never exercised.** On D12, line 4 moves no event after M, on any
+  of the 38 817 queries [checked, port] (C9.2): M rewrites and drops first what line 4 would have
+  moved. So every query ends in round one. `test4` is tested after M only where it fails, and
+  the branch `some e` of `idcStarMN` and `line5PairMN` (`step4` after M, then a new round) not at all.
+  C5 is no evidence that Lean and the port agree there. The soundness of that branch does not rest
+  on C5: `idcStarM_sound` is proved for every input. C3 does use `test4` and `step4`, in `idcStarA`,
+  which moves an event at line 4 on 3 620 queries.
+* **C5 compares classes, not steps.** That Lean moves no event after M is the port's finding; C5
+  did not look at it in Lean.
+* **Nothing about conjecture R_M, and nothing beyond D12.** C5 compares two programs. B10's searches on
+  four vertices use the port, on queries outside D12.
+* It relies on Lean's evaluator (`#eval`), not on the kernel, as C3 does.
+
+### C10.6 The C6 chain is retired; the two workflows (v4.445)
+
+**The chain (C6, B14.10) is retired**, replaced by C10: nothing is left for it to run. Nothing has
+been removed; the owner decides. The recommendations:
+
+* **`lean-cross-m.yml`: keep.** It is the only way to run C5 from the beginning:
+  `lean-cross-m-tabled.yml` needs the report of an earlier run, and takes only what that run left.
+  It also evaluates the library's `idcStarM` with no table. If it is started again, give
+  `rounds` 0: the default is 8, so a rerun, or a first run with `parts` 1, would still start the
+  chain. If the owner wants the chain gone from the code, the job `chain`, the input `rounds` and the
+  command `next` of `phase4b_cross_full.py` can go in one step of their own.
+* **"C6 test starter (temporary)" (`c6-test.yml`): remove.** The file is already gone: it is in no
+  branch on GitHub [checked], so nothing can start it and there is nothing to delete in the repository.
+  GitHub still lists the workflow because its two runs exist (49833621490 and 49836421863, 16 December);
+  deleting those two under Actions should take it off the list [unchecked]. The four test runs that
+  B14.10 cites (#5 to #8 of `lean-cross-m.yml`) are other runs, and should stay.
+
+The artifacts of run #2 (`lean-cross-m-report`, and the earlier reports in `lean-cross-m-previous`)
+are kept until 19 March 2027.
 
 ## Progress
 
@@ -4080,3 +4161,10 @@ out, if C9's numbers are right.
     the targeted queries, then the rest; C5's file format, merged with the earlier reports.
   * `lean-cross-m-tabled.yml` (by hand only, not run): the queries the given runs left.
     `lean-cross-m.yml` unchanged. Estimate for all 13 752: 2 to 3 processor-hours.
+* `v4.445`, unit C11: **check C5 is complete** (the owner's run 50541979145; section C10.5).
+  * Lean's `idcStarM` agrees with its port on all 38 817 queries of D12: YES 13 656, L1 16 779, L2 163,
+    residual 8 219; 0 disagree, 0 timeout, 0 skipped, 0 error. 13 752 of them were evaluated with
+    tables, 2 392 of those targeted.
+  * Scope: on D12 line 4 moves no event after M, so C5 never exercises `idcStarM`'s second round.
+  * The C6 chain is retired. Recommended: keep `lean-cross-m.yml`, remove the rest of the temporary
+    "C6 test starter" (C10.6). Nothing removed. Documents only.

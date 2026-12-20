@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.444` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.445` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1597,8 +1597,20 @@ The shard files have C5's format; the merge reads them with the earlier reports.
 run first. `lean-cross-m.yml` is unchanged. No workflow was started: the owner starts the short test and
 then the run (inputs in C10.4).
 
+v4.445, unit C11: **check C5 is complete** (`docs/design-phase4b.md`, C10.5). The owner's run
+50541979145 (#2 of `lean-cross-m-tabled.yml`, 19 December, on v4.444) settled the last 13 742
+queries, after the 10 of the short test 50540527553: Lean's `idcStarM` agrees with its port on all
+38 817 queries of D12 (YES 13 656, L1 16 779, L2 163, residual 8 219), with 0 disagreement, 0 timeout,
+0 skipped and 0 error. 13 752 were evaluated with tables (`idcStarMT_eq`), 2 392 of them targeted.
+**Scope**: on D12 line 4 moves no event after M (C9.2, by the port), so C5 never exercises
+`idcStarM`'s second round, and is no evidence that Lean and the port agree there; `idcStarM_sound`
+covers that branch by proof. The C6 chain is **retired**, replaced by C10: do not start it again.
+Recommended in C10.6, for the owner to decide: keep `lean-cross-m.yml` (the only way to run C5 from
+the beginning; give `rounds` 0), and remove what is left of the temporary "C6 test starter" (two old
+runs on GitHub; its file is in no branch). Documents only; no Lean, no workflow started.
+
 The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
-`PearlDoCalculus.lean`: about 65 800 lines (v4.444). The largest file, `ADMG/MSep.lean`,
+`PearlDoCalculus.lean`: about 65 800 lines (v4.445). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
 
 ## 0. Start here
@@ -2765,9 +2777,9 @@ them.
   and `phase4b_w4_lean.py` (W4-B, the Lean construction of lemma W4 against `w4_models`)
   and `phase4b_cross_full.py` (C3, Lean's `idcStarA` on the whole corpus in shards, run by
   `.github/workflows/lean-cross-full.yml`, by hand only; with `--decider m`, C5, Lean's
-  `idcStarM`, run by `.github/workflows/lean-cross-m.yml`, by hand only, its reruns chained
-  since v4.435, check C6; with `--tabled 1`, C10, the queries C5 has left, run by
-  `.github/workflows/lean-cross-m-tabled.yml`, by hand only) and `phase4b_r_cases.py` (B5,
+  `idcStarM`, run by `.github/workflows/lean-cross-m.yml`, by hand only, complete since v4.445,
+  its chain of reruns, check C6, retired; with `--tabled 1`, C10, the queries that C5's runs left,
+  run by `.github/workflows/lean-cross-m-tabled.yml`, by hand only) and `phase4b_r_cases.py` (B5,
   the residual queries sorted by lemma J into cases J, D-chain and D-open) and
   `phase4b_lemmaJ_cross.py` (B6, Lean's `caseJ` against that sorting) and
   `phase4b_dchain.py` (B7, the noisy chain models of case D as exact polynomials) and
@@ -2787,7 +2799,7 @@ them.
   port's readings of Fig. 12, the sample of C7 run by `.github/workflows/cfid.yml` and the two
   classes of R suspects run by `.github/workflows/cfid-classes.yml`, both by hand only, with
   `phase4b_cfid.R` and the trace `phase4b_cfid_trace.R`) and
-  `phase4b_c9.py` (C9, where the step M changes anything on D12, and on the queries C5 has left) and
+  `phase4b_c9.py` (C9, where the step M changes anything on D12, and on the queries C5 had left at v4.443) and
   `exclusion_checks.py` (X1, the path condition against exclusion, on every small graph) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with
