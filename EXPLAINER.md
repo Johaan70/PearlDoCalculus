@@ -169,6 +169,60 @@ decide the question for any graph, and the decision is proved right both ways.
 This is Pearl's identification theory for questions of the form
 "P(y | do(x))", formalised from start to finish.
 
+## What if? The IDC\* finding
+
+So far every question was about *doing*: what happens if we do x? There is a harder kind of
+question: what *would have* happened? "I took the pill and the headache went away. Would it have
+gone away without the pill?" Nobody can see both. Questions like this are called
+**counterfactual**. Sometimes experiments can answer them anyway, and sometimes no amount of
+experiments can.
+
+**A message passed along.** Anna tells Bo, Bo tells Cato, and Cato tells Dina. The message is "yes" or
+"no", and some of them may pass it on wrongly. Each has a fixed way of reacting that we
+do not know: the same message in always gives the same message out.
+
+*The question:* what would Dina say if we made Bo say "no"?
+
+*The clues,* about two what-if stories:
+
+- if Anna says "no", then Bo says "no" and Cato says "no";
+- if Anna says "yes", then Cato says "yes".
+
+Look at the first clue. Cato heard "no" from Bo, and said "no". So if *we* make Bo say "no", Cato
+hears the same and says "no" again. Dina then hears "no" from Cato. So the question is really: what
+does Dina say when she hears "no"? An experiment can answer that, and the clues tell us nothing more
+about Dina. The question can be answered.
+
+**What we found.** There is a recipe, called IDC\*, for deciding whether questions with clues can be
+answered. Our first version of it did not use the trick above, that two what-if stories can turn
+out to be the same because of the clues. We had guessed that this did not matter. It does: on the
+question about Dina this version says "cannot be answered", and Lean has proved both that it says
+so and that the question *can* be answered. So our guess was wrong, and we have a proof that it was.
+
+**The repair.** A second version uses the trick first. Lean has proved that when it says "can be
+answered", that is always true. When it says "cannot", Lean has proved it right in some cases, but
+not in all.
+
+**How we checked it.** For the cases without a proof, we looked for mistakes:
+
+- *Two programs, the same answers.* We ran the Lean version and a separate Python version on 38 817
+  questions. They agreed on every one. (The Python version was written from the Lean one, so this
+  tests that the recipe is carried out correctly, not that it is the right recipe.) One branch of the recipe was never used by these questions,
+  so this test says nothing about that branch.
+- *A big search.* A computer went through 49 million questions about four things, looking for one
+  where the second version wrongly says "cannot". It found none. That is not a proof: there are
+  bigger questions that it did not try.
+- *Someone else's program.* cfid is a program for the same job, written by another researcher. On the
+  question about Dina it gives the right answer. On 114 other questions its version 0.2.0 says
+  "cannot be answered" where our second version finds an answer, and that answer was right in every
+  test. For two questions of the same kind, Lean has proved that they can be answered.
+
+**What we do not know.** Is the second version always right when it says "cannot"? We think so, but
+nobody has proved it. We also do not say that the recipe as printed in the research paper is wrong:
+its text can be read in more than one way, and our examples do not break every reading.
+
+The details, for someone who knows the field, are in `docs/reviewers-guide.md`.
+
 ## How the code is organised
 
 The code is built like a house with floors: each file uses only what lies below
@@ -269,7 +323,7 @@ None of this makes the proofs any less correct. Lean has checked everything.
 
 ## What remains
 
-The mathematics is done, and so is the cleanup. A fresh copy of version 4.213 was built
+The mathematics of "P(y | do(x))" is done, and so is the cleanup. A fresh copy of version 4.213 was built
 and checked from scratch, with the same checks as for version 4.80: no `sorry`, no
 warnings, only the three standard axioms, the main statements exactly as before, and a
 test showing that the completeness theorem really says the bow cannot be worked out
@@ -281,8 +335,9 @@ the proofs follow from them, not that they mean what the literature means.
 
 It also helps to know what the theorem does *not* say. It is about finite
 drawings and dots with finitely many values, hidden causes that have no causes of their
-own, and questions of the form "P(y | do(x))". Counterfactual questions ("what would
-have happened if…") are a further layer of Pearl's theory that is not covered.
+own, and questions of the form "P(y | do(x))". Later theorems allow hidden causes with causes
+of their own. Counterfactual questions ("what would have happened if…") have theorems of their
+own, and there one question is still open: see "What if? The IDC\* finding" above.
 
 ## Glossary
 
@@ -294,6 +349,7 @@ have happened if…") are a further layer of Pearl's theory that is not covered.
 | do(x) | *Doing* x, as opposed to seeing x |
 | d-separation | A rule for reading independence off the drawing |
 | Identifiable | Can be worked out from data about what we can measure |
+| Counterfactual | About what *would have* happened if something had been different |
 | C-component | A group of dots that share hidden causes |
 | Hedge | A pattern in the graph that makes an effect impossible to work out |
 | Parity | Whether the number of ones is even or odd |
@@ -301,4 +357,4 @@ have happened if…") are a further layer of Pearl's theory that is not covered.
 | Lean | A programming language where programs are proofs the machine checks |
 | `sorry` | Lean's word for "I am skipping this"; the project has none |
 
-Written November 2026, for version 4.38; updated for versions 4.81, 4.209 and 4.214.
+Written November 2026, for version 4.38; updated for versions 4.81, 4.209, 4.214 and 4.450.

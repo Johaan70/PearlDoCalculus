@@ -19,6 +19,17 @@ lean_lib «PearlDoCalculus» where
   -- Causalean's, can import the library: a module cannot import a non-module file.
   requiresModuleSystem := true
 
+/-- The main results restated in one file, for a reviewer (`verification/Headline.lean`). It is
+not part of the library: it imports it, and nothing imports it. It is a default target, so
+`lake build` (and the gate) builds it too. -/
+@[default_target]
+lean_lib «Headline» where
+  srcDir := "verification"
+  -- not a `module`, like the other files in `verification/`
+  allowNonModules := true
+  -- a `sorry` here is an error, so it stops the build and the gate
+  leanOptions := #[⟨`warningAsError, true⟩]
+
 /-- The command-line front end of the ID and IDC checks (`Tool/IdCheck.lean`). It imports
 nothing from the library: it writes a Lean file over the built library and runs `lean`.
 It is a default target, so `lake build` (and the gate) compiles it too. -/

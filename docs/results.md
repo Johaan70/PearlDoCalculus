@@ -8,7 +8,7 @@ introduction in plain language. File names in the text are relative to the root 
 repository or to `PearlDoCalculus/`. The rounds mentioned in places are the numbered work
 rounds of the development.
 
-**In short:** **completeness of the ID algorithm** (`Hedge.idCheck_iff`), and **completeness of the do-calculus for identification**, with the triangle check / identifiable / derivable (`DoCalc.docalc_complete`, `DoCalc.docalc_triangle`); d-separation soundness and completeness (vertices and sets), each rule of the do-calculus as an exact equivalence (all three rules in full, for sets), the three rules of the do-calculus in Pearl's formulation without additional assumptions, and the back-door and front-door adjustment formulas under Pearl's criteria stated in terms of paths, machine-checked; and an identification layer with latent variables (identifiability as a definition; back-door, front-door and fully observed models give identifiable effects; hedge families are not identifiable; c-component factorization, Tian's identification theorem with an explicit formula, and the exact dividing line for a single intervention `x`, `tian_iff`). No `sorry` in the project, and a clean build prints no warnings. The code has been cleaned up (`docs/history/CLEANUP.md`): one topic per file, an English module docstring on every file, consistent names, no duplicated helpers. Audit of the final state from a fresh clone: `verification/AuditFinal.lean` (see `README.md` and section 9 of `HANDOFF.md`).
+**In short:** **completeness of the ID algorithm** (`Hedge.idCheck_iff`), and **completeness of the do-calculus for identification**, with the triangle check / identifiable / derivable (`DoCalc.docalc_complete`, `DoCalc.docalc_triangle`); d-separation soundness and completeness (vertices and sets), each rule of the do-calculus as an exact equivalence (all three rules in full, for sets), the three rules of the do-calculus in Pearl's formulation without additional assumptions, and the back-door and front-door adjustment formulas under Pearl's criteria stated in terms of paths, machine-checked; and an identification layer with latent variables (identifiability as a definition; back-door, front-door and fully observed models give identifiable effects; hedge families are not identifiable; c-component factorization, Tian's identification theorem with an explicit formula, and the exact dividing line for a single intervention `x`, `tian_iff`). For counterfactual queries from the set of all experiments `P*`: ID\*, with three repairs of the printed text, is sound and complete (`Ctf.idStar_iff`); two versions of IDC\* are sound (`Ctf.idcStarA_sound`, `Ctf.idcStarM_sound`); the one without merging is proved incomplete, by counterexamples to conjecture R; and the completeness of the one with merging, conjecture R_M, is open. The theorems in one file: `verification/Headline.lean`. No `sorry` in the project, and a clean build prints no warnings. The code has been cleaned up (`docs/history/CLEANUP.md`): one topic per file, an English module docstring on every file, consistent names, no duplicated helpers. Audit of the final state from a fresh clone: `verification/AuditFinal.lean` (see `README.md` and section 9 of `HANDOFF.md`).
 
 ## Contents
 
@@ -25,6 +25,7 @@ rounds of the development.
 - [Nested Markov models: fixing (phase 3)](#nested-markov-models-fixing-phase-3)
 - [Nested Markov models: invariance and factorization (phase 3b)](#nested-markov-models-invariance-and-factorization-phase-3b)
 - [Counterfactuals (phase 4)](#counterfactuals-phase-4)
+- [Counterfactual queries: ID\* and IDC\*](#counterfactual-queries-id-and-idc)
 - [The checks, computed](#the-checks-computed)
 - [The identifying formula](#the-identifying-formula)
 - [Checks of the definitions](#checks-of-the-definitions)
@@ -953,8 +954,8 @@ unit are in `docs/design-phase4.md`. The checks were run first in Python:
   observed law, are equivalent to it (`Ctf.exclusion_tfae`). The value sets may be any with
   at least two values at each vertex.
 - **Not in Lean.**
-  - The completeness of IDC\* (planned as unit M12; moved to a phase 4b by the owner's
-    decision, see `docs/roadmap.md`).
+  - The completeness of IDC\* (planned as unit M12, moved to phase 4b). What phase 4b proved,
+    and what is still open, is in the next section.
   - CUT's "iff".
   - GP98's completeness of the axioms.
 
@@ -965,6 +966,78 @@ unit are in `docs/design-phase4.md`. The checks were run first in Python:
 
   The statements of phase 4 are frozen at v4.363 (`verification/StatementsPhase4.lean`,
   checked by `scripts/check_phases.sh`).
+
+## Counterfactual queries: ID\* and IDC\*
+
+(The terms are those of [terminology.md](terminology.md), after SP08, Shpitser and Pearl 2008. This
+is a summary; [reviewers-guide.md](reviewers-guide.md) has the exact statements, scopes and
+derivations, and its numbers, such as P12, are given in brackets. Lean names are in
+`PearlDoCalculus.Ctf` unless they start with `Examples`. Every theorem named here is frozen:
+`scripts/check_phases.sh` compares its printed statement and axioms.)
+
+**The question.** For conjunctions of counterfactual events γ and δ: are `P(γ)` and `P(γ | δ)`
+identifiable from `P*`, the set of all experiments? Two versions of IDC\* are studied. *Without
+merging* (`idcStarA`), line 4 works on the parallel worlds graph with unmerged nodes. *With merging*
+(`idcStarM`), the events are first rewritten by the node equalities that make-cg finds, and the part
+of δ that is independent of the rest of the query is dropped. Neither is SP08's Fig. 12 as printed.
+
+**Proved in Lean**, for latent variables that have no parents; the forms named `_exo` drop that
+assumption.
+- ID\*, with three repairs of the printed text, is sound and complete for `P(γ)`: `idStar_iff`,
+  `idStar_iff_exo` (P6).
+- Both versions of IDC\* are sound: if they succeed, `P(γ | δ)` is identifiable.
+  `idcStarA_sound`, `idcStarM_sound` (P9, P12).
+- If they fail, `P(γ | δ)` is not identifiable, provided that at line 5 ID\* fails on only one of
+  `γ′ ∧ δ′` and `δ′`, and, with merging, that `γ′ ∧ δ′` is not inconsistent there. `idcStarA_exact`,
+  `idcStarM_exact` (P10, P13).
+- Where ID\* fails on both, `lemmaJ` (P17) shows non-identifiability in a part of the cases. No
+  theorem covers the rest.
+- The two rewriting steps behind merging: `idcAll_of_rewrite_check` (on γ, P15) and
+  `idcAll_of_split_check` (on δ, P16), from the equality of merged nodes, `Merged.eval_eq` (P14).
+
+**Proved false: conjecture R**, that IDC\* *without* merging is complete where ID\* fails on both.
+Lean proves for each query below that the procedure fails, that ID\* fails on both, and that the
+query is identifiable.
+
+| query | diagram | identifiable |
+|---|---|---|
+| B11 | `V0 → V1 → V2 → V3`, also with `V0 ↔ V3` | `Examples.RCounter.identifiable_chain`, `identifiable_chain03` |
+| s1, s2 | four observed variables | `Examples.MergeRewrite.identifiable_s1`, `identifiable_s2` |
+| B15, two versions | four observed variables, two bidirected arcs | `Examples.DeltaSplit.identifiable_01`, `identifiable_10` |
+
+**Checked by computation**; these are not theorems.
+- **C3**: Lean's evaluation of IDC\* without merging and a Python version of it agree on all 38 817
+  queries of one corpus.
+- **C5**: the same for IDC\* with merging, on the same corpus, with no timeout or error. *Scope:* on
+  this corpus line 4 never moves an event after the merging step, so that branch was never
+  exercised, and C5 is no evidence that Lean and Python agree there. Its soundness is proved (P12).
+  13 752 of the queries were evaluated by a faster function, proved equal (`idcStarMT_eq`).
+- **C7**: the R package cfid 0.2.0, by another author, finds B11 and B15 identifiable, with the right
+  values, and answers "not identifiable" on s1 and s2.
+- **C8**: on all 114 distinct queries of the kind of s1 and s2 that three searches with IDC\* without
+  merging found, cfid 0.2.0 answers "not identifiable", and the value found by IDC\* with merging was
+  right in every random model tried. On 100 sampled queries of B11's kind, cfid succeeds on all.
+  This is about cfid 0.2.0, not about the algorithm as printed.
+
+The counts of C3, C5, C8, C7's sample and B10 are those reported from runs on GitHub Actions.
+
+**Searched: B10** (run #6). 49 001 288 queries on causal diagrams with four observed variables, with
+the Python version: none on which IDC\* with merging fails, with ID\* failing on both parts at line 5,
+and for which no pair of models shows that `P(γ | δ)` is not identifiable. *Exact scope:*
+- all 1 567 diagrams up to renaming, with latent variables only as bidirected arcs; at most two
+  variables in a subscript; event values 0 and 1 only;
+- all 12 031 508 queries with two or three events;
+- with four events, one of them in γ: 27 155 380 queries, from 5 370 of 16 056 units of the search;
+- 9 814 400 random queries with four or five events.
+
+Five or more observed variables, and more than five events, were not searched.
+
+**Conjectured: R_M.** IDC\* *with* merging is complete: whenever it fails, `P(γ | δ)` is not
+identifiable from `P*`. No counterexample is known, and there is no proof. It is stated in
+[design-phase4b.md](design-phase4b.md), B14.9, not in Lean.
+
+**Not claimed.** Nothing here proves or refutes the completeness of IDC\* as printed in SP08
+(Theorem 31): no query here shows it incomplete under every reading of the printed text.
 
 ## The checks, computed
 
@@ -1772,7 +1845,8 @@ merge before reaching `Y`, `X` meeting the hedge in more than one vertex).
 
 Latents with parents are covered for the ID and IDC checks by A6 and A7
 (`ADMG.idCheck_iff_general`, `ADMG.idcCheck_iff_general`, see Latents with parents:
-ADMGs). Not covered: continuous variables; counterfactuals. The
+ADMGs). Counterfactual queries have their own section (Counterfactual queries: ID\* and
+IDC\*). Not covered: continuous variables. The
 completeness of the do-calculus for identification (Shpitser–Pearl, Huang–Valtorta) is
 proved as a separate statement (`DoCalc.docalc_complete`, see the section on it).
 

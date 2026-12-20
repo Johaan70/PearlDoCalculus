@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.449` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.450` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1647,6 +1647,17 @@ and `SetSound.DSeparatedSet` (under `Derives`), and the axioms. In the guide, se
 **[proved]** that they lacked, and every theorem so marked is now frozen; a new one there needs a new
 phase. No Lean in the library.
 
+v4.450, unit D4: **the last documents before v5.0**. `verification/Headline.lean` restates 15 main
+results in full, each proved by the library theorem (the last, the refutation of conjecture R, by three),
+with `#print axioms`. It is a library of its own in `lakefile.lean`, a default target, so the `lake build`
+of `scripts/check.sh` builds it; the frozen gate is unchanged. Warnings are errors there, so a `sorry` in
+it fails the gate. `docs/results.md` has a new section on ID\* and IDC\* (proved, checked, searched, R_M, the
+counterexamples to R), and its Scope no longer says that counterfactuals are not covered.
+`EXPLAINER.md` has a section on the IDC\* finding. `docs/release-v5.0.md` holds the release notes; they count
+from v4.0, since no GitHub release exists. The tag `v5.0` and the release are the owner's.
+**For the owner**: step 1 of `scripts/check.sh` looks for `declaration uses 'sorry'`, but Lean 4.33 prints
+the word in backticks, so it never matches (section 8). No Lean in the library, no workflow.
+
 The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 800 lines (v4.445). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2209,8 +2220,8 @@ spanning tree (step 1 of H3) and merging tails (H4).
   for laws of latent-DAG models (`fixSeqK_invariant_lat`), not for every nested Markov
   law; `NestedFactorizes` is not yet proved equivalent to `NestedMarkov`. Both are
   phase 3b.
-- Interventional (rung 2) only. Counterfactuals, probabilities of causation,
-  transportability and selection bias are not formalised.
+- Counterfactuals: ID\* is proved complete, IDC\* only sound and exact outside stated cases (conjecture
+  R_M is open; `docs/results.md`). Transportability and selection bias are not formalised.
 - No external expert has reviewed the definitions. Lean guarantees the proofs
   follow from the definitions; that `Identifiable`, `IsHedge`, `doModel` etc.
   mean what the literature means rests on the audits (section 1) and the test
@@ -2764,7 +2775,8 @@ them.
   same, `marginal_eq_restrict_of_subset_of_subset`).
 - `EpistemicScope`: no proofs about causality; states what the project does not
   claim.
-- `verification/`: the frozen audit `AuditV480.lean` (run by the gate), the final audit
+- `verification/`: `Headline.lean`, the 15 main results restated in one file for a reviewer, built by
+  `lake build` (v4.450); the frozen audit `AuditV480.lean` (run by the gate), the final audit
   `AuditFinal.lean` (the same checks, English comments) with its fresh-clone output
   `audit_final_output.txt`, `PublicStatements.lean` with `public_statements.txt` (the
   gate's reference), `AxiomCheck.lean` (the axioms of every result in the table of
@@ -2883,6 +2895,7 @@ them.
   names and files (unit D1), v4.446;
   `reviewers-guide.md`, what is proved, checked, searched, conjectured and false, in those terms
   (unit D1), v4.446;
+  `release-v5.0.md`, the release notes prepared for v5.0 (unit D4), v4.450;
   `review-rocq.md`, the material for the outside review of the Rocq definitions (phase V,
   unit V4): each definition's source quote, its Rocq code and the readings taken,
   self-contained, v4.395;
@@ -3019,6 +3032,10 @@ progress log of `docs/history/CLEANUP.md`):
 - **Many `omit … in`.** 59 declarations omit an unused section instance (v4.206). In
   `Soundness/AssignmentCasts` and `Soundness/Separator` about half the lemmas do;
   splitting their `variable` lines into two sections would be the alternative.
+- **The gate's test for `sorry` in the build log.** Step 1 of `scripts/check.sh` searches for
+  `declaration uses 'sorry'`; Lean 4.33 prints the word in backticks, so the pattern never matches. A
+  `sorry` in the library is still caught by step 2, the scan of the sources. The script is frozen:
+  only the owner can correct it (found at v4.450).
 - **Cuts inside one layer.** The cuts between `Soundness/AssignmentCasts`, `Factorizes`
   and `AncestralReduction` fall inside one layer of the Lauritzen route, because the
   layer is about 1 100 lines.

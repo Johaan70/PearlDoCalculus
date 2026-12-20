@@ -47,7 +47,9 @@ from `lean-toolchain`. The build compiles 186 library files (about 58 000 lines)
 of the downloaded Mathlib.
 
 **What `scripts/check.sh` does**, in four steps (read the script; it is short):
-1. a full build, with no error and no `declaration uses 'sorry'` in the log;
+1. a full build, with no error and no `declaration uses 'sorry'` in the log (Lean 4.33 prints the
+   word in backticks, so this pattern no longer matches; steps 2 and 3 are what rule out a
+   `sorry` in the library, and `verification/Headline.lean` is built with warnings as errors);
 2. a scan of every library file, comments removed, for `sorry`, `admit`, `axiom`,
    `native_decide`, `implemented_by`, `@[extern` and `unsafe`; there must be none;
 3. `verification/AuditV480.lean` prints the axioms of the public results; all 15 lines
@@ -70,7 +72,8 @@ weakened quietly to make a proof go through.
 
 ## 2. Read the statements and the definitions
 
-**The statements.** Start with the README's two headline theorems, `Hedge.idCheck_iff`
+**The statements.** `verification/Headline.lean` restates the 15 main results in full, each
+with a one-line comment in the standard terms. In the library, start with the README's two headline theorems, `Hedge.idCheck_iff`
 and `DoCalc.docalc_triangle`, and the table below them. For the exact form Lean checks,
 with every implicit argument and full names, read the frozen files:
 * `verification/public_statements.txt`: the definitions of `Identifiable`, `idCheck` and

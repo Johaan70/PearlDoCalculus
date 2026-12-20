@@ -420,6 +420,8 @@ is `V3_{v0=b,v1=0,v2=0} = 0` (step 4). Hence δ holds exactly when these three e
 
 ## 6. Where to look next
 
+* [Headline.lean](../verification/Headline.lean): the project's main results in full, in one Lean file,
+  with their axioms.
 * [terminology.md](terminology.md): the terms, with pages in SP08 and Lean names.
 * [auditing.md](auditing.md): how to build the library and run the gates.
 * [definitions.md](definitions.md): each core definition beside its source.
