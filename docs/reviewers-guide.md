@@ -1,7 +1,7 @@
 # A reviewer's guide, in the standard terms
 
 *For a reader who knows identification of counterfactuals and has not seen this repository.
-Written at tag `v4.446` (unit D1), revised at `v4.447` (unit D2). The terms are those of SP08
+Written at tag `v4.446` (unit D1), revised at `v4.448` (unit D2). The terms are those of SP08
 (Shpitser and Pearl, "Complete Identification Methods for the Causal Hierarchy", JMLR 9, 2008).
 [terminology.md](terminology.md) gives each term's page in SP08, the Lean name that stands for it,
 and the differences in meaning; it also lists the terms that SP08 does not have.*
@@ -157,9 +157,9 @@ lake env lean /tmp/ReviewAxioms.lean
 ```
 
 The statements of P1, P3 (in the form `idcCheck_iff_general`), P4 to P8 and P11 are also frozen as
-printed text in `verification/`, and the commit gates compare them. The others, among them all those
-on IDC\* with and without merging (P9, P10, P12 to P17), are not frozen. A freeze of those eight is
-proposed in [design-phase4b.md](design-phase4b.md), section D2, and waits for the owner.
+printed text in `verification/`, and the commit gates compare them. So, since `v4.448`, are P9, P10
+and P12 to P17, with the `_exo` forms of P9, P10, P12 and P13 and the definitions they all depend on
+([StatementsGuide.lean](../verification/StatementsGuide.lean)). Only P2 is not frozen.
 
 ## 2. What is checked by computation
 

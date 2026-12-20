@@ -56,9 +56,12 @@ of the downloaded Mathlib.
    results, which must equal the frozen text in `verification/public_statements.txt`.
 
 **What `scripts/check_phases.sh` does:** for each finished phase listed in
-`verification/phases.txt` (phases 1, 2, 3, 3b and 4), it runs the phase's statements file
-`verification/StatementsPhaseN.lean` and compares the printed definitions, statements and
-axioms line for line with the frozen reference `verification/statements_phaseN.txt`. It
+`verification/phases.txt` (phases 1, 2, 3, 3b and 4, and `guide`, the statements on
+conditional counterfactual queries of [reviewers-guide.md](reviewers-guide.md)), it runs the
+statements file named there (`verification/StatementsPhaseN.lean`,
+`verification/StatementsGuide.lean`) and compares the printed definitions, statements and
+axioms line for line with the frozen reference (`verification/statements_phaseN.txt`,
+`verification/statements_guide.txt`). It
 also checks that these files are unchanged since the tag that froze them.
 
 The same two scripts run in GitHub Actions on every push to `main` (the Build badge).
@@ -72,7 +75,9 @@ and `DoCalc.docalc_triangle`, and the table below them. For the exact form Lean 
 with every implicit argument and full names, read the frozen files:
 * `verification/public_statements.txt`: the definitions of `Identifiable`, `idCheck` and
   `IsHedge`, and the statements of the public results;
-* `verification/statements_phase1.txt` to `statements_phase4.txt`: those of each phase.
+* `verification/statements_phase1.txt` to `statements_phase4.txt`: those of each phase;
+* `verification/statements_guide.txt`: those on IDC\* without and with merging, and the core
+  definitions (`DAG`, `CausalModel`, `doModel`) that the other files do not print.
 
 Or print them yourself:
 

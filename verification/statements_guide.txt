@@ -1,0 +1,769 @@
+structure PearlDoCalculus.DAG.{u_1} (V : Type u_1) [DecidableEq V] [Fintype V] : Type u_1
+number of parameters: 3
+fields:
+  PearlDoCalculus.DAG.edge : V → V → Prop
+  PearlDoCalculus.DAG.decEdge : DecidableRel self.edge
+  PearlDoCalculus.DAG.rank : V → ℕ
+  PearlDoCalculus.DAG.rank_strict_mono : ∀ (u v : V), self.edge u v → self.rank u < self.rank v
+constructor:
+  PearlDoCalculus.DAG.mk.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] (edge : V → V → Prop)
+    (decEdge : DecidableRel edge) (rank : V → ℕ) (rank_strict_mono : ∀ (u v : V), edge u v → rank u < rank v) :
+    PearlDoCalculus.DAG V
+def PearlDoCalculus.DAG.parents.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G v => {u | G.edge u v}
+def IdAlgo.ancStep.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G T A => A ∪ {v ∈ T | ∃ a ∈ A, G.edge v a}
+def IdAlgo.ancIn.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G T C => (IdAlgo.ancStep G T)^[T.card] C
+def IdAlgo.ccStep.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Finset V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G U T B => B ∪ {w ∈ T | ∃ b ∈ B, b ∈ U ∧ G.edge b w ∨ w ∈ U ∧ G.edge w b}
+def IdAlgo.ccIn.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V → Finset V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G U T C => (IdAlgo.ccStep G U T)^[T.card] C
+def DoCalculus.cutIn.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → PearlDoCalculus.DAG V :=
+fun {V} [DecidableEq V] [Fintype V] G X =>
+  { edge := fun u v => G.edge u v ∧ v ∉ X, decEdge := inferInstance, rank := G.rank, rank_strict_mono := ⋯ }
+def DoCalculus.cutOut.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → PearlDoCalculus.DAG V :=
+fun {V} [DecidableEq V] [Fintype V] G X =>
+  { edge := fun u v => G.edge u v ∧ u ∉ X, decEdge := inferInstance, rank := G.rank, rank_strict_mono := ⋯ }
+structure PearlDoCalculus.DAG.CausalModel.{u, v} {V : Type u} [DecidableEq V] [Fintype V] (G : PearlDoCalculus.DAG V)
+  (α : V → Type v) : Type (max u v)
+number of parameters: 5
+fields:
+  PearlDoCalculus.DAG.CausalModel.fin : (v : V) → Fintype (α v)
+  PearlDoCalculus.DAG.CausalModel.deq : (v : V) → DecidableEq (α v)
+  PearlDoCalculus.DAG.CausalModel.kernel : (v : V) → ((u : ↥(G.parents v)) → α ↑u) → PMF (α v)
+constructor:
+  PearlDoCalculus.DAG.CausalModel.mk.{u, v} {V : Type u} [DecidableEq V] [Fintype V] {G : PearlDoCalculus.DAG V}
+    {α : V → Type v} (fin : (v : V) → Fintype (α v)) (deq : (v : V) → DecidableEq (α v))
+    (kernel : (v : V) → ((u : ↥(G.parents v)) → α ↑u) → PMF (α v)) : G.CausalModel α
+@[implicit_reducible] def PearlDoCalculus.DAG.CausalModel.Assignment.{u, v} : {V : Type u} →
+  {α : V → Type v} → Finset V → Type (max u v) :=
+fun {V} {α} S => (v : ↥S) → α ↑v
+def PearlDoCalculus.DAG.CausalModel.Assignment.restrict.{u, v} : {V : Type u} →
+  {α : V → Type v} →
+    {S T : Finset V} →
+      T ⊆ S → PearlDoCalculus.DAG.CausalModel.Assignment S → PearlDoCalculus.DAG.CausalModel.Assignment T :=
+fun {V} {α} {S T} h a t => a ⟨↑t, ⋯⟩
+def PearlDoCalculus.DAG.CausalModel.Assignment.extend.{u, v} : {V : Type u} →
+  [inst : DecidableEq V] →
+    {α : V → Type v} →
+      {S : Finset V} →
+        PearlDoCalculus.DAG.CausalModel.Assignment S →
+          {v : V} → α v → PearlDoCalculus.DAG.CausalModel.Assignment (Insert.insert v S) :=
+fun {V} [DecidableEq V] {α} {S} a {v} x w => if h : ↑w = v then cast ⋯ x else a ⟨↑w, ⋯⟩
+def PearlDoCalculus.DAG.maxRank.{u} : {V : Type u} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → ℕ :=
+fun {V} [DecidableEq V] [Fintype V] G => Finset.univ.sup G.rank
+def PearlDoCalculus.DAG.verticesUpTo.{u} : {V : Type u} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → ℕ → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G n => {v | G.rank v ≤ n}
+def PearlDoCalculus.DAG.newAtRank.{u} : {V : Type u} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → ℕ → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G n => {v | G.rank v = n}
+@PearlDoCalculus.DAG.CausalModel.extendOverList.eq_def : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {α : V → Type u_2} (M : G.CausalModel α) (B : Finset V)
+  (base : PearlDoCalculus.DAG.CausalModel.Assignment B) (x : List V) (x_1 : ∀ v ∈ x, G.parents v ⊆ B),
+  M.extendOverList B base x x_1 =
+    match x, x_1 with
+    | [], x => cast ⋯ (PMF.pure base)
+    | v :: vs, hpar =>
+      have hparvs := ⋯;
+      have hparv := ⋯;
+      (M.extendOverList B base vs hparvs).bind fun asg =>
+        have hsub := ⋯;
+        have huniq := ⋯;
+        PMF.map (fun x => cast ⋯ (asg.extend x))
+          (M.kernel v (PearlDoCalculus.DAG.CausalModel.Assignment.restrict hsub asg))
+@PearlDoCalculus.DAG.CausalModel.jointUpTo.eq_def : ∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {α : V → Type u_2} (M : G.CausalModel α) (x : ℕ),
+  M.jointUpTo x =
+    match x with
+    | 0 => cast ⋯ (M.extendOverList ∅ (fun v => absurd ⋯ ⋯) (G.verticesUpTo 0).toList ⋯)
+    | n.succ =>
+      cast ⋯ ((M.jointUpTo n).bind fun asg => M.extendOverList (G.verticesUpTo n) asg (G.newAtRank (n + 1)).toList ⋯)
+def PearlDoCalculus.DAG.CausalModel.fullJoint.{u, v} : {V : Type u} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} →
+        {α : V → Type v} → G.CausalModel α → PMF (PearlDoCalculus.DAG.CausalModel.Assignment Finset.univ) :=
+fun {V} [DecidableEq V] [Fintype V] {G} {α} M => cast ⋯ (M.jointUpTo G.maxRank)
+def PearlDoCalculus.DAG.CausalModel.marginal.{u, v} : {V : Type u} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} →
+        {α : V → Type v} → G.CausalModel α → (S : Finset V) → PMF (PearlDoCalculus.DAG.CausalModel.Assignment S) :=
+fun {V} [DecidableEq V] [Fintype V] {G} {α} M S =>
+  PMF.map (PearlDoCalculus.DAG.CausalModel.Assignment.restrict ⋯) M.fullJoint
+def DoCalculus.doModel.{u_1, u_2} : {V : Type u_1} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} →
+        {α : V → Type u_2} →
+          G.CausalModel α →
+            (X : Finset V) → PearlDoCalculus.DAG.CausalModel.Assignment X → (DoCalculus.cutIn G X).CausalModel α :=
+fun {V} [DecidableEq V] [Fintype V] {G} {α} M X x =>
+  { fin := M.fin, deq := M.deq,
+    kernel := fun v p => if hv : v ∈ X then PMF.pure (x ⟨v, hv⟩) else M.kernel v fun u => p ⟨↑u, ⋯⟩ }
+inductive BayesBall.BallDir : Type
+number of parameters: 0
+constructors:
+BayesBall.BallDir.fromChild : BayesBall.BallDir
+BayesBall.BallDir.fromParent : BayesBall.BallDir
+structure BayesBall.BallState.{u_2} (V : Type u_2) : Type u_2
+number of parameters: 1
+fields:
+  BayesBall.BallState.node : V
+  BayesBall.BallState.dir : BayesBall.BallDir
+constructor:
+  BayesBall.BallState.mk.{u_2} {V : Type u_2} (node : V) (dir : BayesBall.BallDir) : BayesBall.BallState V
+def BayesBall.bbNext.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V → Finset V → Finset V → BayesBall.BallState V → BayesBall.BallState V → Prop :=
+fun {V} [DecidableEq V] [Fintype V] G Z anc s t =>
+  match s.dir with
+  | BayesBall.BallDir.fromChild =>
+    s.node ∉ Z ∧
+      (G.edge t.node s.node ∧ t.dir = BayesBall.BallDir.fromChild ∨
+        G.edge s.node t.node ∧ t.dir = BayesBall.BallDir.fromParent)
+  | BayesBall.BallDir.fromParent =>
+    s.node ∉ Z ∧ G.edge s.node t.node ∧ t.dir = BayesBall.BallDir.fromParent ∨
+      s.node ∈ anc ∧ G.edge t.node s.node ∧ t.dir = BayesBall.BallDir.fromChild
+def Computable.ancSet.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G Z => Computable.reachSet (fun a b => G.edge b a) Z
+def Computable.startSet.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → V → Finset (BayesBall.BallState V) :=
+fun {V} [DecidableEq V] [Fintype V] G x =>
+  {s | G.edge x s.node ∧ s.dir = BayesBall.BallDir.fromParent ∨ G.edge s.node x ∧ s.dir = BayesBall.BallDir.fromChild}
+def Computable.dsepB.{u_1} : {V : Type u_1} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → V → V → Bool :=
+fun {V} [DecidableEq V] [Fintype V] G Z x y =>
+  Decidable.decide
+    (x ≠ y ∧
+      ∀ (d : BayesBall.BallDir),
+        { node := y, dir := d } ∉
+          Computable.reachSet (BayesBall.bbNext G Z (Computable.ancSet G Z)) (Computable.startSet G x))
+@[reducible] def PearlDoCalculus.Ctf.IdcAll : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V → Finset V → PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SQuery V → Prop :=
+fun {V} [DecidableEq V] [Fintype V] G U γ δ =>
+  ∀ (β : V → Type) [inst_2 : (v : V) → Fintype (β v)] [inst_3 : (v : V) → DecidableEq (β v)],
+    PearlDoCalculus.Ctf.CtfIdentifiableCond G U β γ δ
+def PearlDoCalculus.Ctf.impliedB : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V → Finset V → PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SAtom V → Bool :=
+fun {V} [DecidableEq V] [Fintype V] G U R e =>
+  Decidable.decide (e.sub e.v = Option.some e.val) ||
+    Decidable.decide (e.sub e.v = Option.none) &&
+      PearlDoCalculus.Ctf.cstW G R (PearlDoCalculus.Ctf.kTop G U R) e.v (PearlDoCalculus.Ctf.minimize G e.sub e.v) e.val
+@PearlDoCalculus.Ctf.dropImpliedAux.eq_def : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U : Finset V) (δ x x_1 : PearlDoCalculus.Ctf.SQuery V),
+  PearlDoCalculus.Ctf.dropImpliedAux G U δ x x_1 =
+    match x, x_1 with
+    | kept, [] => kept
+    | kept, e :: rest =>
+      if PearlDoCalculus.Ctf.impliedB G U (kept ++ rest ++ δ) e = Bool.true then
+        PearlDoCalculus.Ctf.dropImpliedAux G U δ kept rest
+      else PearlDoCalculus.Ctf.dropImpliedAux G U δ (kept ++ [e]) rest
+def PearlDoCalculus.Ctf.dropImplied : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V →
+        Finset V → PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SQuery V :=
+fun {V} [DecidableEq V] [Fintype V] G U γ δ => PearlDoCalculus.Ctf.dropImpliedAux G U δ [] γ
+def PearlDoCalculus.Ctf.line5A : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V → Finset V → PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SQuery V → Bool :=
+fun {V} [DecidableEq V] [Fintype V] G U γ δ =>
+  PearlDoCalculus.Ctf.ctfCheck G U (γ ++ δ) && PearlDoCalculus.Ctf.ctfCheck G U δ
+@PearlDoCalculus.Ctf.idcStarAN.eq_def : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U : Finset V) (x : ℕ) (x_1 x_2 : PearlDoCalculus.Ctf.SQuery V),
+  PearlDoCalculus.Ctf.idcStarAN G U x x_1 x_2 =
+    match x, x_1, x_2 with
+    | 0, γ, δ =>
+      PearlDoCalculus.Ctf.zeroQ G U δ || PearlDoCalculus.Ctf.zeroQ G U (PearlDoCalculus.Ctf.dropImplied G U γ δ ++ δ) ||
+          List.isEmpty (PearlDoCalculus.Ctf.dropImplied G U γ δ) ||
+        PearlDoCalculus.Ctf.line5A G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ
+    | n.succ, γ, δ =>
+      PearlDoCalculus.Ctf.zeroQ G U δ || PearlDoCalculus.Ctf.zeroQ G U (PearlDoCalculus.Ctf.dropImplied G U γ δ ++ δ) ||
+          List.isEmpty (PearlDoCalculus.Ctf.dropImplied G U γ δ) ||
+        match List.find? (PearlDoCalculus.Ctf.test4 G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ) δ with
+        | Option.some e =>
+          PearlDoCalculus.Ctf.idcStarAN G U n
+            (PearlDoCalculus.Ctf.step4 G (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ e).1
+            (PearlDoCalculus.Ctf.step4 G (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ e).2
+        | Option.none => PearlDoCalculus.Ctf.line5A G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ
+def PearlDoCalculus.Ctf.idcStarA : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V → Finset V → PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SQuery V → Bool :=
+fun {V} [DecidableEq V] [Fintype V] G U γ δ => PearlDoCalculus.Ctf.idcStarAN G U (List.length δ) γ δ
+@PearlDoCalculus.Ctf.line5PairN.eq_def : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U : Finset V) (x : ℕ) (x_1 x_2 : PearlDoCalculus.Ctf.SQuery V),
+  PearlDoCalculus.Ctf.line5PairN G U x x_1 x_2 =
+    match x, x_1, x_2 with
+    | 0, γ, δ => (PearlDoCalculus.Ctf.dropImplied G U γ δ, δ)
+    | n.succ, γ, δ =>
+      match List.find? (PearlDoCalculus.Ctf.test4 G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ) δ with
+      | Option.some e =>
+        PearlDoCalculus.Ctf.line5PairN G U n
+          (PearlDoCalculus.Ctf.step4 G (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ e).1
+          (PearlDoCalculus.Ctf.step4 G (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ e).2
+      | Option.none => (PearlDoCalculus.Ctf.dropImplied G U γ δ, δ)
+def PearlDoCalculus.Ctf.line5Pair : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V →
+        Finset V →
+          PearlDoCalculus.Ctf.SQuery V →
+            PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SQuery V × PearlDoCalculus.Ctf.SQuery V :=
+fun {V} [DecidableEq V] [Fintype V] G U γ δ => PearlDoCalculus.Ctf.line5PairN G U (List.length δ) γ δ
+def PearlDoCalculus.Ctf.Residual : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V → Finset V → PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SQuery V → Prop :=
+fun {V} [DecidableEq V] [Fintype V] G U γ δ =>
+  PearlDoCalculus.Ctf.ctfCheck G U δ = Bool.false ∧ PearlDoCalculus.Ctf.ctfCheck G U (γ ++ δ) = Bool.false
+inductive PearlDoCalculus.Ctf.Merged : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V →
+        PearlDoCalculus.Ctf.SQuery V → V → PearlDoCalculus.Ctf.SInterv V → PearlDoCalculus.Ctf.SInterv V → Prop
+number of parameters: 5
+constructors:
+PearlDoCalculus.Ctf.Merged.set : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {E : PearlDoCalculus.Ctf.SQuery V} {v : V} {s t : PearlDoCalculus.Ctf.SInterv V} {n : ℕ},
+  s v = Option.some n → t v = Option.some n → PearlDoCalculus.Ctf.Merged G E v s t
+PearlDoCalculus.Ctf.Merged.obs : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {E : PearlDoCalculus.Ctf.SQuery V} {v : V} {s t : PearlDoCalculus.Ctf.SInterv V} {n : ℕ},
+  { v := v, sub := s, val := n } ∈ E → t v = Option.some n → PearlDoCalculus.Ctf.Merged G E v s t
+PearlDoCalculus.Ctf.Merged.parents : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {E : PearlDoCalculus.Ctf.SQuery V} {v : V} {s t : PearlDoCalculus.Ctf.SInterv V},
+  s v = Option.none →
+    t v = Option.none → (∀ p ∈ G.parents v, PearlDoCalculus.Ctf.Merged G E p s t) → PearlDoCalculus.Ctf.Merged G E v s t
+PearlDoCalculus.Ctf.Merged.symm : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {E : PearlDoCalculus.Ctf.SQuery V} {v : V} {s t : PearlDoCalculus.Ctf.SInterv V},
+  PearlDoCalculus.Ctf.Merged G E v s t → PearlDoCalculus.Ctf.Merged G E v t s
+PearlDoCalculus.Ctf.Merged.trans : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {E : PearlDoCalculus.Ctf.SQuery V} {v : V} {s t u : PearlDoCalculus.Ctf.SInterv V},
+  PearlDoCalculus.Ctf.Merged G E v s t → PearlDoCalculus.Ctf.Merged G E v t u → PearlDoCalculus.Ctf.Merged G E v s u
+def PearlDoCalculus.Ctf.Rewrite : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V →
+        PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SQuery V → Prop :=
+fun {V} [DecidableEq V] [Fintype V] G E γ γ' =>
+  List.Forall₂ (fun a b => a.v = b.v ∧ a.val = b.val ∧ PearlDoCalculus.Ctf.Merged G E a.v a.sub b.sub) γ γ'
+def PearlDoCalculus.Ctf.readsAt : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] → PearlDoCalculus.DAG V → PearlDoCalculus.Ctf.SInterv V → V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G s v =>
+  PearlDoCalculus.Ctf.ancCut G (PearlDoCalculus.Ctf.Interv.dom s) v \ PearlDoCalculus.Ctf.Interv.dom s
+def PearlDoCalculus.Ctf.SQuery.reads : {V : Type} →
+  [inst : DecidableEq V] → [inst_1 : Fintype V] → PearlDoCalculus.DAG V → PearlDoCalculus.Ctf.SQuery V → Finset V :=
+fun {V} [DecidableEq V] [Fintype V] G q => List.foldr (fun a D => PearlDoCalculus.Ctf.readsAt G a.sub a.v ∪ D) ∅ q
+def PearlDoCalculus.Ctf.nodeW : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V →
+        (V → PearlDoCalculus.Ctf.SInterv V → PearlDoCalculus.Ctf.SInterv V → Bool) →
+          V → PearlDoCalculus.Ctf.SInterv V → PearlDoCalculus.Ctf.SInterv V → Bool :=
+fun {V} [DecidableEq V] [Fintype V] G k w s t =>
+  Decidable.decide (s w = Option.none) && Decidable.decide (t w = Option.none) &&
+    Decidable.decide (∀ p ∈ G.parents w, k p s t = Bool.true)
+def PearlDoCalculus.Ctf.forcedW : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V →
+        (V → PearlDoCalculus.Ctf.SInterv V → PearlDoCalculus.Ctf.SInterv V → Bool) →
+          PearlDoCalculus.Ctf.SQuery V → V → PearlDoCalculus.Ctf.SInterv V → Option ℕ :=
+fun {V} [DecidableEq V] [Fintype V] G k E w s =>
+  match s w with
+  | Option.some c => Option.some c
+  | Option.none =>
+    Option.map PearlDoCalculus.Ctf.SAtom.val
+      (List.find?
+        (fun e =>
+          Decidable.decide (e.v = w) && Decidable.decide (e.sub w = Option.none) &&
+            PearlDoCalculus.Ctf.nodeW G k w s e.sub)
+        E)
+@PearlDoCalculus.Ctf.mergedN.eq_def : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (E : PearlDoCalculus.Ctf.SQuery V) (x : ℕ),
+  PearlDoCalculus.Ctf.mergedN G E x =
+    match (motive := ℕ → V → PearlDoCalculus.Ctf.SInterv V → PearlDoCalculus.Ctf.SInterv V → Bool) x with
+    | 0 => fun x x_1 x_2 => Bool.false
+    | n.succ => fun w s t =>
+      (match PearlDoCalculus.Ctf.forcedW G (PearlDoCalculus.Ctf.mergedN G E n) E w s,
+          PearlDoCalculus.Ctf.forcedW G (PearlDoCalculus.Ctf.mergedN G E n) E w t with
+        | Option.some c, Option.some c' => Decidable.decide (c = c')
+        | x, x_1 => Bool.false) ||
+        PearlDoCalculus.Ctf.nodeW G (PearlDoCalculus.Ctf.mergedN G E n) w s t
+def PearlDoCalculus.Ctf.rwSub : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V →
+        Finset V → PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SAtom V → PearlDoCalculus.Ctf.SInterv V :=
+fun {V} [DecidableEq V] [Fintype V] G U E a =>
+  PearlDoCalculus.Ctf.minimize G
+    (fun w =>
+      if
+          a.sub w = Option.none ∧
+            w ≠ a.v ∧ w ∈ PearlDoCalculus.Ctf.ancCut G (PearlDoCalculus.Ctf.Interv.dom a.sub) a.v ∧ w ∉ U then
+        PearlDoCalculus.Ctf.forcedW G (PearlDoCalculus.Ctf.mergedN G E (Fintype.card V)) E w a.sub
+      else a.sub w)
+    a.v
+def PearlDoCalculus.Ctf.rwAtom : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V →
+        Finset V → PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SAtom V → PearlDoCalculus.Ctf.SAtom V :=
+fun {V} [DecidableEq V] [Fintype V] G U E a =>
+  if
+      a.sub a.v = Option.none ∧
+        PearlDoCalculus.Ctf.mergedN G E (Fintype.card V) a.v a.sub (PearlDoCalculus.Ctf.rwSub G U E a) = Bool.true then
+    { v := a.v, sub := PearlDoCalculus.Ctf.rwSub G U E a, val := a.val }
+  else a
+@PearlDoCalculus.Ctf.rwSeq.eq_def : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V] (G : PearlDoCalculus.DAG V)
+  (U : Finset V) (fixed x x_1 : PearlDoCalculus.Ctf.SQuery V),
+  PearlDoCalculus.Ctf.rwSeq G U fixed x x_1 =
+    match x, x_1 with
+    | done, [] => done
+    | done, e :: rest =>
+      PearlDoCalculus.Ctf.rwSeq G U fixed (done ++ [PearlDoCalculus.Ctf.rwAtom G U (fixed ++ done ++ rest) e]) rest
+@PearlDoCalculus.Ctf.readsClos.eq_def : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (δ : PearlDoCalculus.Ctf.SQuery V) (x : ℕ) (x_1 : Finset V),
+  PearlDoCalculus.Ctf.readsClos G δ x x_1 =
+    match x, x_1 with
+    | 0, R => R
+    | n.succ, R =>
+      PearlDoCalculus.Ctf.readsClos G δ n
+        (R ∪
+          PearlDoCalculus.Ctf.SQuery.reads G
+            (List.filter (fun e => !Decidable.decide (Disjoint (PearlDoCalculus.Ctf.readsAt G e.sub e.v) R)) δ))
+def PearlDoCalculus.Ctf.linkedA : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V →
+        PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SAtom V → Bool :=
+fun {V} [DecidableEq V] [Fintype V] G γ δ e =>
+  !Decidable.decide
+      (Disjoint (PearlDoCalculus.Ctf.readsAt G e.sub e.v)
+        (PearlDoCalculus.Ctf.readsClos G δ (List.length δ) (PearlDoCalculus.Ctf.SQuery.reads G γ)))
+def PearlDoCalculus.Ctf.mergeStep : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V →
+        Finset V →
+          PearlDoCalculus.Ctf.SQuery V →
+            PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SQuery V × PearlDoCalculus.Ctf.SQuery V :=
+fun {V} [DecidableEq V] [Fintype V] G U γ δ =>
+  have δ₁ := PearlDoCalculus.Ctf.rwSeq G U [] [] δ;
+  have γ₁ := PearlDoCalculus.Ctf.rwSeq G U δ₁ [] γ;
+  if
+      Disjoint (PearlDoCalculus.Ctf.SQuery.reads G (γ₁ ++ List.filter (PearlDoCalculus.Ctf.linkedA G γ₁ δ₁) δ₁))
+        (PearlDoCalculus.Ctf.SQuery.reads G (List.filter (fun e => !PearlDoCalculus.Ctf.linkedA G γ₁ δ₁ e) δ₁)) then
+    (γ₁, List.filter (PearlDoCalculus.Ctf.linkedA G γ₁ δ₁) δ₁)
+  else (γ₁, δ₁)
+@PearlDoCalculus.Ctf.idcStarMN.eq_def : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U : Finset V) (x : ℕ) (x_1 x_2 : PearlDoCalculus.Ctf.SQuery V),
+  PearlDoCalculus.Ctf.idcStarMN G U x x_1 x_2 =
+    match x, x_1, x_2 with
+    | 0, γ, δ =>
+      PearlDoCalculus.Ctf.zeroQ G U δ || PearlDoCalculus.Ctf.zeroQ G U (PearlDoCalculus.Ctf.dropImplied G U γ δ ++ δ) ||
+          List.isEmpty (PearlDoCalculus.Ctf.dropImplied G U γ δ) ||
+        PearlDoCalculus.Ctf.line5A G U (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).1
+          (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).2
+    | n.succ, γ, δ =>
+      PearlDoCalculus.Ctf.zeroQ G U δ || PearlDoCalculus.Ctf.zeroQ G U (PearlDoCalculus.Ctf.dropImplied G U γ δ ++ δ) ||
+          List.isEmpty (PearlDoCalculus.Ctf.dropImplied G U γ δ) ||
+        match
+          List.find?
+            (PearlDoCalculus.Ctf.test4 G U
+              (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).1
+              (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).2)
+            (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).2 with
+        | Option.some e =>
+          PearlDoCalculus.Ctf.idcStarMN G U n
+            (PearlDoCalculus.Ctf.step4 G
+                (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).1
+                (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).2 e).1
+            (PearlDoCalculus.Ctf.step4 G
+                (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).1
+                (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).2 e).2
+        | Option.none =>
+          PearlDoCalculus.Ctf.line5A G U
+            (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).1
+            (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).2
+def PearlDoCalculus.Ctf.idcStarM : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V → Finset V → PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SQuery V → Bool :=
+fun {V} [DecidableEq V] [Fintype V] G U γ δ => PearlDoCalculus.Ctf.idcStarMN G U (List.length δ) γ δ
+@PearlDoCalculus.Ctf.line5PairMN.eq_def : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  (G : PearlDoCalculus.DAG V) (U : Finset V) (x : ℕ) (x_1 x_2 : PearlDoCalculus.Ctf.SQuery V),
+  PearlDoCalculus.Ctf.line5PairMN G U x x_1 x_2 =
+    match x, x_1, x_2 with
+    | 0, γ, δ => PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ
+    | n.succ, γ, δ =>
+      match
+        List.find?
+          (PearlDoCalculus.Ctf.test4 G U
+            (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).1
+            (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).2)
+          (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).2 with
+      | Option.some e =>
+        PearlDoCalculus.Ctf.line5PairMN G U n
+          (PearlDoCalculus.Ctf.step4 G (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).1
+              (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).2 e).1
+          (PearlDoCalculus.Ctf.step4 G (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).1
+              (PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ).2 e).2
+      | Option.none => PearlDoCalculus.Ctf.mergeStep G U (PearlDoCalculus.Ctf.dropImplied G U γ δ) δ
+def PearlDoCalculus.Ctf.line5PairM : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      PearlDoCalculus.DAG V →
+        Finset V →
+          PearlDoCalculus.Ctf.SQuery V →
+            PearlDoCalculus.Ctf.SQuery V → PearlDoCalculus.Ctf.SQuery V × PearlDoCalculus.Ctf.SQuery V :=
+fun {V} [DecidableEq V] [Fintype V] G U γ δ => PearlDoCalculus.Ctf.line5PairMN G U (List.length δ) γ δ
+def PearlDoCalculus.Ctf.labs : {V : Type} → [Fintype V] → PearlDoCalculus.Ctf.SQuery V → Finset ℕ :=
+fun {V} [Fintype V] q => (List.flatMap (fun a => a.val :: List.filterMap a.sub Finset.univ.toList) q).toFinset
+@[reducible] def PearlDoCalculus.Ctf.Name : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] → PearlDoCalculus.DAG V → Finset V → PearlDoCalculus.Ctf.SQuery V → Type :=
+fun {V} [DecidableEq V] [Fintype V] G U q => ↥(PearlDoCalculus.Ctf.labs q) ⊕ ↥(PearlDoCalculus.Ctf.vars G U q)
+def PearlDoCalculus.Ctf.nameOfP : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      (G : PearlDoCalculus.DAG V) →
+        (U : Finset V) →
+          (q : PearlDoCalculus.Ctf.SQuery V) →
+            (ℕ → Prop) → (V × PearlDoCalculus.Ctf.SInterv V → Prop) → Option (PearlDoCalculus.Ctf.Name G U q) :=
+fun {V} [DecidableEq V] [Fintype V] G U q pc pk =>
+  if h : ∃ c, pc c then
+    if h2 : Classical.choose h ∈ PearlDoCalculus.Ctf.labs q then Option.some (Sum.inl ⟨Classical.choose h, h2⟩)
+    else Option.none
+  else
+    if h' : ∃ k ∈ PearlDoCalculus.Ctf.vars G U q, pk k then Option.some (Sum.inr ⟨Classical.choose h', ⋯⟩)
+    else Option.none
+def PearlDoCalculus.Ctf.nameOf : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      (G : PearlDoCalculus.DAG V) →
+        (U : Finset V) →
+          (q : PearlDoCalculus.Ctf.SQuery V) →
+            V → PearlDoCalculus.Ctf.SInterv V → Option (PearlDoCalculus.Ctf.Name G U q) :=
+fun {V} [DecidableEq V] [Fintype V] G U q W s =>
+  PearlDoCalculus.Ctf.nameOfP G U q
+    (fun c => PearlDoCalculus.Ctf.cstW G q (PearlDoCalculus.Ctf.kTop G U q) W s c = Bool.true) fun k =>
+    k.1 = W ∧ PearlDoCalculus.Ctf.kTop G U q W s k.2 = Bool.true
+def PearlDoCalculus.Ctf.slotName : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      (G : PearlDoCalculus.DAG V) →
+        (U : Finset V) →
+          (q : PearlDoCalculus.Ctf.SQuery V) →
+            PearlDoCalculus.Ctf.SInterv V → V → Option (PearlDoCalculus.Ctf.Name G U q) :=
+fun {V} [DecidableEq V] [Fintype V] G U q t P =>
+  match t P with
+  | Option.some c => if h : c ∈ PearlDoCalculus.Ctf.labs q then Option.some (Sum.inl ⟨c, h⟩) else Option.none
+  | Option.none => PearlDoCalculus.Ctf.nameOf G U q P (PearlDoCalculus.Ctf.minimize G t P)
+def PearlDoCalculus.Ctf.sN : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      (G : PearlDoCalculus.DAG V) →
+        (U : Finset V) →
+          (q : PearlDoCalculus.Ctf.SQuery V) →
+            PearlDoCalculus.Ctf.SInterv V → V → V → Option (PearlDoCalculus.Ctf.Name G U q) :=
+fun {V} [DecidableEq V] [Fintype V] G U q t W P =>
+  if P ∈ G.parents W ∧ P ∉ U then PearlDoCalculus.Ctf.slotName G U q t P else Option.none
+def PearlDoCalculus.Ctf.tab : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      (G : PearlDoCalculus.DAG V) →
+        (U : Finset V) →
+          (q : PearlDoCalculus.Ctf.SQuery V) →
+            V → (V → Option (PearlDoCalculus.Ctf.Name G U q)) → Option (PearlDoCalculus.Ctf.Name G U q) :=
+fun {V} [DecidableEq V] [Fintype V] G U q W τ =>
+  if h : ∃ t, (W, t) ∈ PearlDoCalculus.Ctf.vars G U q ∧ PearlDoCalculus.Ctf.sN G U q t W = τ then
+    PearlDoCalculus.Ctf.nameOf G U q W h.choose
+  else Option.none
+@[reducible] def PearlDoCalculus.Ctf.Val : Type → ℕ → Type :=
+fun N m => Option N × (Fin m → Bool)
+def PearlDoCalculus.Ctf.nameVal : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      (G : PearlDoCalculus.DAG V) →
+        (U : Finset V) → (q : PearlDoCalculus.Ctf.SQuery V) → ℕ → Option (PearlDoCalculus.Ctf.Name G U q) :=
+fun {V} [DecidableEq V] [Fintype V] G U q n =>
+  if h : n ∈ PearlDoCalculus.Ctf.labs q then Option.some (Sum.inl ⟨n, h⟩) else Option.none
+def PearlDoCalculus.Ctf.iota : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      (G : PearlDoCalculus.DAG V) →
+        (U : Finset V) →
+          (q : PearlDoCalculus.Ctf.SQuery V) →
+            (m : ℕ) →
+              PearlDoCalculus.Ctf.Interp q fun x => PearlDoCalculus.Ctf.Val (PearlDoCalculus.Ctf.Name G U q) m :=
+fun {V} [DecidableEq V] [Fintype V] G U q m =>
+  { val := fun x n => (PearlDoCalculus.Ctf.nameVal G U q n, fun x => Bool.false), inj := ⋯ }
+structure PearlDoCalculus.Ctf.Chain {V : Type} [DecidableEq V] [Fintype V] (G : PearlDoCalculus.DAG V) (U : Finset V)
+  (N : Type) : Type
+number of parameters: 6
+fields:
+  PearlDoCalculus.Ctf.Chain.m : ℕ
+  PearlDoCalculus.Ctf.Chain.W : ℕ → V
+  PearlDoCalculus.Ctf.Chain.τ : ℕ → V → Option N
+  PearlDoCalculus.Ctf.Chain.z : ℕ → V
+  PearlDoCalculus.Ctf.Chain.T : V → (V → Option N) → Option N
+  PearlDoCalculus.Ctf.Chain.W_obs : ∀ i ≤ self.m, self.W i ∉ U
+  PearlDoCalculus.Ctf.Chain.z_src : ∀ j < self.m,
+      self.z j ∈ U ∧ self.z j ∈ G.parents (self.W j) ∧ self.z j ∈ G.parents (self.W (j + 1)) ∨
+        self.z j = self.W j ∧ self.z j = self.W (j + 1)
+  PearlDoCalculus.Ctf.Chain.dist : ∀ i ≤ self.m, ∀ j ≤ self.m, self.W i = self.W j → self.τ i = self.τ j → i = j
+  PearlDoCalculus.Ctf.Chain.ends : (∃ P ∈ G.parents (self.W 0),
+        P ∈ G.parents (self.W self.m) ∧ P ∉ U ∧ self.τ 0 P ≠ self.τ self.m P) ∨
+      self.W self.m ∈ G.parents (self.W 0) ∧
+        self.τ 0 (self.W self.m) ≠ Option.none ∧ self.τ 0 (self.W self.m) ≠ self.T (self.W self.m) (self.τ self.m)
+constructor:
+  PearlDoCalculus.Ctf.Chain.mk {V : Type} [DecidableEq V] [Fintype V] {G : PearlDoCalculus.DAG V} {U : Finset V}
+    {N : Type} (m : ℕ) (W : ℕ → V) (τ : ℕ → V → Option N) (z : ℕ → V) (T : V → (V → Option N) → Option N)
+    (W_obs : ∀ i ≤ m, W i ∉ U)
+    (z_src : ∀ j < m, z j ∈ U ∧ z j ∈ G.parents (W j) ∧ z j ∈ G.parents (W (j + 1)) ∨ z j = W j ∧ z j = W (j + 1))
+    (dist : ∀ i ≤ m, ∀ j ≤ m, W i = W j → τ i = τ j → i = j)
+    (ends :
+      (∃ P ∈ G.parents (W 0), P ∈ G.parents (W m) ∧ P ∉ U ∧ τ 0 P ≠ τ m P) ∨
+        W m ∈ G.parents (W 0) ∧ τ 0 (W m) ≠ Option.none ∧ τ 0 (W m) ≠ T (W m) (τ m)) :
+    PearlDoCalculus.Ctf.Chain G U N
+@[reducible] def PearlDoCalculus.Ctf.Chain.Vals : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} → {U : Finset V} → {N : Type} → PearlDoCalculus.Ctf.Chain G U N → V → Type :=
+fun {V} [DecidableEq V] [Fintype V] {G} {U} {N} ch x => PearlDoCalculus.Ctf.Val N ch.m
+def PearlDoCalculus.Ctf.Chain.argN : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} →
+        {U : Finset V} →
+          {N : Type} →
+            (ch : PearlDoCalculus.Ctf.Chain G U N) → (W : V) → PearlDoCalculus.Ctf.PaVal G ch.Vals W → V → Option N :=
+fun {V} [DecidableEq V] [Fintype V] {G} {U} {N} ch W pa P =>
+  if h : P ∈ G.parents W ∧ P ∉ U then (pa ⟨P, ⋯⟩).1 else Option.none
+def PearlDoCalculus.Ctf.Chain.ybit : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} →
+        {U : Finset V} →
+          {N : Type} →
+            (ch : PearlDoCalculus.Ctf.Chain G U N) →
+              Bool → (W : V) → (Fin ch.m → Bool) → PearlDoCalculus.Ctf.PaVal G ch.Vals W → ℕ → Bool :=
+fun {V} [DecidableEq V] [Fintype V] {G} {U} {N} ch c W ω pa j =>
+  if hj : j < ch.m then
+    if ch.z j = W then ω ⟨j, hj⟩ else if h : ch.z j ∈ G.parents W then (pa ⟨ch.z j, h⟩).2 ⟨j, hj⟩ else Bool.false
+  else c
+def PearlDoCalculus.Ctf.Chain.sbit : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} →
+        {U : Finset V} →
+          {N : Type} →
+            (ch : PearlDoCalculus.Ctf.Chain G U N) →
+              Bool → (W : V) → (Fin ch.m → Bool) → PearlDoCalculus.Ctf.PaVal G ch.Vals W → ℕ → Bool :=
+fun {V} [DecidableEq V] [Fintype V] {G} {U} {N} ch c W ω pa i =>
+  if i = 0 then ch.ybit c W ω pa 0 else ch.ybit c W ω pa (i - 1) == ch.ybit c W ω pa i
+def PearlDoCalculus.Ctf.Chain.base : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} →
+        {U : Finset V} →
+          {N : Type} →
+            (ch : PearlDoCalculus.Ctf.Chain G U N) →
+              Bool → (W : V) → (Fin ch.m → Bool) → PearlDoCalculus.Ctf.PaVal G ch.Vals W → Option N :=
+fun {V} [DecidableEq V] [Fintype V] {G} {U} {N} ch c W ω pa =>
+  if ∃ i ∈ Finset.range (ch.m + 1), ch.W i = W ∧ ch.argN W pa = ch.τ i ∧ ch.sbit c W ω pa i = Bool.false then
+    Option.none
+  else ch.T W (ch.argN W pa)
+@[reducible] def PearlDoCalculus.Ctf.Chain.Seed : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} → {U : Finset V} → {N : Type} → PearlDoCalculus.Ctf.Chain G U N → Type :=
+fun {V} [DecidableEq V] [Fintype V] {G} {U} {N} ch => (Fin ch.m → Bool) × Bool × PearlDoCalculus.Ctf.Val N ch.m
+def PearlDoCalculus.Ctf.Chain.resp : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} →
+        {U : Finset V} →
+          {N : Type} →
+            (ch : PearlDoCalculus.Ctf.Chain G U N) → Bool → (v : V) → ch.Seed → PearlDoCalculus.Ctf.Resp G ch.Vals v :=
+fun {V} [DecidableEq V] [Fintype V] {G} {U} {N} ch c v s pa =>
+  if v ∈ U then (Option.none, s.1) else if s.2.1 = Bool.true then s.2.2 else (ch.base c v s.1 pa, fun x => Bool.false)
+def PearlDoCalculus.Ctf.Chain.bern : ENNReal → Bool → ENNReal :=
+fun δ f => if f = Bool.true then Min.min δ 1 else 1 - δ
+def PearlDoCalculus.Ctf.Chain.muW : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} →
+        {U : Finset V} →
+          {N : Type} → (ch : PearlDoCalculus.Ctf.Chain G U N) → [Fintype N] → ENNReal → ch.Seed → ENNReal :=
+fun {V} [DecidableEq V] [Fintype V] {G} {U} {N} ch [Fintype N] δ s =>
+  (↑(Fintype.card (Fin ch.m → Bool)))⁻¹ * PearlDoCalculus.Ctf.Chain.bern δ s.2.1 *
+    (↑(Fintype.card (PearlDoCalculus.Ctf.Val N ch.m)))⁻¹
+def PearlDoCalculus.Ctf.Chain.mu : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} →
+        {U : Finset V} → {N : Type} → (ch : PearlDoCalculus.Ctf.Chain G U N) → [Fintype N] → ENNReal → PMF ch.Seed :=
+fun {V} [DecidableEq V] [Fintype V] {G} {U} {N} ch [Fintype N] δ => PMF.ofFintype (ch.muW δ) ⋯
+def PearlDoCalculus.Ctf.seedSCM : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} →
+        {α Ω : V → Type} →
+          ((v : V) → PMF (Ω v)) → ((v : V) → Ω v → PearlDoCalculus.Ctf.Resp G α v) → PearlDoCalculus.Ctf.SCM G α :=
+fun {V} [DecidableEq V] [Fintype V] {G} {α Ω} μ R => { resp := fun v => PMF.map (R v) (μ v) }
+def PearlDoCalculus.Ctf.Chain.model : {V : Type} →
+  [inst : DecidableEq V] →
+    [inst_1 : Fintype V] →
+      {G : PearlDoCalculus.DAG V} →
+        {U : Finset V} →
+          {N : Type} →
+            (ch : PearlDoCalculus.Ctf.Chain G U N) → [Fintype N] → ENNReal → Bool → PearlDoCalculus.Ctf.SCM G ch.Vals :=
+fun {V} [DecidableEq V] [Fintype V] {G} {U} {N} ch [Fintype N] δ c =>
+  PearlDoCalculus.Ctf.seedSCM (fun x => ch.mu δ) fun v => ch.resp c v
+@PearlDoCalculus.Ctf.idcStarA_sound : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V},
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    ∀ {γ δ : PearlDoCalculus.Ctf.SQuery V},
+      PearlDoCalculus.Ctf.SQuery.Observed U (γ ++ δ) →
+        PearlDoCalculus.Ctf.idcStarA G U γ δ = Bool.true →
+          ∀ (β : V → Type) [inst_2 : (v : V) → Fintype (β v)] [inst_3 : (v : V) → DecidableEq (β v)],
+            PearlDoCalculus.Ctf.CtfIdentifiableCond G U β γ δ
+@PearlDoCalculus.Ctf.idcStarA_sound_exo : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V} {γ δ : PearlDoCalculus.Ctf.SQuery V},
+  PearlDoCalculus.Ctf.SQuery.Observed U (γ ++ δ) →
+    PearlDoCalculus.Ctf.idcStarA (PearlDoCalculus.ADMG.exo G U) U γ δ = Bool.true →
+      ∀ (β : V → Type) [inst_2 : (v : V) → Fintype (β v)] [inst_3 : (v : V) → DecidableEq (β v)],
+        PearlDoCalculus.Ctf.CtfIdentifiableCond G U β γ δ
+@PearlDoCalculus.Ctf.idcStarA_exact : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V},
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    ∀ {γ δ : PearlDoCalculus.Ctf.SQuery V},
+      PearlDoCalculus.Ctf.SQuery.Observed U (γ ++ δ) →
+        PearlDoCalculus.Ctf.idcStarA G U γ δ = Bool.false →
+          ¬PearlDoCalculus.Ctf.Residual G U (PearlDoCalculus.Ctf.line5Pair G U γ δ).1
+                (PearlDoCalculus.Ctf.line5Pair G U γ δ).2 →
+            ∃ β x x_1, ¬PearlDoCalculus.Ctf.CtfIdentifiableCond G U β γ δ
+@PearlDoCalculus.Ctf.idcStarA_exact_exo : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V} {γ δ : PearlDoCalculus.Ctf.SQuery V},
+  PearlDoCalculus.Ctf.SQuery.Observed U (γ ++ δ) →
+    PearlDoCalculus.Ctf.idcStarA (PearlDoCalculus.ADMG.exo G U) U γ δ = Bool.false →
+      ¬PearlDoCalculus.Ctf.Residual (PearlDoCalculus.ADMG.exo G U) U
+            (PearlDoCalculus.Ctf.line5Pair (PearlDoCalculus.ADMG.exo G U) U γ δ).1
+            (PearlDoCalculus.Ctf.line5Pair (PearlDoCalculus.ADMG.exo G U) U γ δ).2 →
+        ∃ β x x_1, ¬PearlDoCalculus.Ctf.CtfIdentifiableCond G U β γ δ
+@PearlDoCalculus.Ctf.idcStarM_sound : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V},
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    ∀ {γ δ : PearlDoCalculus.Ctf.SQuery V},
+      PearlDoCalculus.Ctf.SQuery.Observed U (γ ++ δ) →
+        PearlDoCalculus.Ctf.idcStarM G U γ δ = Bool.true →
+          ∀ (β : V → Type) [inst_2 : (v : V) → Fintype (β v)] [inst_3 : (v : V) → DecidableEq (β v)],
+            PearlDoCalculus.Ctf.CtfIdentifiableCond G U β γ δ
+@PearlDoCalculus.Ctf.idcStarM_sound_exo : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V} {γ δ : PearlDoCalculus.Ctf.SQuery V},
+  PearlDoCalculus.Ctf.SQuery.Observed U (γ ++ δ) →
+    PearlDoCalculus.Ctf.idcStarM (PearlDoCalculus.ADMG.exo G U) U γ δ = Bool.true →
+      ∀ (β : V → Type) [inst_2 : (v : V) → Fintype (β v)] [inst_3 : (v : V) → DecidableEq (β v)],
+        PearlDoCalculus.Ctf.CtfIdentifiableCond G U β γ δ
+@PearlDoCalculus.Ctf.idcStarM_exact : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V},
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    ∀ {γ δ : PearlDoCalculus.Ctf.SQuery V},
+      PearlDoCalculus.Ctf.SQuery.Observed U (γ ++ δ) →
+        PearlDoCalculus.Ctf.idcStarM G U γ δ = Bool.false →
+          ¬PearlDoCalculus.Ctf.Residual G U (PearlDoCalculus.Ctf.line5PairM G U γ δ).1
+                (PearlDoCalculus.Ctf.line5PairM G U γ δ).2 →
+            PearlDoCalculus.Ctf.zeroQ G U
+                  ((PearlDoCalculus.Ctf.line5PairM G U γ δ).1 ++ (PearlDoCalculus.Ctf.line5PairM G U γ δ).2) =
+                Bool.false →
+              ∃ β x x_1, ¬PearlDoCalculus.Ctf.CtfIdentifiableCond G U β γ δ
+@PearlDoCalculus.Ctf.idcStarM_exact_exo : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V} {γ δ : PearlDoCalculus.Ctf.SQuery V},
+  PearlDoCalculus.Ctf.SQuery.Observed U (γ ++ δ) →
+    PearlDoCalculus.Ctf.idcStarM (PearlDoCalculus.ADMG.exo G U) U γ δ = Bool.false →
+      ¬PearlDoCalculus.Ctf.Residual (PearlDoCalculus.ADMG.exo G U) U
+            (PearlDoCalculus.Ctf.line5PairM (PearlDoCalculus.ADMG.exo G U) U γ δ).1
+            (PearlDoCalculus.Ctf.line5PairM (PearlDoCalculus.ADMG.exo G U) U γ δ).2 →
+        PearlDoCalculus.Ctf.zeroQ (PearlDoCalculus.ADMG.exo G U) U
+              ((PearlDoCalculus.Ctf.line5PairM (PearlDoCalculus.ADMG.exo G U) U γ δ).1 ++
+                (PearlDoCalculus.Ctf.line5PairM (PearlDoCalculus.ADMG.exo G U) U γ δ).2) =
+            Bool.false →
+          ∃ β x x_1, ¬PearlDoCalculus.Ctf.CtfIdentifiableCond G U β γ δ
+@PearlDoCalculus.Ctf.Merged.eval_eq : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {E : PearlDoCalculus.Ctf.SQuery V} {α : V → Type} {f : (v : V) → ℕ → α v}
+  {r : PearlDoCalculus.Ctf.Profile G α},
+  PearlDoCalculus.Ctf.Holds r (E.instF f) →
+    ∀ {v : V} {s t : PearlDoCalculus.Ctf.SInterv V},
+      PearlDoCalculus.Ctf.Merged G E v s t →
+        PearlDoCalculus.Ctf.eval r (PearlDoCalculus.Ctf.instSub f s) v =
+          PearlDoCalculus.Ctf.eval r (PearlDoCalculus.Ctf.instSub f t) v
+@PearlDoCalculus.Ctf.idcAll_of_rewrite_check : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V} {E : PearlDoCalculus.Ctf.SQuery V},
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    ∀ {γ γ' δ : PearlDoCalculus.Ctf.SQuery V},
+      PearlDoCalculus.Ctf.Rewrite G E γ γ' →
+        (∀ e ∈ E, e ∈ δ ∨ e ∈ γ ∧ e ∈ γ') →
+          Disjoint (PearlDoCalculus.Ctf.SQuery.reads G γ') (PearlDoCalculus.Ctf.SQuery.reads G δ) →
+            (∀ (v : V), γ'.labelsAt v ⊆ (γ ++ δ).labelsAt v) →
+              PearlDoCalculus.Ctf.SQuery.Observed U γ' →
+                PearlDoCalculus.Ctf.ctfCheck G U γ' = Bool.true → PearlDoCalculus.Ctf.IdcAll G U γ δ
+@PearlDoCalculus.Ctf.idcAll_of_split_check : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V]
+  {G : PearlDoCalculus.DAG V} {U : Finset V},
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    ∀ {γ δ δa δb : PearlDoCalculus.Ctf.SQuery V},
+      (∀ (β : V → Type) (f : (v : V) → ℕ → β v) (r : PearlDoCalculus.Ctf.Profile G β),
+          PearlDoCalculus.Ctf.Holds r (δ.instF f) ↔ PearlDoCalculus.Ctf.Holds r ((δa ++ δb).instF f)) →
+        Disjoint (PearlDoCalculus.Ctf.SQuery.reads G (γ ++ δa)) (PearlDoCalculus.Ctf.SQuery.reads G δb) →
+          (∀ (v : V), (γ ++ δa).labelsAt v ⊆ (γ ++ δ).labelsAt v) →
+            PearlDoCalculus.Ctf.SQuery.Observed U (γ ++ δa) →
+              PearlDoCalculus.Ctf.ctfCheck G U (γ ++ δa) = Bool.true →
+                PearlDoCalculus.Ctf.ctfCheck G U δa = Bool.true → PearlDoCalculus.Ctf.IdcAll G U γ δ
+@PearlDoCalculus.Ctf.lemmaJ : ∀ {V : Type} [inst : DecidableEq V] [inst_1 : Fintype V] {G : PearlDoCalculus.DAG V}
+  {U : Finset V},
+  (∀ u ∈ U, ∀ (w : V), ¬G.edge w u) →
+    ∀ {γ δ : PearlDoCalculus.Ctf.SQuery V},
+      PearlDoCalculus.Ctf.SQuery.Observed U (γ ++ δ) →
+        PearlDoCalculus.Ctf.zeroQ G U (γ ++ δ) = Bool.false →
+          ∀ (ch : PearlDoCalculus.Ctf.Chain G U (PearlDoCalculus.Ctf.Name G U (γ ++ δ))),
+            ch.T = PearlDoCalculus.Ctf.tab G U (γ ++ δ) →
+              (∀ i ≤ ch.m,
+                  ∃ t,
+                    (ch.W i, t) ∈ PearlDoCalculus.Ctf.vars G U (γ ++ δ) ∧
+                      ch.τ i = PearlDoCalculus.Ctf.sN G U (γ ++ δ) t (ch.W i)) →
+                PearlDoCalculus.Ctf.prob (ch.model 0 Bool.false)
+                      (δ.instF (PearlDoCalculus.Ctf.iota G U (γ ++ δ) ch.m).val) ≠
+                    0 →
+                  ¬PearlDoCalculus.Ctf.CtfIdentifiableCond G U ch.Vals γ δ
+'PearlDoCalculus.Ctf.idcStarA_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcStarA_sound_exo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcStarA_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcStarA_exact_exo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcStarM_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcStarM_sound_exo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcStarM_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcStarM_exact_exo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.Merged.eval_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcAll_of_rewrite_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.idcAll_of_split_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PearlDoCalculus.Ctf.lemmaJ' depends on axioms: [propext, Classical.choice, Quot.sound]

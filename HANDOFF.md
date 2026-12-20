@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v4.447` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v4.448` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1626,6 +1626,15 @@ Shpitser and Richardson (2019), Proposition 1 (`B(a) = b` implies `V(a, b) = V(a
 commands. **Not frozen yet**: no gate file is changed, and the owner writes the reference. Documents
 only; no Lean in the library.
 
+v4.448, unit D2, part 2: **the guide's statements on conditional queries are frozen**, as the owner
+approved. `verification/StatementsGuide.lean` and the line `guide` in `phases.txt`; the owner wrote the
+reference `statements_guide.txt` (769 lines). Frozen: P9, P10 and P12 to P17, the `_exo` forms of P9, P10,
+P12 and P13, 76 definitions and the axioms. 26 of the definitions are core ones that no frozen file
+printed before (`DAG`, `CausalModel`, `marginal`, `doModel`, ...), so a change to them now fails the gate
+too. The gate is `scripts/check_phases.sh` (`PHASES FAILED`); `check.sh` is unchanged. The name
+`phase4b` stays free for the end of that phase. Of the guide's theorems only P2 is not frozen. No Lean in
+the library.
+
 The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 800 lines (v4.445). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2758,7 +2767,8 @@ them.
   overlapping queries, the completeness of m-separation, the Verma converse; likewise
   phases 3 and 3b (v4.331, v4.344), and `StatementsPhase4.lean` with
   `statements_phase4.txt`, phase 4 frozen at v4.363: counterfactuals, the check, ID\*,
-  IDC\* with G4 repaired, and CUT; compared by
+  IDC\* with G4 repaired, and CUT; and `StatementsGuide.lean` with `statements_guide.txt`,
+  the reviewers' guide's P9, P10 and P12 to P17 frozen as `guide` at v4.448; compared by
   the second gate `scripts/check_phases.sh`, run after `scripts/check.sh` and in CI), the audit of the
   completeness of the do-calculus `AuditDoCalc.lean` with its fresh-clone output
   `audit_docalc_output.txt`, the audit of the IDC check `AuditIdc.lean` with its
