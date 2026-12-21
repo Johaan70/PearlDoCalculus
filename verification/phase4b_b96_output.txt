@@ -1,0 +1,185 @@
+# Output of `python3 -I verification/phase4b_b96.py verification report
+# verification/phase4b_b96_partial.jsonl verification/phase4b_b96_settled.jsonl` (unit B9.6,
+# 21 December 2026). PARTIAL: the count covers 246 of the 1 567 graph classes completely, 1 989 of
+# the 16 056 units: classes 0 to 221 in phase4b_four.graphs order, and the other 24 of the 31
+# without a bidirected edge (some units of class 222 are counted but not reported). This is not
+# a uniform sample: the classes from 222 on, which have the larger DAGs, are not yet counted. The count
+# ran on this server (2 processors, 3.9 GB, Python 3.12.3), two processes, in calls of under ten
+# minutes, each under `systemd-run --user --scope -p MemoryMax=2500M nice -n 19 env
+# LEAN_NUM_THREADS=1`; the settle step likewise. The rest of the count runs as one process into
+# phase4b_b96_count.jsonl, not committed until it is done. Exit code 1: the count is not complete.
+graphs: 246 of 1567; CPU seconds: 6759
+D-chain: 24225
+D-open: 1239
+D-open, witness W1: 926
+D-open, witness W1+: 50
+D-open, witness W4: 207
+D-open, witness none: 56
+case D: 25464
+case J: 223698
+queries: 921544
+residual: 249162
+D-open queries whose every chain runs without a latent (H without a bidirected edge, B8.1): 679; with some chain through latents: 560
+  by the latents of the chains: {(0, 0): 611, (0, 0, 0, 0): 60, (0, 0, 0, 0, 0, 0): 6, (0, 0, 0, 0, 0, 0, 0, 0, 0, 0): 2, (0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1): 2, (0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1): 2, (0, 0, 0, 0, 1): 2, (0, 0, 0, 0, 1, 1, 1, 1, 1): 2, (0, 0, 1): 285, (0, 0, 1, 1, 1): 2, (0, 0, 1, 1, 1, 1): 1, (0, 0, 1, 1, 1, 1, 1): 1, (1,): 152, (1, 1): 44, (1, 1, 1): 36, (1, 1, 1, 1): 3, (1, 1, 2): 12, (1, 2, 2): 16}
+  those without a latent, line-5 pairs by shape: 31 shapes
+    84  gamma V0=0  |  delta V1_{v0=0,v2=0}=0 ∧ V1_{v0=0,v2=1}=0
+    84  gamma V0=0  |  delta V1_{v0=0,v2=0}=0 ∧ V1_{v0=0,v2=1}=1
+    80  gamma V0=0  |  delta V1_{v2=0}=0 ∧ V1_{v2=1}=0
+    80  gamma V0=0  |  delta V1_{v2=0}=0 ∧ V1_{v2=1}=1
+    40  gamma V0=0  |  delta V1=0 ∧ V1_{v2=0}=0
+    40  gamma V0=0  |  delta V1=0 ∧ V1_{v2=0}=1
+    40  gamma V0=0  |  delta V1_{v0=0}=0 ∧ V1_{v0=0,v2=0}=0
+    40  gamma V0=0  |  delta V1_{v0=0}=0 ∧ V1_{v0=0,v2=0}=1
+    32  gamma V0_{v1=0}=0  |  delta V2_{v1=0,v3=0}=0 ∧ V2_{v1=0,v3=1}=0
+    32  gamma V0_{v1=0}=0  |  delta V2_{v1=0,v3=0}=0 ∧ V2_{v1=0,v3=1}=1
+    20  gamma V0=0  |  delta V1_{v0=0}=0 ∧ V1_{v0=1,v2=0}=0
+    20  gamma V0=0  |  delta V1_{v0=0}=0 ∧ V1_{v0=1,v2=0}=1
+    18  gamma V0=0  |  delta V1_{v0=1}=0 ∧ V2_{v0=0}=0
+    16  gamma V0_{v1=0}=0  |  delta V2_{v1=0}=0 ∧ V2_{v1=0,v3=0}=0
+    16  gamma V0_{v1=0}=0  |  delta V2_{v1=0}=0 ∧ V2_{v1=0,v3=0}=1
+     8  gamma V0_{v1=0}=0  |  delta V2_{v1=0}=0 ∧ V2_{v1=1,v3=0}=0
+     8  gamma V0_{v1=0}=0  |  delta V2_{v1=0}=0 ∧ V2_{v1=1,v3=0}=1
+     8  gamma V0_{v1=0}=0  |  delta V2_{v1=1}=0 ∧ V3_{v1=0}=0
+     1  gamma V0=0  |  delta V1_{v0=0}=0 ∧ V2_{v0=0,v3=0}=0
+     1  gamma V0=0  |  delta V1_{v0=0}=0 ∧ V2_{v0=1}=0
+     1  gamma V0=0  |  delta V1_{v0=0}=0 ∧ V2_{v0=1,v3=0}=0
+     1  gamma V0=0  |  delta V1_{v0=0,v2=0}=0 ∧ V1_{v0=0,v3=0}=0
+     1  gamma V0=0  |  delta V1_{v0=0,v2=0}=0 ∧ V1_{v0=0,v3=0}=1
+     1  gamma V0=0  |  delta V1_{v0=0,v2=0}=0 ∧ V1_{v0=1,v3=0}=0
+     1  gamma V0=0  |  delta V1_{v0=0,v2=0}=0 ∧ V1_{v0=1,v3=0}=1
+     1  gamma V0=0  |  delta V1_{v0=0,v2=0}=0 ∧ V3_{v0=0}=0
+     1  gamma V0=0  |  delta V1_{v0=0,v2=0}=0 ∧ V3_{v0=0,v2=1}=0
+     1  gamma V0=0  |  delta V1_{v0=1,v2=0}=0 ∧ V3_{v0=0}=0
+     1  gamma V0_{v1=0}=0  |  delta V2=0 ∧ V3_{v1=0}=0
+     1  gamma V0_{v1=0}=0  |  delta V2_{v1=0}=0 ∧ V2_{v3=0}=0
+     1  gamma V0_{v1=0}=0  |  delta V2_{v1=0}=0 ∧ V2_{v3=0}=1
+
+D-open queries: 1239, on 170 graphs
+arc-free D-open queries (graph without a bidirected edge): 0, on 0 graphs
+line-5 pair sizes (|gamma'|, |delta'|), all D-open: {(1, 2): 1239}
+D-open queries whose line-5 pair is the query itself: 1239
+
+arc-free D-open, by graph:
+
+arc-free D-open, line-5 pairs by shape (vertices renamed in order of appearance): 0 shapes
+arc-free D-open, witness of find_witness at budget 4: {}
+
+D-open queries for which find_witness finds no witness at budget 4: 56 (0 arc-free)
+  graph 56 pa [[], [0], [0], []] bi [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]
+  graph 57 pa [[], [0], [0], []] bi [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]
+  graph 61 pa [[], [0], [0], []] bi [[0, 1], [0, 2], [1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]
+  graph 62 pa [[], [0], [0], []] bi [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]
+  graph 66 pa [[], [0], [0], []] bi [[0, 1], [0, 3], [1, 2]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]
+  graph 67 pa [[], [0], [0], []] bi [[0, 1], [0, 3], [1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]
+  graph 67 pa [[], [0], [0], []] bi [[0, 1], [0, 3], [1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]
+  graph 68 pa [[], [0], [0], []] bi [[0, 1], [0, 3], [1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]
+  graph 68 pa [[], [0], [0], []] bi [[0, 1], [0, 3], [1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]
+  graph 69 pa [[], [0], [0], []] bi [[0, 1], [0, 3], [1, 2], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]
+  graph 69 pa [[], [0], [0], []] bi [[0, 1], [0, 3], [1, 2], [2, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]
+  graph 74 pa [[], [0], [0], []] bi [[0, 1], [1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]
+  graph 74 pa [[], [0], [0], []] bi [[0, 1], [1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]
+  graph 75 pa [[], [0], [0], []] bi [[0, 1], [1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]
+  graph 75 pa [[], [0], [0], []] bi [[0, 1], [1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]
+  graph 76 pa [[], [0], [0], []] bi [[0, 1], [1, 2], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]
+  graph 76 pa [[], [0], [0], []] bi [[0, 1], [1, 2], [2, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]
+  graph 81 pa [[], [0], [0], []] bi [[0, 3], [1, 2]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, (), 0)]
+  graph 81 pa [[], [0], [0], []] bi [[0, 3], [1, 2]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]
+  graph 82 pa [[], [0], [0], []] bi [[0, 3], [1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]
+  graph 83 pa [[], [0], [0], []] bi [[0, 3], [1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]
+  graph 87 pa [[], [0], [0], []] bi [[1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]
+  graph 87 pa [[], [0], [0], []] bi [[1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, (), 0)]
+  graph 87 pa [[], [0], [0], []] bi [[1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]
+  graph 88 pa [[], [0], [0], []] bi [[1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]
+  graph 88 pa [[], [0], [0], []] bi [[1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, (), 0)]
+  graph 88 pa [[], [0], [0], []] bi [[1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]
+  graph 143 pa [[], [0], [0, 1], [0]] bi [[0, 1], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 1),), 0)]
+  graph 157 pa [[], [0], [0, 1], [0]] bi [[0, 2], [1, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 1),), 0)]
+  graph 181 pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]
+  graph 182 pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [0, 3], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]
+  graph 183 pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [0, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]
+  graph 186 pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]
+  graph 187 pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]
+  graph 187 pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 0)), 0)]
+  graph 189 pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [1, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]
+  graph 190 pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]
+  graph 194 pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 0)), 0)]
+  graph 195 pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0),), 0)]
+  graph 195 pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 0)), 0)]
+  graph 195 pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 1), (1, 0)), 0)]
+  graph 195 pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 1), (1, 0)), 0), (3, ((0, 0),), 0)]
+  graph 200 pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]
+  graph 201 pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [0, 3], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]
+  graph 201 pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [0, 3], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 0)), 0)]
+  graph 202 pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [0, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]
+  graph 202 pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [0, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0),), 0)]
+  graph 202 pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [0, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 0)), 0)]
+  graph 205 pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [1, 2], [1, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]
+  graph 206 pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]
+  graph 206 pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 0)), 0)]
+  graph 208 pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [1, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]
+  graph 208 pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [1, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0),), 0)]
+  graph 209 pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]
+  graph 209 pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0),), 0)]
+  graph 209 pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 0)), 0)]
+queries out of memory: 0
+
+settled: 56 D-open queries without a witness at budget 4
+  pa [[], [0], [0], []] bi [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [0, 2], [1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [0, 3], [1, 2]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [0, 3], [1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [0, 3], [1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [0, 3], [1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [0, 3], [1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [0, 3], [1, 2], [2, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [0, 3], [1, 2], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [1, 2], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 1], [1, 2], [2, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 3], [1, 2]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, (), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 3], [1, 2]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 3], [1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[0, 3], [1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, (), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, (), 0), (2, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[1, 2], [1, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0], []] bi [[1, 2], [1, 3], [2, 3]] gamma [(3, (), 0)] delta [(1, ((0, 0),), 0), (2, (), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0]] bi [[0, 2], [1, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0]] bi [[0, 1], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 1),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [0, 3], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [0, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 0)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [1, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [0, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 0)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 0)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 1), (1, 0)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 1], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 1), (1, 0)), 0), (3, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [0, 3], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [0, 3], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 0)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [0, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 0)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [0, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [0, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 0)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [1, 2], [1, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [1, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [1, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0),), 0), (3, ((0, 0), (1, 0)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [1, 3], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0), (1, 1)), 0)]: idcStarM NO residual, case D, separated by rescue 2
+  pa [[], [0], [0, 1], [0, 1]] bi [[0, 2], [2, 3]] gamma [(0, (), 0)] delta [(2, ((0, 0), (1, 0)), 0), (3, ((0, 0),), 0)]: idcStarM NO residual, case D, separated by rescue 2
+summary (idcStarM verdict, line, case, what separates, a B11 test says YES):
+  56: ('NO', 'residual', 'D', 'rescue 2', False)
+candidates (NO residual, nothing separates, no B11 YES): 0

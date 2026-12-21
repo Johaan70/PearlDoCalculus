@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v5.2` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v5.3` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1696,6 +1696,19 @@ graphs, 18 184 queries) found no suspect, clash, error or query out of memory; a
 reduction check used about 100 further graphs, beyond the 200 asked, and was replaced. The workflow
 `five-vertices.yml` is on the branch `f1-five-vertices-workflow`, not merged; no run was started. No Lean.
 
+v5.3, unit B9.6: **case D-open on four vertices, counted (partial)** (`docs/design-b9.md`, section
+12; `verification/phase4b_b96.py`, recorded output `phase4b_b96_output.txt`, raw lines
+`phase4b_b96_partial.jsonl` and `phase4b_b96_settled.jsonl`). B5.5's definition, on B10's part A:
+on 246 of the 1 567 graph classes (1 989 of 16 056 units, not a uniform sample), 1 239 D-open
+queries. That is already more than the 768 another conversation reported from a scratch script
+not in the repository, whose definition could not be checked. "Arc-free" D-open is not one shape.
+No class without a bidirected edge has a D-open query. 679 have every chain without a latent, in
+31 shapes. The 56 D-open queries for which D12's `find_witness` finds nothing at budget 4 are all
+settled: `idcStarM` NO, residual, case D, and separated by a joint rescue at two vertices (lemma
+B8.4). Run #6's part A covered them all, and none is a candidate. The rest of the count runs on
+the server as one process into `phase4b_b96_count.jsonl` (with the log `phase4b_b96_count.log`),
+not committed until done. No Lean.
+
 The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 800 lines (v4.445). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2897,6 +2910,9 @@ them.
   `phase4b_five.py` (F1, the targeted search on five vertices and its local pilot, raw lines
   `phase4b_f1_pilot.jsonl`; its workflow `five-vertices.yml` is on the branch
   `f1-five-vertices-workflow`, not merged) and
+  `phase4b_b96.py` (B9.6, case D-open on B10's part A, counted and partly recorded, and its
+  queries without a D12 witness settled with `idcStarM` and B10's search; raw lines
+  `phase4b_b96_partial.jsonl`, `phase4b_b96_settled.jsonl`) and
   `exclusion_checks.py` (X1, the path condition against exclusion, on every small graph) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with
