@@ -1,0 +1,82 @@
+--- 4 observed vertices (0.1 s)
+DAG classes: 31; ADMG classes (graphs): 1567; units: 16056
+graphs by number of directed edges: 0: 11, 1: 40, 2: 184, 3: 440, 4: 516, 5: 312, 6: 64
+  form |gamma| = 1, |delta| = 1 (part A): 344,588 queries
+  form |gamma| = 1, |delta| = 2 (part A): 5,843,460 queries
+  form |gamma| = 2, |delta| = 1 (part A): 5,843,460 queries
+  form |gamma| = 1, |delta| = 3 (part A4): 80,324,436 queries
+  form |gamma| = 2, |delta| = 2 (part B): 119,805,696 queries
+  form |gamma| = 1, |delta| = 4 (part B): 927,073,224 queries
+  part A (all three forms): 12,031,508; part A4: 80,324,436; four and five events (part B population): 1,127,203,356
+  graphs with a directed path through all 4 vertices ("total order"): 512
+  irreducible queries (an event at every sink), all graphs | total order, all | total order, irreducible:
+    (1, 1) part A: 220,388 | 165,632 | 123,904
+    (1, 2) part A: 4,797,148 | 3,204,608 | 2,829,824
+    (2, 1) part A: 4,797,148 | 3,204,608 | 2,829,824
+    (1, 3) part A4: 73,885,072 | 48,660,480 | 46,222,336
+    (2, 2) part B: 110,160,846 | 72,595,200 | 68,943,360
+    (1, 4) part B: 896,162,328 | 605,579,008 | 593,350,400
+  events per graph: min 8, median 44, max 64
+  part A queries per graph: min 88, median 7,204, max 20,532, mean 7,678
+  part A4 queries per graph: min 52, median 40,686, max 177,590, mean 51,260
+  by number of directed edges: edges, graphs, units, part A, part A4
+    0: 11, 44, 968, 572
+    1: 40, 200, 10,840, 12,080
+    2: 184, 1208, 178,536, 416,784
+    3: 440, 3956, 1,567,220, 6,827,064
+    4: 516, 5752, 4,344,072, 26,331,584
+    5: 312, 4000, 4,615,824, 35,370,592
+    6: 64, 896, 1,314,048, 11,365,760
+--- 5 observed vertices (5.1 s)
+DAG classes: 302; ADMG classes (graphs): 256190; units: 4653110
+graphs by number of directed edges: 0: 34, 1: 240, 2: 1792, 3: 8480, 4: 27124, 5: 53824, 6: 69400, 7: 56784, 8: 29040, 9: 8448, 10: 1024
+  form |gamma| = 1, |delta| = 1 (part A): 180,840,790 queries
+  form |gamma| = 1, |delta| = 2 (part A): 5,502,027,036 queries
+  form |gamma| = 2, |delta| = 1 (part A): 5,502,027,036 queries
+  form |gamma| = 1, |delta| = 3 (part A4): 139,876,064,132 queries
+  form |gamma| = 2, |delta| = 2 (part B): 208,570,553,772 queries
+  form |gamma| = 1, |delta| = 4 (part B): 3,078,928,939,938 queries
+  part A (all three forms): 11,184,894,862; part A4: 139,876,064,132; four and five events (part B population): 3,427,375,557,842
+  graphs with a directed path through all 5 vertices ("total order"): 65536
+  irreducible queries (an event at every sink), all graphs | total order, all | total order, irreducible:
+    (1, 1) part A: 103,678,726 | 67,743,744 | 46,542,848
+    (1, 2) part A: 4,117,747,820 | 2,369,228,800 | 1,959,038,976
+    (2, 1) part A: 4,117,747,820 | 2,369,228,800 | 1,959,038,976
+    (1, 3) part A4: 120,286,984,788 | 67,411,595,264 | 61,183,053,824
+    (2, 2) part B: 179,355,537,808 | 100,558,905,344 | 91,266,719,744
+    (1, 4) part B: 2,849,509,884,254 | 1,624,400,216,064 | 1,546,886,103,040
+  events per graph: min 10, median 86, max 130
+  part A queries per graph: min 165, median 38,593, max 114,345, mean 43,659
+  part A4 queries per graph: min 130, median 404,052, max 1,868,185, mean 545,986
+  by number of directed edges: edges, graphs, units, part A, part A4
+    0: 34, 170, 5,610, 4,420
+    1: 240, 1440, 96,480, 124,800
+    2: 1792, 13456, 2,086,928, 5,000,816
+    3: 8480, 82384, 29,921,680, 126,028,176
+    4: 27124, 345440, 276,728,776, 1,843,847,420
+    5: 53824, 851328, 1,229,461,120, 11,089,781,248
+    6: 69400, 1289676, 2,841,365,212, 31,992,028,724
+    7: 56784, 1184352, 3,492,438,400, 45,765,948,672
+    8: 29040, 656896, 2,360,175,360, 34,171,765,520
+    9: 8448, 202368, 835,526,016, 12,968,512,896
+    10: 1024, 25600, 117,089,280, 1,913,021,440
+check, 4 vertices, by Burnside over all renamings: 543 labelled DAGs, 1567 ADMG classes, against 1567: ok
+check, 5 vertices, by Burnside over all renamings: 29281 labelled DAGs, 256190 ADMG classes, against 256190: ok
+check, four vertices, graphs: 1567 against 1567: ok
+check, four vertices, units: 16056 against 16056: ok
+check, four vertices, part A queries (runs #3 and #6): 12031508 against 12031508: ok
+check, brute force with phase4b_four on four vertices:
+  brute ((), (), (), ()) []: events, units, A, A4 = (8, 4, 88, 52); counted (8, 4, 88, 52)
+  brute ((), (0,), (0, 1), (0,)) [(0, 1), (0, 3), (1, 2)]: events, units, A, A4 = (32, 9, 3519, 13936); counted (32, 9, 3519, 13936)
+  brute ((), (0,), (0, 1), (0, 1, 2)) [(0, 2), (1, 2), (2, 3)]: events, units, A, A4 = (64, 14, 20532, 177590); counted (64, 14, 20532, 177590)
+  brute ((), (0,), (0, 1), ()) [(0, 1), (0, 2), (0, 3), (1, 2), (2, 3)]: events, units, A, A4 = (28, 8, 2622, 9398); counted (28, 8, 2622, 9398)
+  brute ((), (0,), (0, 1), (1, 2)) [(0, 1), (0, 2), (0, 3), (1, 3), (2, 3)]: events, units, A, A4 = (64, 14, 20532, 177590); counted (64, 14, 20532, 177590)
+  brute ((), (0,), (0,), (1,)) [(0, 1), (0, 2), (1, 2)]: events, units, A, A4 = (24, 8, 1654, 4388); counted (24, 8, 1654, 4388)
+  brute ((), (0,), (1,), (0, 1, 2)) [(0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]: events, units, A, A4 = (56, 13, 14467, 106614); counted (56, 13, 14467, 106614)
+  brute ((), (0,), (), (0, 1, 2)) [(0, 2), (0, 3), (1, 3)]: events, units, A, A4 = (48, 11, 9265, 57792); counted (48, 11, 9265, 57792)
+  brute ((), (0,), (1,), ()) [(0, 2), (0, 3), (2, 3)]: events, units, A, A4 = (20, 7, 1069, 2376); counted (20, 7, 1069, 2376)
+  brute ((), (0,), (1,), (2,)) [(0, 1), (0, 2), (0, 3)]: events, units, A, A4 = (32, 10, 3520, 12950); counted (32, 10, 3520, 12950)
+  brute ((), (0,), (), (2,)) [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3)]: events, units, A, A4 = (16, 6, 528, 818); counted (16, 6, 528, 818)
+  brute ((), (), (0, 1), (0, 2)) [(0, 1), (1, 2), (1, 3)]: events, units, A, A4 = (52, 12, 11442, 78064); counted (52, 12, 11442, 78064)
+  every four-vertex graph: events and units as phase4b_four.events: yes; the same 1567 representatives as phase4b_four.graphs: yes
+F1 COUNT OK

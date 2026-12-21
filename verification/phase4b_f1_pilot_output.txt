@@ -1,0 +1,187 @@
+# Output of `python3 -I verification/phase4b_five.py verification pilot-report
+# verification/phase4b_f1_pilot.jsonl` (unit F1.4, 21 December 2026). The pilot ran on this server
+# (2 processors, 3.9 GB, Python 3.12.3), one process, in calls of under ten minutes, each under
+# `systemd-run --user --scope -p MemoryMax=2500M nice -n 19 env LEAN_NUM_THREADS=1` with the
+# script's own cap of 2 400 MiB. Graphs: 192 drawn by the sampled strata (32 each), the chain with
+# no bidirected edge (stratum E, two units) and one chain with three (400 draws, task E3); the
+# reduction check used 8 of the 192 and the graphs they give without their unused sinks.
+# The sampled tasks and the two E units ran with an earlier state of phase4b_five.py whose
+# sampling, search and E units are those of the committed file (later changes: the default
+# strata weights, E's limit of 2 bidirected edges, the E3 task and the reduction check on the
+# pilot's own graphs); rerunning the pilot gives the same queries, with other timings.
+
+A12 case D: 34
+A12 case D, no chain built: 0
+A12 case D: rescue 1: 27
+A12 case D: rescue 2: 7
+A12 graphs: 32
+A12 queries: 640
+A12 queries, 5 directed edges: 60
+A12 queries, 6 directed edges: 160
+A12 queries, 7 directed edges: 320
+A12 queries, 8 directed edges: 100
+A12 residual: 518
+A12 seconds: 11.95
+A12 seconds, 5 directed edges: 0.625
+A12 seconds, 6 directed edges: 4.912
+A12 seconds, 7 directed edges: 5.16
+A12 seconds, 8 directed edges: 1.253
+A12 slowest query, seconds (max): 1.007
+B14 case D: 60
+B14 case D, no chain built: 0
+B14 case D: noise: 2
+B14 case D: rescue 1: 57
+B14 case D: rescue 2: 1
+B14 graphs: 32
+B14 queries: 640
+B14 queries, 10 directed edges: 20
+B14 queries, 5 directed edges: 40
+B14 queries, 6 directed edges: 140
+B14 queries, 7 directed edges: 200
+B14 queries, 8 directed edges: 180
+B14 queries, 9 directed edges: 60
+B14 residual: 567
+B14 seconds: 641.853
+B14 seconds, 10 directed edges: 4.141
+B14 seconds, 5 directed edges: 23.14
+B14 seconds, 6 directed edges: 183.356
+B14 seconds, 7 directed edges: 260.236
+B14 seconds, 8 directed edges: 93.378
+B14 seconds, 9 directed edges: 77.601
+B14 slowest query, seconds (max): 78.763
+E case D: 1734
+E case D, no chain built: 0
+E case D: noise: 183
+E case D: rescue 1: 1551
+E queries: 13944
+E queries, 4 directed edges: 13944
+E residual: 5796
+E seconds: 346.42
+E seconds, 4 directed edges: 346.42
+E slowest query, seconds (max): 28.066
+E tasks: 2
+E, 3 bidirected edges case D: 32
+E, 3 bidirected edges case D, no chain built: 0
+E, 3 bidirected edges case D: noise: 1
+E, 3 bidirected edges case D: rescue 1: 19
+E, 3 bidirected edges case D: rescue 2: 12
+E, 3 bidirected edges queries: 400
+E, 3 bidirected edges queries, 4 directed edges: 400
+E, 3 bidirected edges residual: 231
+E, 3 bidirected edges seconds: 32.969
+E, 3 bidirected edges seconds, 4 directed edges: 32.969
+E, 3 bidirected edges slowest query, seconds (max): 15.994
+Lean facts fail on some chain: 0
+O13 case D: 44
+O13 case D, no chain built: 0
+O13 case D: rescue 1: 42
+O13 case D: rescue 2: 2
+O13 graphs: 32
+O13 queries: 640
+O13 queries, 4 directed edges: 20
+O13 queries, 5 directed edges: 80
+O13 queries, 6 directed edges: 220
+O13 queries, 7 directed edges: 220
+O13 queries, 8 directed edges: 80
+O13 queries, 9 directed edges: 20
+O13 residual: 574
+O13 seconds: 72.743
+O13 seconds, 4 directed edges: 1.601
+O13 seconds, 5 directed edges: 5.68
+O13 seconds, 6 directed edges: 27.072
+O13 seconds, 7 directed edges: 27.804
+O13 seconds, 8 directed edges: 9.003
+O13 seconds, 9 directed edges: 1.584
+O13 slowest query, seconds (max): 10.169
+O22 case D: 3
+O22 case D, no chain built: 0
+O22 case D: rescue 1: 3
+O22 graphs: 32
+O22 queries: 640
+O22 queries, 4 directed edges: 20
+O22 queries, 5 directed edges: 120
+O22 queries, 6 directed edges: 160
+O22 queries, 7 directed edges: 200
+O22 queries, 8 directed edges: 100
+O22 queries, 9 directed edges: 40
+O22 residual: 474
+O22 seconds: 12.614
+O22 seconds, 4 directed edges: 0.179
+O22 seconds, 5 directed edges: 2.777
+O22 seconds, 6 directed edges: 2.926
+O22 seconds, 7 directed edges: 3.453
+O22 seconds, 8 directed edges: 2.183
+O22 seconds, 9 directed edges: 1.096
+O22 slowest query, seconds (max): 0.332
+T13 case D: 55
+T13 case D, no chain built: 0
+T13 case D: noise: 1
+T13 case D: rescue 1: 52
+T13 case D: rescue 2: 2
+T13 graphs: 32
+T13 queries: 640
+T13 queries, 10 directed edges: 20
+T13 queries, 5 directed edges: 20
+T13 queries, 6 directed edges: 160
+T13 queries, 7 directed edges: 220
+T13 queries, 8 directed edges: 180
+T13 queries, 9 directed edges: 40
+T13 residual: 579
+T13 seconds: 75.778
+T13 seconds, 10 directed edges: 2.498
+T13 seconds, 5 directed edges: 1.705
+T13 seconds, 6 directed edges: 29.018
+T13 seconds, 7 directed edges: 24.054
+T13 seconds, 8 directed edges: 16.501
+T13 seconds, 9 directed edges: 2.001
+T13 slowest query, seconds (max): 16.629
+T22 case D: 4
+T22 case D, no chain built: 0
+T22 case D: rescue 1: 4
+T22 graphs: 32
+T22 queries: 640
+T22 queries, 5 directed edges: 20
+T22 queries, 6 directed edges: 80
+T22 queries, 7 directed edges: 260
+T22 queries, 8 directed edges: 180
+T22 queries, 9 directed edges: 100
+T22 residual: 513
+T22 seconds: 13.404
+T22 seconds, 5 directed edges: 0.256
+T22 seconds, 6 directed edges: 1.766
+T22 seconds, 7 directed edges: 5.049
+T22 seconds, 8 directed edges: 3.866
+T22 seconds, 9 directed edges: 2.468
+T22 slowest query, seconds (max): 0.203
+pilot graphs, sampled strata: 192
+process peak MiB (max): 840
+reduction check: L1: 14
+reduction check: YES: 9
+reduction check: graphs: 8
+reduction check: queries: 100
+reduction check: residual: 77
+seconds on case D: 630.207
+tasks run with decider m: 2
+units of E: 2
+wall seconds: 1224.365
+worker peak MiB (max): 280
+
+E: 13944 queries, 24.8 ms a query; no suspect in 13944 draws bounds the share of suspects in the stratum by 3/13944 = 2.15e-04 (95%, if the draws were independent)
+E, 3 bidirected edges: 400 queries, 82.4 ms a query; no suspect in 400 draws bounds the share of suspects in the stratum by 3/400 = 7.50e-03 (95%, if the draws were independent)
+T13: 640 queries, 118.4 ms a query; no suspect in 640 draws bounds the share of suspects in the stratum by 3/640 = 4.69e-03 (95%, if the draws were independent)
+T22: 640 queries, 20.9 ms a query; no suspect in 640 draws bounds the share of suspects in the stratum by 3/640 = 4.69e-03 (95%, if the draws were independent)
+O13: 640 queries, 113.7 ms a query; no suspect in 640 draws bounds the share of suspects in the stratum by 3/640 = 4.69e-03 (95%, if the draws were independent)
+O22: 640 queries, 19.7 ms a query; no suspect in 640 draws bounds the share of suspects in the stratum by 3/640 = 4.69e-03 (95%, if the draws were independent)
+A12: 640 queries, 18.7 ms a query; no suspect in 640 draws bounds the share of suspects in the stratum by 3/640 = 4.69e-03 (95%, if the draws were independent)
+B14: 640 queries, 1002.9 ms a query; no suspect in 640 draws bounds the share of suspects in the stratum by 3/640 = 4.69e-03 (95%, if the draws were independent)
+R SUSPECTS NOT EXPLAINED: nothing separates, both B11 tests say no: 0
+CLASHES: separated, and identifiable by a B11 test: 0
+R suspects explained by B11: identifiable: 0
+R suspects explained by B11 with gamma: identifiable: 0
+R' suspects: only D12's generators separate: 0
+fact (a) of B7.2 fails on some chain: 0
+ERRORS: 0
+only correlated noise separates: 0
+queries or tasks OUT OF MEMORY (not searched): 0
+REDUCTION CHECK: the port answers otherwise without the sinks: 0
+exit 0

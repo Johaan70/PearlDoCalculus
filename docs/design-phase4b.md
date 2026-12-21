@@ -3531,6 +3531,311 @@ since it compares the frozen files with the tag only once the tag exists.
 The file itself is now [StatementsGuide.lean](../verification/StatementsGuide.lean); the draft without the
 `_exo` forms is in this note at tag `v4.447`.
 
+## F1: the search on five vertices, designed and piloted (v5.2)
+
+Asked by the owner (unit F1): design the search on five observed vertices for conjecture R_M (B14.9),
+with decider m; count, estimate, propose, pilot locally on at most 200 graphs, write the design with
+the workflow inputs, and stop. **Design and pilot only: no run on GitHub was started.** Scripts
+`verification/phase4b_f1_count.py` (the counts), `verification/phase4b_f1_calibrate.py` (the speed of
+this server against GitHub's), `verification/phase4b_five.py` (the search and the pilot), each with its
+recorded output; the workflow `five-vertices.yml` is on the branch `f1-five-vertices-workflow`, not merged
+(F1.5).
+
+### Verdict
+
+* **A full search does not fit, by far.** Five vertices give 256 190 graphs; part A has 11.2 billion
+  queries, part A4 140 billion, and the four- and five-event queries part B samples from 3.4 trillion.
+  At the pilot's speed, part A alone is about 25 500 processor-hours on GitHub, 64 rounds; part A4 about
+  3.7 million. Ten six-hour rounds give about 4 000.
+* **Proposed instead**: a stratified, seeded, uniform sample of the queries that are new on five
+  vertices, weighted towards the forms and the graphs where B11, B15 and "B11 with gamma" were found,
+  plus one exhaustive stratum on the chain; eight rounds, with two in reserve.
+* **What it could show**: a counterexample to R_M, if one is common enough; for each stratum, that
+  suspects are rarer than about 3 in the number of draws (2 to 6 in 100 million in the main strata). A
+  mechanism as rare as B15 was on four vertices would be found with probability about one half.
+  **What it could not show**: that R_M holds on five vertices; anything about rarer mechanisms, other
+  forms, more than two subscript vertices or other labels.
+* **The pilot** (192 sampled graphs, 2 chain graphs; 18 184 queries): **no R suspect of any kind, no
+  clash, no error, nothing out of memory**; peak 840 MiB in one process. The rate is about 8 queries a
+  second in forms of four events with γ one event, 50 in forms with δ of two, and 1 in five-event queries.
+
+### F1.1 The counts [checked]
+
+Counted exactly by `phase4b_f1_count.py` (1.5 minutes), with B10's limits: labels 0 and 1, at most two
+vertices in a subscript, subscripts minimized, queries up to swapping the labels at vertices, one per
+orbit as `phase4b_four.least` keeps them.
+
+* **Method.** A graph is a DAG class (the least relabelling that keeps `0..n-1` a topological order)
+  with one bidirected edge set per orbit of that DAG's automorphisms; this gives the very representatives
+  of `phase4b_four.graphs` (checked on four vertices, all 1 567). An event's minimized subscript keeps
+  `X ∩ An_{G_X̄}(v)`, which depends on the directed edges only, so all counts are counts per DAG. The
+  queries are counted by Burnside's lemma over the 2^n label flips: a flip fixes an event iff it flips
+  none of the event's vertices, and a pair (γ, δ) iff both are unions of its orbits.
+* **Checks** [checked]: four vertices give 1 567 graphs, 16 056 units and **12 031 508 part-A
+  queries, B10's numbers** (runs #3 and #6 searched exactly that many); on 12 four-vertex graphs the
+  counts of parts A and A4 equal those of `phase4b_four`'s own loops with `least`, and on all 1 567 the
+  events and units equal `phase4b_four.events`; the graph counts agree with an independent Burnside count
+  over all relabellings (543 and 29 281 labelled DAGs, the known numbers).
+
+| | four vertices | five vertices |
+|---|---|---|
+| DAG classes | 31 | 302 |
+| graphs (ADMG classes) | 1 567 | 256 190 |
+| units (graph and all-zero first event of γ) | 16 056 | 4 653 110 |
+| events per graph: min, median, max | 8, 44, 64 | 10, 86, 130 |
+| part A, (1, 1) | 344 588 | 180 840 790 |
+| part A, (1, 2) | 5 843 460 | 5 502 027 036 |
+| part A, (2, 1) | 5 843 460 | 5 502 027 036 |
+| **part A, all** | **12 031 508** | **11 184 894 862** |
+| part A per graph: median, max | 7 204, 20 532 | 38 593, 114 345 |
+| **part A4, (1, 3)** | **80 324 436** | **139 876 064 132** |
+| part A4 per graph: median, max | 40 686, 177 590 | 404 052, 1 868 185 |
+| part B's population, (1, 3) + (2, 2) + (1, 4) | 1 127 203 356 | 3 427 375 557 842 |
+| of it (2, 2) | 119 805 696 | 208 570 553 772 |
+| of it (1, 4) | 927 073 224 | 3 078 928 939 938 |
+
+`(a, b)` is `(|γ|, |δ|)`. Part B draws queries of four events ("other": (1, 3) and (2, 2)) and "linked"
+ones of three to five events with γ one event, so its population is the forms (1, 3), (2, 2) and (1, 4).
+By number of directed edges, the five-vertex graphs are 34, 240, 1 792, 8 480, 27 124, 53 824, 69 400,
+56 784, 29 040, 8 448 and 1 024 for 0 to 10 edges; the output file gives the queries per size.
+
+**New queries.** A query whose events leave out a sink of the DAG only involves the ancestors of its
+events, a graph on at most four vertices [argued: every vertex is an ancestor of a sink, and a sink of
+no other vertex; the response functions of the other vertices are not read]. Call a query
+**irreducible** if it has an event at every sink. Counted by inclusion and exclusion over the sinks
+left out:
+
+| form | irreducible, all graphs | all, total-order graphs | irreducible, total-order graphs |
+|---|---|---|---|
+| (1, 2) | 4 117 747 820 | 2 369 228 800 | 1 959 038 976 |
+| (1, 3) | 120 286 984 788 | 67 411 595 264 | 61 183 053 824 |
+| (2, 2) | 179 355 537 808 | 100 558 905 344 | 91 266 719 744 |
+| (1, 4) | 2 849 509 884 254 | 1 624 400 216 064 | 1 546 886 103 040 |
+
+A **total-order graph** has a directed path through its five vertices (64 DAGs with one topological order
+each, so 65 536 graphs). Irreducibility removes only 7 to 25 % of a form; what it buys is that nothing
+the four-vertex runs could have searched is searched again.
+
+### F1.2 The cost [estimated]
+
+**What run #6's record holds.** B10's "run #6" is GitHub's run number 7 of `four-vertices.yml`
+(id 49374675285, 14 December); number 6 (id 49371100804) was the short test, two shards of 5.4 and
+9.7 minutes [checked, from the public API]. Its 20 shards ran 300 to 302 minutes. Times per query
+and per graph size are only in the shard files, which need a sign-in; the report the owner gave has
+the counts. So the times per part come from the budget: with `b_share` 30, parts A and A4 had the first
+210 minutes and part B the last 90, on runners with 4 processors (C3) [assumed: the job logs, which print
+`nproc`, need a sign-in], so **part B: about 120 processor-hours for 9 814 400 queries, 44.0 ms a query**,
+and parts A and A4 about 280 processor-hours together.
+
+**This server against GitHub** [checked here; `phase4b_f1_calibrate.py`]. Sixteen of run #6's own part-B
+tasks (seeds `B10|k|j`, `k`, `j` from 0 to 3; 6 400 queries) took 53.5 ms a query here, so **a GitHub
+processor takes about 0.82 times the time of this one** (the tasks took 6 to 51 s each, so this is good
+to about 15 %). Part A here: 3.09 s a unit on 40 random units, so in run #6 part A took about 11
+processor-hours (3.4 ms a query) and part A4 about 269 (35.6 ms a query, 180 s a unit).
+
+**Five vertices, per query, on GitHub** (the pilot's times, F1.4, times 0.82; the pilot's samples are
+small and the times have long tails, so these are good to perhaps 30 %, and B14's to 50 %):
+
+| form, stratum | ms a query |
+|---|---|
+| (1, 1), (2, 1), from 120 queries each on four random graphs (`forms`) | about 1 |
+| (1, 2), A12 | 15 |
+| (1, 3), T13 / O13 | 97 / 94 |
+| (2, 2), T22 / O22 | 17 / 16 |
+| (1, 4), B14 | 824 |
+| E: chain, no bidirected edge / three | 20 / 68 |
+
+By graph size there is no trend (F1.4); the form, and how often a query reaches case D, decide.
+
+**The full search** (all queries, irreducible or not), in GitHub processor-hours; a **round** is 20
+jobs × 300 minutes × 4 processors = **400 processor-hours** of search (the six-hour limit leaves 55
+minutes for setup and for tasks that end late):
+
+| part | queries | processor-hours | rounds |
+|---|---|---|---|
+| A: (1, 1) | 0.18 billion | 45 | 0.1 |
+| A: (1, 2) | 5.5 billion | 23 500 | 59 |
+| A: (2, 1) | 5.5 billion | 2 000 | 5 |
+| **A, all** | 11.2 billion | **25 500** | **64** |
+| **A4** | 140 billion | **3.7 million** | **9 260** |
+| B's population: (2, 2) | 209 billion | 970 000 | 2 400 |
+| B's population: (1, 4) | 3.1 trillion | 705 million | 1.8 million |
+
+Ten rounds are 4 000 processor-hours. **Not even part A fits**; on four vertices it took 11.
+
+### F1.3 The proposed design: strata, sampling rule, what it can show
+
+**Which queries.** Only irreducible ones (F1.1): the rest are four-vertex queries, which B10 searched
+as far as it went (part A complete; part A4 on 5 370 of 16 056 units with `idcStarM` and about
+12 300 with `idcStarA`; part B by random samples). Forms (1, 1) and (2, 1) are left out: they **cannot be residual**,
+since a residual line-5 pair has `|δ′| ≥ 2` (B9.5: `ctfCheck` never fails on one event) [argued, checked
+on four vertices by B9.5; none of the 240 such queries of F1.2's `forms` measurement was residual]. So part A keeps only (1, 2).
+
+**Where the four-vertex suspects were** [checked, from `phase4b_b14.KNOWN` and section B10]. Every one
+lay on a total-order graph: B11 on the chain and the chain with `V0 ↔ V3`; the test run's two "B11 with
+gamma" suspects on the chain with `V0 ↔ V3` and on `V0 → V1`, `V0, V1 → V2`, `V2 → V3`; B15 on
+`V0 → V1 → V2`, `V0, V1, V2 → V3`; sample-2 on the chain. B11's and B15's form is (1, 3) (part A4), and
+the "B11 with gamma" ones were (2, 2) (part B). Part A, every query of two or three events, had no
+suspect at all, even for `idcStarA`. The searches with `idcStarM` (run #6) found none.
+
+**The strata** (all irreducible; sizes from F1.1; time shares as the default cycle gives them):
+
+| stratum | form | graphs | queries | share of time | draws in 8 rounds | part of the stratum | 3 / draws |
+|---|---|---|---|---|---|---|---|
+| T13 | (1, 3) | total order, 65 536 | 61.2 billion | 44 % | 51 million | 8.4e-4 | 5.9e-8 |
+| T22 | (2, 2) | total order | 91.3 billion | 20 % | 131 million | 1.4e-3 | 2.3e-8 |
+| O13 | (1, 3) | the other 190 654 | 59.1 billion | 10 % | 12 million | 2.1e-4 | 2.4e-7 |
+| O22 | (2, 2) | the other 190 654 | 88.1 billion | 5 % | 35 million | 4.0e-4 | 8.6e-8 |
+| A12 | (1, 2) | all | 4.1 billion | 5 % | 37 million | 9.0e-3 | 8.1e-8 |
+| B14 | (1, 4) | all | 2.8 trillion | 15 % | 2.0 million | 7.2e-7 | 1.5e-6 |
+| **E** | (1, 3), (2, 2) | the chain `0 → 1 → 2 → 3 → 4` with at most two bidirected edges, 56 | 6 314 280 | about 85 processor-hours, in round 1 | **all** | 1 | |
+
+* **The sampling rule** (`phase4b_five.sample_task`). A task of stratum S in shard k of round r uses
+  `random.Random('F1|r|S|k|t')`, `t` its number in that shard; it draws 20 graphs and 20 queries on each.
+  A graph is drawn by drawing a DAG of S's family with probability proportional to the number of S's
+  queries on its graphs (exact, F1.1), then one of its graphs uniformly. A query is drawn by drawing γ and
+  δ uniformly as disjoint sets of events of the form's sizes, and keeping it only if it is irreducible
+  and the least of its versions under label flips. Each orbit has exactly one least member, so each query
+  of S has the same chance per draw: **a uniform sample of S**, in clusters of 20 on a graph. Rounds and
+  shards never repeat a seed; round 0 is for tests.
+* **The time shares** come from the cycle `T13:25,T22:64,O13:6,O22:17,A12:18,B14:1` (tasks of each
+  stratum per cycle), set so that the time goes 44 / 20 / 10 / 5 / 5 / 15 % at the pilot's speeds.
+  Reasons: T13 is B11's and B15's form on their graphs; T22 the form of "B11 with gamma"; B14 gets 15 %
+  because five-event queries were never searched with `idcStarM` beyond run #6's 236 062 on four
+  vertices, and cost 824 ms a query, eight times T13's; O13 and O22 are the control outside total-order graphs; A12 is
+  small since part A never had a suspect.
+* **Stratum E** is exhaustive: every irreducible query of forms (1, 3) and (2, 2) on the 56 chain
+  graphs with at most two bidirected edges (B11 lay on the four-vertex chain with none and with one),
+  840 units, run first in round 1 and split over the shards. Allowing three bidirected edges would add
+  120 graphs and about 255 processor-hours (the pilot measured 68 ms a query there against 20 with none),
+  most of a round; that is left as an option for after round 1, when E's real cost is known.
+* **The search itself is B10's** (`phase4b_four.query`: `decide` with `idcStarM`, the separation
+  search on case D, both B11 tests), with one change: if the noise step runs out of memory, the caches
+  are emptied and D12's witness search runs, as proposed in B10 ("Run #5's 8 queries out of memory"),
+  instead of listing the query as out of memory. Every separation is exact, as before.
+* **The schedule.** Round 1 with stratum E, rounds 2 to 8 without; about 3 200 processor-hours.
+  Rounds 9 and 10 are in reserve: for a round that loses a shard, or for E with three bidirected edges.
+  Each round is a run of its own, with its own report; per round about 6.6 million draws of T13, 16.8
+  million of T22, 1.6 of O13, 4.5 of O22, 4.7 of A12 and 0.26 of B14.
+
+**What such a search could show** [argued]:
+* a counterexample to R_M: an R suspect (residual for `idcStarM`, nothing separates, neither B11 test
+  explains it) is listed and fails the run, as in B10; it is a suspect until decided by hand and in Lean;
+* for each stratum with no suspect, that suspects make up less than about `3 / draws` of it (95 %, if the
+  draws were independent; they come in clusters of 20 on a graph, so for a mechanism tied to few graphs
+  the number that matters is the graphs drawn, about 2.6 million in T13, so each of the 65 536
+  total-order graphs about 39 times on average);
+* that a mechanism as common as B11's was among four-vertex A4 queries under `idcStarA` (5 404 in 40
+  million, 1.4e-4) or as "B11 with gamma" was in part B (115 in 16.6 million) is absent from the strata
+  where it would fall: such rates would give hundreds or thousands of suspects;
+* for a mechanism as rare as B15 was (one query in the some 62 million A4 queries of runs #3 and #4,
+  about 1.6e-8), the chance to see it in T13's 51 million draws is about one half (`1 − e^{-0.8}`);
+* stratum E: every irreducible query of its forms on its 56 graphs, decided, as part A was on four
+  vertices.
+
+**What it could not show**:
+* that R_M holds on five vertices, or anywhere: a sample bounds a frequency, it does not exclude a case;
+* anything about mechanisms rarer than the bounds, about the 99.9 % of T13 that is not drawn, or about
+  the graphs and forms outside the strata;
+* anything about queries outside B10's limits (more than two vertices in a subscript, labels other
+  than 0 and 1, more than five events);
+* anything new about reducible queries: they are four-vertex queries, searched only as far as B10 went;
+* by itself, that the port and Lean agree on what is searched: C5 covers D12's corpus only, and a
+  suspect must be confirmed with Lean's `idcStarM`.
+
+### F1.4 The pilot [checked]
+
+Run here under the server's rules: one process, `systemd-run --user --scope -p MemoryMax=2500M`,
+`nice -n 19`, `LEAN_NUM_THREADS=1`, the script's own cap of 2 400 MiB, each call under ten minutes
+(`phase4b_five.py pilot`, resumable). It runs the design's sampling rule with the seeds
+`F1|pilot|S|t`: one graph per task, 32 tasks per sampled stratum, 20 queries each; two units of stratum E
+on the chain with no bidirected edge; 400 draws of E's forms on one chain with three bidirected edges
+(`E3`); and the reduction check. Output: `verification/phase4b_f1_pilot_output.txt`, raw lines
+`phase4b_f1_pilot.jsonl`.
+
+| stratum | graphs | queries | residual | case D | ms a query here | slowest | suspects |
+|---|---|---|---|---|---|---|---|
+| T13 | 32 | 640 | 579 | 55 | 118 | 16.6 s | 0 |
+| T22 | 32 | 640 | 513 | 4 | 21 | 0.2 s | 0 |
+| O13 | 32 | 640 | 574 | 44 | 114 | 10.2 s | 0 |
+| O22 | 32 | 640 | 474 | 3 | 20 | 0.3 s | 0 |
+| A12 | 32 | 640 | 518 | 34 | 19 | 1.0 s | 0 |
+| B14 | 32 | 640 | 567 | 60 | 1 003 | 78.8 s | 0 |
+| E, two units, no bidirected edge | 1 | 13 944 | 5 796 | 1 734 | 25 | 28.1 s | 0 |
+| E3, 400 draws, three bidirected edges | 1 | 400 | 231 | 32 | 82 | 16.0 s | 0 |
+
+* **No R suspect** of any kind (none unexplained, none "R, B11", none "R, B11 with gamma"), no R′
+  suspect, no clash, no error, fact (a) never failed, **nothing out of memory**. Every case-D query was
+  separated by a joint rescue (1 or 2) or by independent noise; none needed correlated noise or D12's
+  generators, and the changed noise step never ran out.
+* **Memory**: peak 840 MiB for the whole process (tables, caches and the 5-event queries); a worker in
+  the tests below peaked at 129 MiB. The cap of 2 500 MiB per worker, four workers, fits a 16 GB runner.
+* **Residual queries are common** on five vertices (74 to 90 % of a sampled stratum) but mostly in case J;
+  case D, where the time goes, is 0.5 to 12 %.
+* **By graph size** (ms a query here, number of queries in brackets), no trend:
+
+  | directed edges | T13 | T22 | O13 | O22 | A12 | B14 |
+  |---|---|---|---|---|---|---|
+  | 4 | | | 80 (20) | 9 (20) | | |
+  | 5 | 85 (20) | 13 (20) | 71 (80) | 23 (120) | 10 (60) | 578 (40) |
+  | 6 | 181 (160) | 22 (80) | 123 (220) | 18 (160) | 31 (160) | 1 310 (140) |
+  | 7 | 109 (220) | 19 (260) | 126 (220) | 17 (200) | 16 (320) | 1 301 (200) |
+  | 8 | 92 (180) | 21 (180) | 113 (80) | 22 (100) | 13 (100) | 519 (180) |
+  | 9 | 50 (40) | 25 (100) | 79 (20) | 27 (40) | | 1 293 (60) |
+  | 10 | 125 (20) | | | | | 207 (20) |
+
+* **The reduction check** (F1.1's argument, for the port): on the 8 pilot graphs with two or more sinks,
+  100 reducible queries of forms (1, 3) and (2, 2), each also decided on the graph without the sinks it
+  leaves out (vertices renumbered): the same class every time (YES 9, L1 14, residual 77).
+* **The machinery** [checked]: shard 1 of 20 with only its first E unit, under the start methods
+  forkserver and spawn (GitHub's Python 3.14 uses forkserver, v4.432): the same 6 880 queries and counts
+  in both, equal to the pilot's second E unit, `tasks run with decider m: 1`; the merge passes on it, and
+  fails, as it should, on a missing shard, on a made-up unexplained R suspect, on a task with decider a,
+  and on stratum E not done. The workflow's input check and shard command were run here with no task.
+
+**Where the pilot went beyond, or fell short of, what was asked.**
+* **More than 200 graphs were used.** The pilot's own graphs are 192 + 2, and the `forms` measurement
+  of F1.2 used 4 more. But a first version of the reduction check drew its 100 queries on new random
+  graphs, about 100 more; it also found the same class on all 100. I replaced it by the check on the
+  pilot's own graphs above, and its result is not used.
+* **One task did not finish**: a whole E unit on a chain with three bidirected edges ran more than 9.5
+  minutes here and was stopped by the call's timeout; the 400 draws on the same graph (`E3`) replace it.
+* The sampled tasks and the two E units ran with an earlier state of `phase4b_five.py`; what changed
+  later (the default cycle, E's limit, the `E3` task, the reduction check) does not change their queries.
+
+### F1.5 The workflow, and the inputs
+
+`.github/workflows/five-vertices.yml` ("F1, search on five vertices"), **on the branch
+`f1-five-vertices-workflow`, not merged**. It is a new file; `four-vertices.yml` and
+`phase4b_four.py` are unchanged. It has the shape of `four-vertices.yml`: a job that checks the inputs,
+one job per shard (`timeout-minutes` 355, `python3 -I verification/phase4b_five.py verification shard
+...`), and a job that merges the shard files and fails on an unexplained R suspect, a clash, an error, a
+missing shard, a task with another decider than m, or stratum E not complete. GitHub lists a
+`workflow_dispatch` workflow only once its file is on the default branch, so it can be started only
+after the merge, which is the owner's.
+
+Inputs (defaults in brackets): `shards` [20], `budget` minutes [300], `round` [0, a test], `exhaustive`
+[no], `e_units` [0 = all], `strata` [`T13:25,T22:64,O13:6,O22:17,A12:18,B14:1`], `mem_mb` [2500].
+
+1. **A short test** (minutes): `shards` 2, `budget` 5, `round` 0, `exhaustive` yes, `e_units` 1,
+   `strata` as given, `mem_mb` 2500. The merge's last line must read `F1: 2 shards, rounds ['0'], stratum
+   E 2 of 2 units: no R suspect that the B11 tests do not explain, no clash`, and the report must show
+   `tasks run with decider m` and no other decider.
+2. **Round 1**: `shards` 20, `budget` 300, `round` 1, `exhaustive` yes, `e_units` 0, `strata` as given,
+   `mem_mb` 2500. Stratum E is 840 units, 42 a shard, about an hour of each shard.
+3. **Rounds 2 to 8**, one at a time: `shards` 20, `budget` 300, `round` 2 (then 3, ..., 8),
+   `exhaustive` no, `e_units` 0, `strata` as given, `mem_mb` 2500.
+
+Never type a round number twice: the draws would repeat. After each round, the lines I need are the
+merge's last line, the lines `X queries`, `X seconds` and `X slowest query` for each stratum, `units of
+E`, `noise step out of memory` and `worker peak MiB`, and every listed suspect, clash, error and query
+out of memory.
+
+### What was not done
+
+No run on GitHub, no merge of the workflow, no Lean, and nothing in B10's script or workflow changed.
+The reducible queries are not searched again; extending E, or the strata, is for after round 1.
+
 ## Progress
 
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
@@ -4248,3 +4553,14 @@ The file itself is now [StatementsGuide.lean](../verification/StatementsGuide.le
   `idcStarMT_eq`, the 25 theorems of the guide's section 5, and the four that show B11's diagrams satisfy
   the hypotheses; 54 definitions and the axioms, 515 lines; the owner wrote the reference. No Lean in the
   library.
+* `v5.2`, unit F1: **the search on five vertices, designed and piloted** (asked by the owner; section F1).
+  * Counts [checked]: 256 190 graphs, 4 653 110 units; part A 11 184 894 862 queries, part A4
+    139 876 064 132, part B's population 3 427 375 557 842; on four vertices the method gives B10's
+    12 031 508 (`phase4b_f1_count.py`).
+  * Cost [estimated, from run #6 and 16 of its part-B tasks rerun here]: part A about 25 500 GitHub
+    processor-hours (64 rounds of 400), part A4 about 3.7 million: no full search fits in ten rounds.
+  * Proposed: irreducible queries only; strata T13, T22, O13, O22, A12, B14 sampled uniformly with stated
+    seeds, and stratum E exhaustive on 56 chain graphs; eight rounds. What it can and cannot show is in F1.3.
+  * Pilot here on 192 + 2 graphs (18 184 queries; and about 100 more graphs by a discarded first reduction
+    check): no suspect, no clash, no error, nothing out of memory, peak 840 MiB (`phase4b_five.py`).
+  * `five-vertices.yml` on the branch `f1-five-vertices-workflow`, not merged; no run started. No Lean.

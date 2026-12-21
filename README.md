@@ -14,7 +14,7 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v5.1. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v5.2. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 **For reviewers who know the field:** [verification/Headline.lean](verification/Headline.lean) states

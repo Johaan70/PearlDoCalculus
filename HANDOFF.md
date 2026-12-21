@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v5.1` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v5.2` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1681,6 +1681,21 @@ needed); SP06a assumes all domains finite, latents included, and no source treat
 The papers were read in their PDF text (AAAI papers fetched from cdn.aaai.org). No Lean, no workflow,
 nothing frozen changed.
 
+v5.2, unit F1: **the search on five vertices for conjecture R_M, designed and piloted**
+(`docs/design-phase4b.md`, section F1; `verification/phase4b_f1_count.py`, `phase4b_f1_calibrate.py`,
+`phase4b_five.py`). Counted exactly: 256 190 graphs on five observed vertices, part A 11.2 billion
+queries, part A4 140 billion (the method gives B10's 12 031 508 on four vertices). From run #6 (GitHub's
+run number 7; number 6 was the short test) and 16 of its part-B tasks rerun here, a GitHub processor
+takes about 0.82 times this server's time, and on five vertices part A alone would take about 25 500
+processor-hours, 64 rounds of 400; A4 about 3.7 million. Proposed instead: only the irreducible queries
+(an event at every sink; the rest are four-vertex queries), six strata sampled uniformly with stated
+seeds, weighted towards the forms (1, 3) and (2, 2) on graphs with a directed path through all five
+vertices, where every four-vertex suspect lay, and stratum E, exhaustive on the 56 chain graphs with at
+most two bidirected edges; eight rounds, two in reserve. The pilot here (192 sampled graphs and 2 chain
+graphs, 18 184 queries) found no suspect, clash, error or query out of memory; a first version of its
+reduction check used about 100 further graphs, beyond the 200 asked, and was replaced. The workflow
+`five-vertices.yml` is on the branch `f1-five-vertices-workflow`, not merged; no run was started. No Lean.
+
 The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 800 lines (v4.445). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2876,6 +2891,12 @@ them.
   classes of R suspects run by `.github/workflows/cfid-classes.yml`, both by hand only, with
   `phase4b_cfid.R` and the trace `phase4b_cfid_trace.R`) and
   `phase4b_c9.py` (C9, where the step M changes anything on D12, and on the queries C5 had left at v4.443) and
+  `phase4b_f1_count.py` (F1, the exact size of B10's search on four and five vertices) and
+  `phase4b_f1_calibrate.py` (F1, this server's speed against GitHub's, from run #6's part-B tasks;
+  raw lines `phase4b_f1_calibrate_b.jsonl`) and
+  `phase4b_five.py` (F1, the targeted search on five vertices and its local pilot, raw lines
+  `phase4b_f1_pilot.jsonl`; its workflow `five-vertices.yml` is on the branch
+  `f1-five-vertices-workflow`, not merged) and
   `exclusion_checks.py` (X1, the path condition against exclusion, on every small graph) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with
