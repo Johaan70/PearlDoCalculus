@@ -14,13 +14,15 @@ for identification.
 
 **License:** Apache 2.0 ([LICENSE](LICENSE))  
 **Author:** Johan Magnus Aanderaa  
-**Status:** v5.0. No `sorry`, the main results use only Lean's three standard axioms,
+**Status:** v5.1. No `sorry`, the main results use only Lean's three standard axioms,
 and a clean build prints no warnings; no external expert has reviewed the definitions yet.
 
 **For reviewers who know the field:** [verification/Headline.lean](verification/Headline.lean) states
 the main results in full in one file; [docs/reviewers-guide.md](docs/reviewers-guide.md) says, in the
 terms of Shpitser and Pearl (2008), what is proved, checked, searched, conjectured and known to be
-false; [docs/terminology.md](docs/terminology.md) maps those terms to the Lean names.
+false; [docs/terminology.md](docs/terminology.md) maps those terms to the Lean names;
+[docs/audit-definitions.md](docs/audit-definitions.md) sets the definitions behind three headline
+results against the literature's, difference by difference.
 
 ## The Aanderaa Architecture
 
@@ -444,6 +446,10 @@ rejects the graph otherwise, and every generated file proves it first
 - [docs/reviewers-guide.md](docs/reviewers-guide.md): the state of the results on counterfactual
   identification for a reader who knows the field, each item marked proved, checked, searched or
   conjectured.
+- [docs/audit-definitions.md](docs/audit-definitions.md): an adversarial audit of the
+  definitions behind `Hedge.idCheck_iff`, `ADMG.idCheck_iff_general` and `idcStarM_sound`:
+  every difference from Tian and Pearl (2002) and Shpitser and Pearl (2006, 2008), with
+  pages, the direction in which each one cuts, and the counterexamples attempted.
 - [docs/release-v5.0.md](docs/release-v5.0.md): release notes prepared for v5.0: what is new since
   v4.0, and the open questions.
 - [docs/terminology.md](docs/terminology.md): the standard terms, with pages in the literature,

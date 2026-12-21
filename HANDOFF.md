@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v5.0` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v5.1` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1669,6 +1669,18 @@ changes the script again, `GATE` must name the new tag. The owner approved and a
 `docs/release-v5.0.md` is no longer a draft. The tag `v5.0` and the release are the owner's. No Lean in
 the library, no workflow.
 
+v5.1, unit E1: **an adversarial audit of the definitions**, `docs/audit-definitions.md`. For
+`Hedge.idCheck_iff`, `ADMG.idCheck_iff_general` and `idcStarM_sound` it reads the statements and every
+definition they use, quotes Tian and Pearl (AAAI 2002), Shpitser and Pearl (AAAI 2006, UAI 2006) and
+SP08 with pages, and lists every difference with its direction for soundness and for completeness.
+Main points: the positivity of `Identifiable` is TP02's and SP08's, but stronger than both 2006 papers,
+which say they do not assume `P(v) > 0` (a non-positive front-door pair shows the assumption is
+needed); SP06a assumes all domains finite, latents included, and no source treats continuous latents
+(the soundness proof would extend by a Carathéodory reduction, not done); the completeness witness has
+4-valued observed variables; for counterfactuals there is no counterpart of `effect_eq_of_proj`.
+The papers were read in their PDF text (AAAI papers fetched from cdn.aaai.org). No Lean, no workflow,
+nothing frozen changed.
+
 The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 800 lines (v4.445). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2907,6 +2919,8 @@ them.
   `reviewers-guide.md`, what is proved, checked, searched, conjectured and false, in those terms
   (unit D1), v4.446;
   `release-v5.0.md`, the release notes prepared for v5.0 (unit D4), v4.450;
+  `audit-definitions.md`, the adversarial audit of the definitions behind three headline results
+  against the literature (unit E1), v5.1;
   `review-rocq.md`, the material for the outside review of the Rocq definitions (phase V,
   unit V4): each definition's source quote, its Rocq code and the readings taken,
   self-contained, v4.395;

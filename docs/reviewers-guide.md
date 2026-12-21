@@ -4,7 +4,10 @@
 Written at tag `v4.446` (unit D1), revised at `v4.449` (unit D3). The terms are those of SP08
 (Shpitser and Pearl, "Complete Identification Methods for the Causal Hierarchy", JMLR 9, 2008).
 [terminology.md](terminology.md) gives each term's page in SP08, the Lean name that stands for it,
-and the differences in meaning; it also lists the terms that SP08 does not have.*
+and the differences in meaning; it also lists the terms that SP08 does not have.
+[audit-definitions.md](audit-definitions.md) (unit E1, v5.1) checks the definitions behind
+`Hedge.idCheck_iff`, `ADMG.idCheck_iff_general` and `idcStarM_sound` against Tian and Pearl (2002)
+and Shpitser and Pearl (2006, 2008): positivity, value sets, latent variables, the model class.*
 
 Every item carries one mark:
 
