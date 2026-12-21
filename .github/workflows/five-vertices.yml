@@ -1,0 +1,150 @@
+name: F1, search on five vertices
+
+# Phase 4b, unit F1 (docs/design-phase4b.md, section "F1"). A targeted search on five observed
+# vertices for a counterexample to conjecture R_M (idcStarM is complete), with decider m: B10's
+# search (verification/phase4b_four.py) on queries that verification/phase4b_five.py chooses.
+# Python only: no Lean. Started by hand only (Actions tab, "F1, search on five vertices", "Run
+# workflow"); never on a push or a tag.
+# Each of the `shards` jobs (at most 20) first does its share of stratum E (every query of forms
+# (1, 3) and (2, 2) on the five-vertex chain with at most two bidirected edges) when `exhaustive`
+# is yes, then draws uniform samples from the strata in `strata` until `budget` minutes are used.
+# The draws are seeded by `round`, shard and task, so two rounds with different numbers never
+# repeat a draw; round 0 is for tests. A task still running at the budget may take 40 minutes
+# more; then it is given up. The last job adds up the shards; it fails on an R suspect that
+# neither B11 test explains, a clash, an error, a missing shard, a task with another decider than
+# m, or stratum E not complete.
+
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: 'Shards (1 to 20)'
+        required: true
+        default: '20'
+      budget:
+        description: 'Minutes of search per shard (1 to 300); the job may take 40 more'
+        required: true
+        default: '300'
+      round:
+        description: 'Round (0 to 99; draws are seeded by it; 0 = a test)'
+        required: true
+        default: '0'
+      exhaustive:
+        description: 'Run stratum E, the exhaustive part (yes in round 1 only / no)'
+        required: true
+        default: 'no'
+      e_units:
+        description: 'Units of stratum E per shard (0 = all; 1 for a quick test)'
+        required: true
+        default: '0'
+      strata:
+        description: 'Sampled strata and their tasks per cycle (none = no sampling)'
+        required: true
+        default: 'T13:25,T22:64,O13:6,O22:17,A12:18,B14:1'
+      mem_mb:
+        description: 'Memory cap of each worker process, in MiB (0 = none)'
+        required: true
+        default: '2500'
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.list.outputs.shards }}
+    steps:
+      - id: list
+        name: Check the inputs
+        env:
+          N: ${{ inputs.shards }}
+          B: ${{ inputs.budget }}
+          R: ${{ inputs.round }}
+          EX: ${{ inputs.exhaustive }}
+          EU: ${{ inputs.e_units }}
+          ST: ${{ inputs.strata }}
+          MM: ${{ inputs.mem_mb }}
+        run: |
+          set -euo pipefail
+          case "$EX" in yes|no) ;; *) echo "exhaustive must be yes or no"; exit 1;; esac
+          for x in "$N" "$B" "$R" "$EU" "$MM"; do
+            case "$x" in ''|*[!0-9]*) echo "inputs must be numbers"; exit 1;; esac
+          done
+          if [ "$N" -lt 1 ] || [ "$N" -gt 20 ]; then echo "shards must be 1 to 20"; exit 1; fi
+          if [ "$B" -lt 1 ] || [ "$B" -gt 300 ]; then echo "budget must be 1 to 300"; exit 1; fi
+          if [ "$R" -gt 99 ]; then echo "round must be 0 to 99"; exit 1; fi
+          if ! printf '%s' "$ST" | grep -Eq '^(none|(T13|T22|O13|O22|A12|B14):[0-9]+(,(T13|T22|O13|O22|A12|B14):[0-9]+)*)$'; then
+            echo "strata must be none or a list such as T13:25,T22:64"; exit 1
+          fi
+          echo "shards=$(python3 -c "print(list(range($N)))")" >> "$GITHUB_OUTPUT"
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run shard ${{ matrix.shard }}
+        env:
+          SHARD: ${{ matrix.shard }}
+          N: ${{ inputs.shards }}
+          B: ${{ inputs.budget }}
+          R: ${{ inputs.round }}
+          EX: ${{ inputs.exhaustive }}
+          EU: ${{ inputs.e_units }}
+          ST: ${{ inputs.strata }}
+          MM: ${{ inputs.mem_mb }}
+        run: |
+          set -euo pipefail
+          python3 --version; nproc; free -m
+          eu=(); if [ "$EU" -gt 0 ]; then eu=(--e-units "$EU"); fi
+          ex=1; if [ "$EX" = no ]; then ex=0; fi
+          python3 -I verification/phase4b_five.py verification shard "$SHARD" "$N" \
+            "shard-$SHARD.json" --budget "$((B * 60))" --round "$R" --exhaustive "$ex" \
+            "${eu[@]}" --strata "$ST" --mem-mb "$MM"
+
+      - name: Upload the shard's results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: five-vertices-shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.json
+          if-no-files-found: warn
+
+  merge:
+    needs: [plan, shard]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download every shard's results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: five-vertices-shard-*
+          merge-multiple: true
+          path: shards
+
+      - name: Add up the shards and list the suspects
+        env:
+          N: ${{ inputs.shards }}
+        run: |
+          set -euo pipefail
+          mkdir -p shards
+          python3 -I verification/phase4b_five.py verification merge shards --shards "$N" \
+            --summary "$GITHUB_STEP_SUMMARY" | tee report.txt
+
+      - name: Upload the report and the shards' results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: five-vertices-report
+          path: |
+            report.txt
+            shards/
