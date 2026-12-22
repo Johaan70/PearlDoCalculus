@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v5.3` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v5.4` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1709,6 +1709,21 @@ B8.4). Run #6's part A covered them all, and none is a candidate. The rest of th
 the server as one process into `phase4b_b96_count.jsonl` (with the log `phase4b_b96_count.log`),
 not committed until done. No Lean.
 
+v5.4, unit F2: **round 1 of the search on five vertices, recorded as it stands**
+(`docs/design-phase4b.md`, section F1.6). `five-vertices.yml` reached `main` with `eb17d59`; round 1 is
+the owner's run 50850036332 (report artifact fetched with the server's git credentials, merged report
+kept as `verification/phase4b_f1_round1_report.txt`). No R suspect, no clash, no error. The merge failed
+only because stratum E has 828 of its 840 units (all 12 missing ones in shard 7: 9 never started and 3
+were given up, both for lack of time; E cost about 182 processor-hours, twice the estimate) and 9 B14
+items ran out of memory at 2 500 MiB (5 whole tasks, 4 queries in the separation search). 77 R′ suspects
+(only W1 separates; B14 70, T13 7) are listed in `verification/phase4b_f1_round1_rprime.jsonl`, not
+analysed; 6 913 queries were separated only by correlated noise. The 12 units and the 9 items run on
+the server as one process, `verification/phase4b_f2.py rerun` in the scope `pdc-f2-rerun` (MemoryMax
+3200M, 2 900 MiB a worker), into `phase4b_f2_rerun.jsonl` and `phase4b_f2_rerun.log`, uncommitted until
+done; it first finds which 3 units were given up. Check it with `systemctl --user status
+pdc-f2-rerun.scope`, the log, and `python3 -I verification/phase4b_f2.py verification report
+verification/phase4b_f2_rerun.jsonl`. No Lean.
+
 The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 800 lines (v4.445). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2908,8 +2923,10 @@ them.
   `phase4b_f1_calibrate.py` (F1, this server's speed against GitHub's, from run #6's part-B tasks;
   raw lines `phase4b_f1_calibrate_b.jsonl`) and
   `phase4b_five.py` (F1, the targeted search on five vertices and its local pilot, raw lines
-  `phase4b_f1_pilot.jsonl`; its workflow `five-vertices.yml` is on the branch
-  `f1-five-vertices-workflow`, not merged) and
+  `phase4b_f1_pilot.jsonl`; its workflow `five-vertices.yml` reached `main` with `eb17d59`; round 1's
+  merged report `phase4b_f1_round1_report.txt` and its 77 R′ suspects `phase4b_f1_round1_rprime.jsonl`) and
+  `phase4b_f2.py` (F2, round 1's 12 missing E units and 9 items out of memory, run again on the server;
+  raw lines `phase4b_f2_rerun.jsonl`, uncommitted until done) and
   `phase4b_b96.py` (B9.6, case D-open on B10's part A, counted and partly recorded, and its
   queries without a D12 witness settled with `idcStarM` and B10's search; raw lines
   `phase4b_b96_partial.jsonl`, `phase4b_b96_settled.jsonl`) and

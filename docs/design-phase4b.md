@@ -3836,6 +3836,100 @@ out of memory.
 No run on GitHub, no merge of the workflow, no Lean, and nothing in B10's script or workflow changed.
 The reducible queries are not searched again; extending E, or the strata, is for after round 1.
 
+### F1.6 Round 1, as it stands (the owner's run 50850036332; unit F2, v5.4)
+
+`five-vertices.yml` reached `main` with commit `eb17d59` (under v5.3). GitHub run number 1
+(50842404854, success) was the short test of F1.5; **round 1 is run number 2, id 50850036332**
+(21 December, 16:47 to 22:28 UTC), with F1.5's inputs for round 1 (each shard file says round 1,
+the default strata, `mem mb` 2500, decider m; start method forkserver in all 20 shards). The report
+artifact (`five-vertices-report`, expires 21 March 2027) was fetched here with the server's git
+credentials; the merge's output is kept as `verification/phase4b_f1_round1_report.txt` [checked: the
+numbers below are its numbers, or the shard files' where said].
+
+**Verdict. The merge failed, for two reasons only: stratum E is incomplete (828 of 840 units) and 9
+items ran out of memory. No R suspect** (nothing unexplained, none explained by either B11 test),
+**no clash, no error**, fact (a) never failed, the reduction check found nothing, and every task that
+ran used decider m (49 122). Round 1 is therefore not complete: E is not "every query decided" until
+its 12 units are run, and the 9 items are not searched.
+
+| stratum | queries | residual | case D | ms a query | slowest query | 3 / draws |
+|---|---|---|---|---|---|---|
+| E (828 of 840 units) | 6 205 524 | 3 286 548 | 470 291 | 105.8 | 517 s | (exhaustive, incomplete) |
+| T13 | 3 768 000 | 3 404 783 | 272 828 | 89.2 | 1 001 s | 8.0e-7 |
+| T22 | 9 441 200 | 7 520 616 | 50 114 | 15.3 | 18 s | 3.2e-7 |
+| O13 | 882 800 | 783 483 | 67 064 | 75.0 | 289 s | 3.4e-6 |
+| O22 | 2 474 800 | 1 899 313 | 15 335 | 12.9 | 7 s | 1.2e-6 |
+| A12 | 2 608 000 | 2 076 411 | 152 249 | 11.7 | 26 s | 1.2e-6 |
+| B14 | 142 800 | 124 407 | 11 947 | 1 167.6 | 5 104 s | 2.1e-5 |
+
+* **How case D was separated** (all strata): by a joint rescue at one vertex 833 262 times and at two
+  136 348 times, by independent noise 63 224 times, by correlated noise only **6 913** times (E 6 527,
+  T13 280, O13 99, B14 7), and **only by D12's generator W1, 77 times** (B14 70, T13 7): these are
+  **R′ suspects** (B8.5), listed whole in `verification/phase4b_f1_round1_rprime.jsonl` (shard, stratum,
+  generator, graph, γ, δ, line-5 pair). The stratum of each row is read off its form: B14 is the only
+  stratum of form (1, 4), and the report's counts by stratum leave T13 for the seven of form (1, 3).
+  **They are not analysed here**; that is a later unit. The noise step ran out of memory 77 times and
+  went on to D12's witness search, as designed (F1.3); none of those is lost.
+* **The time** [from the report]: about 398 processor-hours on GitHub, as planned for a round. E took
+  656 480 s, **about 182 processor-hours, twice F1.3's estimate of 85** (106 ms a query against the
+  pilot's 20 to 68, times 0.82). Of the sampled strata's 776 131 s, T13 had 43 %, T22 19 %, O13 9 %, O22
+  4 %, A12 4 % and B14 21 %, against the planned 44 / 20 / 10 / 5 / 5 / 15 %. Memory: worker peak 2 476
+  MiB (the maximum over the shards) at the cap of 2 500.
+* **Bounds.** For the sampled strata the last column is F1.3's bound after one round; they are about
+  eight times weaker than F1.3's figures for eight rounds, as expected.
+
+**The 12 units of E not done** [checked, from shard 7's file]. All 12 are in shard 7, whose 42 units
+(every 20th of E's 840 from the 8th, `e_units()[7::20]`) took the whole budget: 30 done (73 479 s, 2 450
+s a unit; shard 0 did its 42 in 34 036 s), no sampled task started.
+* **9 never started, for lack of time**: the budget ran out before they were reached (tasks start in
+  order, so these are the last nine, positions 33 to 41 of the shard). In the form (position, E's index,
+  bidirected edges of the chain `0 → 1 → 2 → 3 → 4`, first event of γ, written (vertex, subscript,
+  value)):
+  33, 667, `1↔3, 2↔4`, `(3, ((0, 0),), 0)`; 34, 687, `1↔3, 3↔4`, `(4, ((1, 0),), 0)`;
+  35, 707, `1↔4, 2↔3`, `(1, ((0, 0),), 0)`; 36, 727, `1↔4, 2↔4`, `(3, ((0, 0),), 0)`;
+  37, 747, `1↔4, 3↔4`, `(4, ((1, 0),), 0)`; 38, 767, `2↔3, 2↔4`, `(1, ((0, 0),), 0)`;
+  39, 787, `2↔3, 3↔4`, `(3, ((0, 0),), 0)`; 40, 807, `2↔4`, `(4, ((1, 0),), 0)`;
+  41, 827, `3↔4`, `(1, ((0, 0),), 0)`.
+* **3 started and given up, for lack of time**: still running 40 minutes after the budget, when the
+  shard stops (`tasks given up: 3`). The shard file does not say which. What is known [checked]: they
+  are among the first 33 positions, not among the 11 that have a row in the shard's list (those
+  finished), and their queries add up to 29 541, the difference between the 33 units' 290 455 queries and
+  the shard's 260 914; of the possible mixes of E's unit sizes (7 342, 8 585, 10 478 queries) only one
+  gives 29 541: **one unit whose γ starts with `(3, ((0, 0),), 0)` and two whose γ starts with
+  `(1, ((0, 0),), 0)`**. That leaves 605 triples. Stage 2 of the rerun (below) settles which, by also
+  matching the shard's residual and case-D counts. Together the 12 units have 108 756 queries, exactly
+  E's 6 314 280 less the 6 205 524 searched.
+
+**The 9 items out of memory** [checked, from the shard files], all in B14, all at the cap of 2 500 MiB:
+* **5 whole tasks** (20 graphs × 20 queries each, 2 000 queries): the MemoryError came outside a query's
+  own handler, so the task's counts are lost and none of its queries is counted above; seeds
+  `F1|1|B14|1|20`, `F1|1|B14|5|1`, `F1|1|B14|6|20`, `F1|1|B14|8|4`, `F1|1|B14|11|6` (round, stratum,
+  shard, task). Where in the task it ran out is not recorded.
+* **4 single queries**, γ one event, δ four: each was residual and in case D, and ran out in the
+  separation search (B14's case D, 11 947, is 4 more than the sum of its ways of separating):
+  * shard 10: pa `[[], [], [0, 1], [0, 1, 2], [0, 1, 2, 3]]`, bi `0↔1, 0↔2, 0↔4, 1↔2, 2↔4`,
+    γ `[(1, (), 0)]`, δ `[(4, ((1, 0), (2, 0)), 0), (4, ((1, 0), (2, 1)), 1), (4, ((1, 1), (2, 0)), 0), (4, ((3, 0),), 1)]`;
+  * shard 6: pa `[[], [0], [0, 1], [0, 1, 2], [0, 2, 3]]`, bi `0↔1, 0↔2, 0↔3, 0↔4, 1↔2, 2↔4, 3↔4`,
+    γ `[(0, (), 0)]`, δ `[(4, ((0, 0),), 0), (4, ((0, 1),), 0), (4, ((0, 1), (1, 0)), 0), (4, ((1, 0),), 0)]`;
+  * shard 8: pa `[[], [0], [0, 1], [0, 1], [1, 2, 3]]`, bi `0↔1, 0↔2, 0↔3, 0↔4, 1↔2, 1↔3, 2↔3, 2↔4`,
+    γ `[(1, ((0, 0),), 0)]`, δ `[(4, (), 0), (4, ((0, 0), (2, 0)), 1), (4, ((1, 0), (2, 1)), 0), (4, ((1, 1),), 0)]`;
+  * shard 8: pa `[[], [0], [0, 1], [0, 1, 2], [1, 2, 3]]`, bi `0↔4, 1↔4, 2↔4, 3↔4`,
+    γ `[(1, ((0, 0),), 0)]`, δ `[(4, ((0, 0),), 0), (4, ((1, 0),), 1), (4, ((1, 0), (2, 0)), 1), (4, ((1, 1),), 0)]`.
+
+**The rerun here** (`verification/phase4b_f2.py rerun`, started 22 December 2026, 05:23 UTC, not
+finished when v5.4 was tagged). One process under the server's rules, `systemd-run --user --scope
+--unit pdc-f2-rerun -p MemoryMax=3200M nice -n 19 env LEAN_NUM_THREADS=1`, each item in a fresh worker
+(forkserver) with an address space of 2 900 MiB, one at a time, into `verification/phase4b_f2_rerun.jsonl`
+with the log `phase4b_f2_rerun.log`, both uncommitted until done; it resumes where it stopped if
+started again. The search is round 1's (`phase4b_five.run`, decider m); a task's seed gives the same
+draws as on GitHub. Stages: (1) the 9 memory items; (2) shard 7's 33 started units counted without the
+separation search (queries, residual, case D; the search and the B11 tests replaced by a stub, which
+does not change these counts), and the triples that match shard 7's counts; (3) the 9 units that
+never started, then the given-up ones (the triple, or every unit of every matching triple if there is
+more than one). The server has 2 processors and 3.9 GB, and B9.6's count runs beside it; an item that
+needs more than 2 900 MiB is listed as out of memory again, and only for such items is a GitHub input
+with a higher cap and fewer workers worth proposing. Recording the result is a later unit.
+
 ## Progress
 
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its
@@ -4564,3 +4658,10 @@ The reducible queries are not searched again; extending E, or the strata, is for
   * Pilot here on 192 + 2 graphs (18 184 queries; and about 100 more graphs by a discarded first reduction
     check): no suspect, no clash, no error, nothing out of memory, peak 840 MiB (`phase4b_five.py`).
   * `five-vertices.yml` on the branch `f1-five-vertices-workflow`, not merged; no run started. No Lean.
+* `v5.4`, unit F2: **round 1 of `five-vertices.yml` recorded as it stands** (the owner's run 50850036332;
+  section F1.6). No R suspect, no clash, no error; the merge failed only because stratum E has 828 of 840
+  units (12 in shard 7: 9 never started, 3 given up, both for lack of time) and 9 B14 items ran out of
+  memory at 2 500 MiB (5 whole tasks, 4 queries in the separation search). 77 R′ suspects (W1 only; B14 70,
+  T13 7) listed in `phase4b_f1_round1_rprime.jsonl`, not analysed; 6 913 separated only by correlated
+  noise. The 12 units and the 9 items run on the server (`phase4b_f2.py rerun`, scope `pdc-f2-rerun`),
+  uncommitted until done. No Lean.
