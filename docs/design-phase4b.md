@@ -3930,6 +3930,87 @@ more than one). The server has 2 processors and 3.9 GB, and B9.6's count runs be
 needs more than 2 900 MiB is listed as out of memory again, and only for such items is a GitHub input
 with a higher cap and fewer workers worth proposing. Recording the result is a later unit.
 
+### F1.7 Rounds 2 to 4, and the stop after four rounds (unit G2, v5.6)
+
+**The owner stops the search after round 4** (of F1.3's eight rounds and two in reserve). Rounds 5
+to 10 are not run, and `five-vertices.yml` is not started again in this phase.
+
+**The runs.**
+* **Round 2** is GitHub run number 3 (id 50977784212), and **round 3** is run number 4 (id 51070972452).
+  G1 fetched their report artifacts and used them for its R′ rows (`docs/design-b9.md`, section 13.1).
+  Their counts are recorded here for the first time.
+* **Round 4** is run number 5 (id 51151956080), from 22 December, 19:41, to 23 December 2026, 01:08
+  UTC. The run succeeded.
+  * The owner downloaded its report artifact (id 17614111445) in the browser. It was checked here: all
+    20 shard files say round 4, and the merge line reads `F1: 20 shards, rounds ['4']: no R suspect
+    that the B11 tests do not explain, no clash; 13 out of memory`.
+  * A first download turned out to be round 3's artifact, byte for byte, and was not used.
+* All rounds use F1.5's inputs and decider m. Rounds 2 to 4 have no stratum E.
+
+**Round 4's verdict** [checked: the owner's numbers, and the report's]:
+* **No R suspect** that the B11 tests do not explain, none that they do, **no clash, no error**, and
+  nothing found by the reduction check.
+* **122 R′ suspects** (B14 98, T13 21, O13 3), and 647 queries separated only by correlated noise.
+* **13 items out of memory**, not searched: 5 whole B14 tasks of 400 queries each and 8 single
+  B14 queries.
+* Worker peak 2 475 MiB, at the cap of 2 500.
+
+**The four rounds** [checked: `verification/phase4b_g2.py strata`, recorded in
+`phase4b_g2_output.txt`; each figure is the sum of the shard files' counts]:
+
+| | round 1 | round 2 | round 3 | round 4 |
+|---|---|---|---|---|
+| queries of the sampled strata | 19 317 600 | 32 356 800 | 31 885 600 | 30 142 000 |
+| of them in case D | 569 537 | 953 298 | 939 563 | 887 394 |
+| separated only by correlated noise | 386 | 720 | 642 | 647 |
+| **R′ suspects** (W1 only) | 77 | 130 | 123 | 122 |
+| **noise step out of memory** | 77 | 130 | 123 | 122 |
+| tasks / single queries out of memory | 5 / 4 | 3 / 8 | 5 / 6 | 5 / 8 |
+| processor-hours (all strata) | 398 | 395 | 394 | 395 |
+
+* Round 1 also has stratum E: 6 205 524 queries, of which 6 527 were separated only by correlated noise.
+  It also has its 12 missing units and its 3 tasks given up (F1.6).
+* All 22 single queries out of memory in rounds 2 to 4 are five-event (B14) queries except one of form
+  (1, 3) in round 2. All 13 tasks out of memory are B14 tasks.
+
+**The R′ suspects are what the memory cap left behind** [checked].
+* In each of the 80 shard files, the count `noise step out of memory` equals the number of R′ rows.
+* This follows from F1.3's one change to B10's search: a query whose noise step runs out of memory
+  goes on to D12's witness search, which finds W1. So such a query gets the R′ tag although the
+  correlated noise was never completed on it.
+* Unit G2 (`docs/design-b9.md`, section 14) tested B8.2's correlated noise on all 452 R′ rows of
+  rounds 1 to 4. **It separates every one of them.** So none is an R′ suspect in the sense of B8.5.
+
+**Bounds per sampled stratum over rounds 1 to 4.**
+* What they bound: no R suspect was found in any stratum. If the draws were independent, the share of
+  R suspects in a stratum would then be below 3 / draws, at 95 %. The draws come in clusters of 20
+  queries on one graph (F1.3), so the bounds are somewhat optimistic.
+
+| stratum | round 1 | round 2 | round 3 | round 4 | draws in 4 rounds | 3 / draws | F1.3's bound for 8 rounds |
+|---|---|---|---|---|---|---|---|
+| T13 | 3 768 000 | 6 262 400 | 6 180 000 | 5 838 400 | 22 048 800 | 1.4e-7 | 5.9e-8 |
+| T22 | 9 441 200 | 15 817 200 | 15 549 600 | 14 727 600 | 55 535 600 | 5.4e-8 | 2.3e-8 |
+| O13 | 882 800 | 1 476 000 | 1 456 800 | 1 375 200 | 5 190 800 | 5.8e-7 | 2.4e-7 |
+| O22 | 2 474 800 | 4 158 800 | 4 115 200 | 3 880 800 | 14 629 600 | 2.1e-7 | 8.6e-8 |
+| A12 | 2 608 000 | 4 399 200 | 4 345 200 | 4 094 800 | 15 447 200 | 1.9e-7 | 8.1e-8 |
+| B14 | 142 800 | 243 200 | 238 800 | 225 200 | 850 000 | 3.5e-6 | 1.5e-6 |
+
+* The bounds are about 2.4 times weaker than F1.3's figures for eight rounds: the four rounds drew
+  about 0.43 of the queries planned for eight (round 1 spent half its time on E).
+* Stratum E (round 1) is exhaustive. It is complete only once F2's rerun has run its 12 missing units
+  and its 9 memory items.
+* The items out of memory of rounds 2 to 4 are not searched: 13 tasks (5 200 queries) and 22 single
+  queries. They are left as they are.
+
+**What the four rounds show, and what they do not.**
+* **They show** that on five observed vertices, in these strata and with labels in {0, 1}, no
+  counterexample to R_M was found in 113.7 million sampled queries and E's 6.2 million. A counterexample
+  in a stratum would have to be rarer there than the bounds above.
+* **They do not show** that R_M holds on five vertices, nor anything about the parts of the strata that
+  were not drawn, about mechanisms rarer than the bounds, or about the items out of memory.
+* Not recorded here: F2's rerun (round 1's E and memory items) and B9.6's count. Both are left to the
+  next unit.
+
 ## Progress
 
 * `v4.366`: this note, with check D11 (`verification/phase4b_open_split.py` and its

@@ -544,6 +544,8 @@ below. Python ports only, exact arithmetic, no Lean. Run here under the server's
   impossible or makes δ′ force γ′. **Why the noise fails** is only partly settled: the search's test
   is one random point with small weights, and a retest with large weights did not fit on this server
   (13.4).
+  **[Corrected in G2, section 14: the noise does not fail. The search's noise step ran out of memory on
+  every one of these rows, and B8.2's family separates all 330, and round 4's 122.]**
 * **Candidate "rescue 3"**: C1, recoupling at one vertex [checked]. It covers all 330, but on a
   four-vertex sample only the queries where D12 itself found W1 (241 of 300). It is not a construction
   for case D in general, and nothing is proved.
@@ -660,6 +662,10 @@ of a false zero by the degree over the range, and for these degrees a range of 9
   family. So *if* Δ ≡ 0 on that family, no rescue of any shape built on the chain models of the joint
   can separate these queries [argued]. **Conjecture R′ as B8.5 states it would then be false on them**,
   while W1 shows they are not identifiable. R itself is not touched.
+**[Corrected in G2, section 14.]** The search did not find Δ = 0 on these rows. On every one of them
+its noise step ran out of memory, at the cap of 2 500 MiB, before it finished, and the query went on
+to W1. G2's modular test finds Δ ≢ 0 on all 452 rows of rounds 1 to 4, so the "if" below is false.
+
 * **The retest.** The same family with weights up to 10⁶ and then 10⁴, on the rows with the fewest
   chains (318, 153, 118), did not fit on the server: the first run reached 780 MB of the 900M cap
   after about 20 minutes without finishing a row, and was stopped; a second, on the 14 chains of id 153 at
@@ -695,8 +701,171 @@ decides γ′ for binary values show that value sets with a third element will h
 ### 13.6 What remains
 
 * **The noise retest at large weights**, to settle whether Δ ≡ 0 on B8.2's family for these
-  queries, and so whether conjecture R′ as stated is false on them.
+  queries, and so whether conjecture R′ as stated is false on them. **[Done in G2, section 14: Δ ≢ 0
+  on all of them, and R′ holds on them.]**
 * **A stated, testable form of the coupling condition** in 13.5, then a test on the 330, on the
   four-vertex D-open set and on D12's case D; then a proof attempt.
 * Scope: five observed vertices, labels in {0, 1}, at most two subscript vertices, the strata of F1,
   the Python ports. Nothing here is in Lean.
+
+## 14. G2: Δ on B8.2's noise family, for the 452 R′ suspects (v5.6)
+
+Asked by the owner after round 4 of `five-vertices.yml`, the last round (F1.7 of
+`docs/design-phase4b.md`). The tasks were:
+* add round 4's R′ rows to G1's list and check W1 on them as in G1;
+* test, for all 452 rows, whether Δ is identically zero on the noise family of lemma B8.2, on the
+  chains of the joint;
+* say what follows for conjecture R′ (B8.5).
+
+The script is `verification/phase4b_g2.py`, with recorded output `phase4b_g2_output.txt` and one result
+line per row in `phase4b_g2_delta.jsonl`. It was run here under the server's rules: one process at a
+time, 900M, `nice -n 19`. The arithmetic is modular, at random points. There is no Lean.
+
+### Verdict
+
+* **Δ is not identically zero on any of the 452 rows** [checked]. On every row, some chain of the joint
+  has Δ ≠ 0 at a random point modulo 2^61 − 1. A nonzero value is a proof, not a probability: it shows
+  that Δ is not the zero polynomial. So, for generic parameters of B8.2's family, the two chain models
+  agree on P\* and give different conditionals [argued from B8.2 and B7.1; see 14.3]. **The correlated
+  noise separates all 452.**
+* **None of them is an R′ suspect.** They carry the tag because the search's noise step ran out of
+  memory on them [checked]: in each of the 80 shard files of rounds 1 to 4, the number of R′ rows
+  equals the count `noise step out of memory` (77, 130, 123 and 122 by round). By F1.3's design, such a
+  query goes on to D12's witness search, which finds W1.
+* **G1's section 13.4 was wrong** on one point. It said that the search had found Δ = 0 at one random
+  point on these rows. The search never finished its noise step on them, so it found nothing about Δ.
+* **What follows for R′** (14.4): these rows are not counterexamples to R′, nor evidence against it.
+  They are 452 more queries on which R′'s family separates. Conjecture R′ stays open, R and R_M are not
+  touched, and nothing is proved.
+
+### 14.1 Round 4's rows, and W1 on them [checked]
+
+* **The rows.** `phase4b_g2.py add` appended round 4's 122 R′ rows from the shard files to
+  `verification/phase4b_g1_rprime.jsonl`: 452 rows in all, ids 330 to 451.
+  * By stratum: B14 98, T13 21, O13 3, as the report says.
+  * None repeats a row of rounds 1 to 3.
+  * The report artifact (run 51151956080, artifact 17614111445) was downloaded by the owner in the
+    browser and checked here to be round 4's (F1.7).
+* **W1 on them,** exactly as G1 checked it (`phase4b_g1.py check`, appended to
+  `phase4b_g1_check.jsonl`):
+  * all 122 pass, at the first draw, with value sets one larger than the labels, noise 1/10 and the
+    pair `orig` against `indep`;
+  * the second evaluation (`cf_prob`, `pstar`) agrees on every one;
+  * 1 840 s in all, at most 457 s for a row.
+* **Over the 452,** W1 is found at the first draw in 450 rows and at a later draw in 2. G1's other
+  analyses (13.3 to 13.5) were not extended to round 4.
+
+### 14.2 The test
+
+**The family.** It is lemma B8.2's, in the form the search used (`phase4b_dopen.noisy`, mode `args`,
+two components), with every parameter free.
+* **Latents.** Every latent whose bidirected edge touches a vertex the joint needs (an ancestor of an
+  event) gets a second coordinate `e_l ∈ {0, 1}`. It is independent of everything else and has law
+  `(t_l, 1 − t_l)`, the same in both models. There are 1 to 9 such latents in a row.
+* **Vertices.** Each needed vertex `v`, given the `e` of its latents:
+  * chooses a component `j ∈ {0, 1}` with law `w(v, e)`;
+  * then, at each distinct argument `a` (the values of its observed parents) and independently,
+    either keeps its own answer, with probability `q(v, j, e, a)[own]`, or answers `x`, with
+    probability `q(v, j, e, a)[x]`.
+* **What is shared and what is not.** The component is chosen once per unit, so it is shared by the
+  worlds, and that is what correlates the noise across worlds. The noisy answers at different
+  arguments are independent given `j` and `e`.
+* **Parameters.** They are the free coordinates `y` of all these laws (a law of `m` entries has
+  `m − 1`, and its last entry is `1 − Σ y`). Δ = `N_A·D_B − N_B·D_A` is a polynomial in them with
+  rational coefficients. Here `A` and `B` are the chain models of a chain of the joint
+  (`phase4b_g1.chain_models`, B7.1), and `B` is the one in which the joint has probability 0.
+* **Why it is in B8.2** [argued]. In B8.2's proof, the probability of keeping (`p_v`) and that of a
+  noisy answer (`n_v`) may also read `v`'s observed parents. Under an intervention, with every observed
+  value fixed, the parents' values are fixed, so the factorisation goes through unchanged. The
+  component `j` is the vertex's own randomness. The search's mode `args` already relied on this.
+
+**Tiers** (`noisy_values`). The noisy answers first range over the labels of the pair at `v` only,
+then over the labels and the junk value, then the labels and a fresh value, then every value. A
+lower tier is the same polynomial with some coordinates set to 0. So a nonzero value in any tier
+proves Δ ≢ 0 for the full family. A zero would move the test to the next tier. In the last tier, a
+chain zero at the first point would be tested at `K = 3` independent points modulo 2^521 − 1.
+
+**The evaluation** (`Eval`). It sums out the latents and the `e` along the vertex order (`prob`):
+a latent enters at its first needed endpoint and leaves after its last. Probabilities are taken modulo
+p, at a point whose coordinates are drawn uniformly from the integers modulo p, with a seed per row,
+tier and point. The chain models' constants are rationals with small denominators, invertible modulo
+p.
+
+**Bounds per row** (`bounds`, in each result line). They only matter for a zero, and none occurred.
+* **Degree.** Δ has total degree at most `2·(|E| + Σ_{v needed} (1 + k_v))`, where `|E|` is the
+  number of noisy latents and `k_v` the number of worlds of the joint that leave `v` unfixed. Over the
+  452 rows the bound is 38 to 66.
+* **Error.** By Schwartz–Zippel, a nonzero Δ vanishes at one random point with probability at most
+  deg/p, and at K independent points with probability at most (deg/p)^K. For a chain found zero at
+  K = 3 points modulo 2^521 − 1, that is at most 2^−1544.9 per chain (the largest over the rows).
+* **Coefficients.** Δ times the square of the common denominator of the chain models' constants has
+  integer coefficients. The sum of their absolute values is below 2^105 to 2^198 (at most 2^197.6).
+  That is below 2^521 − 1, so a zero polynomial modulo that prime would be the zero polynomial over
+  the rationals. No row came near the limit (0 warnings).
+
+**Self-test** (`selftest`, recorded in the output). On the first chain of a row, at the search's own
+parameters (mode `args`, two components, seed and weights 99, the search's edges), this file's
+evaluator was compared with `phase4b_dopen.noisy` plus `phase4b_g1.cf_prob`, the exact fractions
+reduced modulo 2^61 − 1, and the elimination (`prob`) with the plain loop over the latents
+(`prob_naive`).
+* **Id 219:** all four probabilities agree (the joint and δ′, in A and B). The exact Δ at the search's
+  own point is already nonzero, so the search's one-point test would have separated it, had it not
+  run out of memory.
+* **Id 78:** 3 of 4 agree; the fourth exact evaluation did not finish in ten minutes.
+* **Id 451** (round 4): 1 of 4 agrees; the other three were stopped by the time limit.
+* No disagreement anywhere. D12's own `verify_pair` on a noisy pair of id 219 did not finish in ten
+  minutes, so it is not part of the check.
+
+### 14.3 The result [checked]
+
+From `phase4b_g2.py report`:
+* **452 of 452 nonzero.** In 450 rows, Δ is nonzero already in the first tier (noise on the labels
+  only). Ids 78 and 377 need the junk value too. The first point modulo 2^61 − 1 decided every row, so
+  the 2^521 − 1 stage was never used.
+* **Which chain.** The first chain of the joint is nonzero in 380 rows; the rest are decided by the
+  22nd chain at the latest. The deciding chain has no latent of its own in 303 rows, one in 84, two in
+  53, three in 11 and four in 1. In all, 972 chains were evaluated.
+* **By round and stratum,** all nonzero: round 1 B14 70, T13 7; round 2 B14 103, T13 24, O13 3;
+  round 3 B14 93, T13 30; round 4 B14 98, T13 21, O13 3.
+* **Time:** 826 s for the 452 rows, at most 52 s for a row, well within the 900M cap. So no workflow
+  was needed.
+* **Getting there.** A first run with every value noisy from the start did not finish row 0 in
+  25 minutes and sat at the 900M cap; it was stopped. The tiers made the test 10 to 100 times faster.
+
+**From Δ ≢ 0 to a separation** [argued]. Take the full family (last tier).
+* Δ is a nonzero polynomial, so it is nonzero on an open dense set of the parameter region, the
+  interior of a product of simplices.
+* In that interior, every noisy answer has positive probability, so the observed law is positive.
+* `Δ ≠ 0` forces `D_A, D_B > 0`: if `D_A = 0`, then `N_A = 0` too, and Δ = 0.
+* So at such a point both conditionals are defined and differ. The two models agree on P\* by B8.2,
+  since the chain models do (B7.1).
+
+### 14.4 What follows, and what does not
+
+**For conjecture R′ (B8.5)**: for a residual case-D query, the chain models of the joint, with noise
+correlated through the latents, separate the conditionals.
+* **On these 452 rows R′ holds** [checked, with the step from Δ ≢ 0 argued]. The family separates each
+  of them on some chain of the joint.
+* So G1's conditional in 13.4 ("if Δ ≡ 0 on that family … conjecture R′ as B8.5 states it would then be
+  false on them") has a false premise. **The rows give no evidence against R′.**
+* What remains of G1 is that the joint rescue of B8.4, at one vertex or at both ends of one edge, does
+  not separate them (the search, and 13.4's 80 138 rescued models). The noise does. That makes them
+  queries of the search's class "separated only by correlated noise" (647 in round 4 alone, F1.7).
+  Section 13.5's candidate C1 is therefore not needed for these rows. It stays a description of the
+  W1 mechanism.
+* **Not shown:** R′ in general. It remains a conjecture. The evidence for it is B8.5's small corpus,
+  the four-vertex run #6, and the separations of every case-D query in the four five-vertex rounds,
+  now including these 452 rows. All of it is checked; none of it is proved.
+
+**R and R_M are not touched.** These rows were already settled as not identifiable by W1 (G1, 14.1).
+The noise gives a second witness for the same verdict. No R suspect was found in the four rounds
+(F1.7). Nothing here is in Lean.
+
+**For the search** [argued; not done]. A query whose noise step runs out of memory should not be
+counted with the R′ suspects. A modular evaluation like this file's would make the noise step cheap
+enough to finish. The five-vertex search is stopped, so this matters only for a later search.
+
+**Scope.** Five observed vertices, labels in {0, 1}, the strata of F1, the Python ports, and B8.2's
+family with two mixture components and binary `e_l`. Δ is nonzero already in this family, so the
+result holds for any larger family that contains it, and how general this one is does not matter
+here.

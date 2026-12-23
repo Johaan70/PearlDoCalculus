@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v5.5` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v5.6` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1738,6 +1738,26 @@ random point with weights up to 99, and a retest with large weights did not fit 
 covers only 241 of a 300-query four-vertex D-open sample, all of them W1 cases: it is the W1 mechanism
 made local, not a general construction. Nothing proved; no Lean.
 
+v5.6, unit G2: **round 4 and the stop of the five-vertex search; Δ on the R′ suspects**
+(`docs/design-phase4b.md`, section F1.7; `docs/design-b9.md`, section 14; `verification/phase4b_g2.py`,
+recorded output `phase4b_g2_output.txt`).
+* **Round 4** (run 51151956080; its report downloaded by the owner and checked here to say round 4):
+  no R suspect, no clash, no error, 122 R′ suspects (B14 98, T13 21, O13 3), 647 queries separated only
+  by correlated noise, 13 items out of memory. **The owner stopped the search after four rounds.**
+* **Bounds over rounds 1 to 4**, 3 / draws: T13 1.4e-7, T22 5.4e-8, O13 5.8e-7, O22 2.1e-7, A12 1.9e-7,
+  B14 3.5e-6, over 113.7 million sampled queries.
+* **Round 4's rows.** They were added to G1's list, 452 rows in all, and W1 checks exactly on all 122.
+* **Δ on the 452.** Δ on B8.2's correlated-noise family, at random points modulo 2^61 − 1 (with 2^521 − 1
+  in reserve), is **nonzero on every one of the 452 rows**. That is a proof that Δ ≢ 0, so the noise
+  separates them. None of them is an R′ suspect.
+* **Why they were tagged.** In all 80 shard files, the R′ count equals the count of the search's
+  noise step running out of memory (2 500 MiB), after which the search went to W1. G1's statement that
+  the search found Δ = 0 on them was wrong, and section 13 is marked where it said so.
+* **What follows.** R′ (B8.5) holds on these rows; it is still a conjecture. R and R_M are not
+  touched. No Lean.
+* **Not recorded in this unit:** F2's rerun and B9.6's count, both finished on the server, are left to
+  the next unit.
+
 The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 800 lines (v4.445). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2944,7 +2964,11 @@ them.
   `phase4b_g1.py` (G1, the 330 R′ suspects of rounds 1 to 3: W1 replayed and checked again, their
   structure, the rescue tally, candidate C1; raw lines `phase4b_g1_rprime.jsonl`, `phase4b_g1_check.jsonl`,
   `phase4b_g1_cross.jsonl`, `phase4b_g1_implication.jsonl`, `phase4b_g1_rescue.jsonl`,
-  `phase4b_g1_four_sample.jsonl`, `phase4b_g1_c1_four.jsonl`, `phase4b_g1_c1_four4.jsonl`) and
+  `phase4b_g1_four_sample.jsonl`, `phase4b_g1_c1_four.jsonl`, `phase4b_g1_c1_four4.jsonl`; since G2,
+  `phase4b_g1_rprime.jsonl` and `phase4b_g1_check.jsonl` hold round 4's 122 rows too, 452 in all) and
+  `phase4b_g2.py` (G2, round 4's R′ rows added, and Δ on B8.2's noise family for all 452, modulo
+  large primes; the counts of rounds 1 to 4 per stratum; recorded output `phase4b_g2_output.txt`,
+  raw lines `phase4b_g2_delta.jsonl`) and
   `phase4b_b96.py` (B9.6, case D-open on B10's part A, counted and partly recorded, and its
   queries without a D12 witness settled with `idcStarM` and B10's search; raw lines
   `phase4b_b96_partial.jsonl`, `phase4b_b96_settled.jsonl`) and

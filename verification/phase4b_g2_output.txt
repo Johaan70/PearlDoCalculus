@@ -1,0 +1,87 @@
+Unit G2 (docs/design-b9.md, section 14): recorded output of verification/phase4b_g2.py.
+Server: one process at a time, MemoryMax=900M, nice 19.
+
+== selftest RPRIME --ids 219 (complete)
+row 219 chain [] events 5 agree 53.6 s
+row 219 chain [] events 4 agree 30.8 s
+row 219 chain [] events 5 agree 52.1 s
+row 219 chain [] events 4 agree 31.6 s
+row 219 first chain: exact Delta at the search point nonzero
+self-test: all agree
+
+== selftest RPRIME --ids 78 (stopped by the 10-minute limit after 3 of 4 probabilities)
+row 78 chain [] events 4 agree 2.6 s
+row 78 chain [] events 3 agree 323.5 s
+row 78 chain [] events 4 agree 3.8 s
+
+== selftest RPRIME --ids 451 (round 4; stopped by the 10-minute limit after 1 of 4 probabilities)
+row 451 chain [] events 4 agree 569.9 s
+
+== report RPRIME verification/phase4b_g2_delta.jsonl
+R' rows: 452; Delta tested: 452
+  round 1 B14 nonzero: 70
+  round 1 T13 nonzero: 7
+  round 2 B14 nonzero: 103
+  round 2 O13 nonzero: 3
+  round 2 T13 nonzero: 24
+  round 3 B14 nonzero: 93
+  round 3 T13 nonzero: 30
+  round 4 B14 nonzero: 98
+  round 4 O13 nonzero: 3
+  round 4 T13 nonzero: 21
+verdicts: {'nonzero': 452}
+first nonzero, by tier: {'labels': 450, 'labels and junk': 2}
+first nonzero, by prime: {'2^61 - 1': 452}
+first nonzero, at chain number (0 = the first chain): {0: 380, 1: 19, 2: 12, 3: 3, 4: 6, 5: 5, 6: 5, 7: 4, 8: 5, 9: 3, 10: 1, 11: 3, 12: 1, 13: 2, 18: 2, 21: 1}
+first nonzero, on a chain with how many latents: {0: 303, 1: 84, 2: 53, 3: 11, 4: 1}
+degree bound: max 66 ; coefficient bits bound: max 197.6 ; warnings: 0
+seconds: total 826 ; max 52.1
+missing ids: []
+
+== strata DIR1 DIR2 DIR3 DIR4 (the report artifacts of rounds 1 to 4 of five-vertices.yml:
+   runs 50850036332, 50977784212, 51070972452, 51151956080)
+round 1: 20 shards; noise step out of memory 77 ; R' rows 77 ; shards where the two are equal: 20 of 20
+  rows by kind: {"R'": 77, 'correlated': 6913, 'memory': 9}
+  tasks out of memory 5 ; tasks given up 3 ; queries out of memory 4
+  E: queries 6205524, residual 3286548, case D 470291, W1 0, correlated 6527, seconds 656480
+  T13: queries 3768000, residual 3404783, case D 272828, W1 7, correlated 280, seconds 336114
+  T22: queries 9441200, residual 7520616, case D 50114, W1 0, correlated 0, seconds 144655
+  O13: queries 882800, residual 783483, case D 67064, W1 0, correlated 99, seconds 66193
+  O22: queries 2474800, residual 1899313, case D 15335, W1 0, correlated 0, seconds 31996
+  A12: queries 2608000, residual 2076411, case D 152249, W1 0, correlated 0, seconds 30433
+  B14: queries 142800, residual 124407, case D 11947, W1 70, correlated 7, seconds 166740
+round 2: 20 shards; noise step out of memory 130 ; R' rows 130 ; shards where the two are equal: 20 of 20
+  rows by kind: {"R'": 130, 'correlated': 720, 'memory': 11}
+  tasks out of memory 3 ; tasks given up 0 ; queries out of memory 8
+  T13: queries 6262400, residual 5659608, case D 453481, W1 24, correlated 506, seconds 624802
+  T22: queries 15817200, residual 12599723, case D 83987, W1 0, correlated 0, seconds 271449
+  O13: queries 1476000, residual 1311584, case D 111969, W1 3, correlated 206, seconds 125323
+  O22: queries 4158800, residual 3191367, case D 25850, W1 0, correlated 0, seconds 60302
+  A12: queries 4399200, residual 3503481, case D 257611, W1 0, correlated 0, seconds 57254
+  B14: queries 243200, residual 212079, case D 20400, W1 103, correlated 8, seconds 282038
+round 3: 20 shards; noise step out of memory 123 ; R' rows 123 ; shards where the two are equal: 20 of 20
+  rows by kind: {"R'": 123, 'correlated': 642, 'memory': 11}
+  tasks out of memory 5 ; tasks given up 0 ; queries out of memory 6
+  T13: queries 6180000, residual 5584781, case D 447599, W1 30, correlated 454, seconds 628191
+  T22: queries 15549600, residual 12386470, case D 82599, W1 0, correlated 0, seconds 268248
+  O13: queries 1456800, residual 1293410, case D 110619, W1 0, correlated 178, seconds 121012
+  O22: queries 4115200, residual 3157480, case D 25569, W1 0, correlated 0, seconds 60055
+  A12: queries 4345200, residual 3459087, case D 253387, W1 0, correlated 0, seconds 57365
+  B14: queries 238800, residual 208108, case D 19790, W1 93, correlated 10, seconds 283910
+round 4: 20 shards; noise step out of memory 122 ; R' rows 122 ; shards where the two are equal: 20 of 20
+  rows by kind: {"R'": 122, 'correlated': 647, 'memory': 13}
+  tasks out of memory 5 ; tasks given up 0 ; queries out of memory 8
+  T13: queries 5838400, residual 5276013, case D 422274, W1 21, correlated 477, seconds 620250
+  T22: queries 14727600, residual 11729615, case D 78511, W1 0, correlated 0, seconds 268152
+  O13: queries 1375200, residual 1220664, case D 104271, W1 3, correlated 159, seconds 119242
+  O22: queries 3880800, residual 2976748, case D 24222, W1 0, correlated 0, seconds 59706
+  A12: queries 4094800, residual 3259920, case D 239189, W1 0, correlated 0, seconds 56926
+  B14: queries 225200, residual 196470, case D 18927, W1 98, correlated 11, seconds 297153
+over all rounds, the sampled strata (3 / queries):
+  T13: queries 22048800, 3 / queries 1.4e-07
+  T22: queries 55535600, 3 / queries 5.4e-08
+  O13: queries 5190800, 3 / queries 5.8e-07
+  O22: queries 14629600, 3 / queries 2.1e-07
+  A12: queries 15447200, 3 / queries 1.9e-07
+  B14: queries 850000, 3 / queries 3.5e-06
+  E: queries 6205524 (round 1 only)
