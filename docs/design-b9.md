@@ -159,6 +159,7 @@ statement of the phase. It is small, and nothing else here depends on it.
 | B9.5 | S | **Searched** (section 10), and generalised: `ctfCheck` never fails below length 2. |
 | B9.4 | S | R_M.2: **searched** (section 9). The repair is a lemma, not a reordering. |
 | B9.6 | — | **Counted, partial** (section 12): D-open on four vertices far exceeds 768; arc-free D-open is not one shape; the 56 without a D12 witness are all separated by a joint rescue. |
+| G1 | — | **Checked** (section 13): the five-vertex search's 330 R′ suspects are all exact W1 separations (no R suspect); rescue and noise fail on them, recoupling one vertex (C1) separates all 330 but not all of case D; the noise retest at large weights is left. |
 
 Given B9.0, B9.4 is now the recommended next unit outright: B9.2 is gone, B9.2′ is a harder
 start than the note first assumed, and B9.4 does not depend on any of it. It is the cheapest
@@ -520,3 +521,182 @@ settles every such query found so far. The reported 29 are not available to comp
   without a witness, in a later unit.
 * Scope: four observed vertices, binary labels, part A's shapes only (no A4), the Python ports,
   no Lean.
+
+## 13. G1: the R′ suspects of the five-vertex search (v5.5)
+
+Asked by the owner after rounds 1 to 3 of `five-vertices.yml` (section F1 of
+`docs/design-phase4b.md`): collect the R′ suspects, check each W1 separation exactly, classify them,
+and say why the joint rescue and the noise constructions fail on them. Script
+`verification/phase4b_g1.py`; recorded output `phase4b_g1_output.txt`; raw lines in the files named
+below. Python ports only, exact arithmetic, no Lean. Run here under the server's rules (one process,
+900M, `nice -n 19`), beside F2's rerun and B9.6's count.
+
+### Verdict
+
+* **All 330 are W1 separations that check exactly.** No one fails, so **none is an R suspect**.
+* **R′ is new on five vertices.** Four-vertex run #6 had none in any part. On five vertices it is
+  mostly in five-event queries.
+* **What they share**: δ′ asks for **both values of one vertex in two worlds**, almost always the sink
+  (320 of 330). The separation lives in the **coupling** of a vertex's answers at different arguments,
+  which P\* never sees: **recoupling one vertex** of W1's model already separates, in all 330, and at
+  γ′'s own vertex in 298.
+* **Why rescue 1 and 2 fail** [checked]: every rescue of the search's shapes either leaves δ′
+  impossible or makes δ′ force γ′. **Why the noise fails** is only partly settled: the search's test
+  is one random point with small weights, and a retest with large weights did not fit on this server
+  (13.4).
+* **Candidate "rescue 3"**: C1, recoupling at one vertex [checked]. It covers all 330, but on a
+  four-vertex sample only the queries where D12 itself found W1 (241 of 300). It is not a construction
+  for case D in general, and nothing is proved.
+
+### 13.1 The 330 [checked]
+
+Fetched as in F2: the report artifacts of round 1 (run 50850036332, 77 rows), round 2 (run
+50977784212, 130) and round 3 (run 51070972452, 123), through the server's stored git credential,
+token not printed. All 330 rows are in `verification/phase4b_g1_rprime.jsonl` (round, shard, stratum,
+graph, γ, δ, line-5 pair, and an `id` used below). Every row was tagged `W1` by the search; none
+`W1+` or `W4`. They are 330 distinct queries.
+
+| stratum | round 1 | round 2 | round 3 | form of the line-5 pair |
+| --- | --- | --- | --- | --- |
+| B14 | 70 | 103 | 93 | (1, 4) in 248, (1, 3) in 18 (line 4 changed the query) |
+| T13 | 7 | 24 | 30 | (1, 3) |
+| O13 | 0 | 3 | 0 | (1, 3) |
+
+A row's stratum is read off its form and graph: B14 is the only (1, 4) stratum, and a (1, 3) query
+on a graph with a directed path through all five vertices is T13. The counts agree with each report's
+lines `B14 case D: W1`, `T13 case D: W1` and `O13 case D: W1`. The 312 rows whose pair is the query
+itself were never changed by line 4.
+
+**Four vertices.** Run #6 of `four-vertices.yml` (id 49374675285, its report fetched the same way)
+lists **`R' suspects: only D12's generators separate: 0`**, over part A (12 031 508 queries), part A4
+(27 155 380) and part B (9 814 400, of which 236 062 had five events). There, every case-D query was
+separated by rescue 1, rescue 2, independent noise or correlated noise.
+
+### 13.2 W1 again, exactly [checked]
+
+For each row, `check` replays the search's witness step on the line-5 pair. The search ran
+`phase4b_oracle.find_witness` with the generator `random.Random(repr((pa, bi, γ′, δ′)))`; the replay
+uses the same seed, so it draws the same W1 models in the same order. It takes the first pair that
+passes the certificate. The certificate is then computed by this file's own evaluator (`cf_prob`, a
+second implementation of the counterfactual probability, and `pstar`, of P\*): the same P\* (every
+intervention on observed vertices, every value), a positive observed law, δ′ possible in both,
+different conditionals.
+
+* **330 of 330 pass.** W1 is found with value sets one larger than the labels, noise 1/10, models
+  `orig` against `indep`, at the first draw in 328 rows (the second draw in one, the third in one).
+* **D12's own check agrees** on the 123 rows where it is fast (the rows whose check took at most
+  15 s, and the smallest). D12's `verify_pair` (`Model.prob`, `interventional`) gives the same verdict
+  and the same two conditionals as the second evaluation, in every one (`phase4b_g1_cross.jsonl`).
+* **No row fails**, so no row becomes an R suspect.
+
+What a W1 separation proves: the line-5 pair is not identifiable for some value sets. The query is
+then not identifiable by the reductions of B5.1, as everywhere in the search.
+
+### 13.3 The common structure [checked]
+
+Raw lines per row in `phase4b_g1_check.jsonl`; counts from `phase4b_g1_output.txt`.
+
+* **Graphs.** 5 to 10 directed edges (mostly 7 or 8), 1 to 9 bidirected edges. 239 lie on a
+  total-order graph. Three have a single bidirected edge (ids 78, 141, 242).
+* **The pair.** γ′ is one event, at vertex 1, 2 or 3 in 319 rows (0 in 8, the sink in 3). δ′ has
+  three or four events in three to five worlds. **δ′ has two or more events at the sink in 307 rows**
+  (two in 205, three in 94, four in 8). The subscripts use vertices 0 to 3.
+* **A contrast in δ′.** In 320 rows, δ′ asks **both values of one vertex in different worlds**: the
+  sink in 277, vertex 3 in 27, both in 13, vertex 2 in 3 (once with the sink). A typical δ′ holds `V4_{v1=0} = 0` and
+  `V4_{v1=1} = 1`.
+* **γ′'s vertex in δ′.** δ′ has an event at γ′'s vertex in another world in 253 rows: with γ′'s
+  value in 150, with the other value in 103. In 77 it has none.
+* **Where W1's pair differs.** W1's three models have the same kernels, the law of a vertex's answer
+  at one argument, so they differ only in how a vertex's answers at *different* arguments go together.
+  That matters only at a vertex that two worlds can give different arguments: a vertex that the
+  events need, that two worlds leave unfixed, below a fixed vertex. There are two to four such
+  vertices in a row (four in 236). **Recoupling just one of them** (`orig` with that vertex's law taken from
+  `indep`; same kernels, so same P\*) **changes the exact conditional in every one of the 330**: at
+  four vertices in 102 rows, at three in 187, at two in 39, at only the sink in 2. **At γ′'s own
+  vertex in 298.**
+* **Chains.** The joint has 13 to 169 chains (B7.1; quartiles 49, 64, 86). In 5 rows every chain lies at
+  one vertex (B8.1's `H` has no latent). δ′ has about as many chains.
+* **The smallest**, by directed plus bidirected edges (eight):
+  id 219, `V0 → V1 → V2 → V3`, `V1, V3 → V4`, `V0 ↔ V4, V1 ↔ V2, V2 ↔ V4`,
+  `P(V2_{v1=0} = 0 | V2_{v0=0} = 1, V3 = 0, V4_{v1=0} = 0, V4_{v1=1} = 1)`;
+  id 258, `V0, V1 → V2 → V3 → V4`, `V0 → V3`, `V0 ↔ V1, V0 ↔ V4, V1 ↔ V4`,
+  `P(V2_{v0=0,v1=0} = 0 | V4 = 0, V4_{v0=0} = 1, V4_{v0=0,v1=0} = 0, V4_{v0=0,v1=1} = 0)`;
+  and ids 186, 35, 61, 141 (the output lists them). The smallest T13 rows have nine edges.
+
+**A worked case, and a hypothesis it refutes.** Id 78 (T13) has one latent:
+`V0 → V1, V2, V3`, `V1 → V2, V3, V4`, `V2 → V3, V4`, `V3 → V4`, `V1 ↔ V4`, and asks
+`P(V0 = 0 | V4 = 0, V4_{v0=0} = 0, V4_{v0=1} = 1)`. With `V0 ∈ {0, 1}` this is 1 in every model:
+`V0 = 1` would give `V4 = V4_{v0=1} = 1` by consistency, against `V4 = 0`. With a third value
+`V0 = 2` is allowed, and the conditional depends on how `V4_{v0=0}`, `V4_{v0=1}`, `V4_{v0=2}` go
+together, which P\* does not fix [argued]. It looked as if all R′ queries might be identifiable with
+binary values. **They are not** [checked, `implication`]: on a model in which every vertex answers
+freely, so that an event of probability 0 there is impossible in every model with those value sets,
+δ′ forces neither value of γ′ in 322 of the 330 even with values {0, 1}. Only 8 behave like id 78:
+δ′ forces γ′ in 5, rules it out in 2, and is impossible in 1 (ids 59, 78, 147, 153, 162, 253, 258,
+298). With three values, δ′ forces neither in all 330.
+
+### 13.4 Why rescue 1 and 2 and the noise fail
+
+**The joint rescue (B8.4)** [checked, and in the search]. The search tried every chain of the joint,
+every `R` of one vertex or of both ends of one bidirected edge, and every response `h` (a value or
+`T`), and found no `h` with `P_{B[h]}(δ′ ∧ ¬γ′) > 0`. `rescue` repeats this with the second evaluator
+on 23 of the rows (`phase4b_g1_rescue.jsonl`): 80 138 rescued models, **none a rescue**.
+* **In 69 809 of them δ′ stays impossible.** The rescue does not undo what makes δ′ impossible in
+  `B`. Typically that is the contrast at the sink, which needs the sink to see two different
+  arguments in two worlds and answer them differently.
+* **In 10 329, δ′ becomes possible but forces γ′**: whenever δ′ holds in `B[h]`, so does γ′.
+
+So the rescue condition fails on both counts, and the four-vertex cases never showed this. What these
+tallies do not give is a reason that covers every rescue shape at once. That is the question of the
+noise.
+
+**The noise** [checked by the search; the retest here did not finish]. Lemma B8.1 explains why
+*independent* noise fails only where `idcStarA` says YES on `H`; that is not checked here. For
+*correlated* noise the search evaluated Δ at **one random point**, with weights up to 9 (one
+component) and up to 99 (two components, and the mode `args`), on every chain of the joint, and
+found Δ = 0 every time. A zero at one point is evidence, not proof: Schwartz–Zippel bounds the chance
+of a false zero by the degree over the range, and for these degrees a range of 99 bounds nothing.
+* **Why it matters.** Every joint rescue, with coins on any set of latents, lies inside B8.2's noise
+  family. So *if* Δ ≡ 0 on that family, no rescue of any shape built on the chain models of the joint
+  can separate these queries [argued]. **Conjecture R′ as B8.5 states it would then be false on them**,
+  while W1 shows they are not identifiable. R itself is not touched.
+* **The retest.** The same family with weights up to 10⁶ and then 10⁴, on the rows with the fewest
+  chains (318, 153, 118), did not fit on the server: the first run reached 780 MB of the 900M cap
+  after about 20 minutes without finishing a row, and was stopped; a second, on the 14 chains of id 153 at
+  10⁴, did not finish one chain in ten minutes. **It is left undone.** It needs a faster evaluation of
+  noisy chain models (modular arithmetic at a random point would do) or a runner with more memory.
+
+### 13.5 A candidate, C1, and what it covers [checked; nothing proved]
+
+**C1, recoupling at one vertex.** Take W1's base model `M` (random tables, value sets one larger than
+the labels, noise 1/10) and a vertex `v` that two worlds of the pair can give different arguments.
+`M_v` is `M` with `v`'s answers at different arguments made independent, kernels unchanged, so P\* is
+unchanged. The pair `(M, M_v)` is a witness if the exact certificate holds.
+
+* **On the 330: all covered.** 13.3's "recoupling one vertex" is C1 with the search's own `M`.
+  Conditionals are exact; P\* is equal because the kernels are, and `pstar` checked it on the full
+  W1 pair.
+* **On four vertices** (`phase4b_g1_four_sample.jsonl`, a seeded uniform sample of 300 of the 41 667
+  distinct D-open queries B9.6 has recorded so far; `phase4b_g1_c1_four4.jsonl`): with up to four
+  base models, **C1 separates 241**, all of them queries where D12's search had found W1. It misses
+  all 37 where D12 found only W4, all 9 with only W1+, all 7 with no D12 witness, and 6 with W1. With
+  one base model it separates 189 (`phase4b_g1_c1_four.jsonl`).
+* **So C1 is the W1 mechanism made local, not a general rescue 3.** On four vertices every case-D
+  query is also separated by B8.4's rescue or by noise (run #6, 13.1). On the 330 that family fails
+  and C1 works. **"Rescue or C1" covers both sets** [checked], but that is two constructions, not
+  one.
+
+**What would be needed for a proof** [argued]. A statement of the form: if δ′ asks both values of a
+vertex `w` in two worlds whose arguments to some vertex `v` can differ, and γ′ reads `v` (or a
+descendant of `v` through such a world), then the conditional depends on the coupling at `v`. The
+data support the shape (13.3) but do not give the exact hypotheses. The 8 rows of 13.3 where δ′
+decides γ′ for binary values show that value sets with a third element will have to be part of it.
+
+### 13.6 What remains
+
+* **The noise retest at large weights**, to settle whether Δ ≡ 0 on B8.2's family for these
+  queries, and so whether conjecture R′ as stated is false on them.
+* **A stated, testable form of the coupling condition** in 13.5, then a test on the 330, on the
+  four-vertex D-open set and on D12's case D; then a proof attempt.
+* Scope: five observed vertices, labels in {0, 1}, at most two subscript vertices, the strata of F1,
+  the Python ports. Nothing here is in Lean.

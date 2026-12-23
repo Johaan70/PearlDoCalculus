@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v5.4` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v5.5` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1724,6 +1724,20 @@ done; it first finds which 3 units were given up. Check it with `systemctl --use
 pdc-f2-rerun.scope`, the log, and `python3 -I verification/phase4b_f2.py verification report
 verification/phase4b_f2_rerun.jsonl`. No Lean.
 
+v5.5, unit G1: **the R′ suspects of the five-vertex search** (`docs/design-b9.md`, section 13;
+`verification/phase4b_g1.py`, recorded output `phase4b_g1_output.txt`). Rounds 1 to 3 of
+`five-vertices.yml` (runs 50850036332, 50977784212, 51070972452) gave 330 R′ suspects, collected in
+`verification/phase4b_g1_rprime.jsonl`. All 330 W1 separations were replayed with the search's seed and
+pass the exact certificate a second time, by an evaluator written for G1; D12's `verify_pair` agrees on
+the 123 rows where it is fast. **No R suspect.** Four-vertex run #6 had no R′ suspect at all. In 320
+rows δ′ asks both values of one vertex (mostly the sink) in two worlds, and recoupling a single vertex of
+W1's model (candidate C1) changes the conditional in all 330, at γ′'s own vertex in 298. The joint
+rescues of the search's shapes all fail, by leaving δ′ impossible or by making δ′ force γ′ (80 138
+rescues on 23 rows). Whether the noise fails structurally (Δ ≡ 0) is open: the search's test is one
+random point with weights up to 99, and a retest with large weights did not fit on the server. C1
+covers only 241 of a 300-query four-vertex D-open sample, all of them W1 cases: it is the W1 mechanism
+made local, not a general construction. Nothing proved; no Lean.
+
 The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 800 lines (v4.445). The largest file, `ADMG/MSep.lean`,
 has 869 lines.
@@ -2927,6 +2941,10 @@ them.
   merged report `phase4b_f1_round1_report.txt` and its 77 R′ suspects `phase4b_f1_round1_rprime.jsonl`) and
   `phase4b_f2.py` (F2, round 1's 12 missing E units and 9 items out of memory, run again on the server;
   raw lines `phase4b_f2_rerun.jsonl`, uncommitted until done) and
+  `phase4b_g1.py` (G1, the 330 R′ suspects of rounds 1 to 3: W1 replayed and checked again, their
+  structure, the rescue tally, candidate C1; raw lines `phase4b_g1_rprime.jsonl`, `phase4b_g1_check.jsonl`,
+  `phase4b_g1_cross.jsonl`, `phase4b_g1_implication.jsonl`, `phase4b_g1_rescue.jsonl`,
+  `phase4b_g1_four_sample.jsonl`, `phase4b_g1_c1_four.jsonl`, `phase4b_g1_c1_four4.jsonl`) and
   `phase4b_b96.py` (B9.6, case D-open on B10's part A, counted and partly recorded, and its
   queries without a D12 witness settled with `idcStarM` and B10's search; raw lines
   `phase4b_b96_partial.jsonl`, `phase4b_b96_settled.jsonl`) and
