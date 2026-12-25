@@ -12,10 +12,11 @@ Usage:
       readings, below), and the list of D-open queries for which D12's witness search finds
       nothing at budget 4; with SETTLED, step 2's results. Exit 1 if OUT does not cover every
       graph, or a settled query is left a candidate.
-  python3 -I verification/phase4b_b96.py verification settle OUT SETTLED [--seconds S]
+  python3 -I verification/phase4b_b96.py verification settle OUT SETTLED [--seconds S] [--jobs J]
       For each D-open query without a witness: idcStarM (phase4b_b14.decide_m), and on a residual
       NO of idcStarM B10's own search (phase4b_four.classify and the B11 tests, decider m), one
-      JSON line per query appended to SETTLED (resumable, as count).
+      JSON line per query appended to SETTLED (resumable, as count). J worker processes (default
+      1, the server's rule since unit H1; the 56 of v5.3 ran with 2).
 The recorded output is phase4b_b96_output.txt.
 
 The corpus is B10's part A (docs/design-phase4b.md, section "B10"; the queries `phase4b_four.part_a`
@@ -40,7 +41,7 @@ run.
 
 An arc is a bidirected edge. Two readings of an arc-free D-open query are counted: its graph has
 no arc; or every chain of its joint runs without a latent, so that H of section B8.1 has no arc.
-On the graphs counted so far only the second occurs: none of the 31 graphs without an arc has a
+On all 1 567 classes only the second occurs (unit H1): none of the 31 graphs without an arc has a
 D-open query (there H = G, and on D12 a NO of idcStarA on H always came with a noisy-chain witness,
 B8.1's converse, checked there and not proved).
 
@@ -206,6 +207,18 @@ def shape(g, d):
     return tuple(out)
 
 
+def canon(g, d):
+    """The shape up to the order of the events in gamma and in delta and of the entries of each
+    subscript (unit H1): the least `shape`, with subscripts sorted, over the orders of the events."""
+    best = None
+    for gp in itertools.permutations(g):
+        for dp in itertools.permutations(d):
+            s = shape(list(gp), list(dp))
+            s = tuple(tuple((v, tuple(sorted(sub)), x) for v, sub, x in part) for part in s)
+            best = s if best is None or s < best else best
+    return best
+
+
 def fmt(e):
     v, s, x = e
     sub = ','.join(f'v{u}={y}' for u, y in s)
@@ -238,7 +251,16 @@ def report(out):
                                                                 if q[2]).items())))
     hshapes = Counter(shape(*literal_eval(q[2])) for r, q in hfree)
     print(f'  those without a latent, line-5 pairs by shape: {len(hshapes)} shapes')
-    for s, c in sorted(hshapes.items(), key=lambda t: (-t[1], t[0]))[:40]:
+    nv = Counter(len({e[0] for e in literal_eval(q[2])[1]}) for r, q in hfree)
+    print(f'  by the number of vertices delta\' reads: {dict(sorted(nv.items()))}; shapes held by '
+          f'one query: {sum(c == 1 for c in hshapes.values())}')
+    cshapes = Counter(canon(*literal_eval(q[2])) for r, q in hfree)
+    print(f'  up to the order of the events and of subscript entries: {len(cshapes)} shapes, '
+          f'{sum(c == 1 for c in cshapes.values())} held by one query; the largest:')
+    for s, c in sorted(cshapes.items(), key=lambda t: (-t[1], t[0]))[:12]:
+        print(f'  {c:5d}  gamma {" ∧ ".join(map(fmt, s[0]))}  |  delta {" ∧ ".join(map(fmt, s[1]))}')
+    print('  as written (the order of first appearance):')
+    for s, c in sorted(hshapes.items(), key=lambda t: (-t[1], t[0])):  # all of them (H1)
         print(f'  {c:4d}  gamma {" ∧ ".join(map(fmt, s[0]))}  |  delta {" ∧ ".join(map(fmt, s[1]))}')
     print(f'\nD-open queries: {len(rows)}, on {sum(bool(r["open"]) for r in recs.values())} graphs')
     print(f'arc-free D-open queries (graph without a bidirected edge): {len(free)}, '
@@ -260,6 +282,12 @@ def report(out):
     none = [(r, q) for r, q in rows if q[3] is None]
     print(f'\nD-open queries for which find_witness finds no witness at budget 4: {len(none)} '
           f'({sum(not r["bi"] for r, _ in none)} arc-free)')
+    print('  by the latents of the chains:', dict(sorted(Counter(tuple(q[4]) for r, q in none).items())))
+    print('  by the number of vertices delta\' reads:',
+          dict(sorted(Counter(len({e[0] for e in literal_eval(q[2])[1]}) for r, q in none).items())))
+    dags = Counter(gstr(r['pa'], []) for r, q in none)
+    print(f'  on {len(dags)} DAGs and {len(set(r["graph"] for r, _ in none))} graph classes; the DAGs '
+          f'with the most:', dict(dags.most_common(8)))
     for r, q in sorted(none, key=lambda t: (t[0]['graph'], t[1])):
         print(f'  graph {r["graph"]} pa {r["pa"]} bi {r["bi"]} gamma {q[0]} delta {q[1]}')
     mem = [(r, q) for r, q in rows if q[3] == 'memory']
@@ -272,12 +300,16 @@ def settled_report(settled):
     with open(settled, encoding='utf-8') as fh:
         rows = [json.loads(line) for line in fh if line.strip()]
     print(f'\nsettled: {len(rows)} D-open queries without a witness at budget 4')
-    kinds = Counter()
+    kinds, same = Counter(), Counter()
     cand = []
     for r in rows:
         pa, bi, g, d = r['row']
         verdict, how, pair = r['m']
         search, b11 = r.get('search'), r.get('b11', {})
+        # every D-open query's own line-5 pair (idcStarA's) is the query itself (report)
+        pm, q0 = literal_eval(pair), (literal_eval(g), literal_eval(d))
+        same['the query itself' if pm == q0 else
+             'gamma rewritten (step M), delta the same' if pm[1] == q0[1] else 'delta changed'] += 1
         yes = {k: v for k, v in b11.items() if v[0] or v[1]}
         kinds[(verdict, how, r.get('case'), search, bool(yes))] += 1
         if verdict == 'NO' and how == 'residual' and search is None and not yes:
@@ -288,6 +320,7 @@ def settled_report(settled):
     print('summary (idcStarM verdict, line, case, what separates, a B11 test says YES):')
     for k, c in kinds.most_common():
         print(f'  {c}: {k}')
+    print('idcStarM\'s line-5 pair:', dict(same))
     print(f'candidates (NO residual, nothing separates, no B11 YES): {len(cand)}')
     for r in cand:
         print('  CANDIDATE', r['row'])
@@ -328,10 +361,11 @@ def settle(out, settled, opt):
         with open(settled, encoding='utf-8') as fh:
             have = {json.dumps(json.loads(line)['row']) for line in fh if line.strip()}
     todo = [r for r in rows if json.dumps(r) not in have]
-    with multiprocessing.get_context('fork').Pool(2) as pool, open(settled, 'a', encoding='utf-8') as fh:
+    jobs = int(opt.get('--jobs', 1))
+    with multiprocessing.get_context('fork').Pool(jobs) as pool, open(settled, 'a', encoding='utf-8') as fh:
         live, it, n_done = set(), iter(todo), 0
         while True:
-            while len(live) < 2 and time.time() - t0 < limit:
+            while len(live) < jobs and time.time() - t0 < limit:
                 r = next(it, None)
                 if r is None:
                     break

@@ -158,7 +158,7 @@ statement of the phase. It is small, and nothing else here depends on it.
 | B9.3 | L | The general conjunction, if B9.2′ goes through. |
 | B9.5 | S | **Searched** (section 10), and generalised: `ctfCheck` never fails below length 2. |
 | B9.4 | S | R_M.2: **searched** (section 9). The repair is a lemma, not a reordering. |
-| B9.6 | — | **Counted, partial** (section 12): D-open on four vertices far exceeds 768; arc-free D-open is not one shape; the 56 without a D12 witness are all separated by a joint rescue. |
+| B9.6 | — | **Counted** (section 12; partial at v5.3, complete at v5.7): 50 760 D-open queries on four vertices, not 768; arc-free D-open is not one shape (434 shapes under reading (b), none under (a)); the 1 401 without a D12 witness are all separated by a joint rescue at two vertices. |
 | G1 | — | **Checked** (section 13): the five-vertex search's 330 R′ suspects are all exact W1 separations (no R suspect); rescue and noise fail on them, recoupling one vertex (C1) separates all 330 but not all of case D; the noise retest at large weights is left. |
 
 Given B9.0, B9.4 is now the recommended next unit outright: B9.2 is gone, B9.2′ is a harder
@@ -400,10 +400,13 @@ different reading of those three sets in `G` was not searched, though 11.2 is an
 that none can work.
 
 
-## 12. B9.6: case D-open on four vertices (v5.3)
+## 12. B9.6: case D-open on four vertices (v5.3; complete at v5.7)
 
-`verification/phase4b_b96.py`; recorded output `phase4b_b96_output.txt` (**partial**, see
-12.1), with the raw lines `phase4b_b96_partial.jsonl` and `phase4b_b96_settled.jsonl`.
+`verification/phase4b_b96.py`; recorded output `phase4b_b96_output.txt`, with the raw lines
+`phase4b_b96_count.jsonl` (the whole count) and `phase4b_b96_settled.jsonl` (step 12.4). At v5.3
+the count was partial (246 of the 1 567 classes, in `phase4b_b96_partial.jsonl`, kept because G1
+used it). Unit H1 (v5.7) records the whole count and replaces the partial figures throughout this
+section.
 
 *Why this section.* Another conversation reported numbers from a scratch script outside the
 repository, `phase4b_b97.py`: on the four-vertex corpus, 768 D-open queries, 138 of them "arc-free"
@@ -413,7 +416,7 @@ server, and the draft was not applied. Everything below is this unit's own count
 definition in `docs/design-phase4b.md`, section B5.5. It replaces the draft's claim, in its 12.3,
 that arc-free D-open is uniform on four vertices.
 
-### 12.1 What is counted, and how much of it
+### 12.1 What is counted
 
 * **Corpus.** B10's part A (`docs/design-phase4b.md`, section B10), enumerated by
   `phase4b_four`'s own functions: the 1 567 ADMGs on four observed vertices up to renaming, every
@@ -426,30 +429,33 @@ that arc-free D-open is uniform on four vertices.
   counted, because the draft's own definition is not available:
   (a) the graph has no arc;
   (b) every chain of the joint runs without a latent, so B8.1's `H` has no arc.
-* **Partial.** The count covers 246 of the 1 567 classes completely: classes 0 to 221 in
-  `phase4b_four.graphs` order and the other 24 classes without an arc. That is 1 989 of the 16 056
-  units and 921 544 queries. It is **not a uniform sample**: the classes from 222 on, which have
-  the larger DAGs, are not yet counted. The rest runs as one process on the server, resumable,
-  into `phase4b_b96_count.jsonl`. That file is committed only when it is done.
+* **Complete** [checked]. The count covers all 1 567 classes and all 16 056 units, and its
+  query count is part A's 12 031 508, the number runs #3 and #6 of `four-vertices.yml` counted. No
+  query ran out of memory. The file's first 854 lines are v5.3's partial lines, unchanged; the
+  other 14 067 units were written by one call of `count` on the server (21 to 23 December 2026,
+  99 073 s, scope `pdc-b96-count`). That call ran with the script's default of two workers (its
+  units add up to 196 694 s of worker time), not as the single process that v5.3's notes
+  describe. In all, 203 574 s of worker time.
 
-### 12.2 The count so far [checked, partial]
+### 12.2 The count [checked]
 
 | | queries | residual | case J | case D | D-chain | **D-open** |
 | --- | --- | --- | --- | --- | --- | --- |
-| 246 classes | 921 544 | 249 162 | 223 698 | 25 464 | 24 225 | **1 239** |
+| four vertices, all 1 567 classes | 12 031 508 | 3 887 697 | 3 489 259 | 398 438 | 347 678 | **50 760** |
 | D12 (three vertices), for comparison | 38 817 | 8 219 | 7 138 | 1 081 | 942 | 139 |
 
-**1 239 D-open queries on 246 of 1 567 classes, against the reported 768 on all of them.** The
-partial count already exceeds 768. The report's number therefore cannot be part A under B5.5's
-definition: it used another corpus or another definition, and which one cannot be told without
-its script. The share of case D that is D-open is 4.9 % here, against 12.9 % on D12.
+**50 760 D-open queries, on 1 471 of the 1 567 classes, against the reported 768.** The
+report's number therefore cannot be part A under B5.5's definition: it used another corpus or
+another definition, and which one cannot be told without its script. The share of case D that is
+D-open is 12.7 %, close to D12's 12.9 %. The partial count's 4.9 % came from the smaller DAGs of
+classes 0 to 221: it was not a uniform sample.
 
 Every D-open pair has `|γ′| = 1` and `|δ′| = 2`, and in every one the line-5 pair is the query
 itself (no line-4 move was made). D12's witness search at budget 4, seeded per query as
-`phase4b_four.classify` seeds it, found W1 for 926, W4 for 207, W1+ for 50, and **nothing for 56**
-(12.4).
+`phase4b_four.classify` seeds it, found W1 for 40 408, W4 for 7 039, W1+ for 1 912, and **nothing
+for 1 401** (12.4).
 
-### 12.3 Arc-free D-open is not uniform on four vertices [checked, partial]
+### 12.3 Arc-free D-open is not uniform on four vertices [checked]
 
 **Reading (a): none** [checked, all 31 classes without an arc]. None of the 31 classes without
 an arc has a D-open query. This is what B8.1 leads one to expect, though it is not proved. Without
@@ -457,70 +463,83 @@ an arc, `H = G`, and a residual query has `idcStarA`'s NO on `G = H`. On D12, a 
 came with `Δ ≢ 0` (B8.1's converse, checked there, not proved), which makes the query D-chain.
 Reading (a) is empty here, not 138.
 
-**Reading (b): 679 of the 1 239**, in **31 shapes** of the line-5 pair, with the vertices renamed
-in order of appearance. The other 560 have some chain through a latent. The largest shapes:
+**Reading (b): 26 381 of the 50 760.** The other 24 379 have some chain through a latent. The
+shape of a query is its line-5 pair with the vertices renamed in order of first appearance (γ′
+first). Written that way, the 26 381 have **618 shapes**. Some of these differ only in the order
+in which two events of δ′, or two entries of one subscript, are written. Up to that order there
+are **434 shapes**, 28 of them held by a single query. Labels are not identified: `V1 = 0` and
+`V1 = 1` give two shapes. The largest, up to that order:
 
 | queries | γ′ | δ′ |
 | --- | --- | --- |
-| 84 + 84 | `V0 = 0` | `V1_{v0=0,v2=0} = 0`, `V1_{v0=0,v2=1} = 0 or 1` |
-| 80 + 80 | `V0 = 0` | `V1_{v2=0} = 0`, `V1_{v2=1} = 0 or 1` |
-| 40 + 40 | `V0 = 0` | `V1 = 0`, `V1_{v2=0} = 0 or 1` |
-| 40 + 40 | `V0 = 0` | `V1_{v0=0} = 0`, `V1_{v0=0,v2=0} = 0 or 1` |
-| 32 + 32 | `V0_{v1=0} = 0` | `V2_{v1=0,v3=0} = 0`, `V2_{v1=0,v3=1} = 0 or 1` |
-| 20 + 20 | `V0 = 0` | `V1_{v0=0} = 0`, `V1_{v0=1,v2=0} = 0 or 1` |
-| 18 | `V0 = 0` | `V1_{v0=1} = 0`, `V2_{v0=0} = 0` |
-| 16 + 16 | `V0_{v1=0} = 0` | `V2_{v1=0} = 0`, `V2_{v1=0,v3=0} = 0 or 1` |
+| 1 799 + 1 799 | `V0 = 0` | `V1_{v0=0,v2=0} = 0`, `V1_{v0=0,v2=1} = 0 or 1` |
+| 1 172 + 1 172 | `V0 = 0` | `V1_{v2=0} = 0`, `V1_{v2=1} = 0 or 1` |
+| 756 | `V0_{v1=0} = 0` | `V2_{v1=0} = 0`, `V2_{v1=1} = 0` |
+| 656 | `V0_{v1=0} = 0` | `V1_{v2=0} = 0`, `V1_{v2=1} = 0` |
+| 618 + 503 | `V0 = 0` | `V1_{v0=0} = 0`, `V1_{v0=0,v2=0} = 0` (618) or `1` (503) |
+| 440 + 328 | `V0 = 0` | `V1 = 0`, `V1_{v2=0} = 0` (440) or `1` (328) |
+| 411 | `V0 = 0` | `V1_{v0=0} = 0`, `V2_{v0=1} = 0` |
+| 323 + 323 | `V0 = 0` | `V1_{v0=0} = 0`, `V1_{v0=1} = 0 or 1` |
 
-The other 16 shapes hold 37 queries, and 13 of them occur once. In 646 of the 679, δ′ reads one
-vertex at two arguments, as in B5.5's smallest D-open query. In 33, δ′'s two events sit at two
-different vertices, for example `V1_{v0=1} = 0`, `V2_{v0=0} = 0`. The full list is in the
-recorded output.
+The full lists, in both forms, are in the recorded output. In 24 186 of the 26 381, δ′ reads one
+vertex at two arguments, as in B5.5's smallest D-open query. In 2 195, δ′'s two events sit at two
+different vertices, for example `V1_{v0=0} = 0`, `V2_{v0=1} = 0`.
 
 **The correction.** Arc-free D-open is not one shape on four vertices, under either reading.
-Under (a) the class is empty. Under (b) it has 31 shapes already on 246 classes, and the count is
-not done, so more may come. A lemma for D-open cannot be stated for one shape and extended by
-symmetry. Section 6's caution about several channels applies here too: in 33 of the 679
-latent-free queries, δ′'s events sit at two vertices.
+Under (a) the class is empty. Under (b) it has 434 shapes even up to the order of events and
+subscript entries. A lemma for D-open cannot be stated for one shape and extended by symmetry.
+Section 6's caution about several channels applies here too: in 2 195 of the 26 381 latent-free
+queries, δ′'s events sit at two vertices.
 
-### 12.4 The 56 D-open queries without a witness at budget 4: all settled [checked]
+### 12.4 The 1 401 D-open queries without a witness at budget 4: all settled [checked]
 
-The list was taken from the partial count at the time of the run (the 43 seen first, and 13
-since). For each, `phase4b_b96.py settle` asks `idcStarM` (`phase4b_b14.decide_m`), and on a
-residual NO runs B10's own search with decider m: `phase4b_four.classify` on the line-5 pair
-(rescue 1 and 2, noise, correlated noise, D12's generators) and the two B11 tests.
+At v5.3, 56 of them were settled, from the partial count. Unit H1 settled the 1 345 that the rest
+of the count added, in the same way (`phase4b_b96.py settle`, one worker, 282 s). For each,
+`idcStarM` (`phase4b_b14.decide_m`) is asked, and on a residual NO B10's own search runs with
+decider m: `phase4b_four.classify` on `idcStarM`'s line-5 pair (rescue 1 and 2, noise, correlated
+noise, D12's generators) and the two B11 tests.
 
-| | queries |
-| --- | --- |
-| `idcStarM` NO, residual, same line-5 pair as `idcStarA` | 56 |
-| case D | 56 |
-| separated by **rescue 2** (lemma B8.4, two vertices sharing a latent) | **56** |
-| a B11 test says YES | 0 |
-| **left unsettled (candidates)** | **0** |
+| | v5.3 | new in H1 | all |
+| --- | --- | --- | --- |
+| `idcStarM` NO, residual | 56 | 1 345 | 1 401 |
+| its line-5 pair is the query itself, as `idcStarA`'s | 56 | 971 | 1 027 |
+| its line-5 pair has γ′ rewritten by step M, δ′ the same | 0 | 374 | 374 |
+| case D | 56 | 1 345 | 1 401 |
+| separated by **rescue 2** (lemma B8.4, two vertices sharing a latent) | 56 | 1 345 | **1 401** |
+| a B11 test says YES | 0 | 0 | 0 |
+| **left unsettled (candidates)** | 0 | 0 | **0** |
 
-* **a. `idcStarM`**: NO, residual, on all 56. Step M changes nothing on any of them.
+* **a. `idcStarM`**: NO, residual, on all 1 401. On 374 of the new ones step M rewrites γ′ (for
+  example `V3_{v0=0} = 0` becomes `V3_{v1=0} = 0`) and leaves δ′ as it was; the answer stays NO,
+  residual, case D.
 * **b. B10's search**: the joint rescue at two vertices that share a latent separates every one,
-  exactly, so each is not identifiable by lemma B8.4. None needed noise or D12's generators.
-* **c. Run #6** covered all 56 in part A, which reached all 16 056 units. It decided them with
+  exactly. None needed noise or D12's generators. Where step M rewrote γ′, the rescue separates the
+  rewritten pair. Step M's rewrite is an equality in every model where δ has positive probability
+  (the one `idcStarM_sound` rests on), so the original query is separated too [argued]. Each of the
+  1 401 is therefore not identifiable, by lemma B8.4.
+* **c. Run #6** covered all 1 401 in part A, which reached all 16 056 units. It decided them with
   `idcStarM` and searched them with `classify` on the same pair. The rescue does not use the
   seed, so run #6 found the same rescue, consistent with its zero suspects.
 
-Every chain of these 56 runs through latents: two chains through one latent each (42), three
-chains through one, one and two (12), four through one each (2). None is in reading (b)'s class.
-They lie on two DAGs, `V0 → V1, V0 → V2` (27) and `V0 → V1, V0 → V2, V1 → V2, V0 → V3, V1 → V3`
-(27), and two on `V0 → V1, V0 → V2, V1 → V2, V0 → V3`. In each, δ′'s two events sit at two
-different vertices with γ′ = `V0 = 0` (or `V3 = 0` before renaming).
+Every chain of these 1 401 runs through latents: two chains through one latent each (845), three
+through one, one and two (294), one chain through two latents (240), four through one each (15),
+one through one (7). None is in reading (b)'s class. In every one, δ′'s two events sit at two
+different vertices. They lie on 27 DAGs and 577 classes. The DAGs with the most are
+`V0 → V1, V0 → V2, V1 → V2, V1 → V3, V2 → V3` (199), `V0 → V1, V0 → V2, V1 → V2, V1 → V3` (140) and
+`V0 → V1, V0 → V2, V1 → V2, V2 → V3` (121).
 
 **What this says** [argued]. D12's generators (W1, W1+, W3, W4) failing at budget 4 is a fact
 about D12's search, not about the query. The rescue of B8.4, which `find_witness` does not try,
-settles every such query found so far. The reported 29 are not available to compare.
+settles every such query on four vertices. The reported 29 are not available to compare.
 
 ### 12.5 What remains
 
-* The rest of the count (classes 222 to 1 566, 14 067 units), running on the server as one
-  process. When it is done: its totals, reading (b)'s shapes, and step 12.4 on the new queries
-  without a witness, in a later unit.
+* Nothing of the count. It is complete, and no D-open query on four vertices is left without a
+  separation.
 * Scope: four observed vertices, binary labels, part A's shapes only (no A4), the Python ports,
-  no Lean.
+  no Lean. Every D-open query here is separated, by D12's generators (49 359) or by rescue 2
+  (1 401). That bears on R for these queries, not on R′ (B8.5), which is about correlated noise:
+  the count did not test correlated noise on the D-open queries. Nothing is proved.
 
 ## 13. G1: the R′ suspects of the five-vertex search (v5.5)
 

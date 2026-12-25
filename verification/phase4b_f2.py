@@ -171,6 +171,7 @@ def rerun(out, opt):
 
 
 def report(out, opt):
+    F.setup(0, 'm')  # the sampling table, which unit_item needs to name the given-up units
     rows = load(out)
     st, bad, n = Counter(), [], Counter()
     counts = {x['pos']: x for x in rows if x['kind'] == 'count'}

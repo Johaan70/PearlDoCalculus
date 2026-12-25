@@ -1,0 +1,56 @@
+Running as unit: pdc-f2-rerun.scope; invocation ID: 9d3d44e4dd014a02b34422d9b2462cdd
+run 50850036332, F2 rerun: address space 2900 MiB a worker
+2026-12-22 05:36:26 shard 10: pa [[], [], [0, 1], [0, 1, 2], [0, 1, 2, 3]] bi [[0, 1], [0, 2], [0, 4], [1, 2], [2, 4]] gamma [(1, (), 0)] delta [(4, ((1, 0), (2, 0)), 0), (4, ((1, 0), (2, 1)), 1), (4, ((1, 1), (2, 0)), 0), (4, ((3, 0),), 1)] 764.6 s, 2177 MiB {}
+2026-12-22 05:48:18 shard 6: pa [[], [0], [0, 1], [0, 1, 2], [0, 2, 3]] bi [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 4], [3, 4]] gamma [(0, (), 0)] delta [(4, ((0, 0),), 0), (4, ((0, 1),), 0), (4, ((0, 1), (1, 0)), 0), (4, ((1, 0),), 0)] 704.8 s, 2641 MiB {}
+2026-12-22 05:51:26 shard 8: pa [[], [0], [0, 1], [0, 1], [1, 2, 3]] bi [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [2, 3], [2, 4]] gamma [(1, ((0, 0),), 0)] delta [(4, (), 0), (4, ((0, 0), (2, 0)), 1), (4, ((1, 0), (2, 1)), 0), (4, ((1, 1),), 0)] 182.6 s, 2865 MiB {'B14 queries out of memory': 1}
+2026-12-22 05:53:59 shard 8: pa [[], [0], [0, 1], [0, 1, 2], [1, 2, 3]] bi [[0, 4], [1, 4], [2, 4], [3, 4]] gamma [(1, ((0, 0),), 0)] delta [(4, ((0, 0),), 0), (4, ((1, 0),), 1), (4, ((1, 0), (2, 0)), 1), (4, ((1, 1),), 0)] 146.0 s, 2616 MiB {'B14 queries out of memory': 1}
+2026-12-22 06:01:12 F1|1|B14|1|20 427.0 s, 2757 MiB {}
+2026-12-22 06:07:22 F1|1|B14|5|1 362.8 s, 2864 MiB {'tasks out of memory': 1}
+2026-12-22 06:18:49 F1|1|B14|6|20 680.7 s, 2560 MiB {'B14 queries out of memory': 1}
+2026-12-22 06:26:42 F1|1|B14|8|4 467.8 s, 2864 MiB {'tasks out of memory': 1}
+2026-12-22 06:37:56 F1|1|B14|11|6 667.9 s, 2861 MiB {'tasks out of memory': 1}
+2026-12-22 06:39:38 count shard 7 unit 2 95.9 s, 122 MiB {}
+2026-12-22 06:42:23 count shard 7 unit 3 160.4 s, 124 MiB {}
+2026-12-22 06:48:43 count shard 7 unit 4 374.2 s, 127 MiB {}
+2026-12-22 06:50:47 count shard 7 unit 5 118.8 s, 122 MiB {}
+2026-12-22 06:53:48 count shard 7 unit 6 174.9 s, 123 MiB {}
+2026-12-22 06:59:08 count shard 7 unit 7 314.9 s, 126 MiB {}
+2026-12-22 07:00:54 count shard 7 unit 8 100.0 s, 122 MiB {}
+2026-12-22 07:04:08 count shard 7 unit 9 187.5 s, 123 MiB {}
+2026-12-22 07:09:08 count shard 7 unit 10 293.9 s, 126 MiB {}
+2026-12-22 07:10:57 count shard 7 unit 11 102.8 s, 122 MiB {}
+2026-12-22 07:13:36 count shard 7 unit 12 152.2 s, 124 MiB {}
+2026-12-22 07:18:29 count shard 7 unit 13 287.8 s, 126 MiB {}
+2026-12-22 07:20:16 count shard 7 unit 14 101.9 s, 122 MiB {}
+2026-12-22 07:22:54 count shard 7 unit 15 151.9 s, 123 MiB {}
+2026-12-22 07:27:49 count shard 7 unit 16 289.0 s, 126 MiB {}
+2026-12-22 07:29:41 count shard 7 unit 17 106.2 s, 122 MiB {}
+2026-12-22 07:32:28 count shard 7 unit 18 162.5 s, 124 MiB {}
+2026-12-22 07:37:27 count shard 7 unit 19 293.5 s, 126 MiB {}
+2026-12-22 07:39:18 count shard 7 unit 20 105.1 s, 122 MiB {}
+2026-12-22 07:42:03 count shard 7 unit 21 159.3 s, 123 MiB {}
+2026-12-22 07:48:03 count shard 7 unit 22 352.8 s, 127 MiB {}
+2026-12-22 07:50:00 count shard 7 unit 23 111.7 s, 122 MiB {}
+2026-12-22 07:53:03 count shard 7 unit 24 175.8 s, 123 MiB {}
+2026-12-22 07:57:52 count shard 7 unit 25 283.6 s, 126 MiB {}
+2026-12-22 07:59:42 count shard 7 unit 26 104.1 s, 122 MiB {}
+2026-12-22 08:03:53 count shard 7 unit 27 246.0 s, 124 MiB {}
+2026-12-22 08:10:13 count shard 7 unit 28 374.3 s, 127 MiB {}
+2026-12-22 08:12:16 count shard 7 unit 29 117.0 s, 122 MiB {}
+2026-12-22 08:15:25 count shard 7 unit 30 183.3 s, 123 MiB {}
+2026-12-22 08:19:59 count shard 7 unit 31 267.4 s, 126 MiB {}
+2026-12-22 08:22:36 count shard 7 unit 32 151.5 s, 122 MiB {}
+stage 2: the given-up units account for {'queries': 29541, 'residual': 16602, 'case D': 2898}; triples: [(29, 30, 32)]
+2026-12-22 09:56:46 shard 7 unit 33 (E unit 667): chain, bi [[1, 3], [2, 4]], first event of gamma (3, ((0, 0),), 0) 5643.6 s, 932 MiB {}
+2026-12-22 10:03:24 shard 7 unit 34 (E unit 687): chain, bi [[1, 3], [3, 4]], first event of gamma (4, ((1, 0),), 0) 392.3 s, 127 MiB {}
+2026-12-22 11:56:45 shard 7 unit 35 (E unit 707): chain, bi [[1, 4], [2, 3]], first event of gamma (1, ((0, 0),), 0) 6794.2 s, 934 MiB {}
+2026-12-22 13:42:11 shard 7 unit 36 (E unit 727): chain, bi [[1, 4], [2, 4]], first event of gamma (3, ((0, 0),), 0) 6320.4 s, 928 MiB {}
+2026-12-22 13:48:24 shard 7 unit 37 (E unit 747): chain, bi [[1, 4], [3, 4]], first event of gamma (4, ((1, 0),), 0) 366.9 s, 127 MiB {}
+2026-12-22 15:53:56 shard 7 unit 38 (E unit 767): chain, bi [[2, 3], [2, 4]], first event of gamma (1, ((0, 0),), 0) 7526.7 s, 945 MiB {}
+2026-12-22 17:39:12 shard 7 unit 39 (E unit 787): chain, bi [[2, 3], [3, 4]], first event of gamma (3, ((0, 0),), 0) 6309.1 s, 946 MiB {}
+2026-12-22 17:46:29 shard 7 unit 40 (E unit 807): chain, bi [[2, 4]], first event of gamma (4, ((1, 0),), 0) 430.1 s, 127 MiB {}
+2026-12-22 19:41:09 shard 7 unit 41 (E unit 827): chain, bi [[3, 4]], first event of gamma (1, ((0, 0),), 0) 6873.9 s, 946 MiB {}
+2026-12-22 22:29:00 shard 7 unit 29 (E unit 587): chain, bi [[1, 2], [2, 4]], first event of gamma (1, ((0, 0),), 0) 10064.5 s, 938 MiB {}
+2026-12-23 00:45:18 shard 7 unit 30 (E unit 607): chain, bi [[1, 2], [3, 4]], first event of gamma (3, ((0, 0),), 0) 8169.1 s, 932 MiB {}
+2026-12-23 02:30:35 shard 7 unit 32 (E unit 647): chain, bi [[1, 3], [2, 3]], first event of gamma (1, ((0, 0),), 0) 6310.8 s, 935 MiB {}
+all stages done

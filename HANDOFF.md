@@ -2,7 +2,7 @@
 
 Written for whoever continues this project: the author, another person, or an
 AI assistant starting without the conversations that produced it. Status as of
-tag `v5.6` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
+tag `v5.7` (December 2026; since `v4.281` on Lean v4.33.0 and Mathlib db584cd6, the
 versions Causalean uses; since `v4.285` every library file is a Lean `module`): the mathematics is done (completeness of the ID algorithm,
 `Hedge.idCheck_iff`, since `v4.80`; completeness of the do-calculus for identification,
 `DoCalc.docalc_complete`, and the triangle `DoCalc.docalc_triangle`, since `v4.240`), and
@@ -1707,7 +1707,8 @@ No class without a bidirected edge has a D-open query. 679 have every chain with
 settled: `idcStarM` NO, residual, case D, and separated by a joint rescue at two vertices (lemma
 B8.4). Run #6's part A covered them all, and none is a candidate. The rest of the count runs on
 the server as one process into `phase4b_b96_count.jsonl` (with the log `phase4b_b96_count.log`),
-not committed until done. No Lean.
+not committed until done. No Lean. **[Done: the count finished on 23 December 2026 (with two
+workers, not one) and is recorded in v5.7.]**
 
 v5.4, unit F2: **round 1 of the search on five vertices, recorded as it stands**
 (`docs/design-phase4b.md`, section F1.6). `five-vertices.yml` reached `main` with `eb17d59`; round 1 is
@@ -1722,7 +1723,8 @@ the server as one process, `verification/phase4b_f2.py rerun` in the scope `pdc-
 3200M, 2 900 MiB a worker), into `phase4b_f2_rerun.jsonl` and `phase4b_f2_rerun.log`, uncommitted until
 done; it first finds which 3 units were given up. Check it with `systemctl --user status
 pdc-f2-rerun.scope`, the log, and `python3 -I verification/phase4b_f2.py verification report
-verification/phase4b_f2_rerun.jsonl`. No Lean.
+verification/phase4b_f2_rerun.jsonl`. No Lean. **[Done: the rerun finished on 23 December 2026 and is
+recorded in v5.7.]**
 
 v5.5, unit G1: **the R′ suspects of the five-vertex search** (`docs/design-b9.md`, section 13;
 `verification/phase4b_g1.py`, recorded output `phase4b_g1_output.txt`). Rounds 1 to 3 of
@@ -1756,7 +1758,29 @@ recorded output `phase4b_g2_output.txt`).
 * **What follows.** R′ (B8.5) holds on these rows; it is still a conjecture. R and R_M are not
   touched. No Lean.
 * **Not recorded in this unit:** F2's rerun and B9.6's count, both finished on the server, are left to
-  the next unit.
+  the next unit. [Recorded in v5.7.]
+
+v5.7, unit H1: **F2's rerun and B9.6's count recorded; both server runs are done** (`docs/design-phase4b.md`,
+section F1.8; `docs/design-b9.md`, section 12; recorded outputs `verification/phase4b_f2_output.txt` and
+`phase4b_b96_output.txt`; raw lines `phase4b_f2_rerun.jsonl`, `phase4b_b96_count.jsonl`, with their logs).
+No server run is left going.
+* **F2** (round 1's 12 missing E units and 9 items out of memory). **No R suspect, no clash, no error, no
+  R′ suspect.** The 3 given-up units of shard 7 are positions 29, 30 and 32, the only triple that matches
+  shard 7's counts. **Stratum E is complete: 840 of 840 units**, 6 314 280 queries, every case-D query
+  separated (the 12 units: 108 756 queries, 8 880 in case D, 80 separated only by correlated noise). Of the
+  9 B14 memory items, 2 queries and 1 task were settled (all separated) and 1 task was done but for one
+  query; **3 tasks and 2 queries ran out of memory again** at 2 900 MiB, and with the task's one query,
+  1 200 queries in tasks and 3 single queries are left, not searched, like those of rounds 2 to 4.
+  `phase4b_f2.py report` could not name the given-up units at v5.4 (a TypeError); fixed by one line.
+* **B9.6** (case D-open on four vertices, all 1 567 classes). 12 031 508 queries, 3 887 697 residual,
+  398 438 case D, **50 760 D-open** on 1 471 classes (the partial figures of v5.3 are replaced). None
+  under reading (a); 26 381 under reading (b), in 618 shapes as written and 434 up to the order of events
+  and subscript entries. The **1 401** D-open queries without a D12 witness at budget 4 (1 345 new) are
+  all `idcStarM` NO, residual, case D, and separated by rescue 2 (lemma B8.4); in 374 step M rewrote γ′.
+  **No candidate.** `phase4b_b96.py settle` got `--jobs` (default 1); the report prints every shape and
+  the shapes up to order. The count itself ran with two workers (196 694 s of worker time in 99 073 s),
+  not as one process as v5.3 said.
+* No Lean.
 
 The project now has 207 Lean files, 206 under `PearlDoCalculus/` and the root
 `PearlDoCalculus.lean`: about 65 800 lines (v4.445). The largest file, `ADMG/MSep.lean`,
@@ -2960,7 +2984,8 @@ them.
   `phase4b_f1_pilot.jsonl`; its workflow `five-vertices.yml` reached `main` with `eb17d59`; round 1's
   merged report `phase4b_f1_round1_report.txt` and its 77 R′ suspects `phase4b_f1_round1_rprime.jsonl`) and
   `phase4b_f2.py` (F2, round 1's 12 missing E units and 9 items out of memory, run again on the server;
-  raw lines `phase4b_f2_rerun.jsonl`, uncommitted until done) and
+  raw lines `phase4b_f2_rerun.jsonl` and the log `phase4b_f2_rerun.log`, done and recorded in H1, v5.7,
+  recorded output `phase4b_f2_output.txt`) and
   `phase4b_g1.py` (G1, the 330 R′ suspects of rounds 1 to 3: W1 replayed and checked again, their
   structure, the rescue tally, candidate C1; raw lines `phase4b_g1_rprime.jsonl`, `phase4b_g1_check.jsonl`,
   `phase4b_g1_cross.jsonl`, `phase4b_g1_implication.jsonl`, `phase4b_g1_rescue.jsonl`,
@@ -2971,7 +2996,8 @@ them.
   raw lines `phase4b_g2_delta.jsonl`) and
   `phase4b_b96.py` (B9.6, case D-open on B10's part A, counted and partly recorded, and its
   queries without a D12 witness settled with `idcStarM` and B10's search; raw lines
-  `phase4b_b96_partial.jsonl`, `phase4b_b96_settled.jsonl`) and
+  `phase4b_b96_count.jsonl` (the whole count, complete since H1, v5.7; log `phase4b_b96_count.log`),
+  `phase4b_b96_partial.jsonl` (v5.3's part of it), `phase4b_b96_settled.jsonl`) and
   `exclusion_checks.py` (X1, the path condition against exclusion, on every small graph) and `phase4b_cross.py` (C1, `idcStarA` against the oracle, with the
   Lean answers `phase4b_cross_lean.txt`), and the Lean sanity table of unit B4,
   `SanityPhase4b.lean` (run with
